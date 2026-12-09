@@ -1,0 +1,15 @@
+# AnyPDF: Cloudflare Pages redirects (P0-08, D-02)
+#
+# STUB. Do not edit by hand once the generator exists.
+# This file is generated at build time from packages/i18n/redirects.json (architecture §6.11): every
+# renamed localised slug gets a permanent 301 from its old URL to the new one (PRD §6.7).
+# The generator lands with the i18n/SEO pipeline (P1-01 / PLAT-08). Until apps/web exists, this
+# template lives in deploy/cloudflare/. After that it goes to apps/web/public/_redirects, or the
+# generator writes it straight to apps/web/dist/_redirects.
+#
+# Format, one rule per line:   <from>  <to>  [status]
+#   /es/combinar-pdf/  /es/unir-pdf/  301
+#
+# Cloudflare limits (Inferred, check before relying on them): 2,000 static and 100 dynamic
+# (splat/placeholder) redirects; one rule per line, at most 1,000 characters.
+# Never redirect by IP or Accept-Language here. / serves a static x-default page (PRD §6.7).

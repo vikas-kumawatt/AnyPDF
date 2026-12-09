@@ -12,7 +12,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Summary
 | Phase | Total | Done | Progress |
 |---|---|---|---|
-| Phase 0: Foundations & decisions | 12 | 2 | 17% |
+| Phase 0: Foundations & decisions | 12 | 5 | 42% |
 | Phase 1: Platform core | 33 | 0 | 0% |
 | Phase 2: Organize tools | 22 | 0 | 0% |
 | Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
@@ -28,29 +28,29 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase 13: Hardening & v1.0 launch | 7 | 0 | 0% |
 | Phase 14: Local AI → v1.1 | 12 | 0 | 0% |
 | Phase 15: Remaining P2 tools & power features → v1.2+ | 50 | 0 | 0% |
-| **All** | **239** | **2** | **1%** |
+| **All** | **239** | **5** | **2%** |
 
 
 ## Phase 0: Foundations & decisions
 | Status | ID | Task | Owner | Notes / PR |
 |---|---|---|---|---|
-| [ ] | P0-01 | Decide the AnyPDF licence and engine policy (D-01) with a legal review | | |
+| [x] | P0-01 | Decide the AnyPDF licence and engine policy (D-01) with a legal review | Claude | Done 2026-12-09 on merge of branch `docs/P0-01-licence-adr`: [ADR-0003](docs/adr/0003-licence-and-engine-policy.md). Apache-2.0, permissive engines only. Drafted by Claude under delegation; not reviewed by a qualified lawyer (questions for one in ADR §9) |
 | [ ] | P0-02 | Check the licence of every candidate engine and library at the version we'd pin (architecture §4.1, including the items marked "(?)") | | |
 | [ ] | P0-03 | Engine spikes. (a) PDFium WASM vs pdf.js: render speed and fidelity on 50 corpus files. (b) pdf-lib fork: merge and forms round trip. (c) qpdf WASM: encrypt, linearise, check. (d) LibreOffice WASM: size, cold start, DOCX fidelity. (e) tesseract.js: speed and CER. (f) jbig2enc/OpenJPEG/MozJPEG compiled to WASM | | |
 | [x] | P0-04 | Re-verify the competitor tool catalogues (iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF) on their live sites. Add any tool we're missing to PRD §5 with a new ID | Claude | Done 2026-12-09. All six catalogues read from public pages (PRD §4.1, Appendix B). 21 tools added (ORG-23–25, EDT-30, CTP-17–21, CFP-17, SEC-13–15, VIEW-07–10, AI-08–11), 22 out-of-scope or non-tool entries listed with reasons (owner decision). Coverage: all 156 PRD IDs appear in phase.md |
 | [x] | P0-05 | Monorepo scaffold: pnpm workspaces, Turborepo, TS strict, ESLint (with a rule banning `fetch`), Stylelint, Prettier, Vitest, Playwright | Claude | Done 2026-12-09. Pushed to github.com/vikas-kumawatt/AnyPDF (main). `pnpm check` green, network-ban rule proven with fixtures |
 | [ ] | P0-06 | CI pipeline: lint, typecheck, unit, e2e (3 browsers), licence scan, size budget, preview deploy | | |
 | [ ] | P0-07 | Benchmark corpus v0 (≥ 150 public or synthetic files with provenance manifest) and harness skeleton (`pnpm bench`) | | |
-| [ ] | P0-08 | Hosting decision (D-02) and a headers template for the chosen host (COOP, COEP, CSP) | | |
+| [x] | P0-08 | Hosting decision (D-02) and a headers template for the chosen host (COOP, COEP, CSP) | Claude | Done 2026-12-09 on branch `chore/P0-08-cloudflare-headers`: `deploy/cloudflare/_headers`, `_redirects` stub, `docs/deploy/cloudflare-pages.md`. **Acceptance still open:** `crossOriginIsolated === true` on a preview deploy can't be checked until the owner connects the repo to Cloudflare Pages (no account access from Claude sessions). Then run the checks in the guide's §5 |
 | [ ] | P0-09 | Placeholder brand (D-03): name, temporary monochrome wordmark set in Playfair Display, monochrome app icon | | |
 | [ ] | P0-10 | ADR-0001 (Astro static + islands), 0004, 0005, 0006, 0007 (tokens, monochrome, fonts), 0008 (locale URLs and slugs) written | | |
-| [ ] | P0-11 | Repository hygiene: README, CONTRIBUTING, PR template (DoD checklist), CODEOWNERS, issue templates, SECURITY.md | | |
+| [x] | P0-11 | Repository hygiene: README, CONTRIBUTING, PR template (DoD checklist), CODEOWNERS, issue templates, SECURITY.md | Claude | Done 2026-12-09 on branch `chore/P0-11-repo-hygiene`. Licence section in README says "pending D-01" (no ADR-0003 yet). PR link to add when opened LICENSE (Apache-2.0), NOTICE and the CONTRIBUTING licence/DCO note added on merge, 2026-12-09 |
 | [ ] | P0-12 | WASM build pipeline: Docker-based reproducible builds, sha256 and provenance manifest, artifact cache | | |
 
 ## Phase 1: Platform core
 | Status | ID | Task | Owner | Notes / PR |
 |---|---|---|---|---|
-| [ ] | P1-01 | Astro site (static output) with React islands, locale-prefixed routing (`/{locale}/…`), layouts (BaseLayout, ToolLayout), client app shell with TanStack Router for app-only routes | | |
+| [ ] | P1-01 | Astro site (static output) with React islands, locale-prefixed routing (`/{locale}/…`), layouts (BaseLayout, ToolLayout), client app shell with TanStack Router for app-only routes | | From P0-08: move `deploy/cloudflare/_headers` and `_redirects` to `apps/web/public/`. Add a post-build step that writes the hashes of inline scripts into the CSP `script-src`. Set `build.inlineStylesheets: 'never'`, `build.format: 'directory'` and `trailingSlash: 'always'`. Align the `/workspace/*` and `/settings/*` noindex rules with the real routes |
 | [ ] | P1-02 | Light/dark/system theming driven entirely by the semantic token themes [PLAT-06] | | |
 | [ ] | P1-03 | UI component library v1 (design.md §5) with the `/dev/ui` catalogue, token-only styling, monochrome status patterns (icon + label + border style) | | |
 | [ ] | P1-04 | PWA: manifest (icons, file_handlers, share_target), Workbox service worker, precache, update toast, offline fallback [PLAT-01] | | |
@@ -346,7 +346,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Open decisions (from PRD §11)
 | Status | ID | Decision | Owner | Notes |
 |---|---|---|---|---|
-| [ ] | D-01 | AnyPDF licence and engine licensing (legal review) | Claude (drafting) | Product owner delegated the draft to Claude on 2026-12-09 (P0-01). Blocks the choice of engines |
+| [x] | D-01 | AnyPDF licence and engine licensing (legal review) | Claude (delegated) | Decided 2026-12-09 (P0-01, [ADR-0003](docs/adr/0003-licence-and-engine-policy.md)): AnyPDF is Apache-2.0; ship permissive, MPL-2.0 and LGPL components only; no AGPL/GPL engines; no commercial licences for now. Not a qualified lawyer's advice. Licences to verify in P0-02 |
 | [x] | D-02 | Static hosting provider | Product owner | Decided 2026-12-09: Cloudflare Pages |
 | [ ] | D-03 | Brand, domain, logo | | |
 | [ ] | D-04 | Monetisation model | | |

@@ -1,0 +1,8 @@
+AnyPDF
+Copyright 2026 The AnyPDF authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components shipped with AnyPDF are listed, with their licences and
+notices, on the in-app third-party licences page and in third-party-licenses.txt
+(see docs/adr/0003-licence-and-engine-policy.md, section 7).
