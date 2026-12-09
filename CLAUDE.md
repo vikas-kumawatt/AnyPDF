@@ -1,0 +1,29 @@
+# AnyPDF: instructions for Claude sessions
+
+## Context
+- AnyPDF is a **personal project** of the repository owner (github.com/vikas-kumawatt/AnyPDF). It is **not a Neolytix product**, and no Neolytix team page applies to it.
+- The Neolytix knowledge base (`company-at-a-glance.md`, team pages, the `Agam\Inbox` observations folder) has been searched for through the Microsoft 365 connector and is **not reachable** from these sessions (checked 2026-12-07 and 2026-12-09). Don't search for it again or report that it's missing. Record learnings in `memory.md` instead.
+
+## Before you start a ticket
+1. Read `memory.md`, then the parts of `Development.md` your ticket touches. The other planning docs are `PRD.md`, `architecture.md`, `design.md`, `phase.md`, `tasks.md` and `docs/adr/`.
+2. Work on **one ticket** (a task ID from `tasks.md`) per session.
+3. Set a repo-local git identity in every fresh clone. **Never commit with a `@neolytix.com` address**:
+   ```bash
+   git config --local user.name "Claude"
+   git config --local user.email "noreply@anthropic.com"
+   ```
+
+## While working
+- Follow the ground rules in `Development.md` §1:
+  - No network calls in product code.
+  - No hard-coded visual values (design tokens only).
+  - No hard-coded user-visible strings (i18n).
+  - No code copied from AGPL or GPL projects such as PDFCraft (ADR-0003).
+  - No real personal data in fixtures.
+- Branch `<type>/<TASK-ID>-<short-name>`, with a Conventional Commit containing `[TASK-ID]`.
+- Run `pnpm check` and `pnpm format:check` before pushing.
+- Other sessions often edit `tasks.md` and `memory.md` at the same time. Fetch `origin/main` and rebase before pushing, keeping both sides' `memory.md` entries and each ticket's own `tasks.md` status.
+- Push your branch. Don't open a pull request unless the owner asks.
+
+## When you finish
+- Mark your ticket in `tasks.md` and add any learnings to `memory.md` (template at the top of that file).
