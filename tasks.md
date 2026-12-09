@@ -12,7 +12,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Summary
 | Phase | Total | Done | Progress |
 |---|---|---|---|
-| Phase 0: Foundations & decisions | 12 | 1 | 8% |
+| Phase 0: Foundations & decisions | 12 | 2 | 17% |
 | Phase 1: Platform core | 33 | 0 | 0% |
 | Phase 2: Organize tools | 20 | 0 | 0% |
 | Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
@@ -28,13 +28,13 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase 13: Hardening & v1.0 launch | 7 | 0 | 0% |
 | Phase 14: Local AI → v1.1 | 8 | 0 | 0% |
 | Phase 15: Remaining P2 tools & power features → v1.2+ | 38 | 0 | 0% |
-| **All** | **218** | **1** | **0%** |
+| **All** | **218** | **2** | **1%** |
 
 
 ## Phase 0: Foundations & decisions
 | Status | ID | Task | Owner | Notes / PR |
 |---|---|---|---|---|
-| [ ] | P0-01 | Decide the AnyPDF licence and engine policy (D-01) with a legal review | | |
+| [x] | P0-01 | Decide the AnyPDF licence and engine policy (D-01) with a legal review | Claude | Done 2026-12-09 on merge of branch `docs/P0-01-licence-adr`: [ADR-0003](docs/adr/0003-licence-and-engine-policy.md). Apache-2.0, permissive engines only. Drafted by Claude under delegation; not reviewed by a qualified lawyer (questions for one in ADR §9) |
 | [ ] | P0-02 | Check the licence of every candidate engine and library at the version we'd pin (architecture §4.1, including the items marked "(?)") | | |
 | [ ] | P0-03 | Engine spikes. (a) PDFium WASM vs pdf.js: render speed and fidelity on 50 corpus files. (b) pdf-lib fork: merge and forms round trip. (c) qpdf WASM: encrypt, linearise, check. (d) LibreOffice WASM: size, cold start, DOCX fidelity. (e) tesseract.js: speed and CER. (f) jbig2enc/OpenJPEG/MozJPEG compiled to WASM | | |
 | [ ] | P0-04 | Re-verify the competitor tool catalogues (iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF) on their live sites. Add any tool we're missing to PRD §5 with a new ID | | |
@@ -325,7 +325,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Open decisions (from PRD §11)
 | Status | ID | Decision | Owner | Notes |
 |---|---|---|---|---|
-| [ ] | D-01 | AnyPDF licence and engine licensing (legal review) | Claude (drafting) | Product owner delegated the draft to Claude on 2026-12-09 (P0-01). Blocks the choice of engines |
+| [x] | D-01 | AnyPDF licence and engine licensing (legal review) | Claude (delegated) | Decided 2026-12-09 (P0-01, [ADR-0003](docs/adr/0003-licence-and-engine-policy.md)): AnyPDF is Apache-2.0; ship permissive, MPL-2.0 and LGPL components only; no AGPL/GPL engines; no commercial licences for now. Not a qualified lawyer's advice. Licences to verify in P0-02 |
 | [x] | D-02 | Static hosting provider | Product owner | Decided 2026-12-09: Cloudflare Pages |
 | [ ] | D-03 | Brand, domain, logo | | |
 | [ ] | D-04 | Monetisation model | | |

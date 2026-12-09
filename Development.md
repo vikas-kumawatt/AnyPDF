@@ -120,13 +120,16 @@ Useful scripts:
 9. Update [tasks.md](tasks.md) and, if you learned something, [memory.md](memory.md).
 
 ## 6. Dependency and licence policy
-| Allowed freely | Allowed with care | Needs D-01 approval | Never |
-|---|---|---|---|
-| MIT, BSD-2/3, Apache-2.0, ISC, Zlib, OFL (fonts), CC0, Unicode | MPL-2.0 (file-level copyleft: keep it an unmodified separate module, or publish our changes to those files); LGPL (dynamically loaded, replaceable module only, e.g. libheif) | AGPL-3.0, GPL (MuPDF, Ghostscript, cpdf, pdf2docx(?), djvu libraries(?)) | Unknown or no licence; "non-commercial" licences; anything with telemetry |
+Decided in [ADR-0003](docs/adr/0003-licence-and-engine-policy.md) (D-01, 2026-12-09): AnyPDF's own code is **Apache-2.0**, and we ship only permissive, MPL-2.0 and LGPL components. Serving JS, WASM, fonts or models to a browser counts as distribution, so every rule below applies to everything we serve, including lazy packs.
 
+| Allowed freely | Allowed with care | Needs a new ADR | Never in anything served to users |
+|---|---|---|---|
+| MIT, BSD-2/3, Apache-2.0, ISC, Zlib, CC0, Unicode, FTL (with its credit) | MPL-2.0 (file-level copyleft: keep it a separate module, publish our changes to those files, offer the source; e.g. LibreOffice, Bergamot); LGPL-3.0 (separately loaded, replaceable WASM module only, with a source offer; e.g. libheif); OFL-1.1 fonts (notices; check Reserved Font Names before subsetting); AI models under Apache/MIT/BSD/CC0/CC-BY-4.0 | Commercial licences (e.g. MuPDF, Ghostscript, as a separate optional pack); AI models under OpenRAIL or vendor licences (Llama, Gemma and similar), with restrictions shown before download | AGPL-3.0, GPL-2.0/3.0 (MuPDF, PyMuPDF, Ghostscript, cpdf, djvulibre(?), pdf2docx(?)); SSPL, BUSL, Commons Clause and other source-available licences; non-commercial or research-only licences; unknown or no licence; anything with telemetry or online activation; **any PDFCraft code or asset** |
+
+- GPL/AGPL tools may run **in CI or local development only** (e.g. veraPDF), never vendored into `apps/` or `packages/` and never served.
 - `pnpm licenses` fails the build on any licence that isn't on the policy list.
-- Every WASM or model pack lists its licence and source URL in its pack `manifest.json`. The About page renders all third-party notices.
-- `(?)` means the licence still has to be verified in P0-02.
+- Every WASM, font or model pack lists its licence (SPDX), copyright, source URL and commit, sha256 and notice file in its pack `manifest.json`, plus `sourceOffer` for MPL/LGPL and `useRestrictions`/`attribution` for models. The third-party licences page and `/third-party-licenses.txt` are generated from these (ADR-0003 §7).
+- `(?)` means the licence still has to be verified in P0-02. Every licence in this table and in ADR-0003 is to be verified at its pinned version in P0-02.
 
 ## 7. Definition of Done (per tool or feature)
 - [ ] Meets the PRD requirements for its ID, including the common requirements R-C1..R-C12.

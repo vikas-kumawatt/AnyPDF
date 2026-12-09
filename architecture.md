@@ -91,7 +91,7 @@ as_of: 2026-12-09 · Status: draft v0.2 (switched to Astro static generation for
 | Local AI | **ONNX Runtime Web** (WASM/WebGPU), **Transformers.js**, **WebLLM** (chat and summary), **Bergamot** translation models | MIT / Apache-2.0 / Apache-2.0 / MPL-2.0 | Models are opt-in downloads. Each model's licence is recorded in its pack manifest |
 | PDF/A validation | **veraPDF** (CI only, never shipped to users) | GPL-3 / MPL-2 dual | Our own in-app pre-flight checks |
 
-**Engines that depend on D-01** (only if the licence decision allows them): **MuPDF WASM** (AGPL or commercial), which is strong at XPS/EPUB/CBZ, redaction (`apply_redactions`), content-stream rewriting and compression, and **Ghostscript WASM** (AGPL or commercial), which is strong for PDF/A and colour conversion. If they are allowed, they plug into the same capability interfaces.
+**Engines that depend on D-01** (only if the licence decision allows them): **MuPDF WASM** (AGPL or commercial), which is strong at XPS/EPUB/CBZ, redaction (`apply_redactions`), content-stream rewriting and compression, and **Ghostscript WASM** (AGPL or commercial), which is strong for PDF/A and colour conversion. **D-01 decided (2026-12-09, [ADR-0003](docs/adr/0003-licence-and-engine-policy.md)): they are not shipped.** AnyPDF is Apache-2.0 with permissive, MPL and LGPL engines only. A commercially licensed pack could be added later through a new ADR, and would plug into the same capability interfaces.
 
 **Rule:** do not copy code from PDFCraft (AGPL-3.0). We may study its feature behaviour, the way anyone studies a product, but every line of our code is written fresh.
 

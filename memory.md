@@ -21,7 +21,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Quick rules (summary of the log, keep it current)
 1. Don't copy PDFCraft code. It is AGPL-3.0. Behaviour only.
-2. Every engine sits behind an adapter. Licence is decision D-01.
+2. Every engine sits behind an adapter. AnyPDF is Apache-2.0 and ships no AGPL/GPL engine (D-01, ADR-0003); check Development.md §6 before adding anything.
 3. Large engines (Office ~75 MB, Python-based ~62 MB) are lazy packs with consent and an offline cache, never part of the app shell.
 4. Multithreaded WASM needs COOP/COEP. Test `crossOriginIsolated` on every host.
 5. Bundle fonts for every script we support. Never rely on system fonts for text we write into PDFs.
@@ -37,6 +37,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 ---
 
 ## Log
+
+### 2026-12-09 · Licence decided: Apache-2.0, no AGPL/GPL engines (D-01) · `licensing` `decision`
+- **Context:** P0-01, [ADR-0003](docs/adr/0003-licence-and-engine-policy.md). Drafted by Claude under the product owner's delegation; not advice from a qualified lawyer.
+- **Learning:** A static PWA distributes every JS, WASM, font and model file it serves (lazy packs included), so every licence's distribution terms apply to us, and a GPL engine is as much of a problem as an AGPL one. AnyPDF's own code is Apache-2.0, which keeps AGPL or closed options open later without a CLA. We ship only permissive, MPL-2.0 (LibreOffice, with a source offer) and LGPL (libheif, as a separate replaceable WASM module) components. MuPDF, Ghostscript, cpdf and other AGPL/GPL engines are not shipped; GPL tools may run in CI only. CTP-13 (DjVu) and CTP-14 (XPS) have no known permissive engine yet.
+- **Do / Don't:** Before adding any dependency, engine, font or model, check it against Development.md §6 and give its pack manifest the ADR-0003 §7 fields. Don't strip licence notices in bundling; generate the third-party licences page. Don't add a commercial or vendor-licensed component without a new ADR.
+- **Source:** Inferred (licence-text reasoning in ADR-0003). Engine licences to verify in P0-02
 
 ### 2026-12-09 · Repository, identity and hosting · `decision` `process`
 - **Context:** Pushing the P0-05 scaffold.
