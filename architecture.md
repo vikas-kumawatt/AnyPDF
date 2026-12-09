@@ -1,6 +1,6 @@
 # AnyPDF: Architecture
 
-as_of: 2026-12-09 · Status: draft v0.2 (switched to Astro static generation for SEO, added the token pipeline and i18n routing) · Related: [PRD.md](PRD.md), [Development.md](Development.md)
+as_of: 2026-12-09 · Status: draft v0.3 (v0.2: Astro static generation for SEO, token pipeline, i18n routing. v0.3: Cloudflare Pages headers, caching and the 25 MiB file limit, P0-08) · Related: [PRD.md](PRD.md), [Development.md](Development.md)
 
 ## 1. Principles
 1. **Zero server processing.** The deployable is a folder of static files. All work on files happens in the browser.
@@ -259,7 +259,7 @@ export interface ToolManifest<O> {
 - **Islands**: the `ToolApp` island hydrates with `client:idle` (or `client:visible` below the fold) and takes the tool ID and locale as props. The static HTML around it carries the H1, lead, steps, FAQ and related links.
 - **Generated artifacts**: per-locale sitemaps plus a sitemap index, `robots.txt`, `llms.txt`, OG images (Satori to PNG at build, cached by content hash), and redirect files.
 - **CI checks**: every page has a unique title and description and a valid canonical. hreflang clusters are complete and reciprocal. JSON-LD validates against the schema.org types. No orphan pages and no broken internal links (offline crawler). Lighthouse CI on each page template per locale group (LTR, RTL, CJK).
-- **Root `/`**: a static page that sends people to their locale (using the saved preference or `navigator.languages`, through a tiny inline script) and shows a crawlable list of language links for bots, marked as `x-default`.
+- **Root `/`**: a static page that sends people to their locale (using the saved preference or `navigator.languages`, through a tiny inline script) and shows a crawlable list of language links for bots, marked as `x-default`. The inline script is allowed by its `'sha256-…'` hash in the CSP, like Astro's other inline scripts (see §8).
 
 ### 6.12 Workflows (AUTO-02)
 - A typed DAG. Nodes are tool manifests, and edges carry file types. A type checker rejects incompatible connections.
@@ -272,13 +272,14 @@ export interface ToolManifest<O> {
 |---|---|
 | Manifest | `name: AnyPDF`, `display: standalone`, icons including maskable, `file_handlers` (application/pdf, images, office types), `share_target` (POST multipart, handled in the service worker), `launch_handler: focus-existing` |
 | Precache | App shell and the core engines (PDFium, pdf-lib, qpdf), roughly ≤ 6 MB compressed |
-| Lazy packs | Office, OCR languages (per language), OpenCV, codecs, AI models. Each pack has a manifest (`packs/<name>/manifest.json` with version, files, sizes, sha256 and licence). Downloaded on demand, integrity checked, stored in Cache Storage. Managed under Settings → Offline packs |
+| Lazy packs | Office, OCR languages (per language), OpenCV, codecs, AI models. Each pack has a manifest (`packs/<name>/manifest.json` with version, files, sizes, sha256 and licence). Downloaded on demand, integrity checked, stored in Cache Storage. Managed under Settings → Offline packs. Cloudflare Pages serves files of at most 25 MiB, so any larger pack file is split into chunks under that limit, each with its own sha256 in the manifest, and joined by the loader, which then checks the whole file's sha256 |
 | Updates | The service worker detects a new version, shows an "Update available, reload" toast, and never reloads while a job is running |
-| Headers | COOP `same-origin`, COEP `require-corp` (needed for SharedArrayBuffer threads), and the strict CSP. The `_headers` file is provided for each supported host |
+| Headers | COOP `same-origin`, COEP `require-corp` (needed for SharedArrayBuffer threads), and the strict CSP. Host: Cloudflare Pages (D-02). Template: `deploy/cloudflare/_headers`, which moves to `apps/web/public/_headers` in P1-01. Guide: [docs/deploy/cloudflare-pages.md](docs/deploy/cloudflare-pages.md) |
+| HTTP caching | HTML, `/sw.js`, `/manifest.webmanifest` and `packs/*/manifest.json`: `no-cache`. `/_astro/*`, `/engines/*` (core WASM and glue) and `/packs/*`: `max-age=31536000, immutable`, so every file in those folders must have a content-hashed or versioned name. `.wasm` is served as `application/wasm` |
 | Storage | Call `navigator.storage.persist()` after install. Show quota estimates and warn when space is low |
 
 ## 8. Security architecture
-- **CSP** as in PRD §6.3. No `unsafe-eval`, only `wasm-unsafe-eval`. Trusted Types are enabled.
+- **CSP** as in PRD §6.3. No `unsafe-eval`, only `wasm-unsafe-eval`. Trusted Types are enabled. Inline scripts emitted by Astro (island runtime, locale redirect on `/`) are allowed by hash: a post-build step (P1-01) hashes every executable inline `<script>` in `dist/**/*.html` and writes the hashes into `script-src` in `dist/_headers`. No inline styles (`build.inlineStylesheets: 'never'`). `connect-src 'self'` also blocks `fetch()` of `blob:` URLs, so files reach workers as `File`/`ArrayBuffer`/streams.
 - PDF JavaScript is never executed. Form calculations (EDT-06) use our own interpreter for the AcroForm formatting subset (AFNumber_Format and similar), not `eval`.
 - Every input is parsed in a Worker, and a worker that crashes is recreated. Caps apply: maximum object count, decompressed-size limit for decompression bombs, and recursion depth.
 - Fuzzing: run the corpus mutator in CI against the open, render and process paths.
@@ -291,7 +292,7 @@ export interface ToolManifest<O> {
 ## 10. Build and deployment
 - `pnpm build` runs `tokens:build` → `i18n:check` → `astro build`, and produces `apps/web/dist/`: a static folder of pre-rendered HTML for every locale, JS islands, WASM, packs, sitemaps, OG images, `_headers` and `_redirects`.
 - CI (GitHub Actions): lint → typecheck → unit tests → WASM builds (cached) → e2e (Chromium, Firefox, WebKit) → benchmark (nightly) → licence and vulnerability scan → bundle-size budget check → deploy a preview → manual promotion to production.
-- Hosting: any static host that supports custom headers (D-02).
+- Hosting: **Cloudflare Pages** (D-02, decided 2026-12-09). Build command `pnpm build`, output `apps/web/dist`, `NODE_VERSION` and `PNPM_VERSION` set in the project, and a preview deploy for every branch. See [docs/deploy/cloudflare-pages.md](docs/deploy/cloudflare-pages.md).
 
 ## 11. Architecture decision records
 Recorded in `docs/adr/NNNN-title.md`. The first ADRs to write:

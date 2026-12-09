@@ -295,7 +295,7 @@ AI features must say clearly that they are **assistive**, that their output may 
 - Text stays extractable after organize, merge, watermark or compress.
 
 ### 6.3 Privacy and security
-- CSP: `default-src 'self'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; frame-ancestors 'none'`, plus the COOP/COEP headers needed for multithreaded WASM.
+- CSP: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'`. Inline scripts that Astro emits are allowed only by `'sha256-…'` hashes added at build time, never by `'unsafe-inline'`. The headers also include the COOP/COEP needed for multithreaded WASM, `Referrer-Policy: no-referrer`, and a `Permissions-Policy` that allows only the camera, and only for our own origin (Scan to PDF). The template is `deploy/cloudflare/_headers` (P0-08), explained in [docs/deploy/cloudflare-pages.md](docs/deploy/cloudflare-pages.md).
 - No third-party scripts, fonts or CDNs at runtime. Everything is self-hosted.
 - Untrusted PDFs are parsed only in Workers. PDF JavaScript is **never** executed, except for sandboxed form calculations in EDT-06.
 - Supply chain: lockfile, `npm audit` and licence scan in CI, Subresource Integrity (SRI) on WASM, reproducible builds, provenance recorded for vendored WASM binaries.
@@ -398,7 +398,7 @@ Because there is no telemetry, we measure success with privacy-respecting signal
 | ID | Decision | Options | Recommendation |
 |---|---|---|---|
 | **D-01** | **AnyPDF licence and engine licensing** | (a) Proprietary or closed source: permissively licensed engines only (PDFium, pdf.js, pdf-lib, qpdf, LibreOffice under MPL, tesseract), or buy commercial licences for MuPDF/Ghostscript. (b) Open source under AGPL-3.0: MuPDF and Ghostscript allowed, and source must be published. (c) Open source under a permissive licence (Apache/MIT): permissive engines only | Build on the **permissive stack by default**, behind adapters, which keeps every option open. **Do not copy PDFCraft code**, because it is AGPL-3.0. Needs a legal review before the first public release. **2026-12-09:** the product owner asked Claude to draft the licence decision itself (P0-01). That draft is a reasoned analysis, not advice from a qualified lawyer; see the P0-01 ADR |
-| D-02 | Hosting | | **Decided 2026-12-09: Cloudflare Pages.** It supports custom headers (`_headers` for COOP, COEP and CSP) and redirects (`_redirects`). Headers template in P0-08 |
+| D-02 | Hosting | | **Decided 2026-12-09: Cloudflare Pages.** It supports custom headers (`_headers` for COOP, COEP and CSP) and redirects (`_redirects`). Headers template done in P0-08: `deploy/cloudflare/_headers`, documented in `docs/deploy/cloudflare-pages.md` |
 | D-03 | Brand, domain and logo | Logo must work in monochrome | TBD. Typefaces are decided: Playfair Display + Instrument Sans |
 | D-04 | Monetisation (if any) | Free, donations, paid "Pro" packs, or enterprise self-hosting | TBD. It doesn't affect the architecture |
 | D-05 | Launch UI languages | | **Decided 2026-12-09:** v1.0 ships EN, ES, FR, DE, PT-BR, AR (RTL), HI, ZH-Hans, JA, each with full UI and SEO copy. Second wave in v1.1: IT, NL, PL, RU, TR, HE (RTL), ID, ZH-Hant, KO |

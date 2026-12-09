@@ -1,0 +1,83 @@
+# AnyPDF: Cloudflare Pages response headers (P0-08, D-02)
+#
+# Template location: deploy/cloudflare/_headers. apps/web does not exist yet. When P1-01 creates the
+# Astro app, move this file to apps/web/public/_headers so Astro copies it to the root of
+# apps/web/dist. Cloudflare reads it only from the root of the build output.
+#
+# Rules (see docs/deploy/cloudflare-pages.md):
+# - When several rules match a request, Cloudflare applies all of them. If two matching rules set the
+#   same header, the values are joined with a comma. To override a header that /* sets, a more
+#   specific rule first detaches it with "! Header-Name" and then sets its own value.
+# - Each line can be at most 2,000 characters, and the file can hold at most 100 rules.
+# - Keep the CSP on one line. Change it only together with PRD §6.3 and architecture §8.
+#
+# CSP notes:
+# - script-src has no hashes yet. Astro emits small inline scripts (the island hydration runtime, and
+#   the locale redirect on /). P1-01 adds a post-build step that hashes every executable inline
+#   <script> in dist/**/*.html and adds the 'sha256-…' sources to script-src here. Never add
+#   'unsafe-inline'. JSON-LD (<script type="application/ld+json">) does not execute and needs no hash.
+# - style-src 'self' means no inline <style> and no style="" attributes in the HTML. Set Astro's
+#   build.inlineStylesheets to 'never'. React setting element.style from JS is not affected.
+# - connect-src 'self' is deliberate: fetch() of blob: or data: URLs is blocked. Pass File,
+#   ArrayBuffer or ReadableStream to workers and engines instead of object URLs.
+# - require-trusted-types-for 'script': DOM sinks such as innerHTML only accept TrustedHTML. It is
+#   enforced in browsers that support Trusted Types and ignored elsewhere.
+
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), display-capture=(), browsing-topics=()
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Cache-Control: no-cache
+
+# Vite/Astro build output. File names contain a content hash.
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Core engines in the app shell (PDFium, pdf-lib, qpdf): WASM and JS glue. File names must contain a
+# content hash or a version (architecture §7).
+/engines/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Lazy packs. Pack files must use hashed or versioned names. Each pack's manifest is mutable (rule below).
+/packs/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/packs/:name/manifest.json
+  ! Cache-Control
+  Cache-Control: no-cache
+
+# All WASM, wherever it lives. Pages should already send application/wasm, but this sets it explicitly
+# because WebAssembly.instantiateStreaming refuses any other type.
+/*.wasm
+  Content-Type: application/wasm
+
+# The service worker and the web app manifest must always revalidate, so updates reach users.
+# /* already sets no-cache. These rules restate it on purpose, so a later edit to /* can't break updates.
+/sw.js
+  ! Cache-Control
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/manifest.webmanifest
+  ! Cache-Control
+  Cache-Control: no-cache
+
+# App-only routes are never indexed (PRD §6.7). robots.txt disallows them as well. Align these paths
+# with the real routes in P1-01.
+/workspace/*
+  X-Robots-Tag: noindex
+
+/settings/*
+  X-Robots-Tag: noindex
+
+# Keep *.pages.dev URLs (production alias and previews) out of search indexes. The public site is
+# served from the custom domain (D-03).
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
