@@ -38,6 +38,18 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-09 · `style-src 'self'` probably also blocks Astro's island `<style>` and SSR `style=""` attributes · `browser` `pwa`
+- **Context:** P0-10, writing ADR-0001.
+- **Learning:** `build.inlineStylesheets: 'never'` only covers bundled CSS. Astro appears to add a small inline `<style>` for `astro-island` (`display: contents`), and React islands rendered to static HTML emit `style="…"` for any `style` prop. A header CSP with `style-src 'self'` blocks both. CSSOM changes made from JS after hydration are not affected.
+- **Do / Don't:** In P1-01, grep `dist/**/*.html` for `<style` and ` style="`, and hash them (`'unsafe-hashes'` for attributes) or keep `style` props out of server-rendered islands. Never add `'unsafe-inline'`.
+- **Source:** Inferred (prior knowledge of Astro and CSP; no app built yet). Verify in P1-01 (ADR-0001 §6)
+
+### 2026-12-09 · pdf.js must run with eval and scripting off under our CSP · `engine` `browser` `forms`
+- **Context:** P0-10, writing ADR-0002 and ADR-0006.
+- **Learning:** pdf.js can compile PostScript (Type 4) functions with `new Function` unless `isEvalSupported: false`, and has its own document-scripting sandbox unless `enableScripting: false`. Our CSP has no `unsafe-eval`, and ADR-0006 forbids running PDF JavaScript.
+- **Do / Don't:** Always create pdf.js documents with `isEvalSupported: false` and `enableScripting: false`, and use a PDFium build without V8/XFA. P0-03(a) checks both (ADR-0002 §6 row 12); P1-10 and P1-17 assert them in tests.
+- **Source:** Inferred (prior knowledge of the pdf.js API options). Verify in P0-03(a)
+
 ### 2026-12-09 · Scope rule for competitor tools · `decision` `process`
 - **Context:** P0-04 follow-up; the product owner delegated the out-of-scope call to Claude.
 - **Learning:** A competitor tool is in scope when its output is a PDF (or it reads a PDF), it can run fully on the device, and it fits a PDF toolkit. Invoice generators (ihatepdf.cv GST Invoice, PDF24 Create invoice) pass and became CTP-21 (P2). PDF24's photo collage became an ORG-17 preset. Out: non-PDF utilities (POS billing, whiteboard, password and QR generators), image-only conversions, niche templates (cards, job applications), desktop apps, and anything needing a server or collaboration (P2P share, shared signing).

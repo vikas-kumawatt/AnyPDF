@@ -1,0 +1,74 @@
+# ADR-0008: Locale-prefixed URLs with localised slugs; v1.0 locales; translation workflow
+
+- **Status:** Accepted (2026-12-09)
+- **Task:** P0-10 · **Implemented in:** P1-19 (i18n framework), P1-29 (SEO foundation, redirects), P1-32 (SEO CI), P1-33 (translation workflow), P12-01 (v1.0 translations) · **Related requirements:** PLAT-07, PLAT-08, PRD §6.5, §6.7 · **Related ADRs:** [ADR-0001](0001-astro-static-site-with-react-islands.md)
+- **Decided by:** the product owner: D-05 launch languages and D-07 translation by Claude, both 2026-12-09 ([PRD §11](../../PRD.md#11-open-decisions-need-an-owner), [memory.md](../../memory.md))
+
+**Labels.** **Verified** means checked against a named source. **Inferred** means reasoned, not yet tested. Cloudflare behaviour is Inferred until a preview deploy (memory.md).
+
+---
+
+## 1. Context
+
+Multi-language support and SEO are both P0 (PLAT-07, PLAT-08). Each tool needs a page per locale that ranks for that language's own search terms ("unir pdf", "pdf zusammenfügen"), with complete `hreflang` clusters, and the site is static on Cloudflare Pages with no server to negotiate languages (ADR-0001).
+
+Decisions already made by the owner:
+- **D-05:** v1.0 ships **9 locales**: EN, ES, FR, DE, PT-BR, AR (RTL), HI, ZH-Hans, JA. The second wave (v1.1) adds IT, NL, PL, RU, TR, HE (RTL), ID, ZH-Hant, KO.
+- **D-07:** **Claude writes every translation**, UI strings and SEO content, with no agency and no translation budget.
+
+## 2. Options considered
+
+**URL structure**
+- **(a) One URL per page, language chosen at runtime** (cookie or `Accept-Language`). Search engines index one language only; needs a server to negotiate. Rejected.
+- **(b) Query parameter** (`?lang=de`). Weak signal for search engines and easy to lose in links (Inferred). Rejected.
+- **(c) Subdomains or country domains** (`de.anypdf…`). More DNS, certificates and Pages projects; ties language to country. Rejected.
+- **(d) Locale prefix with English slugs** (`/de/merge-pdf/`). Simple, but the slug misses the local search term.
+- **(e) Locale prefix with localised slugs** (`/de/pdf-zusammenfuegen/`, `/es/unir-pdf/`) (chosen).
+
+**Who translates**
+- Agency or freelance translators: rejected by D-07 (no budget).
+- Machine translation without review: fails the "native-quality SEO copy" bar.
+- **Claude, with a defined workflow and automated checks (chosen, D-07).**
+
+## 3. Decision
+
+1. **Every public URL is locale-prefixed:** `/{locale}/{localised-tool-slug}/`, `/{locale}/convert/{from}-to-{to}/`, `/{locale}/guides/{slug}/` ([PRD §6.7](../../PRD.md#67-seo-requirements-plat-08-plat-13), [design.md §3](../../design.md#3-information-architecture)). Lowercase, hyphenated, trailing slash always.
+2. **Localised slugs** live in `packages/i18n/slugs/{locale}.json`, mapping tool ID → slug (`ORG-01` → `merge-pdf` / `unir-pdf` / `pdf-zusammenfuegen`). Locales are defined in `packages/i18n/locales.json` (code, own-language name, `dir`, font script, launch wave). Adding a locale is data plus content, no code ([architecture §6.11](../../architecture.md#611-i18n-and-seo-rendering-pipeline-plat-07-plat-08-plat-13)).
+3. **Every page** has `<html lang dir>`, a canonical URL and the full reciprocal `hreflang` cluster plus `x-default`, checked in CI.
+4. **The root `/`** is a static page with a crawlable list of language links, marked as `x-default`. For people, a tiny inline script (allowed by CSP hash, ADR-0001) sends them to their saved locale or the best match from `navigator.languages`. There are no IP-based redirects.
+5. **The language switcher** keeps the page: `/de/pdf-zusammenfuegen/` ↔ `/en/merge-pdf/` ([design.md §9](../../design.md#9-multi-language-design-rules)).
+6. **Slug changes never break links.** Renaming a slug adds an entry to `redirects.json`, which generates 301 rules in `_redirects`. `pnpm seo:check` fails if a slug changed without a redirect ([Development.md §4.3](../../Development.md#43-seo-rules-for-public-pages)).
+7. **v1.0 locales (D-05):** EN, ES, FR, DE, PT-BR, AR, HI, ZH-Hans, JA. The build fails on a missing translation for these nine; other locales fall back to English with a warning. RTL is tested with AR at v1.0 and HE in v1.1.
+8. **Translations by Claude (D-07)**, following the [PRD §6.5](../../PRD.md#65-accessibility-and-internationalisation) workflow for every locale:
+   1. Write the locale's SEO copy (titles, descriptions, FAQ, how-to) for that language's search terms, from a per-locale keyword brief, rather than translating English word for word.
+   2. Translate UI strings with the per-locale glossary (`packages/i18n/glossary/{locale}.json`) and style guide (formality, e.g. `usted`/`tú`, `Sie`/`du`, honorifics for JA and HI), keeping ICU placeholders intact.
+   3. A **separate review pass** for fluency, terminology, tone and length, with **back-translation** of titles, descriptions and any legal or privacy wording.
+   4. Automated checks: `i18n:check` (placeholders, plurals, missing keys), overflow tests with real strings, `seo:check` (length limits).
+   5. A translation memory so that when English changes, only the changed strings are re-translated.
+   6. Uncertain terms are flagged in the PR, not guessed. An optional native spot-check of about 10% of pages per locale (privacy and legal wording first) is recommended but not a release blocker; each PR records whether one happened.
+
+## 4. Consequences
+
+**Good**
+- Each locale ranks for its own terms, with one static page per tool per locale and clean `hreflang` clusters.
+- Adding a locale is data and content only, which keeps the v1.1 wave cheap in code.
+- Slug renames are safe by construction (redirect map plus CI check).
+- No translation budget is needed, and translations stay in the repo next to the code that uses them.
+
+**Bad**
+- **Page count multiplies.** About 130 tools plus format and guide pages × 9 locales at v1.0 and 18 later means thousands of pages and files. Cloudflare Pages allows about 20,000 files per deployment on the Free plan (Inferred, [memory.md](../../memory.md)), so the file count must be checked before each locale wave.
+- **Cloudflare `_redirects` has limits** on the number of rules (in the order of 2,000 static and 100 dynamic redirects, Inferred from prior knowledge). Slug churn across 18 locales must stay well inside them; `seo:check` should count the rules.
+- **No human translator is in the loop by default.** Quality rests on the workflow and checks; mistakes in legal or privacy wording are the main risk, which is why back-translation targets those strings and the native spot-check prioritises them.
+- More content to maintain: every EN change to SEO copy triggers delta re-translation into eight (later seventeen) locales.
+
+## 5. Follow-ups
+- **P1-19:** i18n framework, `locales.json`, slug maps, switcher, pseudo-locales `en-XA` and `ar-XB`, `i18n:check`.
+- **P1-29:** canonical and hreflang generation, sitemaps, `redirects.json` → `_redirects`, the root `/` page.
+- **P1-32:** `seo:check` (including a redirect-rule count) and Lighthouse CI on LTR, RTL and CJK templates.
+- **P1-33:** glossary, style guide, translation memory, review checklist, keyword briefs; ES first.
+- **P12-01:** the remaining v1.0 locales. **P12-02:** SEO audit per locale.
+
+## 6. Open questions
+1. **Slug script for non-Latin locales.** The docs fix "lowercase, hyphenated" slugs but don't say whether AR, HI, ZH-Hans and JA use native-script slugs (percent-encoded in URLs, e.g. `/ar/دمج-pdf/`), transliterations, or English slugs. Native script likely matches local search best, but is harder to share and type (Inferred). Decide in P1-19 per locale and record it in `locales.json`; whatever is chosen, later changes go through `redirects.json`.
+2. **Locale codes in URLs vs `hreflang`.** The lowercase rule suggests URL segments `/pt-br/` and `/zh-hans/`, while `hreflang` and `<html lang>` use BCP 47 casing (`pt-BR`, `zh-Hans`). P1-19 should confirm this mapping in `locales.json`.
+3. **The root redirect and crawlers.** design.md §3 says `/` "redirects" to the best locale; PRD §6.7 says `/` "uses `Accept-Language` for humans and serves an `x-default` page". A static host can't read `Accept-Language` without a server function, so architecture §6.11 uses `navigator.languages` in an inline script, which is what this ADR records. But crawlers that run JavaScript (Googlebot does) may also follow a script redirect, so the `x-default` page could be indexed as a redirect rather than as the language chooser (Inferred). P1-29 should test this; options include redirecting only on an explicit saved preference, or showing a suggestion banner instead of redirecting. The PRD's `Accept-Language` wording should be aligned with the static approach in a later docs PR.
