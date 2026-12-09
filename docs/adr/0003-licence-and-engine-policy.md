@@ -230,7 +230,7 @@ GPL and AGPL tools remain allowed **in CI and local development only** (e.g. ver
 **Later tasks.**
 - **P0-02:** verify every licence in §6.1 and §6.2 at the pinned version, list the libraries compiled into each WASM binary, check the fonts for Reserved Font Names, and produce the licence policy file for `pnpm licenses`.
 - **P0-06:** the CI licence gate.
-- **P0-11:** add `LICENSE` (Apache-2.0), `NOTICE`, and a CONTRIBUTING note on Apache-2.0 §5 contributions and DCO sign-off.
+- **P0-11:** ~~add `LICENSE` (Apache-2.0), `NOTICE`, and a CONTRIBUTING note on Apache-2.0 §5 contributions and DCO sign-off~~ Done 2026-12-09 (added when merging P0-01, P0-08 and P0-11 into `main`).
 - **P0-12:** the WASM build pipeline produces the source archives and manifest fields in §7.
 - **P13-03:** final licence audit, SBOM and notices check before v1.0.
 

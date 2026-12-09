@@ -29,3 +29,9 @@ pnpm check && pnpm format:check
 ```
 
 Security issues: follow [SECURITY.md](SECURITY.md), not the public issue tracker.
+
+## Licence of contributions
+
+AnyPDF is licensed under [Apache-2.0](LICENSE). Under section 5 of that licence, any contribution you submit is licensed under the same terms ("inbound = outbound"). No CLA is required. Please add a DCO sign-off to your commits (`git commit -s`), which certifies that you have the right to submit the work under this licence ([developercertificate.org](https://developercertificate.org/)).
+
+Never copy code from AGPL or GPL projects, including PDFCraft. See [ADR-0003 §5](docs/adr/0003-licence-and-engine-policy.md#5-constraint-we-must-not-copy-pdfcraft).

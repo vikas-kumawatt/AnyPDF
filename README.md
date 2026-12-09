@@ -41,4 +41,6 @@ CI runs e2e on Chromium, Firefox and WebKit.
 
 ## Licence
 
-**Pending D-01.** The AnyPDF licence and engine licensing policy have not been decided yet (task P0-01, decision D-01 in [tasks.md](tasks.md)). Until an ADR records that decision, no licence is granted for this code.
+AnyPDF is licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE).
+
+The licence decision and the policy for third-party engines, fonts and models are in [ADR-0003](docs/adr/0003-licence-and-engine-policy.md): only permissive, MPL-2.0 and (as separate, replaceable modules) LGPL components are shipped. No AGPL or GPL engine is shipped, and no code from AGPL projects such as PDFCraft is used.

@@ -44,7 +44,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [x] | P0-08 | Hosting decision (D-02) and a headers template for the chosen host (COOP, COEP, CSP) | Claude | Done 2026-12-09 on branch `chore/P0-08-cloudflare-headers`: `deploy/cloudflare/_headers`, `_redirects` stub, `docs/deploy/cloudflare-pages.md`. **Acceptance still open:** `crossOriginIsolated === true` on a preview deploy can't be checked until the owner connects the repo to Cloudflare Pages (no account access from Claude sessions). Then run the checks in the guide's §5 |
 | [ ] | P0-09 | Placeholder brand (D-03): name, temporary monochrome wordmark set in Playfair Display, monochrome app icon | | |
 | [ ] | P0-10 | ADR-0001 (Astro static + islands), 0004, 0005, 0006, 0007 (tokens, monochrome, fonts), 0008 (locale URLs and slugs) written | | |
-| [x] | P0-11 | Repository hygiene: README, CONTRIBUTING, PR template (DoD checklist), CODEOWNERS, issue templates, SECURITY.md | Claude | Done 2026-12-09 on branch `chore/P0-11-repo-hygiene`. Licence section in README says "pending D-01" (no ADR-0003 yet). PR link to add when opened |
+| [x] | P0-11 | Repository hygiene: README, CONTRIBUTING, PR template (DoD checklist), CODEOWNERS, issue templates, SECURITY.md | Claude | Done 2026-12-09 on branch `chore/P0-11-repo-hygiene`. Licence section in README says "pending D-01" (no ADR-0003 yet). PR link to add when opened LICENSE (Apache-2.0), NOTICE and the CONTRIBUTING licence/DCO note added on merge, 2026-12-09 |
 | [ ] | P0-12 | WASM build pipeline: Docker-based reproducible builds, sha256 and provenance manifest, artifact cache | | |
 
 ## Phase 1: Platform core
