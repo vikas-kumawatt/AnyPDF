@@ -12,23 +12,23 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Summary
 | Phase | Total | Done | Progress |
 |---|---|---|---|
-| Phase 0: Foundations & decisions | 12 | 2 | 17% |
+| Phase 0: Foundations & decisions | 12 | 5 | 42% |
 | Phase 1: Platform core | 33 | 0 | 0% |
-| Phase 2: Organize tools | 20 | 0 | 0% |
+| Phase 2: Organize tools | 22 | 0 | 0% |
 | Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
-| Phase 4: Images, extraction, compression v1, repair | 11 | 0 | 0% |
-| Phase 5: Security & redaction | 11 | 0 | 0% |
+| Phase 4: Images, extraction, compression v1, repair | 12 | 0 | 0% |
+| Phase 5: Security & redaction | 12 | 0 | 0% |
 | Phase 6: Editor (annotate, edit, sign, forms) | 8 | 0 | 0% |
-| Phase 7: OCR & scanning | 7 | 0 | 0% |
+| Phase 7: OCR & scanning | 8 | 0 | 0% |
 | Phase 8: Office & document → PDF → v0.5 Beta | 10 | 0 | 0% |
 | Phase 9: PDF → Office (layout engine) | 9 | 0 | 0% |
 | Phase 10: Advanced quality | 7 | 0 | 0% |
 | Phase 11: Automation | 6 | 0 | 0% |
 | Phase 12: Polish | 13 | 0 | 0% |
 | Phase 13: Hardening & v1.0 launch | 7 | 0 | 0% |
-| Phase 14: Local AI → v1.1 | 8 | 0 | 0% |
-| Phase 15: Remaining P2 tools & power features → v1.2+ | 38 | 0 | 0% |
-| **All** | **218** | **2** | **1%** |
+| Phase 14: Local AI → v1.1 | 12 | 0 | 0% |
+| Phase 15: Remaining P2 tools & power features → v1.2+ | 50 | 0 | 0% |
+| **All** | **239** | **5** | **2%** |
 
 
 ## Phase 0: Foundations & decisions
@@ -37,7 +37,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [x] | P0-01 | Decide the AnyPDF licence and engine policy (D-01) with a legal review | Claude | Done 2026-12-09 on merge of branch `docs/P0-01-licence-adr`: [ADR-0003](docs/adr/0003-licence-and-engine-policy.md). Apache-2.0, permissive engines only. Drafted by Claude under delegation; not reviewed by a qualified lawyer (questions for one in ADR §9) |
 | [ ] | P0-02 | Check the licence of every candidate engine and library at the version we'd pin (architecture §4.1, including the items marked "(?)") | | |
 | [ ] | P0-03 | Engine spikes. (a) PDFium WASM vs pdf.js: render speed and fidelity on 50 corpus files. (b) pdf-lib fork: merge and forms round trip. (c) qpdf WASM: encrypt, linearise, check. (d) LibreOffice WASM: size, cold start, DOCX fidelity. (e) tesseract.js: speed and CER. (f) jbig2enc/OpenJPEG/MozJPEG compiled to WASM | | |
-| [ ] | P0-04 | Re-verify the competitor tool catalogues (iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF) on their live sites. Add any tool we're missing to PRD §5 with a new ID | | |
+| [x] | P0-04 | Re-verify the competitor tool catalogues (iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF) on their live sites. Add any tool we're missing to PRD §5 with a new ID | Claude | Done 2026-12-09. All six catalogues read from public pages (PRD §4.1, Appendix B). 21 tools added (ORG-23–25, EDT-30, CTP-17–21, CFP-17, SEC-13–15, VIEW-07–10, AI-08–11), 22 out-of-scope or non-tool entries listed with reasons (owner decision). Coverage: all 156 PRD IDs appear in phase.md |
 | [x] | P0-05 | Monorepo scaffold: pnpm workspaces, Turborepo, TS strict, ESLint (with a rule banning `fetch`), Stylelint, Prettier, Vitest, Playwright | Claude | Done 2026-12-09. Pushed to github.com/vikas-kumawatt/AnyPDF (main). `pnpm check` green, network-ban rule proven with fixtures |
 | [ ] | P0-06 | CI pipeline: lint, typecheck, unit, e2e (3 browsers), licence scan, size budget, preview deploy | | |
 | [ ] | P0-07 | Benchmark corpus v0 (≥ 150 public or synthetic files with provenance manifest) and harness skeleton (`pnpm bench`) | | |
@@ -107,6 +107,8 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P2-18 | Booklet / imposition: saddle stitch, signatures, creep, duplex preview [ORG-14] | | |
 | [ ] | P2-19 | Overlay PDFs (background/foreground, page mapping) [ORG-18] | | |
 | [ ] | P2-20 | Resize pages / uniform size / margins [ORG-19] | | |
+| [ ] | P2-21 | Flip / mirror pages, horizontal or vertical, as a content transform [ORG-23] | | |
+| [ ] | P2-22 | Print with page ranges, scaling, N-up and booklet presets through the browser print dialog [VIEW-08] | | |
 
 ## Phase 3: Page edits, metadata & document structure → v0.1 Alpha
 | Status | ID | Task | Owner | Notes / PR |
@@ -144,6 +146,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P4-09 | Linearise / optimise for web [OPT-02] | | |
 | [ ] | P4-10 | Repair: qpdf, then a PDFium re-save, then render-to-rebuild as last resort, with a repair report [OPT-03] | | |
 | [ ] | P4-11 | Document info panel/tool [VIEW-03] | | |
+| [ ] | P4-12 | Size analyzer: space by object type and page, with links into Compress presets [VIEW-07] | | |
 
 ## Phase 5: Security & redaction
 | Status | ID | Task | Owner | Notes / PR |
@@ -159,6 +162,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P5-09 | Redaction verifier (extract and render checks). Blocks the output on any failure | | |
 | [ ] | P5-10 | Manual redact UI: area, text selection, whole page; review list; label overlay [SEC-05] | | |
 | [ ] | P5-11 | Find & redact: terms, regex, pattern packs (email, phone, card with Luhn, IBAN, US SSN, dates, user-defined ID patterns), review before applying [SEC-06] | | |
+| [ ] | P5-12 | Redaction checker for files redacted elsewhere, reusing the P5-09 verifier [SEC-13] | | |
 
 ## Phase 6: Editor (annotate, edit, sign, forms)
 | Status | ID | Task | Owner | Notes / PR |
@@ -182,6 +186,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P7-05 | Scan cleanup tool: deskew, despeckle, whiten, borders, handwriting contrast [EDT-28] | | |
 | [ ] | P7-06 | Scan to PDF with the camera: live edge detection, perspective fix, filters, multiple pages, optional OCR [CTP-02] | | |
 | [ ] | P7-07 | Find & redact and PDF→text work on OCR text for scanned pages (integration) | | |
+| [ ] | P7-08 | Auto-rotate pages upright from orientation detection (OSD), lossless `/Rotate` [ORG-24] | | |
 
 ## Phase 8: Office & document → PDF → v0.5 Beta
 | Status | ID | Task | Owner | Notes / PR |
@@ -270,6 +275,10 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P14-06 | Image alt-text generation [AI-05] | | |
 | [ ] | P14-07 | Smart OCR (ONNX detection and recognition) [AI-06] | | |
 | [ ] | P14-08 | Document → structured data (invoices, receipts) [AI-07] | | |
+| [ ] | P14-09 | PDF to audio with a local text-to-speech model, in reading order [AI-08] | | |
+| [ ] | P14-10 | Audio to PDF transcript with a local speech-to-text model [AI-09] | | |
+| [ ] | P14-11 | Question generator with answers and page citations [AI-10] | | |
+| [ ] | P14-12 | Classify document type into a metadata keyword [AI-11] | | |
 
 ## Phase 15: Remaining P2 tools & power features → v1.2+
 | Status | ID | Task | Owner | Notes / PR |
@@ -311,6 +320,18 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P15-35 | Watch folder (Chromium desktop) [AUTO-04] | | |
 | [ ] | P15-36 | Add barcode or QR to pages (EDT-25 variant) | | |
 | [ ] | P15-37 | Second-wave locales (IT, NL, PL, RU, TR, HE, ID, ZH-Hant, KO), with full UI and SEO content written by Claude through the P1-33 workflow. Target: ship with v1.1, in parallel with Phase 14. RTL QA for HE, CJK QA for ZH-Hant and KO | | |
+| [ ] | P15-38 | PDF portfolio: create, open and unpack [ORG-25] | | |
+| [ ] | P15-39 | Viewer preferences (layout, page mode, initial view) [EDT-30] | | |
+| [ ] | P15-40 | Other document formats → PDF: PUB, ODG, Pages, HWP, OFD, UDF, PS (subject to D-01) [CTP-17] | | |
+| [ ] | P15-41 | ZIP archive → PDF [CTP-18] | | |
+| [ ] | P15-42 | Write PDF: compose a simple document and save as tagged PDF [CTP-19] | | |
+| [ ] | P15-43 | E-invoice: ZUGFeRD / Factur-X create, render and validate [CTP-20] | | |
+| [ ] | P15-44 | Split scanned photos into separate images or pages [CFP-17] | | |
+| [ ] | P15-45 | Fingerprint copies per recipient, with a leak check [SEC-14] | | |
+| [ ] | P15-46 | Remove digital signatures, with an invalidation warning [SEC-15] | | |
+| [ ] | P15-47 | Search across local PDFs [VIEW-09] | | |
+| [ ] | P15-48 | PDF/A validator with plain-language rule failures [VIEW-10] | | |
+| [ ] | P15-49 | Invoice maker with local templates and optional e-invoice embedding [CTP-21] | | |
 | [ ] | P15-99 | Coverage audit: script checks that every PRD feature ID maps to a completed task. Re-check competitor catalogues for new tools added since P0-04 | | |
 
 ## Continuous (every phase)

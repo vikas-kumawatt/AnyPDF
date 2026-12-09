@@ -117,6 +117,8 @@ as_of: 2026-12-09 (v0.2: tokens, monochrome UI, fonts, i18n and SEO moved to P0)
 | P2-18 | Booklet / imposition: saddle stitch, signatures, creep, duplex preview [ORG-14] | Printed test booklet reads in order (manual QA) |
 | P2-19 | Overlay PDFs (background/foreground, page mapping) [ORG-18] | |
 | P2-20 | Resize pages / uniform size / margins [ORG-19] | |
+| P2-21 | Flip / mirror pages, horizontal or vertical, as a content transform [ORG-23] | Text stays vector and selectable after flipping (test) |
+| P2-22 | Print with page ranges, scaling, N-up and booklet presets through the browser print dialog [VIEW-08] | No network request during printing (test) |
 
 **Exit criteria:** all organize tools pass the DoD, pixel diffs are lossless, and the benchmark records timing baselines.
 
@@ -164,6 +166,7 @@ as_of: 2026-12-09 (v0.2: tokens, monochrome UI, fonts, i18n and SEO moved to P0)
 | P4-09 | Linearise / optimise for web [OPT-02] | qpdf reports the file as linearised |
 | P4-10 | Repair: qpdf, then a PDFium re-save, then render-to-rebuild as last resort, with a repair report [OPT-03] | ≥ 90% of the damaged corpus opens after repair |
 | P4-11 | Document info panel/tool [VIEW-03] | |
+| P4-12 | Size analyzer: space by object type and page, with links into Compress presets [VIEW-07] | Totals match the file size within 1% on the corpus |
 
 ---
 
@@ -181,6 +184,7 @@ as_of: 2026-12-09 (v0.2: tokens, monochrome UI, fonts, i18n and SEO moved to P0)
 | P5-09 | **Redaction verifier** (extract and render checks). Blocks the output on any failure | Leakage = 0 on the redaction corpus (**release blocker**) |
 | P5-10 | Manual redact UI: area, text selection, whole page; review list; label overlay [SEC-05] | |
 | P5-11 | Find & redact: terms, regex, pattern packs (email, phone, card with Luhn, IBAN, US SSN, dates, user-defined ID patterns), review before applying [SEC-06] | Pattern tests use **synthetic** values only |
+| P5-12 | Redaction checker for files redacted elsewhere, reusing the P5-09 verifier [SEC-13] | Flags every planted leak in the redaction corpus |
 
 ---
 
@@ -208,6 +212,7 @@ as_of: 2026-12-09 (v0.2: tokens, monochrome UI, fonts, i18n and SEO moved to P0)
 | P7-05 | Scan cleanup tool: deskew, despeckle, whiten, borders, handwriting contrast [EDT-28] | |
 | P7-06 | Scan to PDF with the camera: live edge detection, perspective fix, filters, multiple pages, optional OCR [CTP-02] | Works on Android Chrome and iOS Safari |
 | P7-07 | Find & redact and PDF→text work on OCR text for scanned pages (integration) | |
+| P7-08 | Auto-rotate pages upright from orientation detection (OSD), lossless `/Rotate` [ORG-24] | ≥ 98% of pages oriented correctly on the scanned set |
 
 ---
 
@@ -312,6 +317,10 @@ as_of: 2026-12-09 (v0.2: tokens, monochrome UI, fonts, i18n and SEO moved to P0)
 | P14-06 | Image alt-text generation [AI-05] | |
 | P14-07 | Smart OCR (ONNX detection and recognition) [AI-06] | Better CER than tesseract on the degraded set |
 | P14-08 | Document → structured data (invoices, receipts) [AI-07] | |
+| P14-09 | PDF to audio with a local text-to-speech model, in reading order [AI-08] |  |
+| P14-10 | Audio to PDF transcript with a local speech-to-text model [AI-09] |  |
+| P14-11 | Question generator with answers and page citations [AI-10] |  |
+| P14-12 | Classify document type into a metadata keyword [AI-11] |  |
 
 ---
 
@@ -355,6 +364,18 @@ as_of: 2026-12-09 (v0.2: tokens, monochrome UI, fonts, i18n and SEO moved to P0)
 | P15-35 | Watch folder (Chromium desktop) [AUTO-04] |
 | P15-36 | Add barcode or QR to pages (EDT-25 variant) |
 | P15-37 | Second-wave locales (IT, NL, PL, RU, TR, HE, ID, ZH-Hant, KO), with full UI and SEO content written by Claude through the P1-33 workflow. **Target: ship with v1.1**, in parallel with Phase 14. RTL QA for HE, CJK QA for ZH-Hant and KO |
+| P15-38 | PDF portfolio: create, open and unpack [ORG-25] |
+| P15-39 | Viewer preferences (layout, page mode, initial view) [EDT-30] |
+| P15-40 | Other document formats → PDF: PUB, ODG, Pages, HWP, OFD, UDF, PS (subject to D-01) [CTP-17] |
+| P15-41 | ZIP archive → PDF [CTP-18] |
+| P15-42 | Write PDF: compose a simple document and save as tagged PDF [CTP-19] |
+| P15-43 | E-invoice: ZUGFeRD / Factur-X create, render and validate [CTP-20] |
+| P15-44 | Split scanned photos into separate images or pages [CFP-17] |
+| P15-45 | Fingerprint copies per recipient, with a leak check [SEC-14] |
+| P15-46 | Remove digital signatures, with an invalidation warning [SEC-15] |
+| P15-47 | Search across local PDFs [VIEW-09] |
+| P15-48 | PDF/A validator with plain-language rule failures [VIEW-10] |
+| P15-49 | Invoice maker with local templates and optional e-invoice embedding [CTP-21] |
 | P15-99 | **Coverage audit**: script checks that every PRD feature ID maps to a completed task. Re-check competitor catalogues for new tools added since P0-04 |
 
 ---

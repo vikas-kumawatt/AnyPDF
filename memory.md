@@ -38,6 +38,28 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-09 · Scope rule for competitor tools · `decision` `process`
+- **Context:** P0-04 follow-up; the product owner delegated the out-of-scope call to Claude.
+- **Learning:** A competitor tool is in scope when its output is a PDF (or it reads a PDF), it can run fully on the device, and it fits a PDF toolkit. Invoice generators (ihatepdf.cv GST Invoice, PDF24 Create invoice) pass and became CTP-21 (P2). PDF24's photo collage became an ORG-17 preset. Out: non-PDF utilities (POS billing, whiteboard, password and QR generators), image-only conversions, niche templates (cards, job applications), desktop apps, and anything needing a server or collaboration (P2P share, shared signing).
+- **Do / Don't:** Apply this rule in P15-99 when re-checking catalogues. Record every exclusion with its reason in PRD Appendix B.
+- **Source:** Verified (decision made 2026-12-09 at the owner's request)
+
+### 2026-12-09 · Competitor features worth beating · `decision` `redaction` `compression` `ux`
+- **Context:** P0-04 competitor catalogue (PRD Appendix B).
+- **Learning:**
+  1. **ihatepdf.cv competes on our own ground.** It has comparison pages against iLovePDF, Smallpdf and Adobe, and privacy tools no other site lists: Redaction Checker, Privacy Scanner, Fingerprint PDF and a PDF Size Analyzer. These became SEC-13, SEC-14 and VIEW-07, and SEC-12 now has a verified source. Whether its processing really stays on the device was not checked (Inferred from its marketing only).
+  2. **PDF24 has the broadest catalogue** (110 mapped tools), including ZUGFeRD/Factur-X e-invoicing (CTP-20), a PDF/A validator, cross-file search and print presets.
+  3. **AI is now standard at the big sites:** iLovePDF and Smallpdf both offer summarize and translate, and Smallpdf a question generator. Ours run locally, which is the differentiator to put in SEO copy.
+  4. Stirling-PDF has auto-rotate by orientation detection and RFC 3161 timestamps; auto-rotate became ORG-24 (P1, Phase 7).
+  5. Several source codes in PRD §5 were wrong when inferred, for example Sejda has no separate PDF/A, Compare or PDF to HTML tool on its index. Don't trust a competitor claim without a fetched source.
+- **Do / Don't:** The redaction checker (SEC-13) and size analyzer (VIEW-07) are cheap once P5-09 and P4-08 exist and support our privacy and compression story, so ship them in v1.0. Re-check the catalogues in P15-99.
+- **Source:** Verified (public tool index pages fetched 2026-12-09; PRD §4.1 lists the URLs)
+
+### 2026-12-09 · Fetching competitor sites from a cloud session · `process`
+- **Context:** P0-04.
+- **Learning:** An allowlist entry for `ilovepdf.com` does not cover `www.ilovepdf.com`, and all three apex domains (iLovePDF, Sejda, ihatepdf.cv) redirect to `www.`. PDF24's index is on `tools.pdf24.org`. Sejda's `/pdf-tools` returns 404; its full list is in the home page footer. The Stirling-PDF README has no tool list; the `home.*` titles in `frontend/public/locales/en-GB/translation.toml` are the usable source. docs.stirlingpdf.com was not on the allowlist.
+- **Do / Don't:** Allow the exact `www.` hosts. Read only public index pages and never upload a file to a competitor.
+- **Source:** Verified (proxy responses and fetches, 2026-12-09)
 ### 2026-12-09 · Licence decided: Apache-2.0, no AGPL/GPL engines (D-01) · `licensing` `decision`
 - **Context:** P0-01, [ADR-0003](docs/adr/0003-licence-and-engine-policy.md). Drafted by Claude under the product owner's delegation; not advice from a qualified lawyer.
 - **Learning:** A static PWA distributes every JS, WASM, font and model file it serves (lazy packs included), so every licence's distribution terms apply to us, and a GPL engine is as much of a problem as an AGPL one. AnyPDF's own code is Apache-2.0, which keeps AGPL or closed options open later without a CLA. We ship only permissive, MPL-2.0 (LibreOffice, with a source offer) and LGPL (libheif, as a separate replaceable WASM module) components. MuPDF, Ghostscript, cpdf and other AGPL/GPL engines are not shipped; GPL tools may run in CI only. CTP-13 (DjVu) and CTP-14 (XPS) have no known permissive engine yet.

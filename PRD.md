@@ -62,7 +62,7 @@ The CSP is the proof: if the code tried to send a file anywhere, the browser wou
 
 ### 4.1 Sources and confidence
 - **PDFCraft** (github.com/PDFCraftTool/pdfcraft): **verified** by reading the repository on 2026-12-07. It has 132 tool IDs in `src/config/tools.ts`, is built on Next.js 15 with pdf-lib, pdf.js, PyMuPDF through Pyodide (WASM), a LibreOffice WASM build, qpdf WASM, coherentpdf and tesseract.js, and is **licensed AGPL-3.0**.
-- **iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF**: **not verified in this session**, because the research environment couldn't reach those sites. Their tool lists in §5 come from prior knowledge and are marked `src:` inferred. Task P0-04 re-verifies them against the live sites. **ihatepdf.cv in particular has not been reviewed**, and its unique tools must be added when P0-04 runs.
+- **iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF**: **verified on 2026-12-09** (task P0-04) by reading each site's public tool index; no file was uploaded to any of them. Sources: iLovePDF (IL): https://www.ilovepdf.com/ (home page tool grid), 32 tools mapped; Sejda (SJ): https://www.sejda.com/ (home page grid and footer "All tools" list; /pdf-tools returned 404), 43 tools mapped; ihatepdf.cv (IH): https://www.ihatepdf.cv/ (home page tool list), 53 tools mapped, 3 out of scope; PDF24 (P24): https://tools.pdf24.org/en/all-tools, 113 tools mapped, 13 out of scope; Smallpdf (SP): https://smallpdf.com/pdf-tools, 48 tools mapped; Stirling-PDF (ST): github.com/Stirling-Tools/Stirling-PDF, `home.*` tool titles in `frontend/public/locales/en-GB/translation.toml` on `main` (the README has no tool list and docs.stirlingpdf.com was not reachable), 64 tools mapped, 6 out of scope. Every competitor tool maps to an AnyPDF ID or is listed as out of scope, with the reason, in Appendix B. Limits: each count is what the index page showed on that date (sites add tools often; P15-99 re-checks), and Stirling-PDF's list comes from its UI translation file because its README links out to docs we could not reach.
 
 ### 4.2 Where competitors fall short (our opportunities)
 | Gap | Who has it | AnyPDF answer |
@@ -79,7 +79,7 @@ The CSP is the proof: if the code tried to send a file anywhere, the browser wou
 
 ## 5. Feature catalog (functional requirements)
 
-Every tool **must** meet the requirements common to all tools (§5.0). Each tool has a stable ID used in the code, the URL (`/tools/<id>`), tasks and tests. In the source column, `PC` = PDFCraft (verified), `IL` = iLovePDF, `SJ` = Sejda, `P24` = PDF24, `SP` = Smallpdf, `ST` = Stirling-PDF (all inferred except PC), and `NEW` = our addition. Priority: **P0** = v1.0 launch blocker, **P1** = v1.0 target, **P2** = post-launch (v1.x).
+Every tool **must** meet the requirements common to all tools (§5.0). Each tool has a stable ID used in the code, the URL (`/tools/<id>`), tasks and tests. In the source column, `PC` = PDFCraft, `IL` = iLovePDF, `SJ` = Sejda, `IH` = ihatepdf.cv, `P24` = PDF24, `SP` = Smallpdf, `ST` = Stirling-PDF (all **verified**: PDFCraft on 2026-12-07, the others on 2026-12-09, see §4.1 and Appendix B), and `NEW` = no verified source lists a matching tool (our addition). A code means that competitor's public tool index lists a tool that maps to the row; capabilities inside a broader tool (for example "edit existing text" inside a general editor) are not counted. Priority: **P0** = v1.0 launch blocker, **P1** = v1.0 target, **P2** = post-launch (v1.x).
 
 ### 5.0 Requirements common to all tools
 - R-C1: Multiple input files where it makes sense, added by drag and drop, file picker, paste, the file-handler API or the share target.
@@ -98,151 +98,172 @@ Every tool **must** meet the requirements common to all tools (§5.0). Each tool
 ### 5.1 Organize (ORG)
 | ID | Tool | Key requirements | Src | Pri |
 |---|---|---|---|---|
-| ORG-01 | Merge PDF | Many files, reorder by drag, page-level selection per file, keep and merge bookmarks (one top-level bookmark per file, optional), merge form fields without name clashes, add a table of contents (optional) | PC IL SJ | P0 |
-| ORG-02 | Split PDF | Modes: by ranges, every N pages, extract every page, odd/even, **by file size (MB)**, **by bookmarks (level N)**, **by text match/regex**, **by blank separator pages**, **by QR or barcode separator sheets**, in half (see ORG-12) | PC IL SJ ST | P0 |
-| ORG-03 | Extract pages | Range syntax (`1-3,5,8-`), visual selection, output to one file or separate files | PC IL SJ | P0 |
-| ORG-04 | Delete pages | Visual selection, ranges, "delete blank pages" shortcut | PC IL SJ | P0 |
-| ORG-05 | Organize pages | Grid with drag reorder, multi-select, rotate, duplicate, delete, insert blank or from another file, undo/redo, zoomable thumbnails | PC IL SJ | P0 |
-| ORG-06 | Rotate PDF | 90/180/270 on all or selected pages, **lossless** (changes the `/Rotate` entry only), preserves forms and links | PC IL SJ | P0 |
+| ORG-01 | Merge PDF | Many files, reorder by drag, page-level selection per file, keep and merge bookmarks (one top-level bookmark per file, optional), merge form fields without name clashes, add a table of contents (optional) | PC IL SJ IH P24 SP ST | P0 |
+| ORG-02 | Split PDF | Modes: by ranges, every N pages, extract every page, odd/even, **by file size (MB)**, **by bookmarks (level N)**, **by text match/regex**, **by blank separator pages**, **by QR or barcode separator sheets**, in half (see ORG-12) | PC IL SJ IH P24 SP ST | P0 |
+| ORG-03 | Extract pages | Range syntax (`1-3,5,8-`), visual selection, output to one file or separate files | PC SJ IH P24 SP ST | P0 |
+| ORG-04 | Delete pages | Visual selection, ranges, "delete blank pages" shortcut | PC IL SJ IH P24 SP ST | P0 |
+| ORG-05 | Organize pages | Grid with drag reorder, multi-select, rotate, duplicate, delete, insert blank or from another file, undo/redo, zoomable thumbnails | PC IL SJ IH P24 SP ST | P0 |
+| ORG-06 | Rotate PDF | 90/180/270 on all or selected pages, **lossless** (changes the `/Rotate` entry only), preserves forms and links | PC IL SJ IH P24 SP ST | P0 |
 | ORG-07 | Rotate by any angle | For straightening by eye, with a preview overlay and grid | PC | P1 |
 | ORG-08 | Reverse pages | | PC | P1 |
-| ORG-09 | Insert pages | Blank pages or pages from another PDF or image, at a position or after every N pages | PC SJ | P0 |
+| ORG-09 | Insert pages | Blank pages or pages from another PDF or image, at a position or after every N pages | PC | P0 |
 | ORG-10 | Alternate & mix | Interleave 2..N files, with an option to reverse the second file (for duplex scans) | PC SJ | P1 |
-| ORG-11 | Multi-tool workspace | One screen with merge, split, organize, rotate, delete and extract across many files | PC | P0 |
-| ORG-12 | Divide pages | Split each page into halves or a grid (for scanned two-page spreads), with adjustable split lines and a right-to-left order option | PC SJ | P1 |
-| ORG-13 | N-up | 2/4/6/8/9/16 pages per sheet, order, margins, borders, sheet size | PC SJ | P1 |
-| ORG-14 | Booklet / imposition | Saddle-stitch, perfect-bound signatures, creep compensation, duplex preview | PC | P1 |
-| ORG-15 | Posterize / tile | Split a large page across printable sheets, with overlap, cut marks and labels | PC | P2 |
+| ORG-11 | Multi-tool workspace | One screen with merge, split, organize, rotate, delete and extract across many files | PC ST | P0 |
+| ORG-12 | Divide pages | Split each page into halves or a grid (for scanned two-page spreads), with adjustable split lines and a right-to-left order option | PC SJ P24 ST | P1 |
+| ORG-13 | N-up | 2/4/6/8/9/16 pages per sheet, order, margins, borders, sheet size | PC SJ P24 ST | P1 |
+| ORG-14 | Booklet / imposition | Saddle-stitch, perfect-bound signatures, creep compensation, duplex preview | PC P24 ST | P1 |
+| ORG-15 | Posterize / tile | Split a large page across printable sheets, with overlap, cut marks and labels | PC P24 | P2 |
 | ORG-16 | Combine into one page | Stack all pages vertically or horizontally on one long page | PC ST | P2 |
-| ORG-17 | Grid combine | Several PDFs in a grid layout with spacing | PC | P2 |
+| ORG-17 | Grid combine | Several PDFs or images in a grid layout with spacing. Presets include a photo collage | PC P24 | P2 |
 | ORG-18 | Overlay PDFs | Use one PDF as background or foreground on another (letterhead), per-page mapping | PC P24 ST | P1 |
-| ORG-19 | Resize pages | Change paper size (A4, Letter, custom) with fit, fill or keep options, add margins, make all pages the same size | PC SJ | P1 |
+| ORG-19 | Resize pages | Change paper size (A4, Letter, custom) with fit, fill or keep options, add margins, make all pages the same size | PC SJ IH P24 ST | P1 |
 | ORG-20 | Page boxes | View and edit MediaBox, CropBox, TrimBox and BleedBox (prepress) | NEW | P2 |
 | ORG-21 | Auto-rename | Suggest file names from the title, first heading or date found in the content (batch) | ST | P2 |
-| ORG-22 | Bundle as ZIP | Package outputs and handle duplicate names safely | PC | P0 |
+| ORG-22 | Bundle as ZIP | Package outputs and handle duplicate names safely | PC IH | P0 |
+| ORG-23 | Flip / mirror pages | Mirror pages horizontally or vertically (transparencies, iron-on prints, scans fed the wrong way). Applied as a content transform so text stays vector and selectable | SJ | P1 |
+| ORG-24 | Auto-rotate | Detect each page's orientation (OCR orientation detection) and turn it upright with a lossless `/Rotate` change. Review list before applying | ST | P1 |
+| ORG-25 | PDF portfolio | Bundle several files into a PDF portfolio (collection) with a cover page. Open and unpack existing portfolios | ST | P2 |
 
 ### 5.2 Edit & annotate (EDT)
 | ID | Tool | Key requirements | Src | Pri |
 |---|---|---|---|---|
-| EDT-01 | Edit PDF (add content) | Add text (fonts, size, colour, alignment), images, shapes, lines, arrows, links, whiteout. Objects can be moved and resized. Undo/redo | PC IL SJ | P0 |
-| EDT-02 | Edit existing text | Click on existing text to change it in place, **matching the original font** (embedded subset when the glyphs exist, otherwise the closest substitute, with a warning). Reflows within the text block | SJ | P1 |
-| EDT-03 | Find & replace text | Across the whole document, regex allowed, with a preview list | SJ | P1 |
-| EDT-04 | Annotate | Highlight, underline, strike-through, squiggly, sticky note, freehand, shapes, text box, callout. Saved as **standard PDF annotations** that other viewers can edit | PC P24 | P0 |
-| EDT-05 | Sign (e-signature) | Draw, type (several fonts), upload, or **photograph** a signature with automatic background removal and ink cleanup. Saved signatures stay on the device. Initials, date stamps, placement on multiple pages | PC IL SJ SP | P0 |
-| EDT-06 | Fill forms | AcroForm (text, checkbox, radio, dropdown, list, signature field), JavaScript formatting and calculations where they can run safely, flatten after filling (optional). Best-effort XFA, with a notice when unsupported | PC SJ | P0 |
-| EDT-07 | Create forms | Add and edit fields, tab order, required fields, default values, export values, auto-detect fields from lines and boxes | PC SJ | P1 |
+| EDT-01 | Edit PDF (add content) | Add text (fonts, size, colour, alignment), images, shapes, lines, arrows, links, whiteout. Objects can be moved and resized. Undo/redo | PC IL SJ IH P24 SP ST | P0 |
+| EDT-02 | Edit existing text | Click on existing text to change it in place, **matching the original font** (embedded subset when the glyphs exist, otherwise the closest substitute, with a warning). Reflows within the text block | IH ST | P1 |
+| EDT-03 | Find & replace text | Across the whole document, regex allowed, with a preview list | NEW | P1 |
+| EDT-04 | Annotate | Highlight, underline, strike-through, squiggly, sticky note, freehand, shapes, text box, callout. Saved as **standard PDF annotations** that other viewers can edit | PC P24 SP ST | P0 |
+| EDT-05 | Sign (e-signature) | Draw, type (several fonts), upload, or **photograph** a signature with automatic background removal and ink cleanup. Saved signatures stay on the device. Initials, date stamps, placement on multiple pages | PC IL SJ P24 SP ST | P0 |
+| EDT-06 | Fill forms | AcroForm (text, checkbox, radio, dropdown, list, signature field), JavaScript formatting and calculations where they can run safely, flatten after filling (optional). Best-effort XFA, with a notice when unsupported | PC IL SJ P24 SP ST | P0 |
+| EDT-07 | Create forms | Add and edit fields, tab order, required fields, default values, export values, auto-detect fields from lines and boxes | PC IL P24 ST | P1 |
 | EDT-08 | Form logic | Calculations, validation and show/hide rules | PC | P2 |
-| EDT-09 | Crop | Visual crop applied to all or selected pages, **auto-crop to content**, crop on odd and even pages separately | PC IL SJ | P0 |
-| EDT-10 | Page numbers | Position, format (`1`, `i`, `Page 1 of N`), start number, skip first pages, font, margins, mirroring on facing pages | PC IL SJ | P0 |
+| EDT-09 | Crop | Visual crop applied to all or selected pages, **auto-crop to content**, crop on odd and even pages separately | PC IL SJ IH P24 SP ST | P0 |
+| EDT-10 | Page numbers | Position, format (`1`, `i`, `Page 1 of N`), start number, skip first pages, font, margins, mirroring on facing pages | PC IL SJ IH P24 SP ST | P0 |
 | EDT-11 | Bates numbering | Prefix, suffix, zero padding, numbering that continues across a batch, position | SJ | P1 |
-| EDT-12 | Header & footer | Left, centre and right slots, with tokens for date, file name, page and total pages | PC SJ | P0 |
-| EDT-13 | Watermark | Text or image, opacity, rotation, tiling, behind or in front of content, page ranges. Marked as an **artifact** so text extraction and accessibility tools skip it | PC IL SJ | P0 |
-| EDT-14 | Stamps | Built-in stamps (Approved, Draft, and so on) and custom stamps, saved as stamp annotations | PC | P1 |
-| EDT-15 | Bookmarks (outline) | Edit the tree (add, rename, nest, reorder, change target), keeping the zoom and position of each destination. **Generate automatically from headings** (font-size analysis) | PC SJ | P1 |
+| EDT-12 | Header & footer | Left, centre and right slots, with tokens for date, file name, page and total pages | PC SJ IH P24 | P0 |
+| EDT-13 | Watermark | Text or image, opacity, rotation, tiling, behind or in front of content, page ranges. Marked as an **artifact** so text extraction and accessibility tools skip it | PC IL SJ IH P24 SP ST | P0 |
+| EDT-14 | Stamps | Built-in stamps (Approved, Draft, and so on) and custom stamps, saved as stamp annotations | PC ST | P1 |
+| EDT-15 | Bookmarks (outline) | Edit the tree (add, rename, nest, reorder, change target), keeping the zoom and position of each destination. **Generate automatically from headings** (font-size analysis) | PC SJ P24 ST | P1 |
 | EDT-16 | Table of contents | Create a linked TOC page from bookmarks or headings | PC | P2 |
 | EDT-17 | Page labels | Roman numerals for front matter, prefixes, ranges | PC | P2 |
 | EDT-18 | Links | Add, edit and remove links (URL, page, file). Check for dead internal links. Turn plain URLs in the text into links | PC | P1 |
-| EDT-19 | Attachments | Add, extract, rename and delete embedded files | PC | P1 |
-| EDT-20 | Metadata | View and edit Info and XMP data (title, author, subject, keywords, dates, custom fields). Fields not being edited are kept | PC | P0 |
+| EDT-19 | Attachments | Add, extract, rename and delete embedded files | PC ST | P1 |
+| EDT-20 | Metadata | View and edit Info and XMP data (title, author, subject, keywords, dates, custom fields). Fields not being edited are kept | PC SJ P24 ST | P0 |
 | EDT-21 | Layers (OCG) | List layers, toggle visibility, flatten, delete | PC | P2 |
-| EDT-22 | Remove annotations | By type, author or page | PC | P1 |
+| EDT-22 | Remove annotations | By type, author or page | PC SJ ST | P1 |
 | EDT-23 | Export annotations | To XFDF, JSON, CSV or Markdown (a review summary) | PC | P2 |
-| EDT-24 | Colours | Invert (dark-mode reading), background colour, text colour, brightness, contrast and saturation | PC ST | P1 |
+| EDT-24 | Colours | Invert (dark-mode reading), background colour, text colour, brightness, contrast and saturation | PC IH P24 ST | P1 |
 | EDT-25 | Add image | Place an image on chosen pages | ST | P1 |
 | EDT-26 | Remove images | Remove all images, or selected ones, from pages | ST | P2 |
 | EDT-27 | Remove blank pages | With a sensitivity threshold and a preview of what will be removed | PC ST | P1 |
-| EDT-28 | Scan cleanup | Deskew, despeckle, whiten background, remove dark borders, fix contrast on handwriting | PC SJ | P1 |
+| EDT-28 | Scan cleanup | Deskew, despeckle, whiten background, remove dark borders, fix contrast on handwriting | PC SJ P24 ST | P1 |
 | EDT-29 | Redline review mode | Show the differences between two versions as annotations in the newer one | NEW | P2 |
+| EDT-30 | Viewer preferences | Set how the file opens: page layout, page mode (outline, thumbnails), initial page and zoom, hide toolbar or menu, show the document title | P24 | P2 |
 
 ### 5.3 Convert to PDF (CTP)
 | ID | Tool | Inputs | Src | Pri |
 |---|---|---|---|---|
-| CTP-01 | Images to PDF | JPG, PNG (with alpha), WebP, AVIF, GIF (first frame or all frames), BMP, TIFF (multi-page), **HEIC/HEIF**, JPEG XL, SVG (as vector), ICO. Page size options (fit image, A4, Letter), margins, orientation, **JPEG passthrough (no re-encoding)** | PC IL SJ | P0 |
-| CTP-02 | Scan to PDF | Camera capture in the PWA: edge detection, perspective correction, colour/greyscale/B&W filters, multi-page, optional OCR | IL SP | P1 |
-| CTP-03 | Word to PDF | DOC, DOCX, ODT, RTF, WPS. Fonts embedded, links and bookmarks from headings kept | PC IL SJ | P0 |
-| CTP-04 | Excel to PDF | XLS, XLSX, ODS, CSV. Fit to page width and choice of sheets | PC IL SJ | P0 |
-| CTP-05 | PowerPoint to PDF | PPT, PPTX, ODP. Option to export notes pages | PC IL SJ | P0 |
-| CTP-06 | HTML to PDF | An .html file, a folder or ZIP with its assets, or pasted HTML. Page size and margins. (Converting from a URL is a non-goal, see §2) | IL SJ | P1 |
-| CTP-07 | Text & code to PDF | TXT, LOG, and source code with syntax highlighting. Monospace option and line numbers | PC | P1 |
-| CTP-08 | Markdown to PDF | GitHub-flavoured Markdown, tables, code, math (KaTeX), themes | PC | P1 |
-| CTP-09 | JSON / XML / CSV to PDF | Pretty-printed, or as a table | PC | P2 |
-| CTP-10 | Email to PDF | EML and MSG, including headers, inline images, and attachments added as embedded files | PC | P2 |
-| CTP-11 | eBook to PDF | EPUB, MOBI, AZW3, FB2. Page size and fonts | PC | P1 |
+| CTP-01 | Images to PDF | JPG, PNG (with alpha), WebP, AVIF, GIF (first frame or all frames), BMP, TIFF (multi-page), **HEIC/HEIF**, JPEG XL, SVG (as vector), ICO. Page size options (fit image, A4, Letter), margins, orientation, **JPEG passthrough (no re-encoding)** | PC IL SJ IH P24 SP | P0 |
+| CTP-02 | Scan to PDF | Camera capture in the PWA: edge detection, perspective correction, colour/greyscale/B&W filters, multi-page, optional OCR | IL IH P24 SP | P1 |
+| CTP-03 | Word to PDF | DOC, DOCX, ODT, RTF, WPS. Fonts embedded, links and bookmarks from headings kept | PC IL SJ IH P24 SP ST | P0 |
+| CTP-04 | Excel to PDF | XLS, XLSX, ODS, CSV. Fit to page width and choice of sheets | PC IL IH P24 SP ST | P0 |
+| CTP-05 | PowerPoint to PDF | PPT, PPTX, ODP. Option to export notes pages | PC IL IH P24 SP ST | P0 |
+| CTP-06 | HTML to PDF | An .html file, a folder or ZIP with its assets, or pasted HTML. Page size and margins. (Converting from a URL is a non-goal, see §2) | IL SJ IH P24 SP ST | P1 |
+| CTP-07 | Text & code to PDF | TXT, LOG, and source code with syntax highlighting. Monospace option and line numbers | PC IH P24 SP | P1 |
+| CTP-08 | Markdown to PDF | GitHub-flavoured Markdown, tables, code, math (KaTeX), themes | PC IH P24 | P1 |
+| CTP-09 | JSON / XML / CSV to PDF | Pretty-printed, or as a table | PC IH SP | P2 |
+| CTP-10 | Email to PDF | EML and MSG, including headers, inline images, and attachments added as embedded files | PC P24 | P2 |
+| CTP-11 | eBook to PDF | EPUB, MOBI, AZW3, FB2. Page size and fonts | PC IH P24 SP | P1 |
 | CTP-12 | Comics to PDF | CBZ and CBR | PC | P2 |
 | CTP-13 | DjVu to PDF | | PC | P2 |
 | CTP-14 | XPS / OXPS to PDF | Depends on the engine-licence decision (D-01) | PC | P2 |
 | CTP-15 | PSD to PDF | Flattened composite image | PC | P2 |
-| CTP-16 | Create blank PDF | Pick page size, count and template (lined, grid, dotted) | NEW | P2 |
+| CTP-16 | Create blank PDF | Pick page size, count and template (lined, grid, dotted) | IH | P2 |
+| CTP-17 | Other document formats to PDF | Publisher (PUB), ODG, Apple Pages, HWP, OFD, UDF and PostScript. Each format depends on an engine that passes the licence policy (D-01) | P24 SP | P2 |
+| CTP-18 | Archive to PDF | Convert every supported file inside a ZIP into one PDF (or one PDF per file), in archive order, with a report of skipped files | SP | P2 |
+| CTP-19 | Write PDF | Compose a simple document (headings, text, lists, images, tables) in a local editor and save it as a tagged PDF | IH P24 | P2 |
+| CTP-20 | E-invoice (ZUGFeRD / Factur-X) | Make a hybrid PDF/A-3 invoice from a PDF plus its XML, render an XRechnung, UBL or CII XML invoice as a readable PDF, and validate the embedded XML against its profile | P24 | P2 |
+| CTP-21 | Invoice maker | Fill in an invoice from local templates (seller, buyer, line items, taxes such as GST or VAT, currency) and export a PDF. Optionally embeds the e-invoice XML through CTP-20. Customer and seller details stay on the device | IH P24 | P2 |
 
 ### 5.4 Convert from PDF (CFP)
 | ID | Tool | Requirements | Src | Pri |
 |---|---|---|---|---|
-| CFP-01 | PDF to images | JPG, PNG, WebP, AVIF, TIFF (multi-page), BMP. DPI (72–600), page range, quality, transparent background for PNG | PC IL SJ | P0 |
-| CFP-02 | PDF to Word | DOCX (and ODT, RTF). Layout analysis rebuilds paragraphs, headings, lists, multiple columns, **tables**, images, headers and footers, and hyperlinks. OCR runs first on scanned pages. Two modes: "Editable flow" and "Exact layout" | PC IL SJ | P0 |
-| CFP-03 | PDF to PowerPoint | PPTX with one editable slide per page (text boxes, images, shapes) | PC IL SJ | P1 |
-| CFP-04 | PDF to Excel | Table detection (ruled and unruled), merged cells, numbers parsed by locale, one sheet per table or per page. Also CSV | PC IL SJ | P0 |
-| CFP-05 | PDF to text | Plain text in reading order, with layout-preserving and raw options | SJ | P0 |
-| CFP-06 | PDF to HTML | Reflowed semantic HTML, or a fixed-layout version | SJ ST | P2 |
-| CFP-07 | PDF to Markdown | Headings, lists, tables, links (for LLM and RAG use) | PC | P1 |
+| CFP-01 | PDF to images | JPG, PNG, WebP, AVIF, TIFF (multi-page), BMP. DPI (72–600), page range, quality, transparent background for PNG | PC IL SJ IH P24 SP ST | P0 |
+| CFP-02 | PDF to Word | DOCX (and ODT, RTF). Layout analysis rebuilds paragraphs, headings, lists, multiple columns, **tables**, images, headers and footers, and hyperlinks. OCR runs first on scanned pages. Two modes: "Editable flow" and "Exact layout" | PC IL SJ IH P24 SP ST | P0 |
+| CFP-03 | PDF to PowerPoint | PPTX with one editable slide per page (text boxes, images, shapes) | PC IL SJ IH P24 SP | P1 |
+| CFP-04 | PDF to Excel | Table detection (ruled and unruled), merged cells, numbers parsed by locale, one sheet per table or per page. Also CSV | PC IL SJ IH P24 SP ST | P0 |
+| CFP-05 | PDF to text | Plain text in reading order, with layout-preserving and raw options | SJ IH P24 | P0 |
+| CFP-06 | PDF to HTML | Reflowed semantic HTML, or a fixed-layout version | IH P24 | P2 |
+| CFP-07 | PDF to Markdown | Headings, lists, tables, links (for LLM and RAG use) | PC IL P24 | P1 |
 | CFP-08 | PDF to JSON | Text with coordinates, fonts, structure and metadata | PC | P2 |
-| CFP-09 | PDF to SVG | Vector output per page | PC | P2 |
-| CFP-10 | PDF to EPUB | A reflowable eBook | NEW | P2 |
+| CFP-09 | PDF to SVG | Vector output per page | PC P24 | P2 |
+| CFP-10 | PDF to EPUB | A reflowable eBook | IH P24 | P2 |
 | CFP-11 | PDF to CBZ | | PC | P2 |
-| CFP-12 | PDF to PDF/A | PDF/A-1b, 2b, 3b (and 2u/3u). Fonts embedded, ICC output intent, transparency handled, XMP. **Validated with veraPDF rules in CI** | PC IL SJ | P0 |
-| CFP-13 | Greyscale | True greyscale conversion of vector content and images, not just a filter | PC SJ | P1 |
-| CFP-14 | Extract images | Original image streams extracted **losslessly** (JPEG stays JPEG), with a minimum-size filter and deduplication | PC SJ | P0 |
+| CFP-12 | PDF to PDF/A | PDF/A-1b, 2b, 3b (and 2u/3u). Fonts embedded, ICC output intent, transparency handled, XMP. **Validated with veraPDF rules in CI** | PC IL P24 SP | P0 |
+| CFP-13 | Greyscale | True greyscale conversion of vector content and images, not just a filter | PC SJ P24 | P1 |
+| CFP-14 | Extract images | Original image streams extracted **losslessly** (JPEG stays JPEG), with a minimum-size filter and deduplication | PC SJ P24 ST | P0 |
 | CFP-15 | Extract tables | Preview tables and choose which to export as CSV, XLSX or JSON | PC | P1 |
 | CFP-16 | Extract fonts | Export the embedded font programs, for inspection | NEW | P2 |
+| CFP-17 | Split scanned photos | Detect several photos scanned on one page and save each as its own image or page, straightened and cropped | ST | P2 |
 
 ### 5.5 Optimize & repair (OPT)
 | ID | Tool | Requirements | Src | Pri |
 |---|---|---|---|---|
-| OPT-01 | Compress PDF | Presets: *Lossless*, *Recommended*, *Strong*, *Extreme*, plus **Target size (e.g. "under 2 MB")** and *Custom*. Techniques: recompress and downsample images per image based on its content (MozJPEG; JPX optional; **JBIG2 for black-and-white scans**; Flate/PNG optimisation), **font subsetting and deduplication**, deduplication of objects and images, removal of unused objects, thumbnails and metadata (optional), object streams. Shows a before/after size, a **visual comparison** and a quality score. Never makes the file larger: if the result is bigger, the original is kept | PC IL SJ | P0 |
-| OPT-02 | Optimise for web (linearise) | Fast web view | PC | P1 |
-| OPT-03 | Repair PDF | Rebuild the cross-reference table, recover objects, fix broken streams, and if that fails, recover by re-rendering. Reports what was fixed | PC IL SJ | P0 |
-| OPT-04 | Rasterize | Turn pages into images at a set DPI (for compatibility or to defeat copying) | PC | P2 |
+| OPT-01 | Compress PDF | Presets: *Lossless*, *Recommended*, *Strong*, *Extreme*, plus **Target size (e.g. "under 2 MB")** and *Custom*. Techniques: recompress and downsample images per image based on its content (MozJPEG; JPX optional; **JBIG2 for black-and-white scans**; Flate/PNG optimisation), **font subsetting and deduplication**, deduplication of objects and images, removal of unused objects, thumbnails and metadata (optional), object streams. Shows a before/after size, a **visual comparison** and a quality score. Never makes the file larger: if the result is bigger, the original is kept | PC IL SJ IH P24 SP ST | P0 |
+| OPT-02 | Optimise for web (linearise) | Fast web view | PC P24 | P1 |
+| OPT-03 | Repair PDF | Rebuild the cross-reference table, recover objects, fix broken streams, and if that fails, recover by re-rendering. Reports what was fixed | PC IL SJ IH P24 ST | P0 |
+| OPT-04 | Rasterize | Turn pages into images at a set DPI (for compatibility or to defeat copying) | PC P24 | P2 |
 | OPT-05 | Text to outlines | Convert fonts to vector paths | PC | P2 |
 | OPT-06 | Change PDF version | 1.4 / 1.7 / 2.0 for compatibility | NEW | P2 |
-| OPT-07 | Flatten | Merge form fields and/or annotations into the page content (selectable) | PC SJ | P0 |
+| OPT-07 | Flatten | Merge form fields and/or annotations into the page content (selectable) | PC SJ IH P24 SP ST | P0 |
 | OPT-08 | Fonts report & embed | List the fonts used. Embed missing standard fonts | NEW | P2 |
-| OPT-09 | OCR PDF | Makes scanned PDFs searchable and selectable. Pre-processing (deskew, binarise, denoise, border removal), 100+ languages including several at once, an invisible text layer placed with word-level geometry, existing text layers detected and skipped. Output: searchable PDF, PDF/A, TXT or hOCR | PC IL SJ | P0 |
+| OPT-09 | OCR PDF | Makes scanned PDFs searchable and selectable. Pre-processing (deskew, binarise, denoise, border removal), 100+ languages including several at once, an invisible text layer placed with word-level geometry, existing text layers detected and skipped. Output: searchable PDF, PDF/A, TXT or hOCR | PC IL SJ IH P24 SP ST | P0 |
 
 ### 5.6 Security & privacy (SEC)
 | ID | Tool | Requirements | Src | Pri |
 |---|---|---|---|---|
-| SEC-01 | Protect (encrypt) | AES-256 (the default) and AES-128. User and owner passwords. Permissions | PC IL SJ | P0 |
-| SEC-02 | Unlock | Removes encryption **when the user provides the password** | PC IL SJ | P0 |
-| SEC-03 | Change permissions | Print, copy, modify, annotate, form fill, accessibility | PC | P1 |
+| SEC-01 | Protect (encrypt) | AES-256 (the default) and AES-128. User and owner passwords. Permissions | PC IL SJ IH P24 SP ST | P0 |
+| SEC-02 | Unlock | Removes encryption **when the user provides the password** | PC IL SJ IH P24 SP ST | P0 |
+| SEC-03 | Change permissions | Print, copy, modify, annotate, form fill, accessibility | PC ST | P1 |
 | SEC-04 | Remove restrictions | Removes owner-password restrictions after the user confirms they have the right to | PC | P1 |
-| SEC-05 | Redact (manual) | Mark areas, text selections or whole pages. **Real redaction**: removes text, image pixels, vector paths and annotations underneath, then optionally applies the visual box with an overlay label. **Checks after redaction** that no redacted text can be extracted | PC IL SJ | P0 |
+| SEC-05 | Redact (manual) | Mark areas, text selections or whole pages. **Real redaction**: removes text, image pixels, vector paths and annotations underneath, then optionally applies the visual box with an overlay label. **Checks after redaction** that no redacted text can be extracted | PC IL SJ IH P24 SP ST | P0 |
 | SEC-06 | Find & redact | Search terms, regex, and built-in **pattern packs** (email, phone, card numbers with Luhn check, IBAN, US SSN, dates, and identifier patterns the user configures), with a review list before applying. Works on OCR text for scanned pages | PC ST | P0 |
 | SEC-07 | Sanitize | Remove JavaScript, embedded files, links, XMP/Info metadata, hidden layers, form data, comments, document thumbnails and unused objects. Reports what was removed | PC ST | P0 |
-| SEC-08 | Remove metadata | Info and XMP | PC | P0 |
-| SEC-09 | Digital signature | PAdES B-B (B-T with an opt-in timestamp server). Certificate from a local .p12/.pfx file or a self-signed certificate created on the device. Visible or invisible signature, certification level | PC | P1 |
-| SEC-10 | Validate signatures | Integrity, chain (using user-supplied or bundled trust anchors), whether the document changed after signing, timestamp | PC | P1 |
+| SEC-08 | Remove metadata | Info and XMP | PC P24 | P0 |
+| SEC-09 | Digital signature | PAdES B-B (B-T with an opt-in timestamp server). Certificate from a local .p12/.pfx file or a self-signed certificate created on the device. Visible or invisible signature, certification level | PC ST | P1 |
+| SEC-10 | Validate signatures | Integrity, chain (using user-supplied or bundled trust anchors), whether the document changed after signing, timestamp | PC P24 ST | P1 |
 | SEC-11 | Certificate encryption | Public-key encryption for named recipients | PC | P2 |
-| SEC-12 | Inspect / risk report | Shows JavaScript, embedded files, external links, launch actions, hidden text and incremental updates. Lists metadata exposure | ST NEW | P1 |
+| SEC-12 | Inspect / risk report | Shows JavaScript, embedded files, external links, launch actions, hidden text and incremental updates. Lists metadata exposure | IH | P1 |
+| SEC-13 | Redaction checker | Check a PDF redacted elsewhere: find text, images or paths still present under black boxes or redaction annotations, and report each leak by page. Reuses the SEC-05 verifier | IH | P1 |
+| SEC-14 | Fingerprint copies | Make per-recipient copies with an invisible, recoverable mark (optional visible ID), and a "which copy is this?" check for a leaked file. The recipient list stays on the device | IH | P2 |
+| SEC-15 | Remove digital signatures | Remove signature fields and their values (for example before re-editing), with a warning that this invalidates the signature | ST | P2 |
 
 ### 5.7 View & analyze (VIEW)
 | ID | Tool | Requirements | Src | Pri |
 |---|---|---|---|---|
-| VIEW-01 | PDF reader | Fast viewer with zoom, search, thumbnails, outline, text selection, annotation display, night mode and presentation mode | PC | P0 |
-| VIEW-02 | Compare PDFs | **Text diff** (insertions and deletions per word, synced scrolling) plus **visual diff** (pixel overlay, slider, side-by-side). Export a diff report PDF | PC IL SJ P24 | P1 |
-| VIEW-03 | Document info | Pages, sizes, version, producer, fonts, images, encryption, PDF/A claim, tagged or not, file structure | PC ST | P1 |
+| VIEW-01 | PDF reader | Fast viewer with zoom, search, thumbnails, outline, text selection, annotation display, night mode and presentation mode | PC P24 SP ST | P0 |
+| VIEW-02 | Compare PDFs | **Text diff** (insertions and deletions per word, synced scrolling) plus **visual diff** (pixel overlay, slider, side-by-side). Export a diff report PDF | PC IL IH P24 ST | P1 |
+| VIEW-03 | Document info | Pages, sizes, version, producer, fonts, images, encryption, PDF/A claim, tagged or not, file structure | PC P24 ST | P1 |
 | VIEW-04 | Accessibility check | Basic PDF/UA checks (tags, alt text, language, reading order, contrast) with a report | NEW | P2 |
 | VIEW-05 | Word / character count | Per page and in total | NEW | P2 |
 | VIEW-06 | Show JavaScript | List document and field JavaScript, read-only | ST | P2 |
+| VIEW-07 | Size analyzer | Show what takes up space (images, fonts, embedded files, page content, metadata, unused objects) per page and per object type, with links into the matching Compress preset | IH | P1 |
+| VIEW-08 | Print | Print with page ranges, scaling, N-up and booklet presets through the browser print dialog. Nothing leaves the device | P24 | P1 |
+| VIEW-09 | Search across PDFs | Full-text search over a set of local PDFs (using OCR text where present), with hits listed per file and page | P24 | P2 |
+| VIEW-10 | PDF/A validator | Check conformance with the declared PDF/A level and list each failed rule in plain language, with a link to CFP-12 to fix it | P24 | P2 |
 
 ### 5.8 Local AI (AI): optional, opt-in model download, runs on WebGPU/WASM
 | ID | Tool | Requirements | Src | Pri |
 |---|---|---|---|---|
-| AI-01 | Summarize PDF | Short, medium or detailed summary, with page citations | IL | P2 |
-| AI-02 | Chat with PDF | Questions answered from the document with cited passages. Retrieval runs locally | NEW | P2 |
-| AI-03 | Translate PDF | Translates and keeps the layout (text replaced in place, or a side-by-side output). Language pairs come from downloadable local translation models | IL | P2 |
+| AI-01 | Summarize PDF | Short, medium or detailed summary, with page citations | IL IH SP | P2 |
+| AI-02 | Chat with PDF | Questions answered from the document with cited passages. Retrieval runs locally | IH SP | P2 |
+| AI-03 | Translate PDF | Translates and keeps the layout (text replaced in place, or a side-by-side output). Language pairs come from downloadable local translation models | IL SP | P2 |
 | AI-04 | Smart redaction (identifier detection) | Finds names, addresses, dates and IDs with a local NER model, to feed SEC-06 | NEW | P2 |
 | AI-05 | Image alt text | Writes alt text for images, for the accessibility tools | NEW | P2 |
 | AI-06 | Smart OCR | A higher-accuracy detection and recognition model (ONNX) for hard scans and tables | NEW | P2 |
 | AI-07 | Document → structured data | Pulls invoice and receipt fields into JSON or CSV | PC | P2 |
+| AI-08 | PDF to audio | Read the document aloud and export audio with a local text-to-speech model, in reading order, skipping headers and footers | IH | P2 |
+| AI-09 | Audio to PDF transcript | Transcribe an audio file with a local speech-to-text model and save the transcript as a PDF with timestamps | IH | P2 |
+| AI-10 | Question generator | Generate study or quiz questions, with answers and page citations, from the document | SP | P2 |
+| AI-11 | Classify document | Suggest a document type (invoice, contract, letter, form, and so on) and store it as a metadata keyword, for sorting batches | ST | P2 |
 
 AI features must say clearly that they are **assistive**, that their output may be wrong, and that no data leaves the device.
 
@@ -272,7 +293,7 @@ AI features must say clearly that they are **assistive**, that their output may 
 | PLAT-12 | **Design-token system.** One token source for colour (monochrome), fonts, sizes, spacing, radius, borders, shadows, motion, z-index and breakpoints. No hard-coded visual values anywhere, enforced by lint and CI. Requirements in §6.8 | P0 |
 | PLAT-13 | **Content hub.** How-to guides, format landing pages ("HEIC to PDF"), glossary and FAQ pages in every locale. A static, Markdown-based content system | P1 |
 
-**Tool count:** about 130 tools and features in §5.1–5.9. That covers all 132 PDFCraft tool IDs (its niche variants are merged into the tools above, as mapped in Appendix A), plus the additions from iLovePDF, Sejda, PDF24 and Stirling-PDF, plus our own.
+**Tool count:** 143 tools and features in §5.1–5.9. That covers all 132 PDFCraft tool IDs (its niche variants are merged into the tools above, as mapped in Appendix A) and every tool on the verified iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf and Stirling-PDF indexes (Appendix B), plus our own.
 
 ## 6. Non-functional requirements
 
@@ -503,3 +524,45 @@ Every PDFCraft tool ID maps to an AnyPDF tool:
 | ocr-pdf | OPT-09 |
 | batch-barcode-injector | EDT-25 variant "Add barcode/QR" (P2) |
 | global-invoice-parser | AI-07 |
+
+## Appendix B: Competitor tool coverage map (verified 2026-12-09, P0-04)
+
+Each competitor tool, as named on its index page → AnyPDF ID. Tools marked *out of scope* were not added, for the reason given (product-owner decision, 2026-12-09: invoice generators became CTP-21 and the photo collage became an ORG-17 preset; the rest stay out).
+
+| Site | Competitor tool → AnyPDF ID |
+|---|---|
+| iLovePDF (IL) | Merge PDF → ORG-01; Split PDF → ORG-02; Remove pages → ORG-04; Organize PDF → ORG-05; Rotate PDF → ORG-06; Compress PDF → OPT-01; Repair PDF → OPT-03; OCR PDF → OPT-09; JPG to PDF → CTP-01; Scan to PDF → CTP-02; WORD to PDF → CTP-03; EXCEL to PDF → CTP-04; POWERPOINT to PDF → CTP-05; HTML to PDF → CTP-06; PDF to JPG → CFP-01; PDF to WORD → CFP-02; PDF to POWERPOINT → CFP-03; PDF to EXCEL → CFP-04; PDF to Markdown → CFP-07; PDF to PDF/A → CFP-12; Edit PDF → EDT-01; Sign PDF → EDT-05; PDF Forms → EDT-06, EDT-07; Crop PDF → EDT-09; Add page numbers → EDT-10; Add watermark → EDT-13; Protect PDF → SEC-01; Unlock PDF → SEC-02; Redact PDF → SEC-05; Compare PDF → VIEW-02; AI Summarizer → AI-01; Translate PDF → AI-03 |
+| Sejda (SJ) | Merge PDF → ORG-01; Split PDF by pages → ORG-02; Split PDF by bookmarks → ORG-02; Split PDF by size → ORG-02; Split PDF by text → ORG-02; Extract PDF Pages → ORG-03; Delete PDF Pages → ORG-04; Organize → ORG-05; Visual Combine & Reorder PDF → ORG-01, ORG-05; Rotate PDF → ORG-06; Alternate & Mix PDF → ORG-10; Split PDF in half → ORG-12; N-up PDF → ORG-13; Resize PDF → ORG-19; Flip PDF → ORG-23; PDF Editor → EDT-01; Fill & Sign PDF → EDT-05, EDT-06; Crop PDF → EDT-09; Add PDF Page Numbers → EDT-10; Bates Numbering PDF → EDT-11; Header & Footer PDF → EDT-12; Watermark PDF → EDT-13; Create PDF Bookmarks → EDT-15; Edit PDF Metadata → EDT-20; Delete PDF Annotations → EDT-22; Deskew PDF → EDT-28; JPG to PDF → CTP-01; Word to PDF → CTP-03; HTML to PDF → CTP-06; PDF to JPG → CFP-01; PDF to Word → CFP-02; PDF to PowerPoint → CFP-03; PDF to Excel → CFP-04; PDF to Text → CFP-05; Grayscale PDF → CFP-13; Extract Images from PDF → CFP-14; Compress PDF → OPT-01; Repair PDF → OPT-03; Flatten PDF → OPT-07; OCR PDF → OPT-09; Protect PDF → SEC-01; Unlock PDF → SEC-02; Redact PDF → SEC-05 |
+| ihatepdf.cv (IH) | Merge PDFs → ORG-01; Split PDF → ORG-02; Extract PDF Pages → ORG-03; Delete PDF Pages → ORG-04; Organize Pages → ORG-05; Rotate PDF → ORG-06; Crop & Resize → EDT-09, ORG-19; Edit PDF (edit PDF text) → EDT-01, EDT-02; Add Page Numbers → EDT-10; Headers & Footers → EDT-12; Add Watermark → EDT-13; Invert PDF → EDT-24; Images to PDF → CTP-01; PNG to PDF → CTP-01; TIFF to PDF → CTP-01; Scan to PDF → CTP-02; Word to PDF → CTP-03; Excel to PDF → CTP-04; PowerPoint to PDF → CTP-05; HTML to PDF → CTP-06; TXT to PDF → CTP-07; Markdown to PDF → CTP-08; CSV to PDF → CTP-09; eBook to PDF → CTP-11; Create PDF → CTP-16, CTP-19; PDF to JPG → CFP-01; PDF to PNG → CFP-01; PDF to TIFF → CFP-01; PDF to ZIP → CFP-01, ORG-22; PDF to Word → CFP-02; PDF to PowerPoint → CFP-03; PDF to Excel → CFP-04; PDF to CSV → CFP-04; Extract Text → CFP-05; PDF to HTML → CFP-06; PDF to EPUB → CFP-10; Compress PDF → OPT-01; Repair PDF → OPT-03; Flatten PDF → OPT-07; OCR PDF → OPT-09; Encrypt PDF → SEC-01; Remove Password → SEC-02; Redact PDF → SEC-05; Privacy Scanner → SEC-12; Redaction Checker → SEC-13; Fingerprint PDF → SEC-14; Compare PDFs → VIEW-02; PDF Size Analyzer → VIEW-07; Summarize PDF → AI-01; Chat with PDF → AI-02; PDF to Audio → AI-08; Audio to PDF → AI-09; GST Invoice → CTP-21 |
+| PDF24 (P24) | Merge PDF → ORG-01; Split PDF → ORG-02; Extract PDF pages → ORG-03; Remove PDF pages → ORG-04; Assemble PDF → ORG-05; Rearrange PDF pages → ORG-05; Rotate PDF pages → ORG-06; Halve PDF pages → ORG-12; Pages per sheet → ORG-13; Create booklet → ORG-14; Print PDF as poster → ORG-15; PDF Overlay → ORG-18; Change PDF page size → ORG-19; Edit PDF → EDT-01; Annotate PDF → EDT-04; Sign PDF → EDT-05; Fill out PDF → EDT-06; Create PDF form → EDT-07; Make PDF fillable → EDT-07; Crop PDF → EDT-09; Add page numbers → EDT-10; Add header and footer → EDT-12; Add watermark → EDT-13; Bookmark PDF → EDT-15; Change PDF document information → EDT-20; Invert PDF colors → EDT-24; Straighten scans → EDT-28; Set PDF viewer preferences → EDT-30; Create PDF → CTP-01, CTP-03, CTP-04, CTP-05; PDF Converter → CTP-03, CFP-02; Convert to PDF → CTP-03, CTP-04, CTP-05; Images to PDF → CTP-01; JPG to PDF → CTP-01; PNG to PDF → CTP-01; WEBP to PDF → CTP-01; HEIC to PDF → CTP-01; SVG to PDF → CTP-01; TIFF to PDF → CTP-01; Create PDF with a camera → CTP-02; Word to PDF → CTP-03; DOCX to PDF → CTP-03; DOC to PDF → CTP-03; ODT to PDF → CTP-03; RTF to PDF → CTP-03; Excel to PDF → CTP-04; XLSX to PDF → CTP-04; XLS to PDF → CTP-04; ODS to PDF → CTP-04; PowerPoint to PDF → CTP-05; PPTX to PDF → CTP-05; PPT to PDF → CTP-05; ODP to PDF → CTP-05; Webpage to PDF → CTP-06; Text to PDF → CTP-07; Markdown to PDF → CTP-08; EML to PDF → CTP-10; EPUB to PDF → CTP-11; Publisher to PDF → CTP-17; PUB to PDF → CTP-17; ODG to PDF → CTP-17; PS to PDF → CTP-17; UDF to PDF → CTP-17; OFD to PDF → CTP-17; Write PDF → CTP-19; Create electronic invoice → CTP-20; PDF invoice to e-invoice → CTP-20; XML e-invoice to PDF → CTP-20; Validate e-invoice → CTP-20; PDF to Images → CFP-01; PDF to JPG → CFP-01; PDF to PNG → CFP-01; PDF to TIFF → CFP-01; Convert PDF to ... → CFP-01, CFP-02, CFP-03, CFP-04; PDF to Word → CFP-02; PDF to DOCX → CFP-02; PDF to ODT → CFP-02; PDF to RTF → CFP-02; PDF to PowerPoint → CFP-03; PDF to PPTX → CFP-03; PDF to ODP → CFP-03; PDF to Excel → CFP-04; PDF to XLSX → CFP-04; PDF to ODS → CFP-04; PDF to Text → CFP-05; Copy from PDF → CFP-05, CFP-14; PDF to HTML → CFP-06; PDF to Markdown → CFP-07; PDF to SVG → CFP-09; PDF to EPUB → CFP-10; PDF to PDF/A → CFP-12; PDF to grayscale → CFP-13; Extract PDF images → CFP-14; Compress PDF → OPT-01; Web optimize PDF → OPT-02; Repair PDF → OPT-03; Rasterize PDF → OPT-04; Flatten PDF → OPT-07; PDF OCR → OPT-09; Protect PDF → SEC-01; Unlock PDF → SEC-02; Redact PDF → SEC-05; Remove PDF metadata → SEC-08; Verify PDF signatures → SEC-10; PDF Reader → VIEW-01; View as PDF → VIEW-01; Compare PDFs → VIEW-02; PDF info → VIEW-03; Print PDF → VIEW-08; Search in PDFs → VIEW-09; Check PDF/A → VIEW-10; Create photo collage → ORG-17; Create invoice → CTP-21; Create invoice visually → CTP-21 |
+| Smallpdf (SP) | Merge PDF → ORG-01; Split PDF → ORG-02; Extract PDF Pages → ORG-03; Delete PDF Pages → ORG-04; Organize PDF → ORG-05; Rotate PDF → ORG-06; Edit PDF → EDT-01; PDF Annotator → EDT-04; Sign PDF → EDT-05; PDF Form Filler → EDT-06; Crop PDF → EDT-09; Number Pages → EDT-10; Watermark PDF → EDT-13; PDF Converter → CTP-03, CFP-02; JPG to PDF → CTP-01; PDF Scanner → CTP-02; Word to PDF → CTP-03; RTF to PDF → CTP-03; ODT to PDF → CTP-03; Excel to PDF → CTP-04; ODS to PDF → CTP-04; PPT to PDF → CTP-05; ODP to PDF → CTP-05; HTML to PDF → CTP-06; TXT to PDF → CTP-07; CSV to PDF → CTP-09; EPUB to PDF → CTP-11; Pages to PDF → CTP-17; HWP to PDF → CTP-17; ZIP to PDF → CTP-18; PDF to JPG → CFP-01; PDF to PNG → CFP-01; PDF to Word → CFP-02; PDF to PPT → CFP-03; PDF to Excel → CFP-04; PDF to PDF/A → CFP-12; Compress PDF → OPT-01; Flatten PDF → OPT-07; PDF OCR → OPT-09; Protect PDF → SEC-01; Unlock PDF → SEC-02; Redact PDF → SEC-05; PDF Reader → VIEW-01; AI PDF Assistant → AI-02; Chat with PDF → AI-02; AI PDF Summarizer → AI-01; Translate PDF → AI-03; AI Question Generator → AI-10 |
+| Stirling-PDF (ST) | Merge → ORG-01; Split → ORG-02; Auto Split by Size/Count → ORG-02; Auto Split Pages → ORG-02; Split PDF by Chapters → ORG-02; Extract Pages → ORG-03; Remove Pages → ORG-04; Organise → ORG-05; Reorganize Pages → ORG-05; Rotate → ORG-06; PDF Multi Tool → ORG-11; Split PDF by Sections → ORG-12; Multi-Page Layout → ORG-13; Booklet Imposition → ORG-14; PDF to Single Large Page → ORG-16; Overlay PDFs → ORG-18; Adjust page size/scale → ORG-19; Auto Rename PDF File → ORG-21; Auto Rotate → ORG-24; Create Portfolio → ORG-25; Add Text → EDT-01; PDF Text Editor → EDT-02; Annotate → EDT-04; Sign → EDT-05; Fill Form → EDT-06; Auto Form Detection → EDT-07; Unlock PDF Forms → EDT-07; Crop PDF → EDT-09; Add Page Numbers → EDT-10; Add Watermark → EDT-13; Add Stamp to PDF → EDT-14; Edit Table of Contents → EDT-15; Add Attachments → EDT-19; Change Metadata → EDT-20; Remove Annotations → EDT-22; Adjust Colours/Contrast → EDT-24; Replace & Invert Colour → EDT-24; Add image → EDT-25; Remove image → EDT-26; Remove Blank pages → EDT-27; Convert → CTP-03, CTP-04, CTP-05, CTP-06, CFP-01, CFP-02, CFP-04; Extract Images → CFP-14; Detect & Split Scanned Photos → CFP-17; Compress → OPT-01; Repair → OPT-03; Flatten → OPT-07; OCR / Cleanup scans → OPT-09, EDT-28; Add Password → SEC-01; Remove Password → SEC-02; Change Permissions → SEC-03; Redact → SEC-05, SEC-06; Sanitise → SEC-07; Sign with Certificate → SEC-09; Manage Certificates → SEC-09; Timestamp PDF → SEC-09; Validate PDF Signature → SEC-10; Remove Certificate Sign → SEC-15; Read → VIEW-01; View/Edit PDF → VIEW-01; Compare → VIEW-02; Get ALL Info on PDF → VIEW-03; Show Javascript → VIEW-06; Classify → AI-11; Automate → AUTO-02 |
+
+**Out of scope (not added):**
+
+| Site | Tool | Reason |
+|---|---|---|
+| ihatepdf.cv | POS Billing | point-of-sale billing app, not a PDF tool |
+| ihatepdf.cv | P2P Share | browser-to-browser sharing needs a signalling server (§2 non-goal: no server, no collaboration) |
+| ihatepdf.cv | Whiteboard | collaborative whiteboard, not a PDF tool |
+| PDF24 | Create card | greeting-card template generator |
+| PDF24 | Create PDF job application | job-application template generator |
+| PDF24 | Generate QR code | QR generator (QR on PDF pages is already P15-36) |
+| PDF24 | Generate password | password generator |
+| PDF24 | Compress images | image-only tool |
+| PDF24 | HEIC to JPG | image-only conversion |
+| PDF24 | HEIC to PNG | image-only conversion |
+| PDF24 | WEBP to JPG | image-only conversion |
+| PDF24 | WEBP to PNG | image-only conversion |
+| PDF24 | SVG to JPG | image-only conversion |
+| PDF24 | SVG to PNG | image-only conversion |
+| PDF24 | PDF24 Creator | Windows desktop app (§2 non-goal: desktop builds) |
+| PDF24 | PDF Printer | desktop virtual printer driver (§2 non-goal: desktop builds) |
+| Stirling-PDF | Shared Signing | multi-party signing on a shared server (§2 non-goal: collaboration). Inferred from the title; no description in the file |
+| Stirling-PDF | Air-gapped Setup | Not a tool: server deployment guide |
+| Stirling-PDF | API | Not a tool: server API |
+| Stirling-PDF | Automated Folder Scanning | Not a tool: server feature (closest is AUTO-04 watch folder) |
+| Stirling-PDF | SSO Guide | Not a tool: server sign-in guide |
+| Stirling-PDF | API Documentation | Not a tool: API docs link |
+
+**Notes:** PDF24 "Webpage to PDF" maps to CTP-06 for HTML files and pasted HTML only; converting from a URL stays a non-goal (§2). Source codes that were inferred before P0-04 and are not on the verified indexes were removed from §5: IL on ORG-03, SJ on ORG-09, SJ on EDT-02, SJ on EDT-03, SJ on EDT-07, SJ on CTP-04, SJ on CTP-05, SJ on CFP-06, ST on CFP-06, SJ on CFP-12, ST on SEC-12, SJ on VIEW-02. Most of these are capabilities inside a broader competitor tool (for example the Sejda editor), not separate tools, so they were not counted.
