@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest a new tool or an improvement.
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the feature catalogue in [PRD.md §5](https://github.com/vikas-kumawatt/AnyPDF/blob/main/PRD.md#5-feature-catalog-functional-requirements) first: the tool may already be planned. Everything in AnyPDF must run locally, so features that need a server or a third-party API are out of scope. **Never attach personal or confidential documents.**
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should AnyPDF do? Mention another tool that does it well, if any.
+    validations:
+      required: true
+  - type: input
+    id: prd-id
+    attributes:
+      label: Related PRD feature ID (optional)
+      placeholder: e.g. ORG-02
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered (optional)
