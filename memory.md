@@ -23,7 +23,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 1. Don't copy PDFCraft code. It is AGPL-3.0. Behaviour only.
 2. Every engine sits behind an adapter. AnyPDF is Apache-2.0 and ships no AGPL/GPL engine (D-01, ADR-0003); check Development.md §6 before adding anything.
 3. Large engines (Office ~75 MB, Python-based ~62 MB) are lazy packs with consent and an offline cache, never part of the app shell.
-4. Multithreaded WASM needs COOP/COEP. Test `crossOriginIsolated` on every host.
+4. Multithreaded WASM needs COOP/COEP. Test `crossOriginIsolated` on every host. On Cloudflare Pages, check each header with `curl -I` (matching `_headers` rules merge). Keep every served file under 25 MiB.
 5. Bundle fonts for every script we support. Never rely on system fonts for text we write into PDFs.
 6. Rotate with `/Rotate`, never by re-embedding pages, so forms, links, labels and outlines are preserved.
 7. Edits must keep the fields they don't touch: metadata, bookmark destination zoom and fit mode, and so on.
@@ -43,6 +43,30 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Learning:** A static PWA distributes every JS, WASM, font and model file it serves (lazy packs included), so every licence's distribution terms apply to us, and a GPL engine is as much of a problem as an AGPL one. AnyPDF's own code is Apache-2.0, which keeps AGPL or closed options open later without a CLA. We ship only permissive, MPL-2.0 (LibreOffice, with a source offer) and LGPL (libheif, as a separate replaceable WASM module) components. MuPDF, Ghostscript, cpdf and other AGPL/GPL engines are not shipped; GPL tools may run in CI only. CTP-13 (DjVu) and CTP-14 (XPS) have no known permissive engine yet.
 - **Do / Don't:** Before adding any dependency, engine, font or model, check it against Development.md §6 and give its pack manifest the ADR-0003 §7 fields. Don't strip licence notices in bundling; generate the third-party licences page. Don't add a commercial or vendor-licensed component without a new ADR.
 - **Source:** Inferred (licence-text reasoning in ADR-0003). Engine licences to verify in P0-02
+
+### 2026-12-09 · Cloudflare `_headers`: matching rules merge, so use `!` to override · `pwa` `browser` `ci`
+- **Context:** P0-08 headers template.
+- **Learning:** Every `_headers` rule that matches a path applies. If two matching rules set the same header, Cloudflare joins the values with a comma (two CSPs, or `no-cache, max-age=…, immutable`). A more specific rule must detach the inherited header with `! Header-Name` before setting its own. Limits: 100 rules, 2,000 characters per line. The file is read only from the root of the build output.
+- **Do / Don't:** Set security headers once, on `/*`. For per-path `Cache-Control`, detach first, then set. After every `_headers` change, run `curl -I` and check that each header appears exactly once (docs/deploy/cloudflare-pages.md §5).
+- **Source:** Inferred (prior knowledge of the Cloudflare docs, which can't be fetched from the cloud session). Verify on the first preview deploy
+
+### 2026-12-09 · Cloudflare Pages serves files of at most 25 MiB · `pwa` `engine` `perf`
+- **Context:** P0-08, checking the hosting limits against the lazy packs.
+- **Learning:** A single file in a Pages deployment can be at most 25 MiB. The deployment can hold about 20,000 files on the Free plan. The LibreOffice WASM (~75 MB) and other large packs can't be served as one file.
+- **Do / Don't:** Split pack files into chunks under 25 MiB, with a sha256 per chunk and for the whole file in the pack manifest. The loader joins and checks them (architecture §7). Count the deployment's files before adding locales.
+- **Source:** Inferred (prior knowledge of the Pages limits). Check against the current plan when P0-03(d) sizes the Office pack
+
+### 2026-12-09 · The strict CSP clashes with Astro's inline scripts and styles · `browser` `pwa` `decision`
+- **Context:** P0-08 CSP (`script-src 'self'`, `style-src 'self'`, Trusted Types).
+- **Learning:** Astro inlines small scripts (the island hydration runtime, and our locale redirect on `/`) and can inline small stylesheets. With a header CSP that has no hashes, these are blocked. A `<meta>` CSP can't relax a header CSP, because the browser enforces both. `connect-src 'self'` also blocks `fetch(blobUrl)`.
+- **Do / Don't:** P1-01 adds a post-build step that hashes the inline `<script>`s into `script-src`, and sets `build.inlineStylesheets: 'never'`. Never add `'unsafe-inline'`. Pass files to workers as `File`/`ArrayBuffer`, not as object URLs. Check pdf.js and the Astro island runtime for Trusted Types violations in P1-01 and P0-03(a).
+- **Source:** Inferred (Astro and CSP behaviour from prior knowledge, no app exists yet). Verify when P1-01 builds the first page
+
+### 2026-12-09 · Cloudflare docs and dashboard not reachable from Claude cloud sessions · `process`
+- **Context:** P0-08.
+- **Learning:** `developers.cloudflare.com` is outside the session's network allow-list, and there is no Cloudflare account access. Headers can be written but not deployed or tested from a session.
+- **Do / Don't:** Label Cloudflare behaviour as Inferred until a preview deploy confirms it. The product owner connects the repo to Pages, and the acceptance criteria that depend on a deploy stay open until then.
+- **Source:** Verified (fetch failed with ENOTFOUND, 2026-12-09)
 
 ### 2026-12-09 · Repository, identity and hosting · `decision` `process`
 - **Context:** Pushing the P0-05 scaffold.

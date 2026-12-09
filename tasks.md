@@ -41,7 +41,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [x] | P0-05 | Monorepo scaffold: pnpm workspaces, Turborepo, TS strict, ESLint (with a rule banning `fetch`), Stylelint, Prettier, Vitest, Playwright | Claude | Done 2026-12-09. Pushed to github.com/vikas-kumawatt/AnyPDF (main). `pnpm check` green, network-ban rule proven with fixtures |
 | [ ] | P0-06 | CI pipeline: lint, typecheck, unit, e2e (3 browsers), licence scan, size budget, preview deploy | | |
 | [ ] | P0-07 | Benchmark corpus v0 (≥ 150 public or synthetic files with provenance manifest) and harness skeleton (`pnpm bench`) | | |
-| [ ] | P0-08 | Hosting decision (D-02) and a headers template for the chosen host (COOP, COEP, CSP) | | |
+| [x] | P0-08 | Hosting decision (D-02) and a headers template for the chosen host (COOP, COEP, CSP) | Claude | Done 2026-12-09 on branch `chore/P0-08-cloudflare-headers`: `deploy/cloudflare/_headers`, `_redirects` stub, `docs/deploy/cloudflare-pages.md`. **Acceptance still open:** `crossOriginIsolated === true` on a preview deploy can't be checked until the owner connects the repo to Cloudflare Pages (no account access from Claude sessions). Then run the checks in the guide's §5 |
 | [ ] | P0-09 | Placeholder brand (D-03): name, temporary monochrome wordmark set in Playfair Display, monochrome app icon | | |
 | [ ] | P0-10 | ADR-0001 (Astro static + islands), 0004, 0005, 0006, 0007 (tokens, monochrome, fonts), 0008 (locale URLs and slugs) written | | |
 | [ ] | P0-11 | Repository hygiene: README, CONTRIBUTING, PR template (DoD checklist), CODEOWNERS, issue templates, SECURITY.md | | |
@@ -50,7 +50,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Phase 1: Platform core
 | Status | ID | Task | Owner | Notes / PR |
 |---|---|---|---|---|
-| [ ] | P1-01 | Astro site (static output) with React islands, locale-prefixed routing (`/{locale}/…`), layouts (BaseLayout, ToolLayout), client app shell with TanStack Router for app-only routes | | |
+| [ ] | P1-01 | Astro site (static output) with React islands, locale-prefixed routing (`/{locale}/…`), layouts (BaseLayout, ToolLayout), client app shell with TanStack Router for app-only routes | | From P0-08: move `deploy/cloudflare/_headers` and `_redirects` to `apps/web/public/`. Add a post-build step that writes the hashes of inline scripts into the CSP `script-src`. Set `build.inlineStylesheets: 'never'`, `build.format: 'directory'` and `trailingSlash: 'always'`. Align the `/workspace/*` and `/settings/*` noindex rules with the real routes |
 | [ ] | P1-02 | Light/dark/system theming driven entirely by the semantic token themes [PLAT-06] | | |
 | [ ] | P1-03 | UI component library v1 (design.md §5) with the `/dev/ui` catalogue, token-only styling, monochrome status patterns (icon + label + border style) | | |
 | [ ] | P1-04 | PWA: manifest (icons, file_handlers, share_target), Workbox service worker, precache, update toast, offline fallback [PLAT-01] | | |
