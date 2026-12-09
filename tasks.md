@@ -12,7 +12,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Summary
 | Phase | Total | Done | Progress |
 |---|---|---|---|
-| Phase 0: Foundations & decisions | 12 | 1 | 8% |
+| Phase 0: Foundations & decisions | 12 | 2 | 17% |
 | Phase 1: Platform core | 33 | 0 | 0% |
 | Phase 2: Organize tools | 20 | 0 | 0% |
 | Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
@@ -28,7 +28,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase 13: Hardening & v1.0 launch | 7 | 0 | 0% |
 | Phase 14: Local AI → v1.1 | 8 | 0 | 0% |
 | Phase 15: Remaining P2 tools & power features → v1.2+ | 38 | 0 | 0% |
-| **All** | **218** | **1** | **0%** |
+| **All** | **218** | **2** | **1%** |
 
 
 ## Phase 0: Foundations & decisions
@@ -44,7 +44,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P0-08 | Hosting decision (D-02) and a headers template for the chosen host (COOP, COEP, CSP) | | |
 | [ ] | P0-09 | Placeholder brand (D-03): name, temporary monochrome wordmark set in Playfair Display, monochrome app icon | | |
 | [ ] | P0-10 | ADR-0001 (Astro static + islands), 0004, 0005, 0006, 0007 (tokens, monochrome, fonts), 0008 (locale URLs and slugs) written | | |
-| [ ] | P0-11 | Repository hygiene: README, CONTRIBUTING, PR template (DoD checklist), CODEOWNERS, issue templates, SECURITY.md | | |
+| [x] | P0-11 | Repository hygiene: README, CONTRIBUTING, PR template (DoD checklist), CODEOWNERS, issue templates, SECURITY.md | Claude | Done 2026-12-09 on branch `chore/P0-11-repo-hygiene`. Licence section in README says "pending D-01" (no ADR-0003 yet). PR link to add when opened |
 | [ ] | P0-12 | WASM build pipeline: Docker-based reproducible builds, sha256 and provenance manifest, artifact cache | | |
 
 ## Phase 1: Platform core

@@ -1,0 +1,55 @@
+name: Bug report
+description: Something doesn't work as expected.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach personal or confidential PDFs** (or any document containing personal, health, financial or customer information), not even redacted ones. Issues are public. If a file is needed to reproduce the problem, build a minimal synthetic one or use a public-domain document.
+
+        Security problems go through [private reporting](https://github.com/vikas-kumawatt/AnyPDF/security/advisories/new), not here.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool
+      description: Which tool or part of the app? (e.g. Merge, Compress, Settings)
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+      placeholder: |
+        1. Opened …
+        2. Chose …
+        3. Expected … but got …
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Settings → Diagnostics → "Copy diagnostics", then paste here. It contains engine versions, timings and errors, never file names or file content. If the panel isn't available yet, write "n.a.".
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: e.g. Firefox 140 on Windows 11, Safari on iOS 19
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: About the file (optional)
+      description: Describe the file without sharing it (page count, size, scanned or text, encrypted, forms). Attach only a synthetic or public-domain file.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: I have not attached or pasted any personal or confidential document or content.
+          required: true
