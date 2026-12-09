@@ -33,10 +33,41 @@ This file is the project's long-term memory. **Read it before starting a task. A
 11. **No hard-coded visual values.** Every colour, font, size and other visual value comes from `packages/tokens`. The UI is monochrome, so meaning comes from icon, label, weight, border and pattern.
 12. **No hard-coded strings and no physical left/right CSS.** Everything goes through i18n and uses logical properties.
 13. **Every public page is static HTML and SEO-complete.** App-only routes are `noindex`.
+14. **A `license` field is not a licence check.** Read every licence file in the tarball and the libraries inside each WASM ([licence register](docs/licences/engine-licence-register.md)). The gate is `pnpm run licenses`.
 
 ---
 
 ## Log
+
+### 2026-12-09 · LibreOffice WASM is MPL + statically linked Qt, and a default build has GPL parts · `licensing` `office` `engine`
+- **Context:** P0-02 licence register (F1).
+- **Learning:** `distro-configs/LibreOfficeWASM32.conf` builds with `--enable-qt5`, so Qt 5.15 qtbase (LGPL-3.0) is linked into the Office WASM. LibreOffice's own licence list (`readlicense_oo/license/license.xml`) includes GPL-only parts that a default build pulls in: poppler (on unless `--disable-poppler`), many dictionaries, the Culmus and Linux Libertine G fonts, the Breeze and Elementary icon themes. The ZetaOffice CDN binary's configure options aren't public.
+- **Do / Don't:** P0-12 builds the Office pack itself with `--disable-poppler`, no GPL dictionaries or fonts, Colibre (CC0) or Sukapura (MPL) icons, and publishes the full source plus build scripts (so users can relink Qt). Don't ship the ZetaOffice prebuilt.
+- **Source:** Verified (LibreOffice core HEAD `dccc0787`, allotropia/qtbase `5.15.2+wasm` licence files, 2026-12-09). The LGPL reading is Inferred (ADR-0003 §9 q6)
+
+### 2026-12-09 · Allowed npm packages can carry GPL or OFL files, and many omit their notices · `licensing` `fonts`
+- **Context:** P0-02 (F2, F3, register §6).
+- **Learning:** `pdfjs-dist` 6.5.438 ships `standard_fonts/LiberationSans-*` under GPL-2.0 with a font exception. `katex` says MIT but its fonts are OFL-1.1 with Reserved Font Names. `zxing-wasm`'s writer embeds Arimo and OCR-B fonts. `@embedpdf/engine-runtime-wasm32`, `@jsquash/avif`, `@jsquash/jxl`, `tesseract.js-core`, `onnxruntime-web` and `@browsermt/bergamot-translator` ship few or none of the third-party licences compiled into them.
+- **Do / Don't:** Never trust a `license` field alone: unpack the tarball and read every LICENSE/NOTICE/COPYING file, and `strings` the WASM. Don't copy pdf.js's Liberation fonts into the build. Take missing notices from the register when writing pack manifests.
+- **Source:** Verified (npm tarballs, 2026-12-09; [register](docs/licences/engine-licence-register.md))
+
+### 2026-12-09 · Reserved Font Names: Playfair Display and "Source" on Noto Sans CJK · `fonts` `licensing`
+- **Context:** P0-02 (F7), ahead of P1-27.
+- **Learning:** All 16 font families are OFL-1.1. Playfair Display reserves "Playfair Display"; Noto Sans SC/JP/KR reserve "Source" (Adobe Source Han Sans). Instrument Sans, Noto Serif CJK and the other Noto families declare no RFN. Axes: Playfair Display wght 400–900 + italic file; Instrument Sans wdth 75–100, wght 400–700 + italic; Playfair has Cyrillic and Vietnamese but no Greek; Instrument Sans is Latin-only. Noto Sans Hebrew and Sans CJK default to wght 100, Serif CJK to 200.
+- **Do / Don't:** Serve RFN fonts unmodified or rename subsets in their name tables. Always set `font-weight` explicitly. This replaces the Inferred coverage entry below ("Playfair Display and Instrument Sans don't cover all our scripts"), which is now Verified.
+- **Source:** Verified (google/fonts `11798075` `OFL.txt`, `METADATA.pb`, fontTools on the TTFs, 2026-12-09)
+
+### 2026-12-09 · DjVu has a permissive decoder (`djvu-rs`); XPS still doesn't · `licensing` `engine`
+- **Context:** P0-02 (F4, F6), ADR-0003 §8.
+- **Learning:** `djvu-rs` 0.46.0 is MIT, pure Rust, says it was written from the DjVu v3 spec, and links only permissive crates. DjVuLibre and DjVu.js are GPL. For XPS the only library found is libgxps (LGPL-2.1-or-later, GNOME stack). pdf2docx is now MIT (Artifex) but needs PyMuPDF (AGPL).
+- **Do / Don't:** Keep CTP-13; spike `djvu-rs` and check it isn't derived from DjVuLibre before use. Don't add pdf2docx.
+- **Source:** Verified (npm `djvu-rs` 0.46.0, DjVuLibre `COPYING`, libgxps `COPYING`, pdf2docx `LICENSE` and `requirements.txt`, 2026-12-09). The clean-room claim is Inferred
+
+### 2026-12-09 · `pnpm licenses` is pnpm's built-in, our gate is `pnpm run licenses` · `ci` `licensing`
+- **Context:** P0-02 gate for P0-06.
+- **Learning:** `pnpm licenses` runs pnpm's own report and never reaches our script. Our gate (`tools-cli/src/licenses.mjs`, no dependencies) reads `pnpm licenses list --json --prod -r`, which prints plain text instead of JSON when there are no packages. With-care licences fail unless the package is in `approvedWithCare`.
+- **Do / Don't:** Call it as `pnpm run licenses` (CI: `pnpm run --if-present licenses`). When a dependency fails, verify its licence files and add an SPDX ID, a `packages` override or an `approvedWithCare` entry with its ADR-0003 §4 condition, never a blanket allow.
+- **Source:** Verified (pnpm 10.28.0 behaviour and unit tests in `tools-cli/src/licenses.test.ts`, 2026-12-09)
 
 ### 2026-12-09 · Scope rule for competitor tools · `decision` `process`
 - **Context:** P0-04 follow-up; the product owner delegated the out-of-scope call to Claude.
@@ -64,7 +95,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Context:** P0-01, [ADR-0003](docs/adr/0003-licence-and-engine-policy.md). Drafted by Claude under the product owner's delegation; not advice from a qualified lawyer.
 - **Learning:** A static PWA distributes every JS, WASM, font and model file it serves (lazy packs included), so every licence's distribution terms apply to us, and a GPL engine is as much of a problem as an AGPL one. AnyPDF's own code is Apache-2.0, which keeps AGPL or closed options open later without a CLA. We ship only permissive, MPL-2.0 (LibreOffice, with a source offer) and LGPL (libheif, as a separate replaceable WASM module) components. MuPDF, Ghostscript, cpdf and other AGPL/GPL engines are not shipped; GPL tools may run in CI only. CTP-13 (DjVu) and CTP-14 (XPS) have no known permissive engine yet.
 - **Do / Don't:** Before adding any dependency, engine, font or model, check it against Development.md §6 and give its pack manifest the ADR-0003 §7 fields. Don't strip licence notices in bundling; generate the third-party licences page. Don't add a commercial or vendor-licensed component without a new ADR.
-- **Source:** Inferred (licence-text reasoning in ADR-0003). Engine licences to verify in P0-02
+- **Source:** Inferred (licence-text reasoning in ADR-0003). Engine licences Verified in P0-02 (2026-12-09, [register](docs/licences/engine-licence-register.md)); none of the allowed engines is AGPL/GPL
 
 ### 2026-12-09 · Cloudflare `_headers`: matching rules merge, so use `!` to override · `pwa` `browser` `ci`
 - **Context:** P0-08 headers template.
@@ -128,7 +159,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Context:** Planning font tokens for multi-language support.
 - **Learning:** Instrument Sans likely covers Latin only, and Playfair Display Latin and Cyrillic, with no Arabic, Hebrew, Devanagari or CJK in either. Per-script fallbacks (Noto families) are needed as locale token overrides.
 - **Do / Don't:** Define fallbacks in `tokens/src/locales/*.json` and never in component CSS. Check the actual subsets and axes of the bundled files in P1-27.
-- **Source:** Inferred (prior knowledge of the font families). To verify in P1-27
+- **Source:** Verified in P0-02 (2026-12-09, google/fonts `11798075` cmap tables): Instrument Sans is Latin/Latin-ext only; Playfair Display covers Latin, Cyrillic and Vietnamese, not Greek
 
 ### 2026-12-09 · SEO at P0 moved the build from a Vite SPA to Astro static + React islands · `decision` `perf`
 - **Context:** "SEO heavy" requirement. PLAT-07 and PLAT-08 raised to P0.
@@ -151,7 +182,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 ### 2026-12-07 · PDFCraft's engine mix includes AGPL engines and large Python-in-WASM · `engine` `licensing` `perf`
 - **Context:** Repo review.
 - **Learning:** PDFCraft uses pdf-lib, pdf.js, qpdf WASM, coherentpdf (`coherentpdf.browser.min.js`), PyMuPDF through Pyodide (with pdf2docx, python-docx, python-pptx, openpyxl, pandas, OpenCV wheels; about 62 MB in `public/pymupdf-wasm`), a LibreOffice WASM build (about 75 MB in `public/libreoffice-wasm`), and tesseract.js. PyMuPDF/MuPDF and coherentpdf are AGPL or commercial.
-- **Do / Don't:** Prefer the permissive stack (PDFium, pdf.js, pdf-lib, qpdf, HarfBuzz, tesseract, LibreOffice under MPL) unless D-01 allows AGPL. Our own TS layout engine replaces pdf2docx (whose licence must be checked in P0-02, and is possibly GPL).
+- **Do / Don't:** Prefer the permissive stack (PDFium, pdf.js, pdf-lib, qpdf, HarfBuzz, tesseract, LibreOffice under MPL) unless D-01 allows AGPL. Our own TS layout engine replaces pdf2docx (now MIT, but it depends on PyMuPDF, which is AGPL: Verified in P0-02).
 - **Source:** Verified (repo `package.json`, `public/` listing). The licence details of coherentpdf and pdf2docx are Inferred.
 
 ### 2026-12-07 · PDFCraft's compression offers three algorithms · `compression`

@@ -12,7 +12,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Summary
 | Phase | Total | Done | Progress |
 |---|---|---|---|
-| Phase 0: Foundations & decisions | 12 | 5 | 42% |
+| Phase 0: Foundations & decisions | 12 | 6 | 50% |
 | Phase 1: Platform core | 33 | 0 | 0% |
 | Phase 2: Organize tools | 22 | 0 | 0% |
 | Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
@@ -28,14 +28,14 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase 13: Hardening & v1.0 launch | 7 | 0 | 0% |
 | Phase 14: Local AI → v1.1 | 12 | 0 | 0% |
 | Phase 15: Remaining P2 tools & power features → v1.2+ | 50 | 0 | 0% |
-| **All** | **239** | **5** | **2%** |
+| **All** | **239** | **6** | **3%** |
 
 
 ## Phase 0: Foundations & decisions
 | Status | ID | Task | Owner | Notes / PR |
 |---|---|---|---|---|
 | [x] | P0-01 | Decide the AnyPDF licence and engine policy (D-01) with a legal review | Claude | Done 2026-12-09 on merge of branch `docs/P0-01-licence-adr`: [ADR-0003](docs/adr/0003-licence-and-engine-policy.md). Apache-2.0, permissive engines only. Drafted by Claude under delegation; not reviewed by a qualified lawyer (questions for one in ADR §9) |
-| [ ] | P0-02 | Check the licence of every candidate engine and library at the version we'd pin (architecture §4.1, including the items marked "(?)") | | |
+| [x] | P0-02 | Check the licence of every candidate engine and library at the version we'd pin (architecture §4.1, including the items marked "(?)") | Claude | Done 2026-12-09 on branch `docs/P0-02-licence-register`: [engine licence register](docs/licences/engine-licence-register.md), `tools-cli/licence-policy.json`, `pnpm run licenses`. No allowed engine is AGPL/GPL. **Flags for the owner:** LibreOffice WASM statically links Qt (LGPL-3.0) and needs GPL parts configured out; pdf.js ships GPL Liberation 1.x fonts we must not serve; Playfair Display and Noto Sans CJK have Reserved Font Names; `djvu-rs` (MIT) revives CTP-13 (ADR-0003 top note) |
 | [ ] | P0-03 | Engine spikes. (a) PDFium WASM vs pdf.js: render speed and fidelity on 50 corpus files. (b) pdf-lib fork: merge and forms round trip. (c) qpdf WASM: encrypt, linearise, check. (d) LibreOffice WASM: size, cold start, DOCX fidelity. (e) tesseract.js: speed and CER. (f) jbig2enc/OpenJPEG/MozJPEG compiled to WASM | | |
 | [x] | P0-04 | Re-verify the competitor tool catalogues (iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF) on their live sites. Add any tool we're missing to PRD §5 with a new ID | Claude | Done 2026-12-09. All six catalogues read from public pages (PRD §4.1, Appendix B). 21 tools added (ORG-23–25, EDT-30, CTP-17–21, CFP-17, SEC-13–15, VIEW-07–10, AI-08–11), 22 out-of-scope or non-tool entries listed with reasons (owner decision). Coverage: all 156 PRD IDs appear in phase.md |
 | [x] | P0-05 | Monorepo scaffold: pnpm workspaces, Turborepo, TS strict, ESLint (with a rule banning `fetch`), Stylelint, Prettier, Vitest, Playwright | Claude | Done 2026-12-09. Pushed to github.com/vikas-kumawatt/AnyPDF (main). `pnpm check` green, network-ban rule proven with fixtures |
@@ -298,8 +298,8 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P15-13 | JSON / XML / CSV → PDF [CTP-09] | | |
 | [ ] | P15-14 | Email (EML, MSG) → PDF [CTP-10] | | |
 | [ ] | P15-15 | CBZ / CBR → PDF [CTP-12] | | |
-| [ ] | P15-16 | DjVu → PDF (subject to the licence check) [CTP-13] | | |
-| [ ] | P15-17 | XPS / OXPS → PDF (subject to D-01) [CTP-14] | | |
+| [ ] | P15-16 | DjVu → PDF (subject to the licence check) [CTP-13] | | P0-02: candidate `djvu-rs` (MIT); needs a fidelity spike and a provenance check |
+| [ ] | P15-17 | XPS / OXPS → PDF (subject to D-01) [CTP-14] | | P0-02: no permissive XPS parser found; libgxps is LGPL-2.1-or-later (ADR-0003 §8) |
 | [ ] | P15-18 | PSD → PDF [CTP-15] | | |
 | [ ] | P15-19 | Create blank PDF / templates [CTP-16] | | |
 | [ ] | P15-20 | PDF → HTML [CFP-06] | | |
@@ -346,7 +346,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Open decisions (from PRD §11)
 | Status | ID | Decision | Owner | Notes |
 |---|---|---|---|---|
-| [x] | D-01 | AnyPDF licence and engine licensing (legal review) | Claude (delegated) | Decided 2026-12-09 (P0-01, [ADR-0003](docs/adr/0003-licence-and-engine-policy.md)): AnyPDF is Apache-2.0; ship permissive, MPL-2.0 and LGPL components only; no AGPL/GPL engines; no commercial licences for now. Not a qualified lawyer's advice. Licences to verify in P0-02 |
+| [x] | D-01 | AnyPDF licence and engine licensing (legal review) | Claude (delegated) | Decided 2026-12-09 (P0-01, [ADR-0003](docs/adr/0003-licence-and-engine-policy.md)): AnyPDF is Apache-2.0; ship permissive, MPL-2.0 and LGPL components only; no AGPL/GPL engines; no commercial licences for now. Not a qualified lawyer's advice. Licences verified in P0-02 (2026-12-09, [register](docs/licences/engine-licence-register.md)) |
 | [x] | D-02 | Static hosting provider | Product owner | Decided 2026-12-09: Cloudflare Pages |
 | [ ] | D-03 | Brand, domain, logo | | |
 | [ ] | D-04 | Monetisation model | | |

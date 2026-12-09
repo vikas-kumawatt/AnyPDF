@@ -17,7 +17,8 @@
     "lint:css": "stylelint \"**/*.css\" --allow-empty-input",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm run lint && pnpm run typecheck && pnpm run test"
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run test",
+    "licenses": "node tools-cli/src/licenses.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
