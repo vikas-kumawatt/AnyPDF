@@ -17,7 +17,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env['CI']),
   retries: process.env['CI'] ? 2 : 0,
-  reporter: process.env['CI'] ? 'github' : 'list',
+  // CI also writes playwright-report/, which the e2e job uploads when it fails (P0-06).
+  reporter: process.env['CI']
+    ? [['github'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
+    : 'list',
   use: { trace: 'off' },
   projects: all.filter((p) => wanted.includes(p.name)),
 });

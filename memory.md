@@ -38,6 +38,17 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-09 · CI pipeline gotchas · `ci` `testing` `licensing`
+- **Context:** P0-06 GitHub Actions workflow.
+- **Learning:**
+  1. `pnpm licenses` is a **built-in pnpm command** (it fails with `ERR_PNPM_LICENCES_NO_SUBCOMMAND`), so it never runs a `licenses` script in `package.json`. Use `pnpm run licenses`; CI uses `pnpm run --if-present licenses` so the step passes until P0-02 adds the script.
+  2. Playwright's `github` reporter writes no files, so there was nothing to upload on failure. In CI the config now also runs the `html` reporter (`open: 'never'`) into `playwright-report/`.
+  3. WebKit needs system libraries (libgtk-4, gstreamer and others) that the cloud container lacks; `playwright install --with-deps webkit` installs them (as root). Firefox needs none.
+  4. With corepack, `actions/setup-node` must not cache pnpm itself (`package-manager-cache: false`, no `cache: pnpm`): pnpm doesn't exist until `corepack enable` runs after it. The workflow caches the pnpm store with `actions/cache` instead.
+  5. `gh api` can't read other repositories from a Claude session, but `git ls-remote https://github.com/<owner>/<action>.git` and a shallow `git fetch` of a SHA work, which is enough to pin actions to commit SHAs and read their `action.yml`.
+- **Do / Don't:** Write `pnpm run licenses` in docs and scripts. Keep `.github/scripts/check-commit-identity.sh origin/main HEAD` as the pre-push check. Re-pin action SHAs with `git ls-remote` when upgrading.
+- **Source:** Verified (local runs on 2026-12-09: pnpm 10.28.0, Playwright 1.63.0, all three browsers, actionlint 1.7.12 with shellcheck). No GitHub Actions run observed from the session
+
 ### 2026-12-09 · Scope rule for competitor tools · `decision` `process`
 - **Context:** P0-04 follow-up; the product owner delegated the out-of-scope call to Claude.
 - **Learning:** A competitor tool is in scope when its output is a PDF (or it reads a PDF), it can run fully on the device, and it fits a PDF toolkit. Invoice generators (ihatepdf.cv GST Invoice, PDF24 Create invoice) pass and became CTP-21 (P2). PDF24's photo collage became an ORG-17 preset. Out: non-PDF utilities (POS billing, whiteboard, password and QR generators), image-only conversions, niche templates (cards, job applications), desktop apps, and anything needing a server or collaboration (P2P share, shared signing).

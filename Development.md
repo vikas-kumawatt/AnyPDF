@@ -46,7 +46,7 @@ Useful scripts:
 | `pnpm test:e2e` | Playwright on Chromium, Firefox and WebKit |
 | `pnpm bench` | Benchmark harness on the corpus, writing `bench/results/<date>.json` and an HTML report |
 | `pnpm lint` / `pnpm typecheck` | ESLint (flat config) / `tsc -b` |
-| `pnpm licenses` | Licence scan against the policy |
+| `pnpm run licenses` | Licence scan against the policy (P0-02). Always with `run`: bare `pnpm licenses` is pnpm's built-in command, not this script |
 | `pnpm size` | Bundle-size budget check |
 | `pnpm wasm:build <engine>` | Rebuild one WASM engine from source (Docker) |
 | `pnpm new:tool <ID> <slug>` | Scaffold a tool folder (manifest, run, tests, locale strings) |
@@ -204,3 +204,21 @@ Decided in [ADR-0003](docs/adr/0003-licence-and-engine-policy.md) (D-01, 2026-12
 ## 14. Environment and secrets
 - The app has no runtime secrets, because there is no backend.
 - CI secrets (deploy tokens) live only in the CI secret store. They are never committed and never printed in logs.
+
+## 15. Continuous integration
+`.github/workflows/ci.yml` (P0-06) runs on every push to any branch and on every pull request to `main`. A newer push to the same ref cancels the run in progress. The workflow has read-only repository permissions, every third-party action is pinned to a full commit SHA (version in a comment next to it), and each job has a timeout. All jobs share `.github/actions/setup`: Node from `.node-version`, `corepack enable` (pnpm from `packageManager`), a pnpm store cache keyed on `pnpm-lock.yaml`, then `pnpm install --frozen-lockfile`.
+
+| Job | What it runs | Reproduce locally |
+|---|---|---|
+| `quality` | `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` | The same four commands (`pnpm format:check && pnpm check`) |
+| `e2e` (matrix: `chromium`, `firefox`, `webkit`) | `pnpm exec playwright install --with-deps <browser>`, then `PW_BROWSERS=<browser> pnpm test:e2e --trace off`. A manual re-run (attempt 2 or later) uses `--trace retain-on-failure` instead. On failure, `playwright-report/` and `test-results/` are uploaded as the artifact `playwright-report-<browser>-attempt-<n>` (kept 14 days) | `CI=true PW_BROWSERS=chromium pnpm test:e2e --trace off` (with `CI=true` you get the CI retries and the HTML report). Open a report with `pnpm exec playwright show-report` |
+| `licences` | `pnpm run --if-present licenses` (ADR-0003 §7). Passes without doing anything until P0-02 adds the script and policy file | `pnpm run --if-present licenses` |
+| `identity` | `.github/scripts/check-commit-identity.sh <base> <head>`: fails if any commit in the push or PR range has an author or committer email ending in `@neolytix.com` (§13) | `.github/scripts/check-commit-identity.sh origin/main HEAD` before pushing |
+
+**Not yet in CI** (commented TODO blocks at the end of `ci.yml`):
+- Build and bundle-size budget (§10): P1-01, once the Astro app and `pnpm size` exist.
+- Cloudflare Pages preview deploy: after the owner connects the repo to Pages. Pages' Git integration builds previews without any CI token (docs/deploy/cloudflare-pages.md §3); a CI deploy would need a `CLOUDFLARE_API_TOKEN` in the Actions secret store.
+- Zero cross-origin request guard: P1-05, as a Playwright fixture inside the e2e job.
+- Nightly benchmark: P0-07, as a separate scheduled workflow.
+
+Checking the workflow itself: `actionlint` (with `shellcheck` installed, it also checks the `run:` scripts), and `pnpm format:check` covers the YAML.
