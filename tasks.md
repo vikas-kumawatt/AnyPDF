@@ -1,0 +1,334 @@
+# AnyPDF: Task Tracker
+
+as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done means it meets the Definition of Done ([Development.md §7](Development.md#7-definition-of-done-per-tool-or-feature))
+
+**Status legend:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked (give the reason in Notes) · `[-]` dropped (give the reason and record the decision)
+
+**Rules**
+- Update the status in the **same PR** that does the work. Put the PR link in the Notes column.
+- Don't add tasks here without adding them to phase.md first. IDs never change and are never reused.
+- Blocked for more than 2 days: raise it in standup and add a memory.md entry if it reveals a trap.
+
+## Summary
+| Phase | Total | Done | Progress |
+|---|---|---|---|
+| Phase 0: Foundations & decisions | 12 | 1 | 8% |
+| Phase 1: Platform core | 33 | 0 | 0% |
+| Phase 2: Organize tools | 20 | 0 | 0% |
+| Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
+| Phase 4: Images, extraction, compression v1, repair | 11 | 0 | 0% |
+| Phase 5: Security & redaction | 11 | 0 | 0% |
+| Phase 6: Editor (annotate, edit, sign, forms) | 8 | 0 | 0% |
+| Phase 7: OCR & scanning | 7 | 0 | 0% |
+| Phase 8: Office & document → PDF → v0.5 Beta | 10 | 0 | 0% |
+| Phase 9: PDF → Office (layout engine) | 9 | 0 | 0% |
+| Phase 10: Advanced quality | 7 | 0 | 0% |
+| Phase 11: Automation | 6 | 0 | 0% |
+| Phase 12: Polish | 13 | 0 | 0% |
+| Phase 13: Hardening & v1.0 launch | 7 | 0 | 0% |
+| Phase 14: Local AI → v1.1 | 8 | 0 | 0% |
+| Phase 15: Remaining P2 tools & power features → v1.2+ | 38 | 0 | 0% |
+| **All** | **218** | **1** | **0%** |
+
+
+## Phase 0: Foundations & decisions
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P0-01 | Decide the AnyPDF licence and engine policy (D-01) with a legal review | | |
+| [ ] | P0-02 | Check the licence of every candidate engine and library at the version we'd pin (architecture §4.1, including the items marked "(?)") | | |
+| [ ] | P0-03 | Engine spikes. (a) PDFium WASM vs pdf.js: render speed and fidelity on 50 corpus files. (b) pdf-lib fork: merge and forms round trip. (c) qpdf WASM: encrypt, linearise, check. (d) LibreOffice WASM: size, cold start, DOCX fidelity. (e) tesseract.js: speed and CER. (f) jbig2enc/OpenJPEG/MozJPEG compiled to WASM | | |
+| [ ] | P0-04 | Re-verify the competitor tool catalogues (iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF) on their live sites. Add any tool we're missing to PRD §5 with a new ID | | |
+| [x] | P0-05 | Monorepo scaffold: pnpm workspaces, Turborepo, TS strict, ESLint (with a rule banning `fetch`), Stylelint, Prettier, Vitest, Playwright | Claude | Done 2026-12-09. Local commit, not pushed yet (no remote repository). `pnpm check` green, network-ban rule proven with fixtures |
+| [ ] | P0-06 | CI pipeline: lint, typecheck, unit, e2e (3 browsers), licence scan, size budget, preview deploy | | |
+| [ ] | P0-07 | Benchmark corpus v0 (≥ 150 public or synthetic files with provenance manifest) and harness skeleton (`pnpm bench`) | | |
+| [ ] | P0-08 | Hosting decision (D-02) and a headers template for the chosen host (COOP, COEP, CSP) | | |
+| [ ] | P0-09 | Placeholder brand (D-03): name, temporary monochrome wordmark set in Playfair Display, monochrome app icon | | |
+| [ ] | P0-10 | ADR-0001 (Astro static + islands), 0004, 0005, 0006, 0007 (tokens, monochrome, fonts), 0008 (locale URLs and slugs) written | | |
+| [ ] | P0-11 | Repository hygiene: README, CONTRIBUTING, PR template (DoD checklist), CODEOWNERS, issue templates, SECURITY.md | | |
+| [ ] | P0-12 | WASM build pipeline: Docker-based reproducible builds, sha256 and provenance manifest, artifact cache | | |
+
+## Phase 1: Platform core
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P1-01 | Astro site (static output) with React islands, locale-prefixed routing (`/{locale}/…`), layouts (BaseLayout, ToolLayout), client app shell with TanStack Router for app-only routes | | |
+| [ ] | P1-02 | Light/dark/system theming driven entirely by the semantic token themes [PLAT-06] | | |
+| [ ] | P1-03 | UI component library v1 (design.md §5) with the `/dev/ui` catalogue, token-only styling, monochrome status patterns (icon + label + border style) | | |
+| [ ] | P1-04 | PWA: manifest (icons, file_handlers, share_target), Workbox service worker, precache, update toast, offline fallback [PLAT-01] | | |
+| [ ] | P1-05 | Security headers in dev and prod. Playwright "zero cross-origin requests" guard included in all e2e runs | | |
+| [ ] | P1-06 | Storage package: OPFS file store, IndexedDB (Dexie) metadata, `storage.persist()`, quota display, "Clear all data" [PLAT-09] | | |
+| [ ] | P1-07 | Pack manager: pack manifests, consent dialog showing the size, download with progress, sha256 check, Cache Storage, removal [PLAT-02] | | |
+| [ ] | P1-08 | Job system: worker pools, Comlink RPC, priority queue, progress events, AbortSignal cancellation, error classifier | | |
+| [ ] | P1-09 | `engine-api` interfaces and `EngineRegistry` with lazy loading | | |
+| [ ] | P1-10 | PDFium adapter: open (including password), page count, render (tiles, regions), text runs with boxes, page sizes and rotation | | |
+| [ ] | P1-11 | pdf-lib adapter (Assembler): copy pages, create docs, outline and form preservation helpers | | |
+| [ ] | P1-12 | qpdf adapter (StructureOps): check, encrypt/decrypt (AES-256), linearise, repair | | |
+| [ ] | P1-13 | Tool framework: `ToolManifest`, zod→form generator, worker runner, result panel (preview, size, warnings), download (single file, ZIP, save to folder), output naming [R-C10], presets storage [R-C9], "Continue with…" | | |
+| [ ] | P1-14 | Home: categories, tool cards, instant search, favourites, recently used (opt-in), smart-drop suggestions [PLAT-05] | | |
+| [ ] | P1-15 | Command palette [AUTO-05] | | |
+| [ ] | P1-16 | File intake: drag and drop anywhere, picker, paste, File Handling API (`launchQueue`), Share Target handler [PLAT-03] | | |
+| [ ] | P1-17 | Viewer: virtualised pages, zoom/fit, thumbnails, outline, text search (pdf.js text layer), selection and copy, night mode, presentation mode, print [VIEW-01] | | |
+| [ ] | P1-18 | Settings page: general, appearance, storage, offline packs, diagnostics, about and licences [PLAT-11] | | |
+| [ ] | P1-19 | i18n framework [PLAT-07]: i18next + ICU shared by Astro and islands, `locales.json`, localised slug maps, language switcher, `Intl` helpers, RTL via logical properties, pseudo-locales `en-XA` and `ar-XB`, `i18n:check` in CI, `no-literal-string` lint | | |
+| [ ] | P1-20 | Error UX (ErrorPanel) and error-to-message mapping [R-C11] | | |
+| [ ] | P1-21 | Password prompt flow for encrypted inputs, with a retry [R-C8] | | |
+| [ ] | P1-22 | Batch infrastructure: N files × one tool, queue, per-file status report, ZIP output with duplicate-safe names [AUTO-01] [ORG-22] | | |
+| [ ] | P1-23 | Diagnostics panel (local only, no file names) | | |
+| [ ] | P1-24 | `pnpm new:tool` scaffolder | | |
+| [ ] | P1-25 | Workspace skeleton (/workspace): file tray with version history, stored in OPFS, survives a reload [PLAT-04] | | |
+| [ ] | P1-26 | Design-token package [PLAT-12]: DTCG JSON (primitive/semantic/component, light/dark themes, locale overrides), Style Dictionary build → `tokens.css`, Tailwind v4 `@theme` (default theme reset), `tokens.ts` + `cssVar()`, `/dev/tokens` page | | |
+| [ ] | P1-27 | Fonts: self-host Playfair Display (headings) and Instrument Sans (body) as variable WOFF2, subset per script, `@font-face` generated from a font manifest, size-adjusted fallbacks, preload policy, Noto fallbacks per script as locale tokens. Verify the axes, subsets and OFL licence of the exact files | | |
+| [ ] | P1-28 | Token enforcement: `packages/lint-rules` (`no-raw-design-values`, `token-only`, `no-physical-css`), Stylelint strict values, Tailwind no-arbitrary-value, CI grep guard, contrast test, hue (monochrome) test | | |
+| [ ] | P1-29 | SEO foundation [PLAT-08]: `BaseLayout` with a typed `seo` prop, canonical and hreflang generation, JSON-LD builders (WebApplication, BreadcrumbList, FAQPage, HowTo, Organization, WebSite), per-locale sitemaps + index, `robots.txt`, `llms.txt`, redirects from `redirects.json`, root `/` language chooser (`x-default`) | | |
+| [ ] | P1-30 | OG/social images: build-time generator (Satori) using font files and colours from the token build, per page and locale, cached by content hash | | |
+| [ ] | P1-31 | Content collections: typed schemas for tool pages, format pages, guides and FAQ per locale; the tool page template renders H1, lead, steps, features, tips, FAQ, related tools and privacy note from content | | |
+| [ ] | P1-32 | SEO CI: `pnpm seo:check` offline crawler (unique titles and descriptions, lengths, canonicals, hreflang, JSON-LD, orphans, broken links, `noindex` on app routes) plus Lighthouse CI on LTR, RTL and CJK templates | | |
+| [ ] | P1-33 | Translation workflow (Claude-run, D-07): per-locale glossary of PDF terms, style guide (tone, formality: e.g. `usted`/`tú`, `Sie`/`du`, honorifics for JA and HI), translation memory, review checklist (separate review pass + back-translation of titles, descriptions, legal and privacy strings), per-locale SEO keyword brief, delta re-translation when EN changes | | |
+
+## Phase 2: Organize tools
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P2-01 | Range parser and RangeInput component (`1-3,5,8-`, odd, even, last), with property tests | | |
+| [ ] | P2-02 | Merge [ORG-01]: page selection per file, outline merge (one bookmark per file, optional), form-field rename on name clash, optional TOC page | | |
+| [ ] | P2-03 | Split basic modes [ORG-02]: ranges, every N, every page, odd/even | | |
+| [ ] | P2-04 | Split by size (MB, with an estimate and iterative refinement) [ORG-02] | | |
+| [ ] | P2-05 | Split by bookmarks (level N) and by text/regex match [ORG-02] | | |
+| [ ] | P2-06 | Split by blank separator pages and by QR/barcode separator sheets (zxing pack) [ORG-02] | | |
+| [ ] | P2-07 | Extract pages [ORG-03] | | |
+| [ ] | P2-08 | Delete pages [ORG-04] | | |
+| [ ] | P2-09 | Organize grid [ORG-05]: virtualised PageGrid, drag reorder, multi-select, rotate, duplicate, delete, insert, undo/redo, keyboard reordering | | |
+| [ ] | P2-10 | Rotate, lossless via `/Rotate` [ORG-06] | | |
+| [ ] | P2-11 | Reverse pages [ORG-08] | | |
+| [ ] | P2-12 | Insert pages: blank, from a PDF, from an image, at a position or every N pages [ORG-09] | | |
+| [ ] | P2-13 | Multi-tool workspace operations: cross-file grid, split here, extract selection, merge all [ORG-11] | | |
+| [ ] | P2-14 | Rotate by any angle with a straightening overlay [ORG-07] | | |
+| [ ] | P2-15 | Alternate & mix, with reverse-second for duplex scans [ORG-10] | | |
+| [ ] | P2-16 | Divide pages: halves or grid, adjustable lines, RTL order [ORG-12] | | |
+| [ ] | P2-17 | N-up [ORG-13] | | |
+| [ ] | P2-18 | Booklet / imposition: saddle stitch, signatures, creep, duplex preview [ORG-14] | | |
+| [ ] | P2-19 | Overlay PDFs (background/foreground, page mapping) [ORG-18] | | |
+| [ ] | P2-20 | Resize pages / uniform size / margins [ORG-19] | | |
+
+## Phase 3: Page edits, metadata & document structure → v0.1 Alpha
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P3-01 | Font system: bundled Noto subset packs per script, HarfBuzz shaping and subsetting, Local Font Access (optional) | | |
+| [ ] | P3-02 | Text-drawing helper for generated content (shaped, subset, ToUnicode so it can be extracted) | | |
+| [ ] | P3-03 | Crop: visual crop, auto-crop to content, odd/even [EDT-09] | | |
+| [ ] | P3-04 | Page numbers [EDT-10] | | |
+| [ ] | P3-05 | Header & footer with tokens [EDT-12] | | |
+| [ ] | P3-06 | Watermark: text or image, tiled, opacity, behind or in front, artifact-tagged [EDT-13] | | |
+| [ ] | P3-07 | Bates numbering continuing across a batch [EDT-11] | | |
+| [ ] | P3-08 | Stamps (built-in and custom, as stamp annotations) [EDT-14] | | |
+| [ ] | P3-09 | Metadata view and edit (Info + XMP, kept in sync) [EDT-20] | | |
+| [ ] | P3-10 | Bookmarks editor (tree, keeps destination zoom/position) [EDT-15] | | |
+| [ ] | P3-11 | Links: add, edit, remove; dead internal links check; turn URLs in text into links [EDT-18] | | |
+| [ ] | P3-12 | Attachments: add, extract, rename, delete [EDT-19] | | |
+| [ ] | P3-13 | Remove annotations by type, author or page [EDT-22] | | |
+| [ ] | P3-14 | Colours: invert, background, text colour, brightness/contrast; e-ink preset [EDT-24] | | |
+| [ ] | P3-15 | Add image to pages [EDT-25] | | |
+| [ ] | P3-16 | Remove blank pages with a threshold and preview [EDT-27] | | |
+| [ ] | P3-17 | Flatten forms and/or annotations [OPT-07] | | |
+| [ ] | P3-18 | Alpha release: deploy to a preview URL, internal testers, feedback form (mailto/issue link only) | | |
+
+## Phase 4: Images, extraction, compression v1, repair
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P4-01 | Codecs pack: MozJPEG, OxiPNG, WebP, AVIF, JXL, libheif (separate LGPL module), UTIF, GIF decode | | |
+| [ ] | P4-02 | Images to PDF: all formats, JPEG passthrough without re-encoding, page size and fit options, EXIF orientation [CTP-01] | | |
+| [ ] | P4-03 | SVG to PDF as vectors (SVG → PDF path conversion) [CTP-01] | | |
+| [ ] | P4-04 | PDF to images: JPG, PNG, WebP, AVIF, TIFF (multi-page), BMP; DPI; transparent background [CFP-01] | | |
+| [ ] | P4-05 | Extract images losslessly, with deduplication and a minimum-size filter [CFP-14] | | |
+| [ ] | P4-06 | PDF to text, reading order and layout modes [CFP-05] | | |
+| [ ] | P4-07 | Greyscale: vectors and images [CFP-13] | | |
+| [ ] | P4-08 | Compress v1: analysis, image downsample and recompress (MozJPEG), Flate optimisation, removal of unused objects, deduplication, object streams, presets, "never bigger" [OPT-01] | | |
+| [ ] | P4-09 | Linearise / optimise for web [OPT-02] | | |
+| [ ] | P4-10 | Repair: qpdf, then a PDFium re-save, then render-to-rebuild as last resort, with a repair report [OPT-03] | | |
+| [ ] | P4-11 | Document info panel/tool [VIEW-03] | | |
+
+## Phase 5: Security & redaction
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P5-01 | Protect: AES-256 (default) and AES-128, permissions [SEC-01] | | |
+| [ ] | P5-02 | Unlock with a password the user supplies [SEC-02] | | |
+| [ ] | P5-03 | Change permissions [SEC-03] | | |
+| [ ] | P5-04 | Remove restrictions (owner password), with a rights confirmation [SEC-04] | | |
+| [ ] | P5-05 | Sanitize, with a report of what was removed [SEC-07] | | |
+| [ ] | P5-06 | Remove metadata [SEC-08] | | |
+| [ ] | P5-07 | Inspect / risk report [SEC-12] | | |
+| [ ] | P5-08 | Redaction engine (architecture §6.7): glyph-level text removal, image pixel redaction, path clipping, annotation removal | | |
+| [ ] | P5-09 | Redaction verifier (extract and render checks). Blocks the output on any failure | | |
+| [ ] | P5-10 | Manual redact UI: area, text selection, whole page; review list; label overlay [SEC-05] | | |
+| [ ] | P5-11 | Find & redact: terms, regex, pattern packs (email, phone, card with Luhn, IBAN, US SSN, dates, user-defined ID patterns), review before applying [SEC-06] | | |
+
+## Phase 6: Editor (annotate, edit, sign, forms)
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P6-01 | Editor core: layered page view, object model, operation log, undo/redo, incremental save | | |
+| [ ] | P6-02 | Annotate: highlight, underline, strike-through, squiggly, note, freehand, shapes, callout, as standard annotations [EDT-04] | | |
+| [ ] | P6-03 | Add content: text, images, shapes, lines, links, whiteout [EDT-01] | | |
+| [ ] | P6-04 | Sign: draw, type, upload, camera with ink cleanup and background removal, saved signatures (optionally encrypted), initials, date [EDT-05] | | |
+| [ ] | P6-05 | Form filling: AcroForm types, safe formatting/calculation interpreter (no `eval`), flatten option, XFA notice [EDT-06] | | |
+| [ ] | P6-06 | Form creator: field types, tab order, properties, auto-detect fields [EDT-07] | | |
+| [ ] | P6-07 | Edit existing text in place, matching the font, with a fallback warning [EDT-02] | | |
+| [ ] | P6-08 | Find & replace text [EDT-03] | | |
+
+## Phase 7: OCR & scanning
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P7-01 | OCR pack: tesseract.js, `tessdata_fast` and `best` per language (lazy, self-hosted), OSD | | |
+| [ ] | P7-02 | CV pack (minimal OpenCV.js build): deskew, denoise, Sauvola binarisation, border removal, edge and perspective detection | | |
+| [ ] | P7-03 | OCR PDF pipeline with a word-exact invisible text layer, skipping pages that already have text, multiple languages, output as PDF, PDF/A, TXT or hOCR [OPT-09] | | |
+| [ ] | P7-04 | "Searchable and smaller" option: replace the page image with a JBIG2 or MozJPEG version | | |
+| [ ] | P7-05 | Scan cleanup tool: deskew, despeckle, whiten, borders, handwriting contrast [EDT-28] | | |
+| [ ] | P7-06 | Scan to PDF with the camera: live edge detection, perspective fix, filters, multiple pages, optional OCR [CTP-02] | | |
+| [ ] | P7-07 | Find & redact and PDF→text work on OCR text for scanned pages (integration) | | |
+
+## Phase 8: Office & document → PDF → v0.5 Beta
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P8-01 | Office pack: LibreOffice WASM in a dedicated worker, consent and size dialog, warm instance, idle shutdown | | |
+| [ ] | P8-02 | Font bundle for Office conversion: Liberation, Carlito, Caladea, Noto; local fonts (optional) | | |
+| [ ] | P8-03 | Word (DOC, DOCX, ODT, RTF, WPS) → PDF, with bookmarks from headings [CTP-03] | | |
+| [ ] | P8-04 | Excel (XLS, XLSX, ODS, CSV) → PDF, with fit width and sheet choice [CTP-04] | | |
+| [ ] | P8-05 | PowerPoint (PPT, PPTX, ODP) → PDF, with a notes option [CTP-05] | | |
+| [ ] | P8-06 | HTML (file, ZIP with assets, or pasted) → PDF [CTP-06] | | |
+| [ ] | P8-07 | Text and code → PDF with highlighting and line numbers [CTP-07] | | |
+| [ ] | P8-08 | Markdown → PDF: GitHub-flavoured, KaTeX, themes [CTP-08] | | |
+| [ ] | P8-09 | eBooks (EPUB, MOBI, AZW3, FB2) → PDF [CTP-11] | | |
+| [ ] | P8-10 | Beta release: public preview, feedback channel, known-issues page | | |
+
+## Phase 9: PDF → Office (layout engine)
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P9-01 | DocModel schema and the `layout` package: words, lines, columns (XY-cut), paragraphs, headings, lists, headers and footers | | |
+| [ ] | P9-02 | Table detection: lattice (from ruling lines), stream (from text alignment), merged cells | | |
+| [ ] | P9-03 | DOCX writer: flow mode and exact-layout mode, styles, images, links, tables [CFP-02] | | |
+| [ ] | P9-04 | Scanned-page path: OCR words feed the layout engine (integration with P7-03) | | |
+| [ ] | P9-05 | XLSX/CSV writer and PDF → Excel tool, with locale-aware number parsing [CFP-04] | | |
+| [ ] | P9-06 | Extract tables tool with preview and selection [CFP-15] | | |
+| [ ] | P9-07 | PPTX writer and PDF → PowerPoint tool [CFP-03] | | |
+| [ ] | P9-08 | Markdown writer and PDF → Markdown [CFP-07] | | |
+| [ ] | P9-09 | ODT and RTF outputs (through the DOCX → LibreOffice pack, or native writers) [CFP-02] | | |
+
+## Phase 10: Advanced quality
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P10-01 | Compress v2: per-image classification, JBIG2 for bitonal images, JPX (optional), SSIM-guided quality search, font subsetting and deduplication, alpha mask handling [OPT-01] | | |
+| [ ] | P10-02 | Compress: target-size mode and the before/after visual-diff UI [OPT-01] | | |
+| [ ] | P10-03 | PDF/A conversion: 1b, 2b, 3b, 2u, 3u; fonts embedded, output intent, transparency, XMP [CFP-12] | | |
+| [ ] | P10-04 | Compare PDFs: word-level text diff, visual overlay and slider, synced scroll, report PDF [VIEW-02] | | |
+| [ ] | P10-05 | Digital signatures: PAdES B-B, visible or invisible, certification levels, local .p12 or self-signed certificate; opt-in TSA for B-T [SEC-09] | | |
+| [ ] | P10-06 | Validate signatures: digest, chain, changes after signing, timestamp [SEC-10] | | |
+| [ ] | P10-07 | Auto-generate bookmarks from headings (layout engine) [EDT-15] | | |
+
+## Phase 11: Automation
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P11-01 | Workflow model: typed DAG, type checker, JSON schema with a version [AUTO-02] | | |
+| [ ] | P11-02 | Executor: topological run, OPFS streaming, fan-out and fan-in, batch input, per-step errors [AUTO-02] | | |
+| [ ] | P11-03 | Linear workflow builder UI and run panel [AUTO-02] | | |
+| [ ] | P11-04 | Built-in templates (≥ 15: e.g. Scan→Deskew→OCR→Compress→PDF/A; Merge→Number→Watermark→Protect) | | |
+| [ ] | P11-05 | Import and export of workflows | | |
+| [ ] | P11-06 | Presets management UI (rename, delete, set default) [AUTO-03] | | |
+
+## Phase 12: Polish
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P12-01 | Claude translates and writes the v1.0 locales (ES, FR, DE, PT-BR, AR, HI, ZH-Hans, JA; EN is the source) for UI strings and SEO content on every tool page, following the P1-33 workflow [PLAT-07] | | |
+| [ ] | P12-02 | SEO completion audit across all tool × locale pages [PLAT-08]: copy quality, keyword brief per locale, internal-link graph, structured data, CWV field-test plan | | |
+| [ ] | P12-03 | Privacy proof page with a live request counter [PLAT-10] | | |
+| [ ] | P12-04 | Accessibility audit (internal plus an external tester if possible), fixes | | |
+| [ ] | P12-05 | Performance pass against PRD §6.1, large-file and low-memory modes | | |
+| [ ] | P12-06 | Safari, iOS and Android pass for every P0/P1 tool | | |
+| [ ] | P12-07 | Hi-fi visual refresh for every screen (design.md §10) | | |
+| [ ] | P12-08 | Help: per-tool "How it works" and FAQs, keyboard shortcuts overlay, first-run tips | | |
+| [ ] | P12-09 | Format landing pages (`/{locale}/convert/{from}-to-{to}/`) for every meaningful conversion pair, opening the tool with the format already selected [PLAT-13] | | |
+| [ ] | P12-10 | Guides hub [PLAT-13]: ≥ 30 launch how-to guides (EN), adapted into the v1.0 locales by Claude, cross-linked with tools; glossary page | | |
+| [ ] | P12-11 | Search Console and Bing Webmaster (DNS verification), sitemap submission, indexing checks per locale. No analytics scripts | | |
+| [ ] | P12-12 | Comparison pages ("AnyPDF vs …") only after legal review of trademark use and claims, backed by the published benchmark | | |
+| [ ] | P12-13 | Monochrome design QA: every screen in light, dark, RTL and CJK; check that statuses, diffs and charts read correctly without colour (also with a greyscale and colour-blindness simulator) | | |
+
+## Phase 13: Hardening & v1.0 launch
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P13-01 | Fuzzing campaign (open, render, process) | | |
+| [ ] | P13-02 | Security review: CSP, Trusted Types, worker isolation, dependency audit, threat model document | | |
+| [ ] | P13-03 | Licence notices, SBOM and pack licence audit | | |
+| [ ] | P13-04 | Full benchmark and published comparison against competitors on public files | | |
+| [ ] | P13-05 | Beta-feedback burn-down | | |
+| [ ] | P13-06 | Release v1.0 (Development.md §12) | | |
+| [ ] | P13-07 | Post-launch monitoring plan without telemetry: an issue triage rota, a process for reports via the privacy-safe diagnostics paste | | |
+
+## Phase 14: Local AI → v1.1
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P14-01 | AI pack infrastructure: WebGPU detection, WASM fallback, model manifests with licences, memory checks | | |
+| [ ] | P14-02 | Summarize with page citations [AI-01] | | |
+| [ ] | P14-03 | Chat with PDF: local embeddings, retrieval, cited answers [AI-02] | | |
+| [ ] | P14-04 | Translate PDF, keeping the layout (replace in place or side by side) [AI-03] | | |
+| [ ] | P14-05 | Detect identifiers (local NER) feeding find & redact [AI-04] | | |
+| [ ] | P14-06 | Image alt-text generation [AI-05] | | |
+| [ ] | P14-07 | Smart OCR (ONNX detection and recognition) [AI-06] | | |
+| [ ] | P14-08 | Document → structured data (invoices, receipts) [AI-07] | | |
+
+## Phase 15: Remaining P2 tools & power features → v1.2+
+| Status | ID | Task | Owner | Notes / PR |
+|---|---|---|---|---|
+| [ ] | P15-01 | Posterize / tile [ORG-15] | | |
+| [ ] | P15-02 | Combine into one page [ORG-16] | | |
+| [ ] | P15-03 | Grid combine (with a passport/ID sheet preset) [ORG-17] | | |
+| [ ] | P15-04 | Page boxes editor [ORG-20] | | |
+| [ ] | P15-05 | Auto-rename from content [ORG-21] | | |
+| [ ] | P15-06 | Form logic designer [EDT-08] | | |
+| [ ] | P15-07 | Table of contents generator [EDT-16] | | |
+| [ ] | P15-08 | Page labels [EDT-17] | | |
+| [ ] | P15-09 | Layers (OCG) manager [EDT-21] | | |
+| [ ] | P15-10 | Export annotations (XFDF, JSON, CSV, MD) [EDT-23] | | |
+| [ ] | P15-11 | Remove images [EDT-26] | | |
+| [ ] | P15-12 | Redline review mode [EDT-29] | | |
+| [ ] | P15-13 | JSON / XML / CSV → PDF [CTP-09] | | |
+| [ ] | P15-14 | Email (EML, MSG) → PDF [CTP-10] | | |
+| [ ] | P15-15 | CBZ / CBR → PDF [CTP-12] | | |
+| [ ] | P15-16 | DjVu → PDF (subject to the licence check) [CTP-13] | | |
+| [ ] | P15-17 | XPS / OXPS → PDF (subject to D-01) [CTP-14] | | |
+| [ ] | P15-18 | PSD → PDF [CTP-15] | | |
+| [ ] | P15-19 | Create blank PDF / templates [CTP-16] | | |
+| [ ] | P15-20 | PDF → HTML [CFP-06] | | |
+| [ ] | P15-21 | PDF → JSON [CFP-08] | | |
+| [ ] | P15-22 | PDF → SVG [CFP-09] | | |
+| [ ] | P15-23 | PDF → EPUB [CFP-10] | | |
+| [ ] | P15-24 | PDF → CBZ [CFP-11] | | |
+| [ ] | P15-25 | Extract fonts [CFP-16] | | |
+| [ ] | P15-26 | Rasterize [OPT-04] | | |
+| [ ] | P15-27 | Text to outlines [OPT-05] | | |
+| [ ] | P15-28 | Change PDF version [OPT-06] | | |
+| [ ] | P15-29 | Fonts report and embed [OPT-08] | | |
+| [ ] | P15-30 | Certificate encryption [SEC-11] | | |
+| [ ] | P15-31 | Accessibility checker (PDF/UA basics) [VIEW-04] | | |
+| [ ] | P15-32 | Word and character count [VIEW-05] | | |
+| [ ] | P15-33 | Show JavaScript [VIEW-06] | | |
+| [ ] | P15-34 | Node-graph workflow editor [AUTO-02 v2] | | |
+| [ ] | P15-35 | Watch folder (Chromium desktop) [AUTO-04] | | |
+| [ ] | P15-36 | Add barcode or QR to pages (EDT-25 variant) | | |
+| [ ] | P15-37 | Second-wave locales (IT, NL, PL, RU, TR, HE, ID, ZH-Hant, KO), with full UI and SEO content written by Claude through the P1-33 workflow. Target: ship with v1.1, in parallel with Phase 14. RTL QA for HE, CJK QA for ZH-Hant and KO | | |
+| [ ] | P15-99 | Coverage audit: script checks that every PRD feature ID maps to a completed task. Re-check competitor catalogues for new tools added since P0-04 | | |
+
+## Continuous (every phase)
+| Status | Item |
+|---|---|
+| [ ] | memory.md reviewed and updated at every phase exit |
+| [ ] | Benchmark run recorded at every phase exit |
+| [ ] | Safari/iOS pass at every phase exit |
+| [ ] | Bundle budget check at every phase exit |
+| [ ] | Retro held, learnings added to memory.md |
+
+## Open decisions (from PRD §11)
+| Status | ID | Decision | Owner | Notes |
+|---|---|---|---|---|
+| [ ] | D-01 | AnyPDF licence and engine licensing (legal review) | | Blocks P0-01 and the choice of engines |
+| [ ] | D-02 | Static hosting provider | | |
+| [ ] | D-03 | Brand, domain, logo | | |
+| [ ] | D-04 | Monetisation model | | |
+| [x] | D-05 | Launch UI languages | Product owner | Decided 2026-12-09: v1.0 = EN, ES, FR, DE, PT-BR, AR (RTL), HI, ZH-Hans, JA; v1.1 = IT, NL, PL, RU, TR, HE (RTL), ID, ZH-Hant, KO |
+| [x] | D-07 | Translation vendor and budget | Product owner | Decided 2026-12-09: Claude does all translations (UI + SEO content) using the PRD §6.5 workflow. No vendor and no budget. Optional native spot-check recommended |
+| [ ] | D-06 | Opt-in timestamp server for digital signatures | | |

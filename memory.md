@@ -1,0 +1,133 @@
+# AnyPDF: Memory (learnings log)
+
+This file is the project's long-term memory. **Read it before starting a task. Add to it when you learn something** (protocol: [Development.md §9](Development.md#9-memorymd-protocol)).
+
+- Add new entries at the **top** of the Log, newest first.
+- One learning per entry. Keep each one short, factual and actionable.
+- Tags: `licensing` `engine` `pdf-spec` `browser` `perf` `memory` `pwa` `ocr` `compression` `office` `layout` `redaction` `signing` `forms` `fonts` `i18n` `a11y` `ux` `testing` `ci` `process` `decision`
+- Always label the source: **Verified** (checked against code, spec or a test, with a link) or **Inferred** (reasoned or not yet tested). Change Inferred to Verified once it has been checked.
+- Never put secrets, personal data or file contents here.
+
+## Entry template
+```
+### YYYY-MM-DD · <short title> · `tag` `tag`
+- **Context:** what we were doing (task ID)
+- **Learning:** the fact / trap / decision
+- **Do / Don't:** the rule to follow next time
+- **Source:** Verified (link to PR/spec/test) | Inferred
+```
+
+---
+
+## Quick rules (summary of the log, keep it current)
+1. Don't copy PDFCraft code. It is AGPL-3.0. Behaviour only.
+2. Every engine sits behind an adapter. Licence is decision D-01.
+3. Large engines (Office ~75 MB, Python-based ~62 MB) are lazy packs with consent and an offline cache, never part of the app shell.
+4. Multithreaded WASM needs COOP/COEP. Test `crossOriginIsolated` on every host.
+5. Bundle fonts for every script we support. Never rely on system fonts for text we write into PDFs.
+6. Rotate with `/Rotate`, never by re-embedding pages, so forms, links, labels and outlines are preserved.
+7. Edits must keep the fields they don't touch: metadata, bookmark destination zoom and fit mode, and so on.
+8. ZIP outputs must handle duplicate file names without overwriting.
+9. Avoid a Python-in-WASM runtime (Pyodide) for core paths if possible. Its size and cold start hurt the user experience.
+10. Redaction must remove the content underneath and be verified. Drawing a box is not redaction.
+11. **No hard-coded visual values.** Every colour, font, size and other visual value comes from `packages/tokens`. The UI is monochrome, so meaning comes from icon, label, weight, border and pattern.
+12. **No hard-coded strings and no physical left/right CSS.** Everything goes through i18n and uses logical properties.
+13. **Every public page is static HTML and SEO-complete.** App-only routes are `noindex`.
+
+---
+
+## Log
+
+### 2026-12-09 · Toolchain version traps found while scaffolding · `ci` `testing` `process`
+- **Context:** P0-05 monorepo scaffold.
+- **Learning:**
+  1. `typescript@latest` is 7.x, but typescript-eslint 8.75 supports TypeScript < 6.1 only.
+  2. ESLint 10 needs Node ≥ 22.13 and deprecates `tseslint.config()` in favour of `defineConfig` from `eslint/config`.
+  3. With typed linting, a file matched by both `allowDefaultProject` and a tsconfig is a parse error, and every package's config files must be in its tsconfig `include`.
+  4. The cloud dev container ships Playwright browsers for 1.63.0 (Chromium only), so `@playwright/test` is pinned to 1.63.0. CI installs all three browsers.
+- **Do / Don't:** Pin TypeScript 6.0.x until typescript-eslint supports 7. Pin exact versions (`.npmrc save-exact=true`). Add each new package's `*.config.ts` to its tsconfig. Run e2e locally with `PW_BROWSERS=chromium`.
+- **Source:** Verified (npm peerDependencies and lint errors during P0-05, 2026-12-09)
+
+### 2026-12-09 · Claude does all translations · `decision` `i18n` `process`
+- **Context:** D-07 (translation vendor and budget).
+- **Learning:** The product owner decided Claude translates every locale, both UI strings and SEO content. There is no agency and no translation budget.
+- **Do / Don't:** Follow the PRD §6.5 workflow every time: write SEO copy for local search terms instead of translating word for word, use the per-locale glossary and style guide, run a separate review pass, back-translate titles, descriptions and legal or privacy strings, then run `i18n:check` and `seo:check`. When EN changes, re-translate only the changed strings. Flag uncertain terms in the PR instead of guessing. A native spot-check is optional, so record in the PR whether one happened.
+- **Source:** Verified (product owner decision, 2026-12-09)
+
+### 2026-12-09 · v1.0 launch languages decided · `decision` `i18n`
+- **Context:** D-05.
+- **Learning:** v1.0 ships 9 locales: EN, ES, FR, DE, PT-BR, AR (RTL), HI, ZH-Hans, JA. The second wave (v1.1) adds IT, NL, PL, RU, TR, HE (RTL), ID, ZH-Hant, KO. Each locale needs native-quality SEO copy, which is the main cost driver.
+- **Do / Don't:** The build blocks on missing translations for the 9 v1.0 locales only. Test RTL with AR at v1.0 and HE in v1.1. Claude writes all translations (D-07).
+- **Source:** Verified (product owner decision, 2026-12-09)
+
+### 2026-12-09 · Monochrome UI, two typefaces, token-only styling · `decision` `ux` `fonts`
+- **Context:** Product owner direction on the design system (design.md v0.2, PRD §6.8, PLAT-12).
+- **Learning:** The UI is monochrome only. Headings use **Playfair Display** and body text uses **Instrument Sans** (the request said "instruments sans", read as Instrument Sans). No font, colour or size may be hard-coded; everything comes from tokens so one change updates the whole app.
+- **Do / Don't:** Use semantic or component tokens only. If a token is missing, add it in `packages/tokens` and never write a literal. Never convey state by colour alone. User content (PDF pages, annotation colours) is the only exception to the monochrome rule.
+- **Source:** Verified (product owner instruction, 2026-12-09)
+
+### 2026-12-09 · Playfair Display and Instrument Sans don't cover all our scripts · `fonts` `i18n`
+- **Context:** Planning font tokens for multi-language support.
+- **Learning:** Instrument Sans likely covers Latin only, and Playfair Display Latin and Cyrillic, with no Arabic, Hebrew, Devanagari or CJK in either. Per-script fallbacks (Noto families) are needed as locale token overrides.
+- **Do / Don't:** Define fallbacks in `tokens/src/locales/*.json` and never in component CSS. Check the actual subsets and axes of the bundled files in P1-27.
+- **Source:** Inferred (prior knowledge of the font families). To verify in P1-27
+
+### 2026-12-09 · SEO at P0 moved the build from a Vite SPA to Astro static + React islands · `decision` `perf`
+- **Context:** "SEO heavy" requirement. PLAT-07 and PLAT-08 raised to P0.
+- **Learning:** With about 130 tools across many locales (thousands of pages), the public pages must be static HTML with zero required JS to hit the Core Web Vitals and crawlability targets. Astro does this by default, and still deploys as plain static files, so there is still no server.
+- **Do / Don't:** Keep heavy interactivity in islands. Don't make public content depend on client JS. ADR-0001 revised.
+- **Source:** Inferred (architecture reasoning). Confirm with the Lighthouse CI numbers in P1-32
+
+### 2026-12-07 · Competitor sites not reachable from the research environment · `process`
+- **Context:** Writing the PRD.
+- **Learning:** The iLovePDF, Sejda and ihatepdf.cv sites couldn't be fetched from the cloud research session (network allow-list). Their tool lists in the PRD come from prior knowledge, and ihatepdf.cv was not reviewed at all.
+- **Do / Don't:** Don't treat PRD §5 as complete for those competitors until P0-04 re-verifies them on the live sites.
+- **Source:** Verified (fetch failed, 2026-12-07)
+
+### 2026-12-07 · PDFCraft is licensed AGPL-3.0 · `licensing` `decision`
+- **Context:** Reviewing the reference repository (github.com/PDFCraftTool/pdfcraft).
+- **Learning:** The repository's LICENSE is GNU AGPL v3. Copying or adapting its code would force AnyPDF to be AGPL as well (including the obligation to offer source to network users).
+- **Do / Don't:** Study features and behaviour only. Write all code from scratch. Note in PR descriptions when a feature was inspired by PDFCraft behaviour.
+- **Source:** Verified (`LICENSE` file in the repo, 2026-12-07)
+
+### 2026-12-07 · PDFCraft's engine mix includes AGPL engines and large Python-in-WASM · `engine` `licensing` `perf`
+- **Context:** Repo review.
+- **Learning:** PDFCraft uses pdf-lib, pdf.js, qpdf WASM, coherentpdf (`coherentpdf.browser.min.js`), PyMuPDF through Pyodide (with pdf2docx, python-docx, python-pptx, openpyxl, pandas, OpenCV wheels; about 62 MB in `public/pymupdf-wasm`), a LibreOffice WASM build (about 75 MB in `public/libreoffice-wasm`), and tesseract.js. PyMuPDF/MuPDF and coherentpdf are AGPL or commercial.
+- **Do / Don't:** Prefer the permissive stack (PDFium, pdf.js, pdf-lib, qpdf, HarfBuzz, tesseract, LibreOffice under MPL) unless D-01 allows AGPL. Our own TS layout engine replaces pdf2docx (whose licence must be checked in P0-02, and is possibly GPL).
+- **Source:** Verified (repo `package.json`, `public/` listing). The licence details of coherentpdf and pdf2docx are Inferred.
+
+### 2026-12-07 · PDFCraft's compression offers three algorithms · `compression`
+- **Context:** Repo review (`src/lib/pdf/processors/compress.ts`).
+- **Learning:** Its compressor has "standard" (coherentpdf), "condense" (PyMuPDF clean/garbage collection, the default, which keeps interactivity) and "photon" (rasterises pages, losing interactivity). There is no SSIM-guided per-image search, no JBIG2 and no target-size mode in that file.
+- **Do / Don't:** Our quality advantage: analyse each image, re-encode guided by SSIM, use JBIG2 for bitonal images, offer a target size, and never return a larger file. Never rasterise by default.
+- **Source:** Verified (file header and options interface). "No JBIG2 or target size" is Inferred from that file only.
+
+### 2026-12-07 · Multithreaded WASM needs COOP/COEP; PDFCraft also ships a coi-serviceworker shim · `pwa` `browser`
+- **Context:** Repo review (`next.config.js`, `public/coi-serviceworker.js`).
+- **Learning:** PDFCraft sets `Cross-Origin-Embedder-Policy: require-corp` and `Cross-Origin-Opener-Policy: same-origin`, and includes a coi-serviceworker fallback for hosts that can't set headers.
+- **Do / Don't:** Pick a host that sets the headers properly (D-02). Keep single-threaded fallbacks for when `crossOriginIsolated` is false. Don't depend on the service-worker shim as the main mechanism.
+- **Source:** Verified (repo files)
+
+### 2026-12-07 · RTL and CJK text showed as boxes in PDFCraft until fonts were bundled · `fonts` `i18n`
+- **Context:** Repo review (`ARABIC_FIX.md`, `HEBREW_FIX.md`).
+- **Learning:** Editing Arabic or Hebrew text produced missing-glyph boxes on devices without system fonts for those scripts, and on browsers without the Local Font Access API (Firefox, Safari). The fix was bundling Noto fonts and registering them at startup. Chinese had already been fixed the same way.
+- **Do / Don't:** Bundle Noto packs per script from day one (P3-01), shape text with HarfBuzz, and test AR, HE, Devanagari and CJK in visual tests.
+- **Source:** Verified (repo docs)
+
+### 2026-12-07 · Preservation rules PDFCraft had to fix · `pdf-spec` `forms`
+- **Context:** Repo README sections "Rotating PDFs", "Editing bookmark destinations", "Editing metadata", "PDF ZIP archives".
+- **Learning:** (1) Rotating by embedding pages loses form fields, links, labels and attachments. Right-angle rotation must change only `/Rotate`. (2) Editing bookmarks must keep each destination's zoom and fit mode, including named destinations. (3) Metadata edits must keep fields that weren't selected for editing. (4) ZIP export must rename duplicates (`report (2).pdf`) without clashing with existing names.
+- **Do / Don't:** Each of these becomes a `preserves` assertion in tests (P2-10, P3-09, P3-10, P1-22).
+- **Source:** Verified (repo README)
+
+### 2026-12-07 · PDFCraft tool sprawl: 132 tool IDs, many niche variants · `ux` `process`
+- **Context:** Counting `src/config/tools.ts`.
+- **Learning:** Many entries are presets of a core tool (e.g. `pdf-deskew-aligner` vs `deskew-pdf`, `pdf-page-resizer-uniform` vs `fix-page-size`). This bloats navigation and maintenance.
+- **Do / Don't:** One tool with presets, plus separate SEO landing pages per variant where useful. The mapping is in PRD Appendix A.
+- **Source:** Verified (repo config)
+
+### 2026-12-07 · URL → PDF can't be done fully locally · `browser` `decision`
+- **Context:** Scoping HTML to PDF (CTP-06).
+- **Learning:** Fetching arbitrary web pages from the browser is blocked by CORS, and a proxy would break the no-server rule.
+- **Do / Don't:** Offer HTML file, ZIP or pasted HTML → PDF, and a "Print → Save as PDF" helper for live pages. Don't add a proxy.
+- **Source:** Inferred (standard browser security model)

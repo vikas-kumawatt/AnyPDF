@@ -1,0 +1,7 @@
+{
+  "name": "@anypdf/tools-cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Node build scripts (WASM builds, prerender, licence scan, pack manifests). Populated from P0-12 onward."
+}
