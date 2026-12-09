@@ -1,0 +1,43 @@
+name: Setup Node and pnpm
+description: >-
+  Node from .node-version, pnpm through corepack (version from packageManager),
+  pnpm store cache and a frozen-lockfile install. Used by every CI job that runs
+  project scripts (P0-06).
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node (version from .node-version)
+      # actions/setup-node v7.2.0
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      with:
+        node-version-file: .node-version
+        # The store is cached below; corepack has to be enabled before pnpm exists.
+        package-manager-cache: false
+
+    - name: Enable corepack (pnpm from packageManager)
+      shell: bash
+      env:
+        COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+      run: |
+        corepack enable
+        node --version
+        pnpm --version
+
+    - name: Locate the pnpm store
+      id: pnpm-store
+      shell: bash
+      run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache the pnpm store
+      # actions/cache v6.1.0
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: ${{ steps.pnpm-store.outputs.path }}
+        key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: |
+          pnpm-store-${{ runner.os }}-
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile

@@ -1,0 +1,160 @@
+# AnyPDF CI (P0-06). What runs and how to reproduce each job locally: Development.md §15.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: 'true'
+  TURBO_TELEMETRY_DISABLED: '1'
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+jobs:
+  quality:
+    name: Format, lint, typecheck, unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Setup
+        uses: ./.github/actions/setup
+      - name: Format check
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test
+
+  e2e:
+    name: E2E (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Checkout
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Setup
+        uses: ./.github/actions/setup
+      - name: Install Playwright browser
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: pnpm exec playwright install --with-deps "$BROWSER"
+      - name: Run e2e
+        env:
+          PW_BROWSERS: ${{ matrix.browser }}
+          # First attempt: no traces. A manual re-run (attempt 2+) keeps traces of failing tests.
+          TRACE_MODE: ${{ github.run_attempt == 1 && 'off' || 'retain-on-failure' }}
+        run: pnpm test:e2e --trace "$TRACE_MODE"
+      - name: Upload Playwright report
+        if: failure()
+        # actions/upload-artifact v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: playwright-report-${{ matrix.browser }}-attempt-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  licences:
+    name: Licence scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Setup
+        uses: ./.github/actions/setup
+      # The `licenses` script and its policy file come from P0-02 (ADR-0003 §7). Until they
+      # land, this step passes without doing anything. `pnpm run` is required: a bare
+      # `pnpm licenses` is pnpm's own built-in command, not our script.
+      - name: Licence gate
+        run: pnpm run --if-present licenses
+
+  identity:
+    name: Commit identity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout (full history)
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: No work email in authors or committers
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: .github/scripts/check-commit-identity.sh "$BASE_SHA" "$HEAD_SHA"
+
+  # ---------------------------------------------------------------------------
+  # TODO placeholders. Each is disabled until the task named in it enables it.
+  # ---------------------------------------------------------------------------
+
+  # TODO(P1-01, Development.md §10): build and bundle-size budget. Enable once the Astro
+  # app exists and `pnpm size` is defined. Budgets: 0 KB JS to render public-page content,
+  # tool island <= 150 KB gzip, app routes <= 350 KB gzip, precache <= 6 MB, fonts <= 2
+  # preloaded WOFF2 per page at <= 60 KB each.
+  #
+  # build:
+  #   name: Build and size budget
+  #   runs-on: ubuntu-24.04
+  #   timeout-minutes: 20
+  #   steps:
+  #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  #       with: { persist-credentials: false }
+  #     - uses: ./.github/actions/setup
+  #     - run: pnpm build
+  #     - run: pnpm size
+
+  # TODO(P0-06 follow-up, after the owner connects the repo to Cloudflare Pages): preview
+  # deploy. Pages' Git integration already builds a preview for every branch without a token
+  # (docs/deploy/cloudflare-pages.md §3). Only add this job if deploys move to CI; it needs a
+  # CLOUDFLARE_API_TOKEN secret in the GitHub Actions secret store (never in the repo), job-level
+  # `permissions: { contents: read, deployments: write }`, and must not run for fork PRs.
+  #
+  # preview:
+  #   name: Preview deploy (Cloudflare Pages)
+  #   needs: [quality, e2e, licences, identity, build]
+  #   if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+  #   runs-on: ubuntu-24.04
+  #   timeout-minutes: 15
+  #   steps:
+  #     - run: pnpm exec wrangler pages deploy apps/web/dist --project-name=<project> --branch="$GITHUB_REF_NAME"
+  #       env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}' }
+  #     - run: echo "Then run the header checks in docs/deploy/cloudflare-pages.md §5"
+
+  # TODO(P1-05): zero cross-origin request guard. Lands as a Playwright fixture that fails a
+  # test on any request leaving the origin, so it runs inside the e2e job above; no new job is
+  # needed. Remove this note once the fixture is in place and e2e covers the built app.
+
+  # TODO(P0-07): nightly benchmark. Belongs in its own workflow (.github/workflows/bench.yml)
+  # on `schedule` (e.g. cron '17 3 * * *') plus `workflow_dispatch`, running `pnpm bench` and
+  # uploading bench/results/<date>.json and the HTML report as an artifact.
