@@ -1,0 +1,152 @@
+{
+  "$comment": [
+    "SPDX licence policy for AnyPDF, from ADR-0003 (D-01) section 6 and Development.md section 6. Verified against primary sources in P0-02 (docs/licences/engine-licence-register.md).",
+    "Read by tools-cli/src/licenses.mjs (run it with `pnpm run licenses`, not `pnpm licenses`, which is pnpm's built-in report).",
+    "free: ship without approval (keep notices). with-care: allowed only for packages listed in approvedWithCare, under the ADR-0003 section 4 conditions. needs-adr: not allowed until an ADR approves it. forbidden: never in anything served to users.",
+    "Anything not listed is unknown and fails the check. Deprecated SPDX IDs are listed alongside current ones because npm metadata still uses them."
+  ],
+  "version": 1,
+  "verified": "2026-12-09",
+  "categories": {
+    "free": [
+      "MIT",
+      "MIT-0",
+      "MIT-Modern-Variant",
+      "X11",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "0BSD",
+      "Apache-2.0",
+      "ISC",
+      "Zlib",
+      "CC0-1.0",
+      "Unlicense",
+      "Unicode-3.0",
+      "Unicode-DFS-2016",
+      "FTL",
+      "IJG",
+      "libtiff",
+      "libpng-2.0",
+      "BSL-1.0",
+      "NCSA",
+      "Python-2.0",
+      "PSF-2.0",
+      "BlueOak-1.0.0",
+      "CC-BY-4.0"
+    ],
+    "with-care": [
+      "MPL-2.0",
+      "LGPL-3.0-only",
+      "LGPL-3.0-or-later",
+      "LGPL-3.0",
+      "LGPL-3.0+",
+      "LGPL-2.1-or-later",
+      "LGPL-2.1+",
+      "OFL-1.1",
+      "OFL-1.1-RFN",
+      "OFL-1.1-no-RFN"
+    ],
+    "needs-adr": [
+      "LGPL-2.1-only",
+      "LGPL-2.1",
+      "MPL-1.1",
+      "EPL-1.0",
+      "EPL-2.0",
+      "CC-BY-SA-3.0",
+      "CC-BY-SA-4.0",
+      "OpenRAIL",
+      "CreativeML-OpenRAIL-M",
+      "LicenseRef-Commercial"
+    ],
+    "forbidden": [
+      "AGPL-1.0",
+      "AGPL-1.0-only",
+      "AGPL-1.0-or-later",
+      "AGPL-3.0",
+      "AGPL-3.0-only",
+      "AGPL-3.0-or-later",
+      "GPL-1.0",
+      "GPL-1.0-only",
+      "GPL-1.0-or-later",
+      "GPL-1.0+",
+      "GPL-2.0",
+      "GPL-2.0-only",
+      "GPL-2.0-or-later",
+      "GPL-2.0+",
+      "GPL-3.0",
+      "GPL-3.0-only",
+      "GPL-3.0-or-later",
+      "GPL-3.0+",
+      "SSPL-1.0",
+      "BUSL-1.1",
+      "Elastic-2.0",
+      "Commons-Clause",
+      "LicenseRef-FCL-1.0-ALv2",
+      "CC-BY-NC-1.0",
+      "CC-BY-NC-2.0",
+      "CC-BY-NC-2.5",
+      "CC-BY-NC-3.0",
+      "CC-BY-NC-4.0",
+      "CC-BY-NC-SA-2.0",
+      "CC-BY-NC-SA-3.0",
+      "CC-BY-NC-SA-4.0",
+      "CC-BY-NC-ND-3.0",
+      "CC-BY-NC-ND-4.0",
+      "UNLICENSED"
+    ]
+  },
+  "exceptions": {
+    "$comment": "SPDX exceptions accepted after WITH. The expression takes the category of its base licence, so a GPL base stays forbidden whatever the exception.",
+    "allowed": [
+      "LLVM-exception",
+      "Font-exception-2.0",
+      "Autoconf-exception-3.0",
+      "GCC-exception-3.1"
+    ]
+  },
+  "aliases": {
+    "$comment": "Non-SPDX strings seen in npm metadata, mapped to SPDX. Keep this short; prefer a packages override.",
+    "Apache 2.0": "Apache-2.0",
+    "Apache License 2.0": "Apache-2.0",
+    "Apache-2": "Apache-2.0",
+    "BSD": "BSD-3-Clause",
+    "MIT License": "MIT",
+    "MPL 2.0": "MPL-2.0",
+    "Public Domain": "CC0-1.0"
+  },
+  "packages": {
+    "$comment": "Per-package licence corrections, verified in P0-02 against the package's own files. Key is the npm name, optionally name@version. The licence here replaces the package.json field.",
+    "katex": {
+      "license": "MIT AND OFL-1.1",
+      "reason": "package.json says MIT; the bundled KaTeX_* fonts are OFL-1.1 with Reserved Font Names (name table of dist/fonts/KaTeX_Main-Regular.ttf, 0.19.1)."
+    },
+    "pdfjs-dist": {
+      "license": "Apache-2.0 AND MIT AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0",
+      "reason": "6.5.438: Apache-2.0 plus bundled wasm/ (QuickJS MIT, OpenJPEG BSD-2, qcms MIT, PDFium jbig2 BSD-3), cmaps (Adobe BSD-3), iccs (CC0). standard_fonts/LiberationSans-* are GPL-2.0 with a font exception and must not be copied into the build output (register row pdf.js)."
+    },
+    "djvujs-dist": {
+      "license": "GPL-2.0-only",
+      "reason": "No license field; LICENSE.md says the library is GPL-2.0 (0.5.4)."
+    }
+  },
+  "denyPackages": {
+    "$comment": "Packages refused whatever their metadata says (ADR-0003 section 6.2).",
+    "mupdf": "AGPL-3.0-or-later (MuPDF)",
+    "mupdf-js": "AGPL-3.0-or-later (MuPDF)",
+    "coherentpdf": "AGPL-3.0-or-later (cpdf)",
+    "@jspawn/ghostscript-wasm": "AGPL-3.0 (Ghostscript)",
+    "ghostscript-wasm-esm": "AGPL-3.0 (Ghostscript)",
+    "@okathira/ghostpdl-wasm": "AGPL-3.0-or-later (Ghostscript)",
+    "djvujs-dist": "GPL-2.0 (DjVu.js, derived from DjVuLibre)"
+  },
+  "approvedWithCare": {
+    "$comment": "Packages allowed under a with-care licence, each with the condition it ships under. Adding one needs a PR that shows the ADR-0003 section 4 conditions are met.",
+    "libheif-js": "LGPL-3.0: ship only as its own lazily loaded WASM module, never bundled into our JS; source offer for libheif and libde265 (ADR-0003 section 4).",
+    "katex": "OFL-1.1 fonts: keep the OFL text and copyright with the fonts; don't rename or subset them without handling the Reserved Font Names.",
+    "@browsermt/bergamot-translator": "MPL-2.0: separate worker module, source offer (Phase 14, AI-03)."
+  },
+  "ignorePackages": {
+    "$comment": "Our own workspace packages, which are Apache-2.0 by construction.",
+    "prefixes": ["@anypdf/"]
+  }
+}

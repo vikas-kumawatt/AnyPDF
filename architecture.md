@@ -69,27 +69,27 @@ as_of: 2026-12-09 · Status: draft v0.3 (v0.2: Astro static generation for SEO, 
 ## 4. Engine layer
 
 ### 4.1 Candidate engines and licences
-> Licence entries are **from prior knowledge**. Task P0-02 re-checks each one at the exact version we pin, and the CI licence scan enforces them.
+> Licence entries were **verified in P0-02 (2026-12-09)** at the version we'd pin, from the npm tarball and the upstream repository. Evidence, versions, copyright holders and the libraries inside each WASM binary are in the [engine licence register](docs/licences/engine-licence-register.md); `pnpm run licenses` enforces [`tools-cli/licence-policy.json`](tools-cli/licence-policy.json) in CI.
 
 | Capability | Primary engine | Licence | Fallback / notes |
 |---|---|---|---|
-| Parse, render, text extraction with positions, annotations, forms, page objects, editing, flattening | **PDFium compiled to WASM** (e.g. the `@embedpdf/pdfium` build, or our own Emscripten build) | BSD-3 / Apache-2.0 (PDFium); verify the wrapper | pdf.js as a second renderer (cross-checks and the viewer text layer) |
-| Viewer text layer, find, accessible rendering | **pdf.js** | Apache-2.0 | |
+| Parse, render, text extraction with positions, annotations, forms, page objects, editing, flattening | **PDFium compiled to WASM** (e.g. `@embedpdf/engine-runtime-wasm32` or the older `@embedpdf/pdfium`, or our own Emscripten build) | BSD-3-Clause (PDFium) + FreeType FTL, libjpeg-turbo, libpng, zlib, OpenJPEG, lcms2 and others compiled in; wrapper Apache-2.0 (`@embedpdf/engine-runtime-wasm32` 3.6.0) or MIT (`@embedpdf/pdfium` 2.15.1). We must ship the notices the packages omit | pdf.js as a second renderer (cross-checks and the viewer text layer) |
+| Viewer text layer, find, accessible rendering | **pdf.js** | Apache-2.0 (`pdfjs-dist` 6.5.438). Don't serve its `standard_fonts/LiberationSans-*` (GPL-2.0) | |
 | Document assembly (merge, copy pages, add content streams, forms, outlines) in JS | **pdf-lib** (maintained fork, e.g. `@cantoo/pdf-lib`) + `@pdf-lib/fontkit` | MIT | |
-| Structure: linearise, AES-256 encryption and decryption, repair, object streams, `--check` | **qpdf compiled to WASM** | Apache-2.0 | |
-| Text shaping in generated PDFs (Arabic, Indic, CJK) | **HarfBuzz WASM** (`harfbuzzjs`) + font subsetting (`hb-subset`) | MIT | |
-| Image codecs | **jSquash** (MozJPEG, OxiPNG, WebP, AVIF, JXL), **OpenJPEG** (JPX), **jbig2enc** (JBIG2 generic region), **libheif** (HEIC decode), **UTIF** (TIFF) | Apache-2.0 / BSD-2 / Apache-2.0 / LGPL-3.0 / MIT | libheif is LGPL: ship it as a separately loaded, replaceable module |
-| Image processing (deskew, binarise, denoise, edge detection, perspective) | **OpenCV.js** (custom minimal build) | Apache-2.0 | |
-| OCR | **tesseract.js** (v6+) with `tessdata_fast` and `tessdata_best` per language, self-hosted | Apache-2.0 | AI-06: ONNX detection and recognition models (licence checked per model) |
-| Office ↔ PDF, HTML/EPUB → PDF | **LibreOffice compiled to WASM** (ZetaOffice-type build, or our own build) | MPL-2.0 (verify the build's licence and redistribution terms) | |
-| Barcodes and QR (split by QR, add barcode) | **zxing-cpp WASM** (`zxing-wasm`) | Apache-2.0 | |
+| Structure: linearise, AES-256 encryption and decryption, repair, object streams, `--check` | **qpdf compiled to WASM** | Apache-2.0, with a `NOTICE.md` to reproduce (qpdf v12.4.3) | |
+| Text shaping in generated PDFs (Arabic, Indic, CJK) | **HarfBuzz WASM** (`harfbuzzjs`) + font subsetting (`hb-subset`) | MIT (harfbuzzjs 1.6.4) + MIT-Modern-Variant (HarfBuzz) | |
+| Image codecs | **jSquash** (MozJPEG, OxiPNG, WebP, AVIF, JXL), **OpenJPEG** (JPX), **jbig2enc** (JBIG2 generic region), **libheif** (HEIC decode), **UTIF** (TIFF) | Apache-2.0 wrappers + IJG/BSD-3/Zlib, BSD-2 (+ AOM patent licence), BSD-3 (jSquash codecs) / BSD-2 / Apache-2.0 + Leptonica BSD-2 / LGPL-3.0 (libheif, libde265) / MIT | libheif is LGPL: ship it as a separately loaded, replaceable module |
+| Image processing (deskew, binarise, denoise, edge detection, perspective) | **OpenCV.js** (custom minimal build) | Apache-2.0 (OpenCV 5.x; the prebuilt adds protobuf BSD-3 and zlib) | |
+| OCR | **tesseract.js** (v7) with `tessdata_fast` and `tessdata_best` per language, self-hosted | Apache-2.0 (tesseract.js 7.0.0, core 6.1.2, both tessdata repos) + Leptonica, libpng, zlib, libjpeg, libtiff, libwebp, giflib compiled into the core | AI-06: ONNX detection and recognition models (licence checked per model) |
+| Office ↔ PDF, HTML/EPUB → PDF | **LibreOffice compiled to WASM** (our own build; the prebuilt ZetaOffice binary is unverified and not shipped) | MPL-2.0 + Qt 5.15 (LGPL-3.0) statically linked + third-party. GPL parts (poppler, dictionaries, some fonts and icon themes) must be configured out (ADR-0003 §4) | |
+| Barcodes and QR (split by QR, add barcode) | **zxing-cpp WASM** (`zxing-wasm`) | MIT wrapper + Apache-2.0 (zxing-cpp) + BSD-3 (zint backend; the writer embeds Arimo and OCR-B fonts) | |
 | ZIP | **fflate** (streaming) | MIT | |
 | DOCX / PPTX / XLSX writers | `docx`, `pptxgenjs`, `exceljs` | MIT | |
 | Digital signatures (CMS/PAdES) | **PKI.js** + asn1js, with our own PDF signature placeholder and ByteRange writer | BSD-3 | |
-| Markdown, math, code | `marked`/`markdown-it`, KaTeX, highlight.js | MIT / MIT / BSD-3 | Rendered to HTML, then converted through the HTML→PDF path |
+| Markdown, math, code | `marked`/`markdown-it`, KaTeX, highlight.js | MIT (+ BSD-3 Markdown notice) / MIT / MIT + OFL-1.1 fonts (KaTeX) / BSD-3 | Rendered to HTML, then converted through the HTML→PDF path |
 | PSD | `ag-psd` | MIT | |
-| Local AI | **ONNX Runtime Web** (WASM/WebGPU), **Transformers.js**, **WebLLM** (chat and summary), **Bergamot** translation models | MIT / Apache-2.0 / Apache-2.0 / MPL-2.0 | Models are opt-in downloads. Each model's licence is recorded in its pack manifest |
-| PDF/A validation | **veraPDF** (CI only, never shipped to users) | GPL-3 / MPL-2 dual | Our own in-app pre-flight checks |
+| Local AI | **ONNX Runtime Web** (WASM/WebGPU), **Transformers.js**, **WebLLM** (chat and summary), **Bergamot** translation models | MIT (notices file from upstream; not in the npm tarball) / Apache-2.0 / Apache-2.0 / MPL-2.0 | Models are opt-in downloads. Each model's licence is recorded in its pack manifest |
+| PDF/A validation | **veraPDF** (CI only, never shipped to users) | GPL-3 / MPL-2 dual (not checked in P0-02: CI only, never shipped) | Our own in-app pre-flight checks |
 
 **Engines that depend on D-01** (only if the licence decision allows them): **MuPDF WASM** (AGPL or commercial), which is strong at XPS/EPUB/CBZ, redaction (`apply_redactions`), content-stream rewriting and compression, and **Ghostscript WASM** (AGPL or commercial), which is strong for PDF/A and colour conversion. **D-01 decided (2026-12-09, [ADR-0003](docs/adr/0003-licence-and-engine-policy.md)): they are not shipped.** AnyPDF is Apache-2.0 with permissive, MPL and LGPL engines only. A commercially licensed pack could be added later through a new ADR, and would plug into the same capability interfaces.
 

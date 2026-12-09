@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Node build scripts (WASM builds, prerender, licence scan, pack manifests). Populated from P0-12 onward.",
-  "license": "Apache-2.0"
+  "description": "Node build scripts (licence gate from P0-02; WASM builds, prerender, pack manifests from P0-12 onward).",
+  "license": "Apache-2.0",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
 }

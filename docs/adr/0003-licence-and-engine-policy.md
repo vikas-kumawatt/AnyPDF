@@ -3,13 +3,22 @@
 - **Status:** Accepted on merge (2026-12-09)
 - **Decision ID:** D-01 · **Task:** P0-01 · **Follow-up task:** P0-02 (licence check of each engine at its pinned version)
 - **Decided by:** Claude, under a delegation from the product owner (2026-12-09: "you're my lawyer, draft it yourself")
+- **Licences verified:** P0-02, 2026-12-09, in the [engine licence register](../licences/engine-licence-register.md)
+
+> **P0-02 findings that affect this decision (2026-12-09).** None of them reverses D-01: no engine on the allowed list turned out to be AGPL or GPL. But four change how we may ship something, and the owner should know about them before P0-12 and P1:
+> 1. **The LibreOffice WASM build statically links Qt 5.15 (LGPL-3.0), and a default build includes GPL parts** (poppler, GPL dictionaries, fonts and icon themes). §4 assumed MPL only. The Office pack must be our own build with those parts configured out, and its source offer must include our build scripts so users can relink Qt. The prebuilt ZetaOffice binary stays unverified and is not shipped. (Register F1.)
+> 2. **`pdfjs-dist` ships GPL fonts** (`standard_fonts/LiberationSans-*`, Liberation 1.x). Those four files must not be copied into our build output. (F2.)
+> 3. **A permissive DjVu decoder exists** (`djvu-rs`, MIT), so CTP-13 is no longer dropped by default (§8). (F4.)
+> 4. **Two font families declare Reserved Font Names** (Playfair Display; "Source" on Noto Sans SC/JP/KR), so we serve them unmodified or rename any subset (§4). (F7.)
+>
+> Corrections: pdf2docx is now MIT but still depends on PyMuPDF (AGPL), so it stays out (§6.2). The current EmbedPDF PDFium package doesn't ship PDFium's licence or any third-party notices, so we must supply them (§4, F3).
 
 > **This is not legal advice.** Claude is not a lawyer and this document was not reviewed by one. It is a reasoned reading of the licence texts and of common practice, written so that the product owner can make an informed choice and so that a lawyer, if one is engaged later, can check a specific position instead of starting from nothing. Points where a lawyer's view would most reduce risk are listed in §9.
 
 **How to read the labels.**
 - **Verified** means checked against a source, which is named.
 - **Inferred** means reasoned from the licence text or from general knowledge, and not checked against a source in this task.
-- **To verify in P0-02** means the licence of a specific component at a specific version has not been checked. Every engine licence in this document is from prior knowledge (the same basis as [architecture.md §4.1](../../architecture.md#41-candidate-engines-and-licences)) unless it says Verified. The only engine-licence fact verified so far is that PDFCraft is AGPL-3.0 ([memory.md](../../memory.md), 2026-12-07, from its `LICENSE` file).
+- **To verify in P0-02** marked licences that had not been checked. P0-02 (2026-12-09) checked every one of them against the package's published files or the upstream repository at the version we'd pin; each is now marked **Verified (source, date)** and the full evidence is in the [engine licence register](../licences/engine-licence-register.md). PDFCraft is AGPL-3.0 ([memory.md](../../memory.md), 2026-12-07, from its `LICENSE` file).
 
 ---
 
@@ -49,7 +58,7 @@ Consequences:
 - Effects: maximum control over the code; keeps every future licence open (we can always open it later). But the privacy promise can't be checked by anyone outside, no one can contribute, and a closed codebase gives up the trust that open source gives in this product category (Inferred).
 
 ### Option (b): AGPL-3.0
-- Our code: AGPL-3.0. MuPDF and Ghostscript (AGPL, To verify in P0-02) become usable for free, which would give us stronger XPS/EPUB/CBZ handling, MuPDF's redaction, and Ghostscript's PDF/A and colour conversion.
+- Our code: AGPL-3.0. MuPDF and Ghostscript (AGPL-3.0-or-later: Verified, `COPYING` of MuPDF 1.28.6 and `LICENSE` of ghostpdl-10.08.0, 2026-12-09) become usable for free, which would give us stronger XPS/EPUB/CBZ handling, MuPDF's redaction, and Ghostscript's PDF/A and colour conversion.
 - Obligations:
   - Because we convey object code (the WASM and minified JS) to every visitor, AGPL §6 requires us to provide the **Corresponding Source** of the whole program, meaning our code plus every AGPL engine, **including the scripts used to build the WASM** (Emscripten configuration, patches, Dockerfiles). §6(d) lets us do this by offering the source "from the same place", e.g. a "Source code" link next to the app, kept up for as long as we serve that build.
   - §13: if we modify an AGPL engine, every user interacting with it must be offered its source prominently. In practice, a footer link to the exact source of the deployed version covers both §6 and §13.
@@ -65,7 +74,7 @@ Consequences:
 - **Apache-2.0 vs MIT.** Both are permissive. Apache-2.0 adds an express patent licence from each contributor and a patent-termination clause (§3), and a defined `NOTICE` mechanism (§4(d)). For software that implements codecs and file formats, the express patent grant is worth having. MIT is shorter and has no `NOTICE` file. Apache-2.0 is also the licence of our largest engines (pdf.js, qpdf, tesseract, PDFium in part), so it fits the stack.
 
 ### Commercial licences for MuPDF or Ghostscript
-- Both are sold by Artifex under a commercial licence as an alternative to the AGPL (Inferred; To verify in P0-02). Price is by quote and not public; we have no figure and must not guess one.
+- Both are sold by Artifex under a commercial licence as an alternative to the AGPL (Inferred: neither licence file mentions it; checked 2026-12-09). cpdf's README does say "If you are unable to abide by the terms of the AGPL, you will need a commercial license" (Verified, cpdf-source, 2026-12-09). Price is by quote and not public; we have no figure and must not guess one.
 - A commercial licence would let options (a) and (c) use these engines without AGPL obligations. Under option (c) it would only cover **our** distribution: the engine would have to stay an optional, separately downloaded pack kept out of the Apache-2.0 repository, and forks would not inherit the right to ship it.
 - Points to confirm in any quote: that the licence covers redistributing WASM to an unlimited number of anonymous web users; that it allows offline caching on users' devices; and that it allows our own WASM build.
 - **Not now.** There is no budget (D-04 is undecided), the permissive stack covers every P0 and P1 tool, and the adapter layer means we can add a commercially licensed pack later without changing any tool. Revisit only if P0-03 spikes or the benchmark show a quality gap that a permissive engine can't close.
@@ -88,20 +97,22 @@ Consequences:
 - Keep the copyright notice and licence text with every copy. For a web app this means a third-party licences page and a plain-text notices file shipped with the app, because the minified bundle no longer contains the comments.
 - **Apache-2.0 §4(d):** if a component ships a `NOTICE` file, its text must be reproduced "within a display generated by the Derivative Works, if and wherever such third-party notices normally appear". The third-party licences page is that display. (Inferred, but standard practice.)
 - **BSD-3** additionally forbids using the authors' names to endorse our product. Marketing copy must not imply endorsement by Google (PDFium), Mozilla (pdf.js) and so on.
-- **Bundled sub-licences.** PDFium and other C/C++ engines compile third-party libraries into the WASM (for PDFium, likely FreeType, libjpeg-turbo, OpenJPEG, Little CMS, zlib, libpng). Each of those has its own notice requirement. FreeType, for example, is dual-licensed FTL / GPL-2.0, and FTL asks for an acknowledgement in the product's documentation (Inferred; To verify in P0-02). P0-02 must list the libraries **inside** each WASM binary, not just the top-level project.
+- **Bundled sub-licences.** PDFium and other C/C++ engines compile third-party libraries into the WASM. For the EmbedPDF PDFium build these are FreeType (FTL), libjpeg-turbo (IJG AND BSD-3-Clause AND Zlib), libpng, zlib, OpenJPEG (BSD-2), Little CMS (MIT), libtiff, Abseil and a few small permissive ones. FreeType is dual-licensed FTL / GPL-2.0; PDFium takes FTL, which requires the credit "Portions of this software are copyright © <year> The FreeType Project (https://freetype.org). All rights reserved." in our documentation (Verified, PDFium `third_party/*/README.pdfium` in the EmbedPDF runtime fork and FreeType `docs/FTL.TXT`, 2026-12-09). **Neither EmbedPDF npm package ships these notices** (and the current one doesn't ship PDFium's BSD-3 licence either), so the third-party licences page must carry them. The full per-binary lists are in [register §3](../licences/engine-licence-register.md#3-whats-compiled-into-each-wasm-binary).
 
 ### MPL-2.0: file-level copyleft (LibreOffice WASM, possibly Bergamot)
 - MPL copyleft applies **per file**. Our code that merely uses an MPL component stays under our licence; MPL §3.3 explicitly allows combining MPL files into a "Larger Work" under other terms.
 - Because we distribute the component in **Executable Form** (WASM), MPL §3.2 requires us to (1) make the **Source Code Form** of the MPL-covered files available, and (2) tell recipients how to get it, "by reasonable means in a timely manner, at a charge no more than the cost of distribution".
 - If we modify MPL files (for example, patches to make LibreOffice build for WASM), those modified files must be published under MPL-2.0 too. Our own files are unaffected.
-- **LibreOffice specifics (to verify in P0-02):**
-  - LibreOffice is MPL-2.0, but some of its code is also offered under LGPL-3.0+, and it bundles many third-party libraries under other licences. The licence of a particular WASM build (ZetaOffice or our own build) depends on which libraries it includes, so P0-02 must produce its full component list.
+- **LibreOffice specifics (Verified, LibreOffice core `readlicense_oo/license/license.xml`, `distro-configs/LibreOfficeWASM32.conf` and `static/README.wasm.md` at HEAD `dccc0787`, 2026-12-09):**
+  - The product is MPL-2.0 with about a hundred third-party components under their own terms. Most are permissive, MPL or LGPL/MPL dual. **Some are GPL-only and a default build includes them:** poppler (GPL-2.0, PDF import), many Hunspell dictionaries and hyphenation patterns (GPL-2.0/3.0), the Culmus and Linux Libertine G fonts (GPL-2.0) and the Breeze and Elementary icon themes (GPL). Our build must use `--disable-poppler`, ship no GPL dictionaries or fonts, and use the Colibre (CC0) or Sukapura (MPL-2.0) icon theme if it needs one. Register §3.3 lists each decision.
+  - **The WASM build statically links Qt 5.15 qtbase** (`--enable-qt5`; Qt is LGPL-3.0 / GPL-2.0 / GPL-3.0, and we take LGPL-3.0). That is LGPL code linked into the Office binary, not a separate module. It is acceptable under the same reasoning as libheif, because the whole Office pack is itself a separately loaded module that our code only talks to: but the source offer for the pack must include the exact Qt source and **our build scripts**, so a user can rebuild the pack with a modified Qt (LGPL-3.0 §4(d)(0)). (Inferred reading of LGPL-3.0; added to §9.)
+  - The prebuilt ZetaOffice CDN binary's configure options aren't public in the repository, so its component list can't be checked: we don't ship it (it would also break the same-origin rule).
   - "LibreOffice" is a trademark of The Document Foundation. We may say what we use ("powered by LibreOffice technology" or similar, subject to their trademark policy) but must not present AnyPDF as LibreOffice (Inferred).
   - Its source is far too large for Cloudflare Pages' per-file limit, so the source offer should point to a stable archive (a GitHub release asset or a pinned mirror) holding the exact upstream commit, our patches and our build scripts (Inferred on the size; confirm in P0-12).
 
 ### LGPL-3.0: dynamically loaded, replaceable module (libheif)
 - LGPL-3.0 lets a non-LGPL program use the library if the user can replace it with a modified version (§4 "Combined Works"). In a browser that means:
-  - libheif (and its decoder, likely libde265, also LGPL; To verify in P0-02) is compiled to **its own WASM file**, loaded at runtime through a documented interface. It is never statically linked into, or bundled with, our own WASM or JS.
+  - libheif (and its HEVC decoder libde265 1.0.15, also LGPL-3.0: Verified, `libheif-js` 1.23.7 `LICENSE` and libde265 `COPYING`, 2026-12-09) is compiled to **its own WASM file**, loaded at runtime through a documented interface. It is never statically linked into, or bundled with, our own WASM or JS.
   - We ship its licence text and copyright notice, and provide its **Corresponding Source** plus the build scripts we used.
   - We must not forbid users from modifying the combined work or reverse-engineering it to debug such modifications. Under option (c) this is automatically true.
   - In practice a user swaps the library by building their own `libheif.wasm` and serving a fork of the app; since our code is open (option c), that is fully possible. Documenting the module interface in the pack manifest helps meet the "replaceable" requirement.
@@ -110,10 +121,10 @@ Consequences:
 ### OFL-1.1 fonts (Playfair Display, Instrument Sans, Noto families)
 - We may use, bundle, self-host and redistribute OFL fonts, including as web fonts, provided each copy carries the copyright notice and the OFL text (OFL conditions 1 and 2). Serving the WOFF2 files counts as distribution, so the notice goes on the third-party licences page and alongside the font files.
 - We may not sell the fonts on their own (condition 1). Bundling them in a free app is fine.
-- **Reserved Font Names (RFN).** If a font's copyright line declares a Reserved Font Name, a **modified** version (and subsetting can count as modifying) may not use that name. Whether Playfair Display, Instrument Sans and the Noto fonts we pin declare an RFN must be checked in P0-02. If any do, our subsetted files must be renamed in their internal name tables.
+- **Reserved Font Names (RFN).** If a font's copyright line declares a Reserved Font Name, a **modified** version (and subsetting can count as modifying) may not use that name. **Verified (google/fonts `OFL.txt` and font name tables, commit `11798075`, 2026-12-09):** Playfair Display reserves "Playfair Display"; Noto Sans SC, JP and KR reserve "Source" (from Adobe Source Han Sans); KaTeX's fonts reserve their names. Instrument Sans, Noto Serif CJK and the other Noto families we use declare none. So for the RFN fonts we either serve the published files (or the publisher's own `unicode-range` slices) unmodified, or rename our subsets in their internal name tables so they don't use the reserved name.
 - **Embedding in output PDFs** (text we write into users' PDFs with an OFL font subset) is permitted; the OFL FAQ treats a document as not being a derivative of the font (Inferred from the FAQ, not re-checked).
 
-### GPL-2.0 / GPL-3.0 / AGPL-3.0 (MuPDF, Ghostscript, coherentpdf, djvulibre, possibly pdf2docx)
+### GPL-2.0 / GPL-3.0 / AGPL-3.0 (MuPDF, Ghostscript, coherentpdf, djvulibre; pdf2docx through PyMuPDF)
 - Shipping any of them makes the whole app a GPL/AGPL work (§3, option b). Under the decision in §6 they are **forbidden in anything we serve to users**.
 - **CI-only tools are fine.** GPL tools that run only in our CI and are never served to users (for example veraPDF for PDF/A validation) are not distributed, so they don't affect our licence. They must stay out of `apps/` and every pack.
 
@@ -153,47 +164,50 @@ Rules (all of them also apply to AI-assisted code generation):
 - What we give up: competitors may fork AnyPDF into a closed product (accepted, since our moat is quality and speed of improvement, not secrecy), and free use of MuPDF and Ghostscript (accepted, since the permissive stack covers every P0/P1 tool on current knowledge; see the consequences in §8).
 
 ### 6.1 Allowed engines (shipped to users)
-Licences below are from prior knowledge. **Every row is To verify in P0-02** at the version we pin, including the libraries compiled into each binary.
+Every row was **Verified in P0-02 (2026-12-09)** at the version shown, from the npm tarball's licence files and the upstream repository; sources, commits, copyright holders and the libraries inside each binary are in the [engine licence register](../licences/engine-licence-register.md). "Partly" means the top-level licence is verified but some bundled parts are not yet (the register says which).
 
-| Engine / library | Use | Expected licence | Category |
-|---|---|---|---|
-| PDFium (WASM build, e.g. `@embedpdf/pdfium`) | Parse, render, edit, forms | BSD-3 / Apache-2.0 + bundled third-party (FreeType FTL, libjpeg-turbo, OpenJPEG, lcms, zlib, libpng) | Permissive; wrapper licence to verify |
-| pdf.js | Viewer text layer, second renderer | Apache-2.0 | Permissive |
-| pdf-lib fork (`@cantoo/pdf-lib`), `@pdf-lib/fontkit` | Document assembly | MIT | Permissive |
-| qpdf (WASM) | Linearise, encrypt, repair, check | Apache-2.0 | Permissive |
-| HarfBuzz (`harfbuzzjs`, `hb-subset`) | Text shaping, subsetting | MIT ("Old MIT") | Permissive |
-| jSquash (MozJPEG, OxiPNG, libwebp, libavif, libjxl) | Image codecs | Mix of BSD-3, MIT, Apache-2.0, IJG | Permissive; per-codec list to verify |
-| OpenJPEG | JPX | BSD-2 | Permissive |
-| jbig2enc (+ Leptonica) | JBIG2 encoding | Apache-2.0 (+ BSD-2-style) | Permissive |
-| UTIF | TIFF | MIT | Permissive |
-| OpenCV.js (minimal build) | Image processing | Apache-2.0 (4.5+) | Permissive |
-| tesseract.js + tesseract core + `tessdata_fast` / `tessdata_best` | OCR | Apache-2.0 | Permissive |
-| zxing-cpp (`zxing-wasm`) | Barcodes, QR | Apache-2.0 | Permissive |
-| fflate | ZIP | MIT | Permissive |
-| `docx`, `pptxgenjs`, `exceljs` | Office writers | MIT | Permissive |
-| PKI.js, asn1js | Signatures | BSD-3 | Permissive |
-| marked or markdown-it, KaTeX, highlight.js | Markdown, math, code | MIT / MIT / BSD-3 | Permissive |
-| ag-psd | PSD | MIT | Permissive |
-| ONNX Runtime Web, Transformers.js, WebLLM | AI runtimes | MIT / Apache-2.0 / Apache-2.0 | Permissive (each model separately, §4) |
-| LibreOffice (WASM build) | Office ↔ PDF, EPUB/HTML → PDF | MPL-2.0 (some parts LGPL-3.0+ dual) + bundled third-party | **With care:** MPL conditions, unmodified files where possible, source offer |
-| Bergamot translation runtime and models | AI-03 | MPL-2.0 runtime; models per model | **With care:** MPL conditions; models per §4 |
-| libheif (+ libde265) | HEIC decode | LGPL-3.0 | **With care:** separate replaceable WASM module, source offer; HEVC patent risk noted |
-| Playfair Display, Instrument Sans, Noto families | UI and output fonts | OFL-1.1 | **With care:** notices; RFN check before subsetting |
+| Engine / library | Use | Version we'd pin | Licence (verified) | Category |
+|---|---|---|---|---|
+| PDFium WASM: `@embedpdf/engine-runtime-wasm32` (or `@embedpdf/pdfium`) | Parse, render, edit, forms | 3.6.0 (2.15.1) | Apache-2.0 wrapper (MIT for 2.15.1) + PDFium BSD-3-Clause + FreeType FTL, libjpeg-turbo, libpng, zlib, OpenJPEG, lcms2, libtiff, Abseil | Permissive. Partly: we must supply the PDFium and third-party notices the packages omit (F3) |
+| pdf.js (`pdfjs-dist`) | Viewer text layer, second renderer | 6.5.438 | Apache-2.0 + QuickJS MIT, OpenJPEG BSD-2, qcms MIT, cmaps BSD-3, Foxit fonts BSD-3 | Permissive. **Don't serve `standard_fonts/LiberationSans-*` (GPL-2.0, F2)** |
+| pdf-lib fork (`@cantoo/pdf-lib`), `@pdf-lib/fontkit` | Document assembly | 2.11.1, 1.1.1 | MIT | Permissive |
+| qpdf (our WASM build; `@neslinesli93/qpdf-wasm` as a stopgap) | Linearise, encrypt, repair, check | v12.4.3 (0.3.1) | Apache-2.0 with a `NOTICE.md` (+ zlib, libjpeg-turbo) | Permissive; reproduce `NOTICE.md` |
+| HarfBuzz (`harfbuzzjs`, `hb-subset`) | Text shaping, subsetting | 1.6.4 | MIT (harfbuzzjs) + MIT-Modern-Variant ("Old MIT", HarfBuzz) | Permissive |
+| jSquash (MozJPEG, OxiPNG, libwebp, libavif, libjxl, resize) | Image codecs | jpeg 1.6.0, oxipng 2.3.0, png 3.1.1, webp 1.5.0, avif 2.1.1, jxl 1.3.0, resize 2.1.1 | Apache-2.0 wrappers + IJG/BSD-3/Zlib (MozJPEG), MIT (OxiPNG), BSD-3 + patent grant (libwebp, libjxl), BSD-2 + AOM Patent License 1.0 (libavif, libaom) | Permissive. Partly: avif and jxl tarballs ship no codec licences; we add them |
+| OpenJPEG | JPX | v2.5.4 | BSD-2-Clause | Permissive |
+| jbig2enc (+ Leptonica) | JBIG2 encoding | 0.32 (+ 1.87.0) | Apache-2.0 (+ BSD-2-Clause); jbig2enc's `doc/PATENTS` warns patent licences may be needed in some countries | Permissive; patent note in §9 |
+| UTIF (`utif`) | TIFF | 3.1.0 | MIT | Permissive |
+| OpenCV.js (our minimal build; `@techstark/opencv-js` as a stopgap) | Image processing | 5.1.0 (5.0.0-release.1) | Apache-2.0 (+ protobuf BSD-3 and zlib in the prebuilt) | Permissive |
+| tesseract.js + `tesseract.js-core` + `tessdata_fast` / `tessdata_best` | OCR | 7.0.0, 6.1.2, repo commits `87416418` / `e12c65a9` | Apache-2.0 (+ Leptonica BSD-2, libpng, zlib, libjpeg IJG, libtiff, libwebp BSD-3, giflib MIT, openlibm inside the core) | Permissive. Partly: core ships no third-party notices |
+| zxing-cpp (`zxing-wasm`) | Barcodes, QR | 3.1.8 | MIT wrapper + Apache-2.0 zxing-cpp + BSD-3 zint backend + Arimo (Apache-2.0) and OCR-B (permissive) fonts in the writer | Permissive |
+| fflate | ZIP | 0.8.4 | MIT | Permissive |
+| `docx`, `pptxgenjs`, `exceljs` | Office writers | 9.16.2, 4.0.1, 4.4.0 | MIT | Permissive |
+| PKI.js, asn1js | Signatures | 4.0.1, 4.1.0 | BSD-3-Clause | Permissive |
+| marked or markdown-it, KaTeX, highlight.js | Markdown, math, code | 18.4.1 / 15.0.3, 0.19.1, 11.12.0 | MIT (+ Gruber's BSD-3 Markdown notice in marked) / MIT, MIT + **OFL-1.1 fonts with RFNs** (KaTeX), BSD-3-Clause | Permissive; KaTeX fonts with care |
+| ag-psd | PSD | 34.2.5 | MIT | Permissive |
+| ONNX Runtime Web, Transformers.js, WebLLM | AI runtimes | 1.31.1, 4.3.2, 0.2.89 | MIT (+ upstream `ThirdPartyNotices.txt`, not in the npm tarball) / Apache-2.0 / Apache-2.0 | Permissive (each model separately, §4). Partly |
+| LibreOffice (our WASM build) | Office ↔ PDF, EPUB/HTML → PDF | 26.8 series (tag fixed in P0-12) | MPL-2.0 + **LGPL-3.0 Qt 5.15 statically linked** + ~100 third-party; GPL parts must be configured out (F1) | **With care:** MPL and LGPL conditions, our own build, source offer with build scripts. ZetaOffice prebuilt: Unverified, not shipped |
+| Bergamot translation runtime and models | AI-03 | 0.4.9 (published 2022) | MPL-2.0 runtime (+ marian MIT, others partly unverified); models per model | **With care:** MPL conditions; models per §4. Partly |
+| libheif (+ libde265) via `libheif-js` | HEIC decode | 1.23.7 (libde265 1.0.15) | LGPL-3.0 | **With care:** separate replaceable WASM module, source offer; HEVC patent risk noted |
+| Playfair Display, Instrument Sans, Noto families | UI and output fonts | google/fonts `11798075` | OFL-1.1. **RFN: Playfair Display; "Source" on Noto Sans SC/JP/KR** | **With care:** notices; serve RFN fonts unmodified or rename subsets |
+| **Candidate:** `djvu-rs` | DjVu decode (CTP-13) | 0.46.0 | MIT (+ 36 permissive Rust crates) | Permissive; fidelity spike and provenance check before use (§8) |
 
 ### 6.2 Forbidden in anything shipped to users
-| Engine / library | Licence (expected) | Why it matters | Alternative |
+| Engine / library | Licence (Verified 2026-12-09, register §5) | Why it matters | Alternative |
 |---|---|---|---|
-| MuPDF / PyMuPDF (incl. via Pyodide) | AGPL-3.0 or commercial | Would make AnyPDF AGPL | PDFium + pdf-lib + qpdf; our own redaction (architecture §6.7) |
-| Ghostscript | AGPL-3.0 or commercial | Same | Our own PDF/A pre-flight; PDFium/pdf-lib for colour conversion (spike in P0-03) |
-| coherentpdf / cpdf | AGPL-3.0 or commercial (to verify in P0-02) | Same | qpdf + pdf-lib |
-| pdf2docx | To verify in P0-02 (possibly GPL); also depends on PyMuPDF | Same | Our own layout engine (`packages/layout`) |
-| djvulibre and other DjVu libraries | GPL-2.0 (to verify in P0-02) | Would make AnyPDF GPL | None known; CTP-13 needs a permissive decoder or is dropped (§8) |
-| Any other GPL-2.0/GPL-3.0/AGPL-3.0 component | | Same | |
-| SSPL, BUSL, Commons Clause, Elastic License and other "source-available" licences | | Field-of-use limits are incompatible with Apache-2.0 redistribution | |
+| MuPDF / PyMuPDF (incl. via Pyodide) | AGPL-3.0-or-later (`mupdf` 1.28.6); PyMuPDF AGPL-3.0. Commercial licence: Inferred | Would make AnyPDF AGPL | PDFium + pdf-lib + qpdf; our own redaction (architecture §6.7) |
+| Ghostscript | AGPL-3.0-or-later (ghostpdl-10.08.0); its jpegxr part is under a licence its own `LICENSE` calls AGPL-incompatible | Same | Our own PDF/A pre-flight; PDFium/pdf-lib for colour conversion (spike in P0-03) |
+| coherentpdf / cpdf | AGPL-3.0-or-later (`coherentpdf` 2.5.5, cpdf-source v2.9.4), or commercial per its README | Same | qpdf + pdf-lib |
+| pdf2docx | **MIT** since Artifex's relicensing (corrected: the ADR guessed "possibly GPL"), but it requires PyMuPDF ≥ 1.26.7 (AGPL) and runs in Python | Same, through PyMuPDF | Our own layout engine (`packages/layout`) |
+| djvulibre and libraries derived from it (e.g. DjVu.js) | GPL-2.0-or-later (DjVuLibre); GPL-2.0 (DjVu.js 0.5.4) | Would make AnyPDF GPL | `djvu-rs` (MIT), see §6.1 and §8 |
+| Any other GPL-2.0/GPL-3.0/AGPL-3.0 component, **including GPL font files bundled inside allowed packages** (e.g. pdf.js's Liberation 1.x, LibreOffice's Culmus and Linux Libertine G) | | Same | OFL or Apache fonts |
+| SSPL, BUSL, Commons Clause, Elastic License, Fair Core License and other "source-available" licences | | Field-of-use limits are incompatible with Apache-2.0 redistribution | |
 | Non-commercial or research-only licences (software, fonts or models) | | Incompatible with redistribution under Apache-2.0 and with any D-04 outcome | |
 | Unknown or missing licence | | No right to redistribute at all | |
 | Anything requiring telemetry, online activation or a licence server | | Breaks "no network" and privacy rules | |
 | **PDFCraft code or assets** | AGPL-3.0 (Verified) | §5 | Write it ourselves |
+
+The machine-readable version of §6.1 and §6.2 is [`tools-cli/licence-policy.json`](../../tools-cli/licence-policy.json), enforced by `pnpm run licenses` (note: `pnpm licenses` without `run` is pnpm's built-in report, not our gate).
 
 GPL and AGPL tools remain allowed **in CI and local development only** (e.g. veraPDF), as long as they are never served to users and never vendored into `apps/` or `packages/`.
 
@@ -209,13 +223,13 @@ GPL and AGPL tools remain allowed **in CI and local development only** (e.g. ver
 | Our own licence | AnyPDF code | `LICENSE` (Apache-2.0) and `NOTICE` at the repo root; `NOTICE` and our licence on the third-party licences page too |
 | No endorsement | BSD-3 components, trademarks (LibreOffice, Google, Mozilla) | Marketing and SEO copy may name engines factually ("uses pdf.js") but must not imply endorsement |
 | Model restrictions | Models under OpenRAIL or vendor licences | Restrictions and attribution shown in the consent dialog before download |
-| Enforcement | All of the above | CI licence gate (P0-06): `pnpm licenses` against the allow-list in [Development.md §6](../../Development.md#6-dependency-and-licence-policy); a check that every pack manifest has the fields above; fail the build on anything forbidden or unknown. Final notices and SBOM audit in P13-03 |
+| Enforcement | All of the above | CI licence gate (P0-06): `pnpm run licenses` checks installed production dependencies against [`tools-cli/licence-policy.json`](../../tools-cli/licence-policy.json) (built in P0-02) and fails on anything forbidden, unknown, needing an ADR, or under a with-care licence without an approval entry; a check that every pack manifest has the fields above. The gate reads `license` fields only, so bundled notices that packages omit (register §6) are added by hand from the [register](../licences/engine-licence-register.md). Final notices and SBOM audit in P13-03 |
 
 ## 8. Consequences and follow-ups
 
 **Product consequences (Inferred; confirm with the P0-03 spikes).**
-- **CTP-14 (XPS/OXPS → PDF)** loses its expected engine (MuPDF). Options: a permissive XPS parser (none known to us yet), our own XPS renderer (XPS is XML + fonts + images, so it's feasible but not small), or drop it. Decide when P15-17 is planned.
-- **CTP-13 (DjVu → PDF)** has no known permissive decoder. It stays at P2 and is dropped unless one is found in P0-02.
+- **CTP-14 (XPS/OXPS → PDF)** loses its expected engine (MuPDF). P0-02 found no permissive XPS parser (npm registry search, 2026-12-09; a GitHub-wide search wasn't possible from the session, so "none exists" is Inferred). Options: libgxps (LGPL-2.1-or-later, usable under LGPL-3.0 as a separate module, but it brings GLib and cairo), our own XPS renderer (XPS is XML + fonts + images, so it's feasible but not small), or drop it. Decide when P15-17 is planned.
+- **CTP-13 (DjVu → PDF)** now has a permissive decoder candidate: `djvu-rs` 0.46.0, MIT, pure Rust, "written from the public DjVu v3 specification" per its README (Verified licence, 2026-12-09; the clean-room claim is the author's and is Inferred until reviewed). CTP-13 stays at P2 and is **not dropped**; before use, run a fidelity spike and check that the code is not derived from DjVuLibre.
 - **PDF/A (CFP-12) and colour conversion** rely on our own pre-flight and PDFium/pdf-lib instead of Ghostscript. Quality to be measured in the benchmark.
 - **Redaction (SEC-05/06)** is our own implementation on PDFium, not MuPDF's `apply_redactions`, as architecture §6.7 already planned.
 - No P0 or P1 tool depends on a forbidden engine, as far as we know today.
@@ -228,7 +242,7 @@ GPL and AGPL tools remain allowed **in CI and local development only** (e.g. ver
 - [memory.md](../../memory.md): new `licensing` `decision` entry.
 
 **Later tasks.**
-- **P0-02:** verify every licence in §6.1 and §6.2 at the pinned version, list the libraries compiled into each WASM binary, check the fonts for Reserved Font Names, and produce the licence policy file for `pnpm licenses`.
+- **P0-02:** ~~verify every licence in §6.1 and §6.2 at the pinned version, list the libraries compiled into each WASM binary, check the fonts for Reserved Font Names, and produce the licence policy file for `pnpm licenses`~~ Done 2026-12-09: [register](../licences/engine-licence-register.md), `tools-cli/licence-policy.json`, `pnpm run licenses`.
 - **P0-06:** the CI licence gate.
 - **P0-11:** ~~add `LICENSE` (Apache-2.0), `NOTICE`, and a CONTRIBUTING note on Apache-2.0 §5 contributions and DCO sign-off~~ Done 2026-12-09 (added when merging P0-01, P0-08 and P0-11 into `main`).
 - **P0-12:** the WASM build pipeline produces the source archives and manifest fields in §7.
@@ -242,7 +256,10 @@ If a qualified lawyer is engaged before the first public release (the PRD origin
 3. **HEVC patents** for client-side HEIC decoding in a free product, and whether to offer HEIC only where the browser can decode it natively.
 4. **Model licences** (Phase 14): whether vendor licences with acceptable-use policies are compatible with redistributing the weights from our origin.
 5. **The combined-work boundary** for AGPL WASM in a separate worker, only if a future ADR proposes shipping an AGPL engine.
+6. **Qt statically linked inside the LibreOffice WASM** (added by P0-02): is publishing the exact source and our build scripts for the whole Office pack enough to meet LGPL-3.0 §4(d)(0) for the Qt part?
+7. **Subsetting fonts with a Reserved Font Name** (added by P0-02): does serving per-script subsets of Playfair Display or Noto Sans CJK under their original names breach OFL §3, or is it covered by the publishers' own practice of serving such subsets?
+8. **Codec and format patents beyond HEVC** (added by P0-02): jbig2enc's `doc/PATENTS`, libaom's AOM Patent License 1.0 and libjxl's and libwebp's patent grants.
 
 ## 10. Revisiting this decision
 
-Revisit through a new ADR (superseding this one) if any of these happen: D-04 settles on a model that needs a different licence; a measured quality gap makes a commercial MuPDF or Ghostscript licence worth pricing; P0-02 finds that an allowed engine's licence is different from what is expected here.
+Revisit through a new ADR (superseding this one) if any of these happen: D-04 settles on a model that needs a different licence; a measured quality gap makes a commercial MuPDF or Ghostscript licence worth pricing; a licence check finds that an allowed engine's licence is different from what is expected here. (P0-02 found no such case: the findings at the top of this ADR change how we ship LibreOffice, pdf.js's fonts and the RFN fonts, not the decision.)
