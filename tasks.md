@@ -38,7 +38,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P0-02 | Check the licence of every candidate engine and library at the version we'd pin (architecture §4.1, including the items marked "(?)") | | |
 | [ ] | P0-03 | Engine spikes. (a) PDFium WASM vs pdf.js: render speed and fidelity on 50 corpus files. (b) pdf-lib fork: merge and forms round trip. (c) qpdf WASM: encrypt, linearise, check. (d) LibreOffice WASM: size, cold start, DOCX fidelity. (e) tesseract.js: speed and CER. (f) jbig2enc/OpenJPEG/MozJPEG compiled to WASM | | |
 | [ ] | P0-04 | Re-verify the competitor tool catalogues (iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF) on their live sites. Add any tool we're missing to PRD §5 with a new ID | | |
-| [x] | P0-05 | Monorepo scaffold: pnpm workspaces, Turborepo, TS strict, ESLint (with a rule banning `fetch`), Stylelint, Prettier, Vitest, Playwright | Claude | Done 2026-12-09. Local commit, not pushed yet (no remote repository). `pnpm check` green, network-ban rule proven with fixtures |
+| [x] | P0-05 | Monorepo scaffold: pnpm workspaces, Turborepo, TS strict, ESLint (with a rule banning `fetch`), Stylelint, Prettier, Vitest, Playwright | Claude | Done 2026-12-09. Pushed to github.com/vikas-kumawatt/AnyPDF (main). `pnpm check` green, network-ban rule proven with fixtures |
 | [ ] | P0-06 | CI pipeline: lint, typecheck, unit, e2e (3 browsers), licence scan, size budget, preview deploy | | |
 | [ ] | P0-07 | Benchmark corpus v0 (≥ 150 public or synthetic files with provenance manifest) and harness skeleton (`pnpm bench`) | | |
 | [ ] | P0-08 | Hosting decision (D-02) and a headers template for the chosen host (COOP, COEP, CSP) | | |
@@ -325,8 +325,8 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Open decisions (from PRD §11)
 | Status | ID | Decision | Owner | Notes |
 |---|---|---|---|---|
-| [ ] | D-01 | AnyPDF licence and engine licensing (legal review) | | Blocks P0-01 and the choice of engines |
-| [ ] | D-02 | Static hosting provider | | |
+| [ ] | D-01 | AnyPDF licence and engine licensing (legal review) | Claude (drafting) | Product owner delegated the draft to Claude on 2026-12-09 (P0-01). Blocks the choice of engines |
+| [x] | D-02 | Static hosting provider | Product owner | Decided 2026-12-09: Cloudflare Pages |
 | [ ] | D-03 | Brand, domain, logo | | |
 | [ ] | D-04 | Monetisation model | | |
 | [x] | D-05 | Launch UI languages | Product owner | Decided 2026-12-09: v1.0 = EN, ES, FR, DE, PT-BR, AR (RTL), HI, ZH-Hans, JA; v1.1 = IT, NL, PL, RU, TR, HE (RTL), ID, ZH-Hant, KO |

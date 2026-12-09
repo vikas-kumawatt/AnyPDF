@@ -190,6 +190,14 @@ Useful scripts:
 5. Tag `vX.Y.Z`, deploy to preview, smoke test, promote to production.
 6. Changelog and release notes (user-facing, plain language).
 
-## 13. Environment and secrets
+## 13. Git identity
+- AnyPDF is a personal project. **Never commit with a work identity (`@neolytix.com`).** Set a repo-local identity in every clone:
+  ```bash
+  git config --local user.name  "<your name>"
+  git config --local user.email "<id>+<username>@users.noreply.github.com"   # from GitHub → Settings → Emails
+  ```
+- Claude's cloud sessions commit as `Claude <noreply@anthropic.com>` (repo-local config), with session attribution in the commit message.
+
+## 14. Environment and secrets
 - The app has no runtime secrets, because there is no backend.
 - CI secrets (deploy tokens) live only in the CI secret store. They are never committed and never printed in logs.

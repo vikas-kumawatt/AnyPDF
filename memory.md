@@ -38,6 +38,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-09 · Repository, identity and hosting · `decision` `process`
+- **Context:** Pushing the P0-05 scaffold.
+- **Learning:** The repository is github.com/vikas-kumawatt/AnyPDF, a personal project. The owner asked that commits never use their work address, so every clone needs a repo-local `user.email`; Claude sessions use `Claude <noreply@anthropic.com>`. Hosting is Cloudflare Pages (D-02). The licence decision (D-01) is delegated to Claude to draft in P0-01.
+- **Do / Don't:** Check `git config --local user.email` before the first commit in a new clone. A pre-commit hook to enforce this was proposed and declined, so this check is manual.
+- **Source:** Verified (product owner instructions, 2026-12-09)
+
 ### 2026-12-09 · Toolchain version traps found while scaffolding · `ci` `testing` `process`
 - **Context:** P0-05 monorepo scaffold.
 - **Learning:**
