@@ -38,6 +38,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-09 · Scope rule for competitor tools · `decision` `process`
+- **Context:** P0-04 follow-up; the product owner delegated the out-of-scope call to Claude.
+- **Learning:** A competitor tool is in scope when its output is a PDF (or it reads a PDF), it can run fully on the device, and it fits a PDF toolkit. Invoice generators (ihatepdf.cv GST Invoice, PDF24 Create invoice) pass and became CTP-21 (P2). PDF24's photo collage became an ORG-17 preset. Out: non-PDF utilities (POS billing, whiteboard, password and QR generators), image-only conversions, niche templates (cards, job applications), desktop apps, and anything needing a server or collaboration (P2P share, shared signing).
+- **Do / Don't:** Apply this rule in P15-99 when re-checking catalogues. Record every exclusion with its reason in PRD Appendix B.
+- **Source:** Verified (decision made 2026-12-09 at the owner's request)
+
 ### 2026-12-09 · Competitor features worth beating · `decision` `redaction` `compression` `ux`
 - **Context:** P0-04 competitor catalogue (PRD Appendix B).
 - **Learning:**

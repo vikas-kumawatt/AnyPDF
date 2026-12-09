@@ -375,6 +375,7 @@ as_of: 2026-12-09 (v0.2: tokens, monochrome UI, fonts, i18n and SEO moved to P0)
 | P15-46 | Remove digital signatures, with an invalidation warning [SEC-15] |
 | P15-47 | Search across local PDFs [VIEW-09] |
 | P15-48 | PDF/A validator with plain-language rule failures [VIEW-10] |
+| P15-49 | Invoice maker with local templates and optional e-invoice embedding [CTP-21] |
 | P15-99 | **Coverage audit**: script checks that every PRD feature ID maps to a completed task. Re-check competitor catalogues for new tools added since P0-04 |
 
 ---

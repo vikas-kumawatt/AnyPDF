@@ -27,8 +27,8 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase 12: Polish | 13 | 0 | 0% |
 | Phase 13: Hardening & v1.0 launch | 7 | 0 | 0% |
 | Phase 14: Local AI → v1.1 | 12 | 0 | 0% |
-| Phase 15: Remaining P2 tools & power features → v1.2+ | 49 | 0 | 0% |
-| **All** | **238** | **2** | **1%** |
+| Phase 15: Remaining P2 tools & power features → v1.2+ | 50 | 0 | 0% |
+| **All** | **239** | **2** | **1%** |
 
 
 ## Phase 0: Foundations & decisions
@@ -37,7 +37,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P0-01 | Decide the AnyPDF licence and engine policy (D-01) with a legal review | | |
 | [ ] | P0-02 | Check the licence of every candidate engine and library at the version we'd pin (architecture §4.1, including the items marked "(?)") | | |
 | [ ] | P0-03 | Engine spikes. (a) PDFium WASM vs pdf.js: render speed and fidelity on 50 corpus files. (b) pdf-lib fork: merge and forms round trip. (c) qpdf WASM: encrypt, linearise, check. (d) LibreOffice WASM: size, cold start, DOCX fidelity. (e) tesseract.js: speed and CER. (f) jbig2enc/OpenJPEG/MozJPEG compiled to WASM | | |
-| [x] | P0-04 | Re-verify the competitor tool catalogues (iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF) on their live sites. Add any tool we're missing to PRD §5 with a new ID | Claude | Done 2026-12-09. All six catalogues read from public pages (PRD §4.1, Appendix B). 20 tools added (ORG-23–25, EDT-30, CTP-17–20, CFP-17, SEC-13–15, VIEW-07–10, AI-08–11), 26 out-of-scope or non-tool entries listed with reasons. Coverage: all 155 PRD IDs appear in phase.md |
+| [x] | P0-04 | Re-verify the competitor tool catalogues (iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF) on their live sites. Add any tool we're missing to PRD §5 with a new ID | Claude | Done 2026-12-09. All six catalogues read from public pages (PRD §4.1, Appendix B). 21 tools added (ORG-23–25, EDT-30, CTP-17–21, CFP-17, SEC-13–15, VIEW-07–10, AI-08–11), 22 out-of-scope or non-tool entries listed with reasons (owner decision). Coverage: all 156 PRD IDs appear in phase.md |
 | [x] | P0-05 | Monorepo scaffold: pnpm workspaces, Turborepo, TS strict, ESLint (with a rule banning `fetch`), Stylelint, Prettier, Vitest, Playwright | Claude | Done 2026-12-09. Pushed to github.com/vikas-kumawatt/AnyPDF (main). `pnpm check` green, network-ban rule proven with fixtures |
 | [ ] | P0-06 | CI pipeline: lint, typecheck, unit, e2e (3 browsers), licence scan, size budget, preview deploy | | |
 | [ ] | P0-07 | Benchmark corpus v0 (≥ 150 public or synthetic files with provenance manifest) and harness skeleton (`pnpm bench`) | | |
@@ -331,6 +331,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P15-46 | Remove digital signatures, with an invalidation warning [SEC-15] | | |
 | [ ] | P15-47 | Search across local PDFs [VIEW-09] | | |
 | [ ] | P15-48 | PDF/A validator with plain-language rule failures [VIEW-10] | | |
+| [ ] | P15-49 | Invoice maker with local templates and optional e-invoice embedding [CTP-21] | | |
 | [ ] | P15-99 | Coverage audit: script checks that every PRD feature ID maps to a completed task. Re-check competitor catalogues for new tools added since P0-04 | | |
 
 ## Continuous (every phase)
