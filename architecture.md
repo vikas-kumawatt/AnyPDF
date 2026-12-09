@@ -295,12 +295,12 @@ export interface ToolManifest<O> {
 - Hosting: **Cloudflare Pages** (D-02, decided 2026-12-09). Build command `pnpm build`, output `apps/web/dist`, `NODE_VERSION` and `PNPM_VERSION` set in the project, and a preview deploy for every branch. See [docs/deploy/cloudflare-pages.md](docs/deploy/cloudflare-pages.md).
 
 ## 11. Architecture decision records
-Recorded in `docs/adr/NNNN-title.md`. The first ADRs to write:
-- ADR-0001 Astro static site with React islands (revised 2026-12-09 from "Vite SPA" because SEO is now P0)
-- ADR-0007 Design tokens as the single source of visual values; monochrome UI; Playfair Display + Instrument Sans
-- ADR-0008 Locale-prefixed URLs with localised slugs; translation workflow
-- ADR-0002 PDFium as the primary engine, with pdf.js for the viewer text layer
-- ADR-0003 Engine adapter layer and licence policy (D-01)
-- ADR-0004 OPFS-first file storage
-- ADR-0005 Our own layout engine for PDF→Office
-- ADR-0006 Never executing PDF JavaScript
+Recorded in `docs/adr/NNNN-title.md`; index and how-to in [docs/adr/README.md](docs/adr/README.md).
+- [ADR-0001](docs/adr/0001-astro-static-site-with-react-islands.md) Astro static site with React islands (revised 2026-12-09 from "Vite SPA" because SEO is now P0). Accepted
+- [ADR-0002](docs/adr/0002-pdfium-primary-engine-pdfjs-text-layer.md) PDFium as the primary engine, with pdf.js for the viewer text layer. **Proposed** until the P0-03 spikes
+- [ADR-0003](docs/adr/0003-licence-and-engine-policy.md) Engine adapter layer and licence policy (D-01). Accepted
+- [ADR-0004](docs/adr/0004-opfs-first-file-storage.md) OPFS-first file storage. Accepted
+- [ADR-0005](docs/adr/0005-own-layout-engine-for-pdf-to-office.md) Our own layout engine for PDF→Office. Accepted
+- [ADR-0006](docs/adr/0006-never-execute-pdf-javascript.md) Never executing PDF JavaScript. Accepted
+- [ADR-0007](docs/adr/0007-design-tokens-monochrome-fonts.md) Design tokens as the single source of visual values; monochrome UI; Playfair Display + Instrument Sans. Accepted
+- [ADR-0008](docs/adr/0008-locale-urls-slugs-and-translation.md) Locale-prefixed URLs with localised slugs; translation workflow. Accepted
