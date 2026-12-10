@@ -1,0 +1,2991 @@
+{
+  "schema": 1,
+  "corpus": "v0",
+  "manifestSha256": "0c13c8549c93ef1953d1695bee3af04889146b6329ae19be92b6fd77dc7a1a9c",
+  "startedAt": "2026-12-10T09:27:12.072Z",
+  "durationMs": 1113,
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "gitCommit": "0be26db4f2c2933451ea85d96210d20ce758cb78"
+  },
+  "adapters": [
+    {
+      "name": "pdfium",
+      "version": "@embedpdf/engine-runtime-wasm32 3.6.0",
+      "description": "PDFium WASM, FPDFText_GetText with C0 controls (unmapped CIDs) removed",
+      "tasks": [
+        "open",
+        "extract-text"
+      ]
+    }
+  ],
+  "corpusCheck": {
+    "entries": 207,
+    "checked": 204,
+    "missing": [],
+    "mismatched": [],
+    "notBuilt": [
+      "large-10000-pages",
+      "large-2500-pages",
+      "large-image-heavy-100mb"
+    ]
+  },
+  "summaries": [
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "files": 159,
+      "ok": 159,
+      "errors": 0,
+      "unsupported": 0,
+      "passRate": 0.9685534591194969,
+      "meanScore": 0.9685534591194969,
+      "means": {
+        "opened": 0.9433962264150944
+      },
+      "msP50": 0.07188000000007833,
+      "msP95": 2.4303129999999555
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "files": 61,
+      "ok": 61,
+      "errors": 0,
+      "unsupported": 0,
+      "meanScore": 0.9814758753305214,
+      "means": {
+        "cer": 0.01852412466947858,
+        "wer": 0.05564282096292985,
+        "order": 0.9200230755484559
+      },
+      "msP50": 2.211323999999877,
+      "msP95": 23.24489400000016
+    }
+  ],
+  "rows": [
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-bad-startxref",
+      "category": "damaged",
+      "ms": 3.890252999999916,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-broken-prev-chain",
+      "category": "damaged",
+      "ms": 0.7057300000000168,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-corrupt-flate-stream",
+      "category": "damaged",
+      "ms": 0.17382999999995263,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-decompression-bomb",
+      "category": "damaged",
+      "ms": 0.34890199999995275,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-deep-nesting",
+      "category": "damaged",
+      "ms": 0.09592399999996815,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-duplicate-object-numbers",
+      "category": "damaged",
+      "ms": 0.07188000000007833,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-empty-file",
+      "category": "damaged",
+      "ms": 0.1511569999998983,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 0,
+      "pass": false
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-garbage-before-header",
+      "category": "damaged",
+      "ms": 0.2098439999999755,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 0,
+      "pass": false
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-missing-page-object",
+      "category": "damaged",
+      "ms": 0.39438400000005913,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-no-header",
+      "category": "damaged",
+      "ms": 0.16682200000002467,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 0,
+      "pass": false
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-no-xref-table",
+      "category": "damaged",
+      "ms": 0.25209800000004634,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-not-a-pdf-html",
+      "category": "damaged",
+      "ms": 0.03538299999991068,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-not-a-pdf-zip",
+      "category": "damaged",
+      "ms": 0.037481999999954496,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-objects-only-no-structure",
+      "category": "damaged",
+      "ms": 0.405887000000007,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 0,
+      "pass": false
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-page-count-wrong",
+      "category": "damaged",
+      "ms": 0.08532000000002427,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-page-tree-cycle",
+      "category": "damaged",
+      "ms": 4.511153000000036,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-stream-length-wrong",
+      "category": "damaged",
+      "ms": 0.15631899999993948,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-trailer-root-missing-object",
+      "category": "damaged",
+      "ms": 0.4716969999999492,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-truncated-half",
+      "category": "damaged",
+      "ms": 0.20517199999994773,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 0,
+      "pass": false
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-truncated-no-eof",
+      "category": "damaged",
+      "ms": 0.30187100000000555,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-xref-offsets-shifted",
+      "category": "damaged",
+      "ms": 0.19976100000008046,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-xref-stream-bad-w",
+      "category": "damaged",
+      "ms": 1.9327970000000505,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "damaged-zero-pages",
+      "category": "damaged",
+      "ms": 0.24444400000004407,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "encrypted-aes-128-metadata-unencrypted",
+      "category": "encrypted",
+      "ms": 2.4303129999999555,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "encrypted-aes-128-user-password",
+      "category": "encrypted",
+      "ms": 0.41382499999997435,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "encrypted-aes-256-owner-only-restricted",
+      "category": "encrypted",
+      "ms": 27.234486999999945,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "encrypted-aes-256-unicode-password",
+      "category": "encrypted",
+      "ms": 34.331998,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "encrypted-aes-256-user-password",
+      "category": "encrypted",
+      "ms": 18.185973999999987,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "encrypted-rc4-128-owner-only-no-modify",
+      "category": "encrypted",
+      "ms": 0.1817519999999604,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "encrypted-rc4-128-user-password",
+      "category": "encrypted",
+      "ms": 6.008236000000011,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "encrypted-rc4-128-xref-stream",
+      "category": "encrypted",
+      "ms": 0.4096629999999095,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "encrypted-rc4-40-user-password",
+      "category": "encrypted",
+      "ms": 0.11952399999995578,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "encrypted-unknown-security-handler",
+      "category": "encrypted",
+      "ms": 0.15110900000001948,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "forms-acroform-empty-with-appearances",
+      "category": "forms",
+      "ms": 0.07583499999998367,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "forms-acroform-filled",
+      "category": "forms",
+      "ms": 0.06466999999997824,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "forms-acroform-need-appearances",
+      "category": "forms",
+      "ms": 0.058838999999920816,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "forms-calculation-javascript",
+      "category": "forms",
+      "ms": 0.054774000000065826,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "forms-drawn-not-interactive",
+      "category": "forms",
+      "ms": 0.039553999999952794,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "forms-field-flags",
+      "category": "forms",
+      "ms": 0.050285999999914566,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "forms-hierarchical-names",
+      "category": "forms",
+      "ms": 0.07638399999996182,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "forms-signature-field-empty",
+      "category": "forms",
+      "ms": 0.05203100000005634,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "forms-xfa-hybrid",
+      "category": "forms",
+      "ms": 0.06635500000004413,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "images-16-bit",
+      "category": "images-in-pdf",
+      "ms": 0.5615910000000213,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "images-bitonal-scan-flate",
+      "category": "images-in-pdf",
+      "ms": 0.05190700000002835,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "images-cmyk",
+      "category": "images-in-pdf",
+      "ms": 0.2899640000000545,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "images-duplicates",
+      "category": "images-in-pdf",
+      "ms": 0.6293419999999514,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "images-flate-photo-rgb",
+      "category": "images-in-pdf",
+      "ms": 0.3231030000000601,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "images-indexed-palette",
+      "category": "images-in-pdf",
+      "ms": 0.0441920000000664,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "images-jpeg-photos-q95",
+      "category": "images-in-pdf",
+      "ms": 0.2489060000000336,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "images-many-small",
+      "category": "images-in-pdf",
+      "ms": 0.11933599999997568,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "images-oversampled",
+      "category": "images-in-pdf",
+      "ms": 0.10529400000007172,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "images-soft-mask-alpha",
+      "category": "images-in-pdf",
+      "ms": 0.20573500000000422,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "images-unused-objects",
+      "category": "images-in-pdf",
+      "ms": 0.2749259999999367,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "large-1000-pages",
+      "category": "large",
+      "ms": 0.6016240000000153,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-all-scripts",
+      "category": "multilingual",
+      "ms": 0.08118999999999232,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-ar",
+      "category": "multilingual",
+      "ms": 0.060232999999925596,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-bidi-mixed",
+      "category": "multilingual",
+      "ms": 0.090041000000042,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-de",
+      "category": "multilingual",
+      "ms": 0.7878499999999349,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-en",
+      "category": "multilingual",
+      "ms": 0.08426299999996445,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-es",
+      "category": "multilingual",
+      "ms": 0.09422099999994771,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-fr",
+      "category": "multilingual",
+      "ms": 0.046449000000052365,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-he",
+      "category": "multilingual",
+      "ms": 0.03830999999991036,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-hi",
+      "category": "multilingual",
+      "ms": 0.037916999999993095,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-ja",
+      "category": "multilingual",
+      "ms": 0.038699999999948886,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-ja-non-embedded",
+      "category": "multilingual",
+      "ms": 0.03603900000007343,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-ko",
+      "category": "multilingual",
+      "ms": 0.03695600000003196,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-pt-br",
+      "category": "multilingual",
+      "ms": 0.03781000000003587,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-ru",
+      "category": "multilingual",
+      "ms": 0.03278899999997975,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-zh-hans",
+      "category": "multilingual",
+      "ms": 0.03585900000007314,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "multilingual-zh-hans-non-embedded",
+      "category": "multilingual",
+      "ms": 0.03403800000000956,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "redaction-attachment",
+      "category": "redaction",
+      "ms": 0.03892900000005284,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "redaction-earlier-revision",
+      "category": "redaction",
+      "ms": 0.2842170000000124,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "redaction-fake-black-box",
+      "category": "redaction",
+      "ms": 0.03872100000000955,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "redaction-hidden-text",
+      "category": "redaction",
+      "ms": 0.03310999999996511,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "redaction-metadata-annotations",
+      "category": "redaction",
+      "ms": 0.20683500000006916,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "redaction-plain-text",
+      "category": "redaction",
+      "ms": 0.03998599999999897,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "redaction-text-in-image",
+      "category": "redaction",
+      "ms": 0.048570999999924425,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-ar-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.03458499999999276,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-ar-noisy-jpeg",
+      "category": "scanned",
+      "ms": 0.1303179999999884,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-de-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.037386999999966974,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-already-ocrd",
+      "category": "scanned",
+      "ms": 0.10119200000008277,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-blurred",
+      "category": "scanned",
+      "ms": 0.07962700000007317,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-camera-photo",
+      "category": "scanned",
+      "ms": 0.10006599999996979,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.03829299999995328,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-clean-300-gray",
+      "category": "scanned",
+      "ms": 0.054761999999982436,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-colour-jpeg",
+      "category": "scanned",
+      "ms": 0.15050300000007155,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-heavy-jpeg-q30",
+      "category": "scanned",
+      "ms": 0.07900799999993069,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-low-150dpi",
+      "category": "scanned",
+      "ms": 0.08344399999998586,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-multipage-5",
+      "category": "scanned",
+      "ms": 0.08359300000006442,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-noisy",
+      "category": "scanned",
+      "ms": 0.402590000000032,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-sideways-90",
+      "category": "scanned",
+      "ms": 0.04408900000009908,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-skew-2deg",
+      "category": "scanned",
+      "ms": 0.03978099999994811,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-skew-minus-5deg",
+      "category": "scanned",
+      "ms": 0.10122900000010304,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-table",
+      "category": "scanned",
+      "ms": 0.05405500000006214,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-two-column",
+      "category": "scanned",
+      "ms": 0.04098399999998037,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-en-upside-down",
+      "category": "scanned",
+      "ms": 0.037525999999957094,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-es-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.033017999999970016,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-fr-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.05506900000000314,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-he-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.08579500000007556,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-hi-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.03851699999995617,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-hi-noisy-jpeg",
+      "category": "scanned",
+      "ms": 0.15041900000005626,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-ja-clean-300-bw",
+      "category": "scanned",
+      "ms": 7.227118000000019,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-ko-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.06344799999999395,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-mixed-born-digital-and-scan",
+      "category": "scanned",
+      "ms": 0.05206599999996797,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-pt-br-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.03896199999996952,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-ru-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.03452099999992697,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-zh-hans-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.033877999999958774,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "scanned-zh-hans-low-200dpi",
+      "category": "scanned",
+      "ms": 0.039847999999892636,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-annotations",
+      "category": "structure",
+      "ms": 0.040222000000085245,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-attachments",
+      "category": "structure",
+      "ms": 0.041030000000091604,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-incremental-update",
+      "category": "structure",
+      "ms": 0.07546899999999823,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-inherited-attributes",
+      "category": "structure",
+      "ms": 0.08994699999993827,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-javascript-actions",
+      "category": "structure",
+      "ms": 0.06220300000006773,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-launch-submit-actions",
+      "category": "structure",
+      "ms": 0.036170000000083746,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-links",
+      "category": "structure",
+      "ms": 0.03823499999998603,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-metadata-xmp",
+      "category": "structure",
+      "ms": 0.15239199999996345,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-object-streams",
+      "category": "structure",
+      "ms": 0.467516000000046,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-optional-content",
+      "category": "structure",
+      "ms": 0.057775999999989835,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-outline-named-dests",
+      "category": "structure",
+      "ms": 0.0655259999999771,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "structure-page-labels",
+      "category": "structure",
+      "ms": 0.10638600000004317,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tables-cjk",
+      "category": "tables",
+      "ms": 0.04415900000003603,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tables-landscape-wide",
+      "category": "tables",
+      "ms": 0.03702399999997397,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tables-merged-header",
+      "category": "tables",
+      "ms": 0.03335300000003372,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tables-multi-page-repeated-header",
+      "category": "tables",
+      "ms": 0.038712000000032276,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tables-outer-border-only",
+      "category": "tables",
+      "ms": 0.03202299999998104,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tables-rtl-arabic",
+      "category": "tables",
+      "ms": 0.03480299999989711,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tables-ruled-simple",
+      "category": "tables",
+      "ms": 0.03514800000004925,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tables-two-tables-and-text",
+      "category": "tables",
+      "ms": 0.03268600000001243,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tables-unruled-aligned",
+      "category": "tables",
+      "ms": 0.03180300000008174,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tables-zebra-no-lines",
+      "category": "tables",
+      "ms": 0.032003000000031534,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-chromium-ar",
+      "category": "tagged-pdfa",
+      "ms": 0.12227400000006128,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-chromium-en",
+      "category": "tagged-pdfa",
+      "ms": 0.14264399999990474,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-chromium-hi",
+      "category": "tagged-pdfa",
+      "ms": 0.11648300000001655,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-chromium-ja",
+      "category": "tagged-pdfa",
+      "ms": 0.15917199999989862,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-pdfa-1b-candidate",
+      "category": "tagged-pdfa",
+      "ms": 0.19588199999998324,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-pdfa-2a-tagged-candidate",
+      "category": "tagged-pdfa",
+      "ms": 0.1557189999999764,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-pdfa-2b-candidate",
+      "category": "tagged-pdfa",
+      "ms": 0.1349320000000489,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-pdfa-2u-candidate",
+      "category": "tagged-pdfa",
+      "ms": 0.13323399999990215,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-pdfa-3b-attachment-candidate",
+      "category": "tagged-pdfa",
+      "ms": 0.14202399999999216,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-pdfa-claim-non-embedded-font",
+      "category": "tagged-pdfa",
+      "ms": 0.183467999999948,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-pdfua-1-tagged",
+      "category": "tagged-pdfa",
+      "ms": 0.18003199999998287,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "tagged-structure-basic",
+      "category": "tagged-pdfa",
+      "ms": 0.05790799999999763,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-blank-pages",
+      "category": "text",
+      "ms": 0.03755799999998999,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-headers-footers",
+      "category": "text",
+      "ms": 0.036068999999997686,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-huge-page",
+      "category": "text",
+      "ms": 0.0335130000000845,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-letter-size",
+      "category": "text",
+      "ms": 0.031692000000020926,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-lists-headings",
+      "category": "text",
+      "ms": 0.03432899999995698,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-mixed-page-sizes",
+      "category": "text",
+      "ms": 0.04096099999992475,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-page-boxes",
+      "category": "text",
+      "ms": 0.03151700000000801,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-pdf-1-3-no-binary",
+      "category": "text",
+      "ms": 0.031147999999916465,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-pdf-2-0",
+      "category": "text",
+      "ms": 0.07374000000004344,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-report-en",
+      "category": "text",
+      "ms": 0.05275200000005498,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-report-en-1p",
+      "category": "text",
+      "ms": 0.03427499999997963,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-rotated-pages",
+      "category": "text",
+      "ms": 0.038107999999965614,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-standard14-fonts",
+      "category": "text",
+      "ms": 0.030244000000038795,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-tiny-page",
+      "category": "text",
+      "ms": 0.031959000000028936,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-two-column",
+      "category": "text",
+      "ms": 0.03211599999997361,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-type3-font",
+      "category": "text",
+      "ms": 0.041794999999979154,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "open",
+      "id": "text-vector-graphics",
+      "category": "text",
+      "ms": 0.029719999999997526,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "encrypted-aes-128-metadata-unencrypted",
+      "category": "encrypted",
+      "ms": 26.121320999999966,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "encrypted-aes-128-user-password",
+      "category": "encrypted",
+      "ms": 6.78728000000001,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "encrypted-aes-256-owner-only-restricted",
+      "category": "encrypted",
+      "ms": 10.922368000000006,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "encrypted-aes-256-unicode-password",
+      "category": "encrypted",
+      "ms": 15.37577900000008,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "encrypted-aes-256-user-password",
+      "category": "encrypted",
+      "ms": 11.930536999999958,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "encrypted-rc4-128-owner-only-no-modify",
+      "category": "encrypted",
+      "ms": 2.191516999999976,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "encrypted-rc4-128-user-password",
+      "category": "encrypted",
+      "ms": 2.006240000000048,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "encrypted-rc4-128-xref-stream",
+      "category": "encrypted",
+      "ms": 2.4158370000000104,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "encrypted-rc4-40-user-password",
+      "category": "encrypted",
+      "ms": 2.2838859999999386,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "forms-drawn-not-interactive",
+      "category": "forms",
+      "ms": 0.9859400000000278,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "images-jpeg-photos-q95",
+      "category": "images-in-pdf",
+      "ms": 1.6339600000000019,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "large-1000-pages",
+      "category": "large",
+      "ms": 410.52826000000005,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-all-scripts",
+      "category": "multilingual",
+      "ms": 9.161203999999998,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.008087431693989072,
+        "wer": 0.02702702702702703,
+        "order": 0.8674698795180723
+      },
+      "score": 0.9919125683060109
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-ar",
+      "category": "multilingual",
+      "ms": 3.2236860000000434,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.12967157417893543,
+        "wer": 1.146417445482866,
+        "order": 0
+      },
+      "score": 0.8703284258210646
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-bidi-mixed",
+      "category": "multilingual",
+      "ms": 1.4832320000000436,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.19708029197080293,
+        "wer": 0.5217391304347826,
+        "order": 0
+      },
+      "score": 0.8029197080291971
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-de",
+      "category": "multilingual",
+      "ms": 2.9431060000001708,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-en",
+      "category": "multilingual",
+      "ms": 2.211323999999877,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-es",
+      "category": "multilingual",
+      "ms": 2.5312179999998534,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-fr",
+      "category": "multilingual",
+      "ms": 2.5001730000001317,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-he",
+      "category": "multilingual",
+      "ms": 1.5473449999999502,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-hi",
+      "category": "multilingual",
+      "ms": 1.7237930000001143,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.05165114309906858,
+        "wer": 0.1144578313253012,
+        "order": 0.25
+      },
+      "score": 0.9483488569009314
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-ja",
+      "category": "multilingual",
+      "ms": 2.432982000000038,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-ja-non-embedded",
+      "category": "multilingual",
+      "ms": 5.018024000000196,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-ko",
+      "category": "multilingual",
+      "ms": 1.8663230000001931,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-pt-br",
+      "category": "multilingual",
+      "ms": 2.67129900000009,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-ru",
+      "category": "multilingual",
+      "ms": 2.555855999999949,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-zh-hans",
+      "category": "multilingual",
+      "ms": 1.8624620000000505,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "multilingual-zh-hans-non-embedded",
+      "category": "multilingual",
+      "ms": 0.6565200000000004,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "redaction-earlier-revision",
+      "category": "redaction",
+      "ms": 0.8362339999998767,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "redaction-fake-black-box",
+      "category": "redaction",
+      "ms": 1.21033999999986,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "redaction-hidden-text",
+      "category": "redaction",
+      "ms": 0.8676669999999831,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "redaction-plain-text",
+      "category": "redaction",
+      "ms": 1.1248769999999695,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "scanned-en-already-ocrd",
+      "category": "scanned",
+      "ms": 3.4859670000000733,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0014970059880239522,
+        "wer": 0.018867924528301886,
+        "order": 0.6666666666666666
+      },
+      "score": 0.9985029940119761
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "scanned-mixed-born-digital-and-scan",
+      "category": "scanned",
+      "ms": 2.9893079999999372,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.364904386951631,
+        "wer": 0.3605150214592275,
+        "order": 0.8717948717948718
+      },
+      "score": 0.6350956130483689
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "structure-incremental-update",
+      "category": "structure",
+      "ms": 0.7542849999999817,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "structure-object-streams",
+      "category": "structure",
+      "ms": 5.372734000000037,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tables-cjk",
+      "category": "tables",
+      "ms": 2.061725999999908,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tables-landscape-wide",
+      "category": "tables",
+      "ms": 1.5011879999999564,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tables-merged-header",
+      "category": "tables",
+      "ms": 1.3099729999999,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.04436860068259386,
+        "wer": 0.03508771929824561,
+        "order": 0.8888888888888888
+      },
+      "score": 0.9556313993174061
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tables-multi-page-repeated-header",
+      "category": "tables",
+      "ms": 3.2565930000000662,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tables-outer-border-only",
+      "category": "tables",
+      "ms": 1.2291669999999613,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tables-rtl-arabic",
+      "category": "tables",
+      "ms": 0.8735549999998966,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.007692307692307693,
+        "wer": 0.08333333333333333,
+        "order": 0.875
+      },
+      "score": 0.9923076923076923
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tables-ruled-simple",
+      "category": "tables",
+      "ms": 0.98141099999998,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tables-two-tables-and-text",
+      "category": "tables",
+      "ms": 1.7612220000000889,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tables-unruled-aligned",
+      "category": "tables",
+      "ms": 1.362489000000096,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tables-zebra-no-lines",
+      "category": "tables",
+      "ms": 1.20928600000002,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tagged-chromium-ar",
+      "category": "tagged-pdfa",
+      "ms": 14.799157999999807,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.2326086956521739,
+        "wer": 0.38095238095238093,
+        "order": 0.3333333333333333
+      },
+      "score": 0.7673913043478261
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tagged-chromium-en",
+      "category": "tagged-pdfa",
+      "ms": 6.910043999999971,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tagged-chromium-hi",
+      "category": "tagged-pdfa",
+      "ms": 10.905443999999989,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.07130434782608695,
+        "wer": 0.5862068965517241,
+        "order": 0.5
+      },
+      "score": 0.928695652173913
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tagged-chromium-ja",
+      "category": "tagged-pdfa",
+      "ms": 29.507115000000113,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.006042296072507553,
+        "wer": 0.09375,
+        "order": 0.9
+      },
+      "score": 0.9939577039274925
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "tagged-structure-basic",
+      "category": "tagged-pdfa",
+      "ms": 1.1544249999999465,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0028169014084507044,
+        "wer": 0.008695652173913044,
+        "order": 1
+      },
+      "score": 0.9971830985915493
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "text-headers-footers",
+      "category": "text",
+      "ms": 5.709724999999935,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.012246621621621621,
+        "wer": 0.017161716171617162,
+        "order": 0.9682539682539683
+      },
+      "score": 0.9877533783783784
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "text-letter-size",
+      "category": "text",
+      "ms": 3.1212930000001506,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "text-lists-headings",
+      "category": "text",
+      "ms": 1.1627849999999853,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "text-pdf-1-3-no-binary",
+      "category": "text",
+      "ms": 1.9770050000001902,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "text-pdf-2-0",
+      "category": "text",
+      "ms": 1.5788460000001123,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "text-report-en",
+      "category": "text",
+      "ms": 23.24489400000016,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "text-report-en-1p",
+      "category": "text",
+      "ms": 1.3563979999998992,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "text-rotated-pages",
+      "category": "text",
+      "ms": 0.6871790000000146,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "text-standard14-fonts",
+      "category": "text",
+      "ms": 5.21331999999984,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfium",
+      "task": "extract-text",
+      "id": "text-two-column",
+      "category": "text",
+      "ms": 4.207643000000189,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    }
+  ]
+}

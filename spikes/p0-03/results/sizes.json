@@ -1,0 +1,286 @@
+{
+ "PDFium (@embedpdf/engine-runtime-wasm32 3.6.0)": {
+  "files": [
+   {
+    "file": "wasm/dist/pdfium/embedpdf.wasm",
+    "raw": 7924542,
+    "sha256": "dde08fd23e7852d8b83748feffb10c806106eb2f4be883733789a996f12dd01c"
+   },
+   {
+    "file": "wasm/dist/pdfium/embedpdf.browser.js",
+    "raw": 262177,
+    "sha256": "329edc9b0b1909320b1121e0a7fc9f6238ac926e74e7a75270f5d133b3d56d80"
+   }
+  ],
+  "raw": 8186719,
+  "gzip": 3271813,
+  "brotli": 2511371
+ },
+ "pdf.js core (pdf.min.mjs + pdf.worker.min.mjs)": {
+  "files": [
+   {
+    "file": "spikes/p0-03/node_modules/pdfjs-dist/build/pdf.min.mjs",
+    "raw": 474284,
+    "sha256": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440"
+   },
+   {
+    "file": "spikes/p0-03/node_modules/pdfjs-dist/build/pdf.worker.min.mjs",
+    "raw": 1271915,
+    "sha256": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa"
+   }
+  ],
+  "raw": 1746199,
+  "gzip": 515915,
+  "brotli": 424332
+ },
+ "pdf.js renderer worker (optional)": {
+  "files": [
+   {
+    "file": "spikes/p0-03/node_modules/pdfjs-dist/build/pdf.renderer.min.mjs",
+    "raw": 121785,
+    "sha256": "51a99dd41ad3edb55716c13f03a8d8827990bbf00688431e70e303a1dbb9ed0d"
+   }
+  ],
+  "raw": 121785,
+  "gzip": 36122,
+  "brotli": 31463
+ },
+ "pdf.js image decoders (openjpeg, jbig2, qcms WASM)": {
+  "files": [
+   {
+    "file": "spikes/p0-03/node_modules/pdfjs-dist/wasm/openjpeg.wasm",
+    "raw": 220817,
+    "sha256": "7ea4b2b04613370ad4e9c1162da750cc88b4b176eac0d0c164b3caff23fc0a46"
+   },
+   {
+    "file": "spikes/p0-03/node_modules/pdfjs-dist/wasm/jbig2.wasm",
+    "raw": 103671,
+    "sha256": "466f45c2a61a698152fb5400c27e56ff2ceb73dcb71fde3fc366a502308eaab0"
+   },
+   {
+    "file": "spikes/p0-03/node_modules/pdfjs-dist/wasm/qcms_bg.wasm",
+    "raw": 96589,
+    "sha256": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e"
+   }
+  ],
+  "raw": 421077,
+  "gzip": 148124,
+  "brotli": 120834
+ },
+ "pdf.js cmaps (all, loaded per font)": {
+  "files": "168 files",
+  "raw": 1165667,
+  "gzip": 982095,
+  "brotli": 845413
+ },
+ "pdf.js standard fonts (Foxit only, F2)": {
+  "files": "10 files",
+  "raw": 200615,
+  "gzip": 180909,
+  "brotli": 170187
+ },
+ "pdf-lib (@cantoo/pdf-lib 2.11.1, esm.min)": {
+  "files": [
+   {
+    "file": "spikes/p0-03/node_modules/@cantoo/pdf-lib/dist/pdf-lib.esm.min.js",
+    "raw": 614304,
+    "sha256": "ac197f002ca7b6f7789334be108ee13a97928b561eafa774d303d43bb7dd7fd1"
+   }
+  ],
+  "raw": 614304,
+  "gzip": 251528,
+  "brotli": 221485
+ },
+ "qpdf 12.4.3 (P0-12 build)": {
+  "files": [
+   {
+    "file": "wasm/dist/qpdf/qpdf.wasm",
+    "raw": 2200372,
+    "sha256": "c500968ca06a4b346e4ef774f31fed40e07236280531b6d9000b35c12adab85b"
+   },
+   {
+    "file": "wasm/dist/qpdf/qpdf.mjs",
+    "raw": 65769,
+    "sha256": "1d51ebdc1bbe0be472b7bc9a3c5479233cd0ac12a71802dcb7485b8e6343fc3c"
+   }
+  ],
+  "raw": 2266141,
+  "gzip": 695644,
+  "brotli": 510781
+ },
+ "qpdf 12.4.3 + -fwasm-exceptions (test build)": {
+  "files": [
+   {
+    "file": "<local test build, not committed: wasm/dist recipe + -fwasm-exceptions>/qpdf.wasm",
+    "raw": 2503463,
+    "sha256": "07b3c248913e9d3b45cbc12180574b11b8cee8541c45794377db1eaad6983ba4"
+   },
+   {
+    "file": "<local test build, not committed: wasm/dist recipe + -fwasm-exceptions>/qpdf.mjs",
+    "raw": 63798,
+    "sha256": "d1166fa31516eaa6f04a8038580ca052f6f907e4ad3bf44796b44a62f60f9070"
+   }
+  ],
+  "raw": 2567261,
+  "gzip": 768725,
+  "brotli": 552861
+ },
+ "OpenJPEG 2.5.4 (opj_compress + opj_decompress)": {
+  "files": [
+   {
+    "file": "wasm/dist/openjpeg/opj_compress.wasm",
+    "raw": 215099,
+    "sha256": "e3f13e55114c4618cab972088854bee700cec4af5414fdde8015c615dd7292d9"
+   },
+   {
+    "file": "wasm/dist/openjpeg/opj_compress.mjs",
+    "raw": 61666,
+    "sha256": "54bc529c047e7b11c35dd18259e43f029db3cfe8137fefca814976200eb310b3"
+   },
+   {
+    "file": "wasm/dist/openjpeg/opj_decompress.wasm",
+    "raw": 294540,
+    "sha256": "0be3f0f04d3f571b984d573a26b8cd4b902fb8e9bd8d06f15ff409333d6c1f63"
+   },
+   {
+    "file": "wasm/dist/openjpeg/opj_decompress.mjs",
+    "raw": 61670,
+    "sha256": "51c3bf00b01f2de3a20b88c84d718e0e2e16b4ab0be02217c3716a125819115e"
+   }
+  ],
+  "raw": 632975,
+  "gzip": 227024,
+  "brotli": 190624
+ },
+ "MozJPEG 4.1.5 (cjpeg + jpegtran)": {
+  "files": [
+   {
+    "file": "wasm/dist/mozjpeg/cjpeg.wasm",
+    "raw": 542980,
+    "sha256": "e44bc2cab512ef255f92c4aa17227b4419d929460bb058fc44309e1a92de4c7f"
+   },
+   {
+    "file": "wasm/dist/mozjpeg/cjpeg.mjs",
+    "raw": 60185,
+    "sha256": "a2a0a72e8992c023aa499bafacd7651fe07b17779fd9f48f7b3eb4a12e58f838"
+   },
+   {
+    "file": "wasm/dist/mozjpeg/jpegtran.wasm",
+    "raw": 366169,
+    "sha256": "58b5a46e7348db7a2f62a6db1459f108280ddb5fe9902cb15fc6124204029456"
+   },
+   {
+    "file": "wasm/dist/mozjpeg/jpegtran.mjs",
+    "raw": 60191,
+    "sha256": "1ea21805a74a0a55d181e0980b8d7d239879feb35990fe384d99dd2baea35f72"
+   }
+  ],
+  "raw": 1029525,
+  "gzip": 218710,
+  "brotli": 176696
+ },
+ "jbig2enc 0.32": {
+  "files": [
+   {
+    "file": "wasm/dist/jbig2enc/jbig2.wasm",
+    "raw": 351179,
+    "sha256": "7f9e82d99b246078420095730682ff7ad18f9ded69bb11266df2319d80e8786c"
+   },
+   {
+    "file": "wasm/dist/jbig2enc/jbig2.mjs",
+    "raw": 66502,
+    "sha256": "73ef64da7f4244d06a530a296f01f306a95149cb1250c6f5578af532d847f68a"
+   }
+  ],
+  "raw": 417681,
+  "gzip": 155923,
+  "brotli": 129924
+ },
+ "Tesseract 5.5.5 (P0-12 CLI build)": {
+  "files": [
+   {
+    "file": "wasm/dist/tesseract/tesseract.wasm",
+    "raw": 1947501,
+    "sha256": "58dd5803157e77d6367262c0720e63211aeb0b045f80a82d8bc4cd46865135a7"
+   },
+   {
+    "file": "wasm/dist/tesseract/tesseract.mjs",
+    "raw": 68278,
+    "sha256": "c0befef6a7cd06a2c6a822eb15f42970e4d5163fcf531cf1cbf8e3c0ecd49cea"
+   }
+  ],
+  "raw": 2015779,
+  "gzip": 766291,
+  "brotli": 595619
+ },
+ "tesseract.js 7.0.0 (tesseract.esm.min + worker.min)": {
+  "files": [
+   {
+    "file": "spikes/p0-03/node_modules/tesseract.js/dist/tesseract.esm.min.js",
+    "raw": 63220,
+    "sha256": "64871d76c75609fd5413b88a8171e2ef40deedd77d5875ba23df104b2d05eb29"
+   },
+   {
+    "file": "spikes/p0-03/node_modules/tesseract.js/dist/worker.min.js",
+    "raw": 111307,
+    "sha256": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d"
+   }
+  ],
+  "raw": 174527,
+  "gzip": 44457,
+  "brotli": 35913
+ },
+ "tesseract.js-core 6.1.2 (simd-lstm variant)": {
+  "files": [
+   {
+    "file": "spikes/p0-03/node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm",
+    "raw": 2871377,
+    "sha256": "187d76742dfc0d8929f0b49a619f145bb6370730776c7bd0d3e20c6b2098808d"
+   },
+   {
+    "file": "spikes/p0-03/node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js",
+    "raw": 3954569,
+    "sha256": "9d7c43fb206dc9f48475228b46bf35f888fa9e6259da2e67d5a75c77049f2dc7"
+   }
+  ],
+  "raw": 6825946,
+  "gzip": 2530449,
+  "brotli": 1950837
+ },
+ "tessdata_fast eng": {
+  "files": [
+   {
+    "file": "spikes/p0-03/.cache/tessdata_fast/eng.traineddata",
+    "raw": 4113088,
+    "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+   }
+  ],
+  "raw": 4113088,
+  "gzip": 1962155,
+  "brotli": 1633293
+ },
+ "Noto Sans JP (variable, PDFium fallback)": {
+  "files": [
+   {
+    "file": "bench/.cache/fonts/notosansjp__NotoSansJP[wght].ttf",
+    "raw": 9589900,
+    "sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f"
+   }
+  ],
+  "raw": 9589900,
+  "gzip": 5868623,
+  "brotli": 4731313
+ },
+ "Noto Sans SC (variable, PDFium fallback)": {
+  "files": [
+   {
+    "file": "bench/.cache/fonts/notosanssc__NotoSansSC[wght].ttf",
+    "raw": 17772300,
+    "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+   }
+  ],
+  "raw": 17772300,
+  "gzip": 11304596,
+  "brotli": 8492256
+ }
+}

@@ -1,0 +1,2991 @@
+{
+  "schema": 1,
+  "corpus": "v0",
+  "manifestSha256": "0c13c8549c93ef1953d1695bee3af04889146b6329ae19be92b6fd77dc7a1a9c",
+  "startedAt": "2026-12-10T09:27:26.154Z",
+  "durationMs": 3334,
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "gitCommit": "0be26db4f2c2933451ea85d96210d20ce758cb78"
+  },
+  "adapters": [
+    {
+      "name": "pdfjs",
+      "version": "pdfjs-dist 6.5.438",
+      "description": "pdf.js legacy build in Node, getTextContent joined with hasEOL",
+      "tasks": [
+        "open",
+        "extract-text"
+      ]
+    }
+  ],
+  "corpusCheck": {
+    "entries": 207,
+    "checked": 204,
+    "missing": [],
+    "mismatched": [],
+    "notBuilt": [
+      "large-10000-pages",
+      "large-2500-pages",
+      "large-image-heavy-100mb"
+    ]
+  },
+  "summaries": [
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "files": 159,
+      "ok": 159,
+      "errors": 0,
+      "unsupported": 0,
+      "passRate": 0.9748427672955975,
+      "meanScore": 0.9748427672955975,
+      "means": {
+        "opened": 0.949685534591195
+      },
+      "msP50": 0.30115699999987555,
+      "msP95": 2.084469000000013
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "files": 61,
+      "ok": 61,
+      "errors": 0,
+      "unsupported": 0,
+      "meanScore": 0.9524826998362574,
+      "means": {
+        "cer": 0.049976316557185235,
+        "wer": 0.12457009707643668,
+        "order": 0.8959499461847871
+      },
+      "msP50": 8.778831000000082,
+      "msP95": 83.15779999999995
+    }
+  ],
+  "rows": [
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-bad-startxref",
+      "category": "damaged",
+      "ms": 71.6518769999999,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-broken-prev-chain",
+      "category": "damaged",
+      "ms": 1.8819389999999885,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-corrupt-flate-stream",
+      "category": "damaged",
+      "ms": 1.800017999999909,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-decompression-bomb",
+      "category": "damaged",
+      "ms": 1.314471000000026,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-deep-nesting",
+      "category": "damaged",
+      "ms": 13.169697000000042,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-duplicate-object-numbers",
+      "category": "damaged",
+      "ms": 1.1814470000000483,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-empty-file",
+      "category": "damaged",
+      "ms": 0.5187500000000682,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 0,
+      "pass": false
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-garbage-before-header",
+      "category": "damaged",
+      "ms": 1.0789869999999837,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-missing-page-object",
+      "category": "damaged",
+      "ms": 2.080196000000001,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-no-header",
+      "category": "damaged",
+      "ms": 0.7695240000000467,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 0,
+      "pass": false
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-no-xref-table",
+      "category": "damaged",
+      "ms": 1.0787890000000289,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-not-a-pdf-html",
+      "category": "damaged",
+      "ms": 0.4422810000000936,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-not-a-pdf-zip",
+      "category": "damaged",
+      "ms": 0.19482200000004468,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-objects-only-no-structure",
+      "category": "damaged",
+      "ms": 1.165958000000046,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 0,
+      "pass": false
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-page-count-wrong",
+      "category": "damaged",
+      "ms": 0.902704999999969,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-page-tree-cycle",
+      "category": "damaged",
+      "ms": 0.5570940000000064,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-stream-length-wrong",
+      "category": "damaged",
+      "ms": 0.48676899999998113,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-trailer-root-missing-object",
+      "category": "damaged",
+      "ms": 0.5101230000000214,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-truncated-half",
+      "category": "damaged",
+      "ms": 0.7413109999999961,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 0,
+      "pass": false
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-truncated-no-eof",
+      "category": "damaged",
+      "ms": 0.5094299999999521,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-xref-offsets-shifted",
+      "category": "damaged",
+      "ms": 0.639246000000071,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-xref-stream-bad-w",
+      "category": "damaged",
+      "ms": 1.5863519999999198,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "damaged-zero-pages",
+      "category": "damaged",
+      "ms": 0.5209370000000035,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "encrypted-aes-128-metadata-unencrypted",
+      "category": "encrypted",
+      "ms": 2.084469000000013,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "encrypted-aes-128-user-password",
+      "category": "encrypted",
+      "ms": 1.0292500000000473,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "encrypted-aes-256-owner-only-restricted",
+      "category": "encrypted",
+      "ms": 107.65215499999988,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "encrypted-aes-256-unicode-password",
+      "category": "encrypted",
+      "ms": 97.98966900000005,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "encrypted-aes-256-user-password",
+      "category": "encrypted",
+      "ms": 100.35647700000004,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "encrypted-rc4-128-owner-only-no-modify",
+      "category": "encrypted",
+      "ms": 1.0888310000000274,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "encrypted-rc4-128-user-password",
+      "category": "encrypted",
+      "ms": 0.8818380000000161,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "encrypted-rc4-128-xref-stream",
+      "category": "encrypted",
+      "ms": 1.1226289999999608,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "encrypted-rc4-40-user-password",
+      "category": "encrypted",
+      "ms": 0.7180119999998169,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "encrypted-unknown-security-handler",
+      "category": "encrypted",
+      "ms": 0.5986250000000837,
+      "status": "ok",
+      "metrics": {
+        "opened": 0
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "forms-acroform-empty-with-appearances",
+      "category": "forms",
+      "ms": 0.5210819999999785,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "forms-acroform-filled",
+      "category": "forms",
+      "ms": 1.559829000000036,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "forms-acroform-need-appearances",
+      "category": "forms",
+      "ms": 0.3482209999999668,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "forms-calculation-javascript",
+      "category": "forms",
+      "ms": 0.31635300000016287,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "forms-drawn-not-interactive",
+      "category": "forms",
+      "ms": 0.3712109999999029,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "forms-field-flags",
+      "category": "forms",
+      "ms": 0.26803499999982705,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "forms-hierarchical-names",
+      "category": "forms",
+      "ms": 0.41239999999993415,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "forms-signature-field-empty",
+      "category": "forms",
+      "ms": 0.28206599999998616,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "forms-xfa-hybrid",
+      "category": "forms",
+      "ms": 0.22562500000003638,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "images-16-bit",
+      "category": "images-in-pdf",
+      "ms": 1.4760380000000168,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "images-bitonal-scan-flate",
+      "category": "images-in-pdf",
+      "ms": 0.7070880000001125,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "images-cmyk",
+      "category": "images-in-pdf",
+      "ms": 0.7927870000000894,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "images-duplicates",
+      "category": "images-in-pdf",
+      "ms": 0.9638990000000831,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "images-flate-photo-rgb",
+      "category": "images-in-pdf",
+      "ms": 0.8008279999999104,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "images-indexed-palette",
+      "category": "images-in-pdf",
+      "ms": 0.20228999999994812,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "images-jpeg-photos-q95",
+      "category": "images-in-pdf",
+      "ms": 0.8886520000000928,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "images-many-small",
+      "category": "images-in-pdf",
+      "ms": 0.9517120000000432,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "images-oversampled",
+      "category": "images-in-pdf",
+      "ms": 0.7033950000000004,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "images-soft-mask-alpha",
+      "category": "images-in-pdf",
+      "ms": 0.7818939999999657,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "images-unused-objects",
+      "category": "images-in-pdf",
+      "ms": 0.6458570000002055,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "large-1000-pages",
+      "category": "large",
+      "ms": 1.6220439999999599,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-all-scripts",
+      "category": "multilingual",
+      "ms": 0.3688950000000659,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-ar",
+      "category": "multilingual",
+      "ms": 0.33769699999993463,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-bidi-mixed",
+      "category": "multilingual",
+      "ms": 0.24774600000000646,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-de",
+      "category": "multilingual",
+      "ms": 0.18986500000005435,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-en",
+      "category": "multilingual",
+      "ms": 0.16363499999988562,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-es",
+      "category": "multilingual",
+      "ms": 0.2436689999999544,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-fr",
+      "category": "multilingual",
+      "ms": 0.266552000000047,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-he",
+      "category": "multilingual",
+      "ms": 0.19800000000009277,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-hi",
+      "category": "multilingual",
+      "ms": 0.1687930000000506,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-ja",
+      "category": "multilingual",
+      "ms": 0.2307189999999082,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-ja-non-embedded",
+      "category": "multilingual",
+      "ms": 0.18997699999999895,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-ko",
+      "category": "multilingual",
+      "ms": 0.21162100000015016,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-pt-br",
+      "category": "multilingual",
+      "ms": 0.16247699999985343,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-ru",
+      "category": "multilingual",
+      "ms": 0.21066300000006777,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-zh-hans",
+      "category": "multilingual",
+      "ms": 0.2721289999999499,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "multilingual-zh-hans-non-embedded",
+      "category": "multilingual",
+      "ms": 0.23887500000000728,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "redaction-attachment",
+      "category": "redaction",
+      "ms": 0.19448899999997593,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "redaction-earlier-revision",
+      "category": "redaction",
+      "ms": 0.25781800000004296,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "redaction-fake-black-box",
+      "category": "redaction",
+      "ms": 0.19503999999983535,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "redaction-hidden-text",
+      "category": "redaction",
+      "ms": 0.14612099999999373,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "redaction-metadata-annotations",
+      "category": "redaction",
+      "ms": 0.2376480000000356,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "redaction-plain-text",
+      "category": "redaction",
+      "ms": 0.15857800000003408,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "redaction-text-in-image",
+      "category": "redaction",
+      "ms": 0.2527499999998781,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-ar-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.17930300000011812,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-ar-noisy-jpeg",
+      "category": "scanned",
+      "ms": 0.5794670000000224,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-de-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.3078250000000935,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-already-ocrd",
+      "category": "scanned",
+      "ms": 0.6847619999998642,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-blurred",
+      "category": "scanned",
+      "ms": 1.591274999999996,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-camera-photo",
+      "category": "scanned",
+      "ms": 2.8562650000001213,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.4057999999999993,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-clean-300-gray",
+      "category": "scanned",
+      "ms": 1.662413000000015,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-colour-jpeg",
+      "category": "scanned",
+      "ms": 1.4981809999999314,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-heavy-jpeg-q30",
+      "category": "scanned",
+      "ms": 0.26403899999991154,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-low-150dpi",
+      "category": "scanned",
+      "ms": 0.3236820000001899,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-multipage-5",
+      "category": "scanned",
+      "ms": 0.5492510000001403,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-noisy",
+      "category": "scanned",
+      "ms": 1.6934579999999642,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-sideways-90",
+      "category": "scanned",
+      "ms": 0.2404189999999744,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-skew-2deg",
+      "category": "scanned",
+      "ms": 0.2235320000002048,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-skew-minus-5deg",
+      "category": "scanned",
+      "ms": 0.6668540000000576,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-table",
+      "category": "scanned",
+      "ms": 0.24249799999984134,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-two-column",
+      "category": "scanned",
+      "ms": 0.3026039999999739,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-en-upside-down",
+      "category": "scanned",
+      "ms": 0.26309600000013234,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-es-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.16818400000011025,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-fr-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.14646799999991345,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-he-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.2223140000000967,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-hi-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.17777599999999438,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-hi-noisy-jpeg",
+      "category": "scanned",
+      "ms": 2.704082999999855,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-ja-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.5554650000001402,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-ko-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.23718099999996411,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-mixed-born-digital-and-scan",
+      "category": "scanned",
+      "ms": 0.2253450000000612,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-pt-br-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.19486199999983,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-ru-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.22472900000002483,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-zh-hans-clean-300-bw",
+      "category": "scanned",
+      "ms": 0.18786199999999553,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "scanned-zh-hans-low-200dpi",
+      "category": "scanned",
+      "ms": 0.1758599999998296,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-annotations",
+      "category": "structure",
+      "ms": 0.16158900000004905,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-attachments",
+      "category": "structure",
+      "ms": 0.14846699999998236,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-incremental-update",
+      "category": "structure",
+      "ms": 0.203555999999935,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-inherited-attributes",
+      "category": "structure",
+      "ms": 0.26416199999994205,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-javascript-actions",
+      "category": "structure",
+      "ms": 0.16552599999999984,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-launch-submit-actions",
+      "category": "structure",
+      "ms": 0.15052800000012212,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-links",
+      "category": "structure",
+      "ms": 0.16045499999995627,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-metadata-xmp",
+      "category": "structure",
+      "ms": 0.14176999999995132,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-object-streams",
+      "category": "structure",
+      "ms": 1.491500999999971,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-optional-content",
+      "category": "structure",
+      "ms": 0.44277499999998327,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-outline-named-dests",
+      "category": "structure",
+      "ms": 0.8378359999999248,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "structure-page-labels",
+      "category": "structure",
+      "ms": 0.7373170000000755,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tables-cjk",
+      "category": "tables",
+      "ms": 0.36156000000005406,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tables-landscape-wide",
+      "category": "tables",
+      "ms": 0.23792499999990468,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tables-merged-header",
+      "category": "tables",
+      "ms": 0.2815729999999803,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tables-multi-page-repeated-header",
+      "category": "tables",
+      "ms": 0.23354299999982686,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tables-outer-border-only",
+      "category": "tables",
+      "ms": 0.30115699999987555,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tables-rtl-arabic",
+      "category": "tables",
+      "ms": 0.26768299999980627,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tables-ruled-simple",
+      "category": "tables",
+      "ms": 0.20491199999992205,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tables-two-tables-and-text",
+      "category": "tables",
+      "ms": 0.18249999999989086,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tables-unruled-aligned",
+      "category": "tables",
+      "ms": 0.1848930000001019,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tables-zebra-no-lines",
+      "category": "tables",
+      "ms": 0.249257999999827,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-chromium-ar",
+      "category": "tagged-pdfa",
+      "ms": 0.8540179999999964,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-chromium-en",
+      "category": "tagged-pdfa",
+      "ms": 0.5426569999999629,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-chromium-hi",
+      "category": "tagged-pdfa",
+      "ms": 0.48868399999992107,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-chromium-ja",
+      "category": "tagged-pdfa",
+      "ms": 0.8591750000000502,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-pdfa-1b-candidate",
+      "category": "tagged-pdfa",
+      "ms": 0.25492099999996753,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-pdfa-2a-tagged-candidate",
+      "category": "tagged-pdfa",
+      "ms": 0.39612899999997353,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-pdfa-2b-candidate",
+      "category": "tagged-pdfa",
+      "ms": 0.28599400000007336,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-pdfa-2u-candidate",
+      "category": "tagged-pdfa",
+      "ms": 0.18327600000020539,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-pdfa-3b-attachment-candidate",
+      "category": "tagged-pdfa",
+      "ms": 0.31867399999987356,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-pdfa-claim-non-embedded-font",
+      "category": "tagged-pdfa",
+      "ms": 0.22249799999985953,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-pdfua-1-tagged",
+      "category": "tagged-pdfa",
+      "ms": 0.30892100000005485,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "tagged-structure-basic",
+      "category": "tagged-pdfa",
+      "ms": 0.2188180000000557,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-blank-pages",
+      "category": "text",
+      "ms": 0.2961479999999028,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-headers-footers",
+      "category": "text",
+      "ms": 0.34985200000005534,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-huge-page",
+      "category": "text",
+      "ms": 0.23743900000022222,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-letter-size",
+      "category": "text",
+      "ms": 0.29146899999977904,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-lists-headings",
+      "category": "text",
+      "ms": 0.21915500000000065,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-mixed-page-sizes",
+      "category": "text",
+      "ms": 0.2633809999999812,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-page-boxes",
+      "category": "text",
+      "ms": 0.2859240000000227,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-pdf-1-3-no-binary",
+      "category": "text",
+      "ms": 0.26054199999998673,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-pdf-2-0",
+      "category": "text",
+      "ms": 0.23971799999981158,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-report-en",
+      "category": "text",
+      "ms": 0.2650290000001405,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-report-en-1p",
+      "category": "text",
+      "ms": 0.145663999999897,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-rotated-pages",
+      "category": "text",
+      "ms": 0.254551999999876,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-standard14-fonts",
+      "category": "text",
+      "ms": 0.18180699999993521,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-tiny-page",
+      "category": "text",
+      "ms": 0.15485000000012406,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-two-column",
+      "category": "text",
+      "ms": 0.13873899999998685,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-type3-font",
+      "category": "text",
+      "ms": 0.1418149999999514,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "open",
+      "id": "text-vector-graphics",
+      "category": "text",
+      "ms": 0.13187900000002628,
+      "status": "ok",
+      "metrics": {
+        "opened": 1
+      },
+      "score": 1,
+      "pass": true
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "encrypted-aes-128-metadata-unencrypted",
+      "category": "encrypted",
+      "ms": 65.59812299999999,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "encrypted-aes-128-user-password",
+      "category": "encrypted",
+      "ms": 29.15217000000007,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "encrypted-aes-256-owner-only-restricted",
+      "category": "encrypted",
+      "ms": 80.48173699999984,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "encrypted-aes-256-unicode-password",
+      "category": "encrypted",
+      "ms": 105.41839500000015,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "encrypted-aes-256-user-password",
+      "category": "encrypted",
+      "ms": 95.9426010000002,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "encrypted-rc4-128-owner-only-no-modify",
+      "category": "encrypted",
+      "ms": 19.19641999999999,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "encrypted-rc4-128-user-password",
+      "category": "encrypted",
+      "ms": 14.539324000000079,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "encrypted-rc4-128-xref-stream",
+      "category": "encrypted",
+      "ms": 13.596806999999899,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "encrypted-rc4-40-user-password",
+      "category": "encrypted",
+      "ms": 13.286440000000084,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "forms-drawn-not-interactive",
+      "category": "forms",
+      "ms": 4.797767999999905,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "images-jpeg-photos-q95",
+      "category": "images-in-pdf",
+      "ms": 5.3621650000000045,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "large-1000-pages",
+      "category": "large",
+      "ms": 898.4654149999999,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0001672856234735187,
+        "wer": 0.00037168547500612885,
+        "order": 0.9947777777777778
+      },
+      "score": 0.9998327143765264
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-all-scripts",
+      "category": "multilingual",
+      "ms": 28.415062000000034,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.04087431693989071,
+        "wer": 0.11969111969111969,
+        "order": 0.8554216867469879
+      },
+      "score": 0.9591256830601093
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-ar",
+      "category": "multilingual",
+      "ms": 11.139542000000347,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.41959229898074746,
+        "wer": 1.841121495327103,
+        "order": 0
+      },
+      "score": 0.5804077010192525
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-bidi-mixed",
+      "category": "multilingual",
+      "ms": 13.375003000000106,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.16058394160583941,
+        "wer": 0.9130434782608695,
+        "order": 0
+      },
+      "score": 0.8394160583941606
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-de",
+      "category": "multilingual",
+      "ms": 8.739019999999982,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-en",
+      "category": "multilingual",
+      "ms": 6.512463999999909,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-es",
+      "category": "multilingual",
+      "ms": 7.9093629999997574,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-fr",
+      "category": "multilingual",
+      "ms": 6.65644999999995,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-he",
+      "category": "multilingual",
+      "ms": 8.113558000000012,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-hi",
+      "category": "multilingual",
+      "ms": 5.789161000000149,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.05165114309906858,
+        "wer": 0.1144578313253012,
+        "order": 0.25
+      },
+      "score": 0.9483488569009314
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-ja",
+      "category": "multilingual",
+      "ms": 4.852053999999953,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-ja-non-embedded",
+      "category": "multilingual",
+      "ms": 41.58167999999978,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-ko",
+      "category": "multilingual",
+      "ms": 4.4127699999999095,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-pt-br",
+      "category": "multilingual",
+      "ms": 9.775339999999687,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-ru",
+      "category": "multilingual",
+      "ms": 5.017722000000049,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-zh-hans",
+      "category": "multilingual",
+      "ms": 4.292425999999978,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "multilingual-zh-hans-non-embedded",
+      "category": "multilingual",
+      "ms": 53.426618999999846,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "redaction-earlier-revision",
+      "category": "redaction",
+      "ms": 2.6424919999999474,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "redaction-fake-black-box",
+      "category": "redaction",
+      "ms": 4.643442999999934,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "redaction-hidden-text",
+      "category": "redaction",
+      "ms": 4.402751999999964,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.04815864022662889,
+        "wer": 0.01818181818181818,
+        "order": 0.8571428571428571
+      },
+      "score": 0.9518413597733711
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "redaction-plain-text",
+      "category": "redaction",
+      "ms": 5.379481999999825,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "scanned-en-already-ocrd",
+      "category": "scanned",
+      "ms": 11.200422999999773,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0014970059880239522,
+        "wer": 0.018867924528301886,
+        "order": 0.6666666666666666
+      },
+      "score": 0.9985029940119761
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "scanned-mixed-born-digital-and-scan",
+      "category": "scanned",
+      "ms": 15.304509000000053,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.364904386951631,
+        "wer": 0.3605150214592275,
+        "order": 0.8717948717948718
+      },
+      "score": 0.6350956130483689
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "structure-incremental-update",
+      "category": "structure",
+      "ms": 4.222648999999819,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "structure-object-streams",
+      "category": "structure",
+      "ms": 40.89637499999981,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tables-cjk",
+      "category": "tables",
+      "ms": 13.098006999999598,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tables-landscape-wide",
+      "category": "tables",
+      "ms": 8.778831000000082,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tables-merged-header",
+      "category": "tables",
+      "ms": 8.776691999999912,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.04436860068259386,
+        "wer": 0.03508771929824561,
+        "order": 0.8888888888888888
+      },
+      "score": 0.9556313993174061
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tables-multi-page-repeated-header",
+      "category": "tables",
+      "ms": 9.554900999999973,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tables-outer-border-only",
+      "category": "tables",
+      "ms": 7.943847000000005,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tables-rtl-arabic",
+      "category": "tables",
+      "ms": 3.762785999999778,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.6384615384615384,
+        "wer": 1.375,
+        "order": 0
+      },
+      "score": 0.3615384615384616
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tables-ruled-simple",
+      "category": "tables",
+      "ms": 3.8414910000001328,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tables-two-tables-and-text",
+      "category": "tables",
+      "ms": 5.8245859999997265,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tables-unruled-aligned",
+      "category": "tables",
+      "ms": 11.83659200000011,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tables-zebra-no-lines",
+      "category": "tables",
+      "ms": 7.382704000000103,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tagged-chromium-ar",
+      "category": "tagged-pdfa",
+      "ms": 41.58119499999975,
+      "status": "ok",
+      "metrics": {
+        "cer": 1.15,
+        "wer": 2.4166666666666665,
+        "order": 0
+      },
+      "score": 0
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tagged-chromium-en",
+      "category": "tagged-pdfa",
+      "ms": 15.198486999999659,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tagged-chromium-hi",
+      "category": "tagged-pdfa",
+      "ms": 35.18569600000001,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.08,
+        "wer": 0.1724137931034483,
+        "order": 0.5
+      },
+      "score": 0.92
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tagged-chromium-ja",
+      "category": "tagged-pdfa",
+      "ms": 83.15779999999995,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.03323262839879154,
+        "wer": 0.1875,
+        "order": 0.8
+      },
+      "score": 0.9667673716012084
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "tagged-structure-basic",
+      "category": "tagged-pdfa",
+      "ms": 6.378982999999607,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0028169014084507044,
+        "wer": 0.008695652173913044,
+        "order": 1
+      },
+      "score": 0.9971830985915493
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "text-headers-footers",
+      "category": "text",
+      "ms": 26.850353999999697,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.012246621621621621,
+        "wer": 0.017161716171617162,
+        "order": 0.9682539682539683
+      },
+      "score": 0.9877533783783784
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "text-letter-size",
+      "category": "text",
+      "ms": 8.151514000000134,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "text-lists-headings",
+      "category": "text",
+      "ms": 4.326179000000138,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "text-pdf-1-3-no-binary",
+      "category": "text",
+      "ms": 5.953340999999909,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "text-pdf-2-0",
+      "category": "text",
+      "ms": 4.137980999999854,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "text-report-en",
+      "category": "text",
+      "ms": 57.19404399999985,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "text-report-en-1p",
+      "category": "text",
+      "ms": 5.536423999999897,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "text-rotated-pages",
+      "category": "text",
+      "ms": 4.249976000000061,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "text-standard14-fonts",
+      "category": "text",
+      "ms": 22.84865200000013,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    },
+    {
+      "adapter": "pdfjs",
+      "task": "extract-text",
+      "id": "text-two-column",
+      "category": "text",
+      "ms": 15.286935000000085,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1
+      },
+      "score": 1
+    }
+  ]
+}

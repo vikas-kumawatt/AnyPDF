@@ -33,6 +33,8 @@ export default defineConfig(
       'bench/results/**',
       'bench/.cache/**',
       'wasm/release/**',
+      // Throwaway engine-spike code (P0-03): measurement scripts, never imported by product packages.
+      'spikes/**',
     ],
   },
   js.configs.recommended,

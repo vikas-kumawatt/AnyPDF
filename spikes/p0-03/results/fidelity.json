@@ -1,0 +1,849 @@
+[
+ {
+  "id": "text-report-en",
+  "set": "text",
+  "page": 0,
+  "ssim": 0.9870582793576794,
+  "diffPct": 3.5095817854121454,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-report-en",
+  "set": "text",
+  "page": 6,
+  "ssim": 0.9814476084640644,
+  "diffPct": 4.0957075072645015,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-report-en",
+  "set": "text",
+  "page": 12,
+  "ssim": 0.9982631700002238,
+  "diffPct": 0.46938794276676354,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-two-column",
+  "set": "text",
+  "page": 0,
+  "ssim": 0.9781644538095802,
+  "diffPct": 5.200279545370949,
+  "sizeDelta": [
+   0,
+   0
+  ],
+  "pdfiumVsPoppler": 0.9208015874534913,
+  "pdfjsVsPoppler": 0.9181374270664447,
+  "auto": "both differ from reference"
+ },
+ {
+  "id": "text-standard14-fonts",
+  "set": "text",
+  "page": 0,
+  "ssim": 0.9961787513955359,
+  "diffPct": 0.7307260823187552,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-type3-font",
+  "set": "text",
+  "page": 0,
+  "ssim": 0.9997975773130618,
+  "diffPct": 0.019678522823408248,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-vector-graphics",
+  "set": "text",
+  "page": 0,
+  "ssim": 0.9941927470862768,
+  "diffPct": 0.15135910545481296,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-rotated-pages",
+  "set": "text",
+  "page": 0,
+  "ssim": 0.9998154855653411,
+  "diffPct": 0.05439180490675691,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-rotated-pages",
+  "set": "text",
+  "page": 1,
+  "ssim": 0.9994724606596381,
+  "diffPct": 0.09545003126494281,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-rotated-pages",
+  "set": "text",
+  "page": 2,
+  "ssim": 0.9997098709945118,
+  "diffPct": 0.06648398131459889,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-mixed-page-sizes",
+  "set": "text",
+  "page": 0,
+  "ssim": 0.9994798813333394,
+  "diffPct": 0.22860190532239674,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-mixed-page-sizes",
+  "set": "text",
+  "page": 1,
+  "ssim": 0.9997611167474009,
+  "diffPct": 0.017777777777777778,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-mixed-page-sizes",
+  "set": "text",
+  "page": 2,
+  "ssim": 0.9993822314076406,
+  "diffPct": 0.08508202449700224,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-huge-page",
+  "set": "text",
+  "page": 0,
+  "ssim": 0.9989506639187307,
+  "diffPct": 0.06482088456310832,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-huge-page",
+  "set": "text",
+  "page": 1,
+  "ssim": 0.9851927279897156,
+  "diffPct": 1.0209444444444444,
+  "sizeDelta": [
+   -3325,
+   -3325
+  ]
+ },
+ {
+  "id": "text-pdf-2-0",
+  "set": "text",
+  "page": 0,
+  "ssim": 0.9763725379030144,
+  "diffPct": 3.5388237025048737,
+  "sizeDelta": [
+   0,
+   0
+  ],
+  "pdfiumVsPoppler": 0.9430161900717263,
+  "pdfjsVsPoppler": 0.9545636037043389,
+  "auto": "both differ from reference"
+ },
+ {
+  "id": "text-letter-size",
+  "set": "text",
+  "page": 0,
+  "ssim": 0.9910391758070338,
+  "diffPct": 2.7419607843137257,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "text-letter-size",
+  "set": "text",
+  "page": 1,
+  "ssim": 0.9950633006030357,
+  "diffPct": 1.4963279857397505,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "multilingual-ar",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.9892019048057586,
+  "diffPct": 2.2451447382940377,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "multilingual-he",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.9876310537360014,
+  "diffPct": 2.442757567955273,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "multilingual-hi",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.988018457545466,
+  "diffPct": 3.2670026115422814,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "multilingual-ja",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.9853395058037249,
+  "diffPct": 3.294727259351896,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "multilingual-zh-hans",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.9885634663536673,
+  "diffPct": 3.2756004708132562,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "multilingual-ko",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.9874975894392946,
+  "diffPct": 3.063320704748593,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "multilingual-bidi-mixed",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.9989537502572803,
+  "diffPct": 0.24165961672858352,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "multilingual-all-scripts",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.9970570489707795,
+  "diffPct": 0.7888420936476993,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "multilingual-all-scripts",
+  "set": "scripts",
+  "page": 6,
+  "ssim": 0.9974983716773199,
+  "diffPct": 0.6445176003236841,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "multilingual-all-scripts",
+  "set": "scripts",
+  "page": 11,
+  "ssim": 0.9973547310231005,
+  "diffPct": 0.7527494758524295,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "multilingual-ja-non-embedded",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.9581540296938278,
+  "diffPct": 2.064773605031817,
+  "sizeDelta": [
+   0,
+   0
+  ],
+  "pdfiumVsPoppler": 0.9420039004923693,
+  "pdfjsVsPoppler": 0.9438284242169765,
+  "auto": "both differ from reference"
+ },
+ {
+  "id": "tables-rtl-arabic",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.9993690820210901,
+  "diffPct": 0.12092176407841983,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "tables-cjk",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.9991482428785051,
+  "diffPct": 0.22478574318608158,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "tagged-chromium-ja",
+  "set": "scripts",
+  "page": 0,
+  "ssim": 0.9934376056622082,
+  "diffPct": 1.0034893602961825,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "scanned-en-clean-300-bw",
+  "set": "scanned",
+  "page": 0,
+  "ssim": 0.9637172180611,
+  "diffPct": 4.313474347112207,
+  "sizeDelta": [
+   0,
+   -1
+  ],
+  "pdfiumVsPoppler": 0.9580273706932538,
+  "pdfjsVsPoppler": 0.9528274382911397,
+  "auto": "both differ from reference"
+ },
+ {
+  "id": "scanned-en-clean-300-gray",
+  "set": "scanned",
+  "page": 0,
+  "ssim": 0.9675225722266044,
+  "diffPct": 4.346276084042277,
+  "sizeDelta": [
+   0,
+   -1
+  ],
+  "pdfiumVsPoppler": 0.9594153883758211,
+  "pdfjsVsPoppler": 0.9533377196560309,
+  "auto": "both differ from reference"
+ },
+ {
+  "id": "scanned-en-colour-jpeg",
+  "set": "scanned",
+  "page": 0,
+  "ssim": 0.9331063153613254,
+  "diffPct": 6.737587023375602,
+  "sizeDelta": [
+   0,
+   -1
+  ],
+  "pdfiumVsPoppler": 0.91872024694698,
+  "pdfjsVsPoppler": 0.9201999980372308,
+  "auto": "both differ from reference"
+ },
+ {
+  "id": "scanned-en-camera-photo",
+  "set": "scanned",
+  "page": 0,
+  "ssim": 0.9228996575534922,
+  "diffPct": 3.19901008055722,
+  "sizeDelta": [
+   0,
+   0
+  ],
+  "pdfiumVsPoppler": 0.7641611903710018,
+  "pdfjsVsPoppler": 0.6763875134413904,
+  "auto": "pdf.js differs"
+ },
+ {
+  "id": "scanned-zh-hans-clean-300-bw",
+  "set": "scanned",
+  "page": 0,
+  "ssim": 0.9921939605119919,
+  "diffPct": 1.410566569609053,
+  "sizeDelta": [
+   0,
+   -1
+  ]
+ },
+ {
+  "id": "scanned-en-multipage-5",
+  "set": "scanned",
+  "page": 0,
+  "ssim": 0.9593352645208788,
+  "diffPct": 4.737186419529621,
+  "sizeDelta": [
+   0,
+   -1
+  ],
+  "pdfiumVsPoppler": 0.9508732608491545,
+  "pdfjsVsPoppler": 0.9472187556219668,
+  "auto": "both differ from reference"
+ },
+ {
+  "id": "scanned-en-multipage-5",
+  "set": "scanned",
+  "page": 1,
+  "ssim": 0.9440759960434998,
+  "diffPct": 5.44136712494154,
+  "sizeDelta": [
+   0,
+   -1
+  ],
+  "pdfiumVsPoppler": 0.9291129391565864,
+  "pdfjsVsPoppler": 0.9325703666434887,
+  "auto": "both differ from reference"
+ },
+ {
+  "id": "scanned-en-multipage-5",
+  "set": "scanned",
+  "page": 2,
+  "ssim": 0.943327236526783,
+  "diffPct": 5.722800514904576,
+  "sizeDelta": [
+   0,
+   -1
+  ],
+  "pdfiumVsPoppler": 0.9263282888304075,
+  "pdfjsVsPoppler": 0.9289173080994058,
+  "auto": "both differ from reference"
+ },
+ {
+  "id": "forms-acroform-empty-with-appearances",
+  "set": "forms",
+  "page": 0,
+  "ssim": 0.9987338043922973,
+  "diffPct": 0.2271306138963475,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "forms-acroform-filled",
+  "set": "forms",
+  "page": 0,
+  "ssim": 0.9977040145627057,
+  "diffPct": 0.3999154007430022,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "forms-acroform-need-appearances",
+  "set": "forms",
+  "page": 0,
+  "ssim": 0.9683213703769058,
+  "diffPct": 1.9441736859528451,
+  "sizeDelta": [
+   0,
+   0
+  ],
+  "pdfiumVsPoppler": 0.9535039137776514,
+  "pdfjsVsPoppler": 0.9578930157896818,
+  "auto": "both differ from reference"
+ },
+ {
+  "id": "forms-field-flags",
+  "set": "forms",
+  "page": 0,
+  "ssim": 0.9989937140987121,
+  "diffPct": 0.14818663331739435,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "forms-signature-field-empty",
+  "set": "forms",
+  "page": 0,
+  "ssim": 0.9997263084075303,
+  "diffPct": 0.048322727774303895,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "forms-xfa-hybrid",
+  "set": "forms",
+  "page": 0,
+  "ssim": 0.9997466701902793,
+  "diffPct": 0.03852944421966381,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "images-cmyk",
+  "set": "images",
+  "page": 0,
+  "ssim": 0.9930774896662841,
+  "diffPct": 0.1600029425828521,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "images-soft-mask-alpha",
+  "set": "images",
+  "page": 0,
+  "ssim": 0.9917774946530017,
+  "diffPct": 0.36625960937212637,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "images-16-bit",
+  "set": "images",
+  "page": 0,
+  "ssim": 0.9332529560239466,
+  "diffPct": 0.9099017912973112,
+  "sizeDelta": [
+   0,
+   0
+  ],
+  "pdfiumVsPoppler": 0.8981762137751002,
+  "pdfjsVsPoppler": 0.8029168870397988,
+  "auto": "pdf.js differs"
+ },
+ {
+  "id": "structure-annotations",
+  "set": "structure",
+  "page": 0,
+  "ssim": 0.9880073322216196,
+  "diffPct": 0.42718026998197667,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "structure-optional-content",
+  "set": "structure",
+  "page": 0,
+  "ssim": 0.9997972135347496,
+  "diffPct": 0.0526906241953875,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "structure-links",
+  "set": "structure",
+  "page": 0,
+  "ssim": 0.9971996260750224,
+  "diffPct": 0.1886931253908118,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "structure-links",
+  "set": "structure",
+  "page": 1,
+  "ssim": 0.9972000222453385,
+  "diffPct": 0.18855519181961966,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "structure-links",
+  "set": "structure",
+  "page": 2,
+  "ssim": 0.9971989412518066,
+  "diffPct": 0.18864714753374776,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "large-1000-pages",
+  "set": "large",
+  "page": 0,
+  "ssim": 0.9934134752273913,
+  "diffPct": 1.2832879685143634,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "large-1000-pages",
+  "set": "large",
+  "page": 500,
+  "ssim": 0.9939344766269089,
+  "diffPct": 1.1848953543973222,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "large-1000-pages",
+  "set": "large",
+  "page": 999,
+  "ssim": 0.9935523648647168,
+  "diffPct": 1.2480689300033103,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-bad-startxref",
+  "set": "damaged",
+  "page": 0,
+  "ssim": 0.9989606584229757,
+  "diffPct": 0.14501416117997573,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-bad-startxref",
+  "set": "damaged",
+  "page": 1,
+  "ssim": 0.9989093249138556,
+  "diffPct": 0.14942803545812336,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-bad-startxref",
+  "set": "damaged",
+  "page": 2,
+  "ssim": 0.9988881993971619,
+  "diffPct": 0.1571982933019458,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-truncated-half",
+  "set": "damaged",
+  "notRendered": {
+   "pdfium": "format",
+   "pdfjs": "InvalidPDFException: Invalid PDF structure."
+  }
+ },
+ {
+  "id": "damaged-page-tree-cycle",
+  "set": "damaged",
+  "page": 0,
+  "ssim": 0.9989606584229757,
+  "diffPct": 0.14501416117997573,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-page-tree-cycle",
+  "set": "damaged",
+  "page": 1,
+  "ssim": 0.9989093249138556,
+  "diffPct": 0.14942803545812336,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-page-tree-cycle",
+  "set": "damaged",
+  "page": 2,
+  "ssim": 0.9988881993971619,
+  "diffPct": 0.1571982933019458,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-decompression-bomb",
+  "set": "damaged",
+  "page": 0,
+  "ssim": 0.9989606584229757,
+  "diffPct": 0.14501416117997573,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-decompression-bomb",
+  "set": "damaged",
+  "page": 1,
+  "ssim": 0.9991559674179108,
+  "diffPct": 0.12069187479309965,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-decompression-bomb",
+  "set": "damaged",
+  "page": 2,
+  "ssim": 0.9988881993971619,
+  "diffPct": 0.1571982933019458,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-corrupt-flate-stream",
+  "set": "damaged",
+  "page": 0,
+  "ssim": 1,
+  "diffPct": 0,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-corrupt-flate-stream",
+  "set": "damaged",
+  "page": 1,
+  "ssim": 0.9989093249138556,
+  "diffPct": 0.14942803545812336,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "damaged-corrupt-flate-stream",
+  "set": "damaged",
+  "page": 2,
+  "ssim": 0.9988881993971619,
+  "diffPct": 0.1571982933019458,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "encrypted-aes-256-user-password",
+  "set": "encrypted",
+  "page": 0,
+  "ssim": 0.9824107604275087,
+  "diffPct": 3.6156067238018172,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "encrypted-rc4-40-user-password",
+  "set": "encrypted",
+  "page": 0,
+  "ssim": 0.9786492813698916,
+  "diffPct": 4.124213778644205,
+  "sizeDelta": [
+   0,
+   0
+  ],
+  "pdfiumVsPoppler": 0.9291413692308059,
+  "pdfjsVsPoppler": 0.934472680484839,
+  "auto": "both differ from reference"
+ },
+ {
+  "id": "encrypted-aes-256-unicode-password",
+  "set": "encrypted",
+  "page": 0,
+  "ssim": 0.9882621704956481,
+  "diffPct": 3.135781807481517,
+  "sizeDelta": [
+   0,
+   0
+  ]
+ },
+ {
+  "id": "encrypted-unknown-security-handler",
+  "set": "encrypted",
+  "notRendered": {
+   "pdfium": "security",
+   "pdfjs": "UnknownErrorException: unknown encryption method"
+  }
+ }
+]

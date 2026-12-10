@@ -12,7 +12,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Summary
 | Phase | Total | Done | Progress |
 |---|---|---|---|
-| Phase 0: Foundations & decisions | 12 | 11 | 92% |
+| Phase 0: Foundations & decisions | 12 | 12 | 100% |
 | Phase 1: Platform core | 33 | 0 | 0% |
 | Phase 2: Organize tools | 22 | 0 | 0% |
 | Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
@@ -28,7 +28,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase 13: Hardening & v1.0 launch | 7 | 0 | 0% |
 | Phase 14: Local AI → v1.1 | 12 | 0 | 0% |
 | Phase 15: Remaining P2 tools & power features → v1.2+ | 50 | 0 | 0% |
-| **All** | **239** | **11** | **5%** |
+| **All** | **239** | **12** | **5%** |
 
 
 ## Phase 0: Foundations & decisions
@@ -36,7 +36,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 |---|---|---|---|---|
 | [x] | P0-01 | Decide the AnyPDF licence and engine policy (D-01) with a legal review | Claude | Done 2026-12-09 on merge of branch `docs/P0-01-licence-adr`: [ADR-0003](docs/adr/0003-licence-and-engine-policy.md). Apache-2.0, permissive engines only. Drafted by Claude under delegation; not reviewed by a qualified lawyer (questions for one in ADR §9) |
 | [x] | P0-02 | Check the licence of every candidate engine and library at the version we'd pin (architecture §4.1, including the items marked "(?)") | Claude | Done 2026-12-09 on branch `docs/P0-02-licence-register`: [engine licence register](docs/licences/engine-licence-register.md), `tools-cli/licence-policy.json`, `pnpm run licenses`. No allowed engine is AGPL/GPL. **Flags for the owner:** LibreOffice WASM statically links Qt (LGPL-3.0) and needs GPL parts configured out; pdf.js ships GPL Liberation 1.x fonts we must not serve; Playfair Display and Noto Sans CJK have Reserved Font Names; `djvu-rs` (MIT) revives CTP-13 (ADR-0003 top note) |
-| [ ] | P0-03 | Engine spikes. (a) PDFium WASM vs pdf.js: render speed and fidelity on 50 corpus files. (b) pdf-lib fork: merge and forms round trip. (c) qpdf WASM: encrypt, linearise, check. (d) LibreOffice WASM: size, cold start, DOCX fidelity. (e) tesseract.js: speed and CER. (f) jbig2enc/OpenJPEG/MozJPEG compiled to WASM | | |
+| [x] | P0-03 | Engine spikes. (a) PDFium WASM vs pdf.js: render speed and fidelity on 50 corpus files. (b) pdf-lib fork: merge and forms round trip. (c) qpdf WASM: encrypt, linearise, check. (d) LibreOffice WASM: size, cold start, DOCX fidelity. (e) tesseract.js: speed and CER. (f) jbig2enc/OpenJPEG/MozJPEG compiled to WASM | Claude | Done 2026-12-10 on branch `spike/P0-03-engine-spikes`: [spike report](docs/spikes/P0-03-engine-spikes.md), code and raw results in `spikes/p0-03/`. **ADR-0002 Accepted, revised:** PDFium is the primary engine; the viewer text layer is built from PDFium and pdf.js is test-only (row 7 failed at IoU 0.740; pdf.js text is wrong on Arabic); single-threaded PDFium worker pool. qpdf needs `-fwasm-exceptions` (the P0-12 build aborts on repair and `--pages`); pdf-lib drops outlines and AcroForm fields on merge and encryption on save. **Open:** (d) LibreOffice not measured (no GPL-free build yet, P0-12 recipe only); no Firefox/Safari runs; 500 MB memory case; reference-laptop timings; P0-12 qpdf recipe fix; P0-07 corpus defect in `images-16-bit` and `bench:corpus --large --only` ENOENT |
 | [x] | P0-04 | Re-verify the competitor tool catalogues (iLovePDF, Sejda, ihatepdf.cv, PDF24, Smallpdf, Stirling-PDF) on their live sites. Add any tool we're missing to PRD §5 with a new ID | Claude | Done 2026-12-09. All six catalogues read from public pages (PRD §4.1, Appendix B). 21 tools added (ORG-23–25, EDT-30, CTP-17–21, CFP-17, SEC-13–15, VIEW-07–10, AI-08–11), 22 out-of-scope or non-tool entries listed with reasons (owner decision). Coverage: all 156 PRD IDs appear in phase.md |
 | [x] | P0-05 | Monorepo scaffold: pnpm workspaces, Turborepo, TS strict, ESLint (with a rule banning `fetch`), Stylelint, Prettier, Vitest, Playwright | Claude | Done 2026-12-09. Pushed to github.com/vikas-kumawatt/AnyPDF (main). `pnpm check` green, network-ban rule proven with fixtures |
 | [x] | P0-06 | CI pipeline: lint, typecheck, unit, e2e (3 browsers), licence scan, size budget, preview deploy | Claude | Done 2026-12-09 on branch `ci/P0-06-github-actions`: `.github/workflows/ci.yml` with jobs `quality`, `e2e` (Chromium, Firefox, WebKit), `licences` (`pnpm run --if-present licenses`, active once P0-02 adds the script) and `identity` (no `@neolytix.com` author or committer). Every job's commands pass locally; actionlint clean. **Pending:** the size-budget step (P1-01, needs the app) and the preview deploy (after the owner connects the repo to Cloudflare Pages) are commented TODO placeholders. Acceptance ("green pipeline on a PR") is confirmed only once a real Actions run is seen |
@@ -66,7 +66,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P1-14 | Home: categories, tool cards, instant search, favourites, recently used (opt-in), smart-drop suggestions [PLAT-05] | | |
 | [ ] | P1-15 | Command palette [AUTO-05] | | |
 | [ ] | P1-16 | File intake: drag and drop anywhere, picker, paste, File Handling API (`launchQueue`), Share Target handler [PLAT-03] | | |
-| [ ] | P1-17 | Viewer: virtualised pages, zoom/fit, thumbnails, outline, text search (pdf.js text layer), selection and copy, night mode, presentation mode, print [VIEW-01] | | |
+| [ ] | P1-17 | Viewer: virtualised pages, zoom/fit, thumbnails, outline, text search (text layer built from PDFium, ADR-0002), selection and copy, night mode, presentation mode, print [VIEW-01] | | |
 | [ ] | P1-18 | Settings page: general, appearance, storage, offline packs, diagnostics, about and licences [PLAT-11] | | |
 | [ ] | P1-19 | i18n framework [PLAT-07]: i18next + ICU shared by Astro and islands, `locales.json`, localised slug maps, language switcher, `Intl` helpers, RTL via logical properties, pseudo-locales `en-XA` and `ar-XB`, `i18n:check` in CI, `no-literal-string` lint | | |
 | [ ] | P1-20 | Error UX (ErrorPanel) and error-to-message mapping [R-C11] | | |

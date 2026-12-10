@@ -1,0 +1,581 @@
+{
+  "schema": 1,
+  "corpus": "v0",
+  "manifestSha256": "0c13c8549c93ef1953d1695bee3af04889146b6329ae19be92b6fd77dc7a1a9c",
+  "startedAt": "2026-12-10T10:06:23.887Z",
+  "durationMs": 168402,
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "gitCommit": "0be26db4f2c2933451ea85d96210d20ce758cb78"
+  },
+  "adapters": [
+    {
+      "name": "tesseract.js",
+      "version": "tesseract.js 7.0.0, core 6.1.2, tessdata_fast 87416418",
+      "description": "tesseract.js LSTM, PDFium rasterisation at the scan DPI",
+      "tasks": [
+        "ocr"
+      ]
+    }
+  ],
+  "corpusCheck": {
+    "entries": 207,
+    "checked": 205,
+    "missing": [],
+    "mismatched": [],
+    "notBuilt": [
+      "large-10000-pages",
+      "large-2500-pages"
+    ]
+  },
+  "summaries": [
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "files": 33,
+      "ok": 33,
+      "errors": 0,
+      "unsupported": 0,
+      "meanScore": 0.9071699033347501,
+      "means": {
+        "cer": 0.09283009666524976,
+        "wer": 0.41267487595708613,
+        "order": 0.63849608621462,
+        "iou": 0.543115900718729,
+        "wordF1": 0.6032207706137904
+      },
+      "msP50": 3032.684991000002,
+      "msP95": 17846.430152
+    }
+  ],
+  "rows": [
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "multilingual-all-scripts",
+      "category": "multilingual",
+      "ms": 48806.311641,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.11300546448087431,
+        "wer": 0.5585585585585585,
+        "order": 0.5537041784157908
+      },
+      "score": 0.8869945355191257
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "redaction-text-in-image",
+      "category": "redaction",
+      "ms": 1900.6449560000037,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0,
+        "wordF1": 0
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-ar-clean-300-bw",
+      "category": "scanned",
+      "ms": 1743.9326199999996,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.5627984082778342,
+        "wordF1": 0.415929203539823
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-ar-noisy-jpeg",
+      "category": "scanned",
+      "ms": 1521.9998520000008,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.15384615384615385,
+        "wer": 0.16071428571428573,
+        "order": 0.75,
+        "iou": 0.6294105861164794,
+        "wordF1": 0.1730769230769231
+      },
+      "score": 0.8461538461538461
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-de-clean-300-bw",
+      "category": "scanned",
+      "ms": 2009.0987380000006,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0011049723756906078,
+        "wer": 0.006896551724137931,
+        "order": 0.75,
+        "iou": 0.5899953269827168,
+        "wordF1": 0.9103448275862069
+      },
+      "score": 0.9988950276243094
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-already-ocrd",
+      "category": "scanned",
+      "ms": 3611.5145059999995,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.5921290908878263,
+        "wordF1": 0.9276729559748428
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-blurred",
+      "category": "scanned",
+      "ms": 4257.069066999997,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.6145651435706421,
+        "wordF1": 0.8960000000000001
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-camera-photo",
+      "category": "scanned",
+      "ms": 3290.9329829999915,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0602688919796013,
+        "wer": 0.1737891737891738,
+        "order": 0.16666666666666666,
+        "iou": 0.5862489451448045,
+        "wordF1": 0.7956403269754768
+      },
+      "score": 0.9397311080203987
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-clean-300-bw",
+      "category": "scanned",
+      "ms": 3381.0586089999997,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.6041563075618263,
+        "wordF1": 0.9063670411985019
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-clean-300-gray",
+      "category": "scanned",
+      "ms": 3383.829279999991,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.5946356341125348,
+        "wordF1": 0.9212328767123288
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-colour-jpeg",
+      "category": "scanned",
+      "ms": 5070.735066000008,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.591221776973455,
+        "wordF1": 0.9071428571428571
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-heavy-jpeg-q30",
+      "category": "scanned",
+      "ms": 3032.684991000002,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.5987259458733241,
+        "wordF1": 0.903125
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-low-150dpi",
+      "category": "scanned",
+      "ms": 2324.988931,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.5936563347367092,
+        "wordF1": 0.9452449567723343
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-multipage-5",
+      "category": "scanned",
+      "ms": 17846.430152,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.599198227379448,
+        "wordF1": 0.9036004645760745
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-noisy",
+      "category": "scanned",
+      "ms": 4346.306740999993,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0676779463243874,
+        "wer": 0.17343173431734318,
+        "order": 0.3333333333333333,
+        "iou": 0.6496629225805626,
+        "wordF1": 0.8307692307692307
+      },
+      "score": 0.9323220536756126
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-sideways-90",
+      "category": "scanned",
+      "ms": 8108.240233999997,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.9223427331887202,
+        "wer": 2.1404958677685952,
+        "order": 0,
+        "iou": 0,
+        "wordF1": 0
+      },
+      "score": 0.07765726681127982
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-skew-2deg",
+      "category": "scanned",
+      "ms": 3550.644537999993,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0013856812933025404,
+        "wer": 0.008746355685131196,
+        "order": 0.5,
+        "iou": 0.5685557729394654,
+        "wordF1": 0.8862973760932945
+      },
+      "score": 0.9986143187066975
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-skew-minus-5deg",
+      "category": "scanned",
+      "ms": 3072.644775000008,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0010330578512396695,
+        "wer": 0.006472491909385114,
+        "order": 0.6666666666666666,
+        "iou": 0.5922332976070359,
+        "wordF1": 0.5566343042071198
+      },
+      "score": 0.9989669421487604
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-table",
+      "category": "scanned",
+      "ms": 1786.707745000007,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.15404040404040403,
+        "wer": 0.225,
+        "order": 0.25,
+        "iou": 0.5989073757483742,
+        "wordF1": 0.7608695652173915
+      },
+      "score": 0.845959595959596
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-two-column",
+      "category": "scanned",
+      "ms": 5618.160866999999,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.6328413284132841,
+        "wer": 0.776034236804565,
+        "order": 0.1,
+        "iou": 0.5945199953943553,
+        "wordF1": 0.8592456301747929
+      },
+      "score": 0.3671586715867159
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-en-upside-down",
+      "category": "scanned",
+      "ms": 3640.167339000007,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.8551756885090218,
+        "wer": 1.0059347181008902,
+        "order": 0,
+        "iou": 0,
+        "wordF1": 0
+      },
+      "score": 0.14482431149097819
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-es-clean-300-bw",
+      "category": "scanned",
+      "ms": 2195.3588070000114,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.6128249421579849,
+        "wordF1": 0.6739130434782609
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-fr-clean-300-bw",
+      "category": "scanned",
+      "ms": 2256.648944000015,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0021119324181626186,
+        "wer": 0.013333333333333334,
+        "order": 0.5,
+        "iou": 0.613968787105834,
+        "wordF1": 0.6866666666666666
+      },
+      "score": 0.9978880675818373
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-he-clean-300-bw",
+      "category": "scanned",
+      "ms": 1500.4783499999903,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.5642244477265003,
+        "wordF1": 0.45714285714285713
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-hi-clean-300-bw",
+      "category": "scanned",
+      "ms": 2869.142319000006,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0011947431302270011,
+        "wer": 0.005813953488372093,
+        "order": 0.75,
+        "iou": 0.6703651948915514,
+        "wordF1": 0.9186046511627907
+      },
+      "score": 0.998805256869773
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-hi-noisy-jpeg",
+      "category": "scanned",
+      "ms": 3446.9213739999977,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.6680033534020874,
+        "wordF1": 0.9408284023668639
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-ja-clean-300-bw",
+      "category": "scanned",
+      "ms": 2526.69696500001,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.04057971014492753,
+        "wer": 4.25,
+        "order": 0,
+        "iou": 0.5590778761622643,
+        "wordF1": 0.052980132450331126
+      },
+      "score": 0.9594202898550724
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-ko-clean-300-bw",
+      "category": "scanned",
+      "ms": 2566.1802429999807,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.02056555269922879,
+        "wer": 0.10638297872340426,
+        "order": 0,
+        "iou": 0.5994898705058346,
+        "wordF1": 0.24183006535947715
+      },
+      "score": 0.9794344473007712
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-mixed-born-digital-and-scan",
+      "category": "scanned",
+      "ms": 8298.071255000017,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.6032290736066231,
+        "wordF1": 0.4942166140904311
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-pt-br-clean-300-bw",
+      "category": "scanned",
+      "ms": 2328.0417949999974,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.0012515644555694619,
+        "wer": 0.006666666666666667,
+        "order": 0.75,
+        "iou": 0.6008722340192117,
+        "wordF1": 0.6866666666666666
+      },
+      "score": 0.9987484355444305
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-ru-clean-300-bw",
+      "category": "scanned",
+      "ms": 2031.6080390000134,
+      "status": "ok",
+      "metrics": {
+        "cer": 0,
+        "wer": 0,
+        "order": 1,
+        "iou": 0.6118651688848199,
+        "wordF1": 0.6160714285714286
+      },
+      "score": 1
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-zh-hans-clean-300-bw",
+      "category": "scanned",
+      "ms": 2832.1619139999966,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.019157088122605363,
+        "wer": 2,
+        "order": 0,
+        "iou": 0.530531561561368,
+        "wordF1": 0.012875536480686695
+      },
+      "score": 0.9808429118773946
+    },
+    {
+      "adapter": "tesseract.js",
+      "task": "ocr",
+      "id": "scanned-zh-hans-low-200dpi",
+      "category": "scanned",
+      "ms": 1793.016002999997,
+      "status": "ok",
+      "metrics": {
+        "cer": 0.015810276679841896,
+        "wer": 2,
+        "order": 0,
+        "iou": 0.5846352210878515,
+        "wordF1": 0.02207505518763797
+      },
+      "score": 0.9841897233201581
+    }
+  ]
+}

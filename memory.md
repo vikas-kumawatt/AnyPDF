@@ -37,10 +37,41 @@ This file is the project's long-term memory. **Read it before starting a task. A
 15. **Benchmark files come only from generator specs** in `bench/src/corpus/sets/` (or public files with a recorded licence). They must rebuild identically and pass the personal-data scan. Large files are built on demand, not committed.
 
 15. **WASM engines come from `pnpm wasm:build` / `pnpm wasm:fetch` only** ([wasm/README.md](wasm/README.md)): sources pinned by sha256 (git: commit + tree digest), emsdk image pinned by digest, outputs recorded by sha256 in `wasm/manifest.json`. Never drop a `.wasm` into the repo by hand.
+16. **PDFium is the engine for render, text and the viewer text layer; pdf.js is test-only** (ADR-0002). Open with the form-fill environment, register fallback fonts on demand, strip C0 controls from text. Build C++ engines with `-fwasm-exceptions`.
 
 ---
 
 ## Log
+
+### 2026-12-10 · ADR-0002 decided: PDFium everywhere, pdf.js test-only · `engine` `decision` `perf`
+- **Context:** P0-03 engine spikes ([report](docs/spikes/P0-03-engine-spikes.md)).
+- **Learning:** PDFium passed every ADR-0002 reject row (first page of 1,000 pages in 148 ms, no hangs or crashes on 33 damaged/encrypted files, PDFium wrong on 0 of 72 pages, core engines 3.29 MB brotli). The pdf.js text layer failed row 7 (IoU 0.740 vs 0.8): horizontal positions agree (x-IoU 0.998), the line-height convention doesn't, and pdf.js extracts wrong text on the Arabic files (CER up to 1.15 vs PDFium 0.23). A single-threaded PDFium worker pool gave the same throughput with and without COOP/COEP.
+- **Do / Don't:** Build the viewer text layer, find and copy from PDFium text and char boxes. Don't ship pdf.js in the app; use it only as the CI cross-check renderer. Don't plan on a multithreaded PDFium build without measuring a gain first.
+- **Source:** Verified (`spikes/p0-03/results/`, ADR-0002 §8)
+
+### 2026-12-10 · PDFium in WASM: fonts, form-fill and control characters · `engine` `fonts` `forms` `i18n`
+- **Context:** P0-03, PDFium adapter behaviour.
+- **Learning:** WASM PDFium has no system fonts: a non-embedded Japanese font rendered as a blank page until a Noto fallback was registered (`EPDFFont_RegisterMemFont` + `EPDFFont_AddFallbackFont`). Registering all 7 Noto families took about 1.1 s per worker. Without the form-fill environment (`FPDFDOC_InitFormFillEnvironment`, then `FPDF_FFLDraw`), NeedAppearances field values are invisible. `FPDFText_GetText` returns C0 control characters for unmapped CIDs (Arabic CER 0.341 raw, 0.130 filtered). At 300 DPI, copying the bitmap out of the WASM heap row by row and posting it cost more than the rasterisation (79 ms total vs 28 ms raster, median). The vendored runtime doesn't export `lengthBytesUTF8`.
+- **Do / Don't:** In P1-10, always init the form-fill environment, register fallback fonts per script on demand (CJK as lazy packs), strip C0 controls except tab and newline from extracted text, and hand pixels off without an extra copy. Encode C strings with `TextEncoder`.
+- **Source:** Verified (`spikes/p0-03/results/browser.json`, `fidelity-review.json`, `bench-pdfium*.json`)
+
+### 2026-12-10 · qpdf WASM needs -fwasm-exceptions; callMain mutates its args · `engine` `ci`
+- **Context:** P0-03 spike (c) on the P0-12 qpdf build.
+- **Learning:** Emscripten builds without exception support turn every C++ `throw` into an abort, and qpdf throws for routine recoverable problems: repair aborted on 18/23 damaged files and `--empty --pages` merge always aborted. Adding `-fwasm-exceptions` to the compile and link flags removed every abort (+0.04 MB brotli). Separately, `callMain(args)` changes the array it's given, and getopt-based CLIs (OpenJPEG) keep option state between calls.
+- **Do / Don't:** Build every C++ engine that throws with `-fwasm-exceptions` (fix the P0-12 qpdf recipe). Pass `callMain` a copy of the arguments, and use a fresh module instance per CLI call for getopt tools.
+- **Source:** Verified (`spikes/p0-03/results/qpdf.json` vs `qpdf-wasm-exceptions.json`)
+
+### 2026-12-10 · pdf-lib and tesseract.js traps · `engine` `forms` `ocr` `licensing`
+- **Context:** P0-03 spikes (b) and (e).
+- **Learning:** `@cantoo/pdf-lib` 2.11.1 merges keep pages, annotations and widgets but drop the outline and the `/AcroForm` field list (PDFium then reads 0 fields), and saving a password-opened file writes it **unencrypted** without warning. `check()` on a NeedAppearances checkbox left PDFium reading "Off". tesseract.js 7 loads its core and language data from jsDelivr unless `corePath`, `workerPath` and `langPath` are set; it doesn't auto-rotate (sideways pages CER 0.92) and reads two-column pages in the wrong order (CER 0.63).
+- **Do / Don't:** Merge outlines and AcroForm fields ourselves, and re-encrypt through qpdf after any pdf-lib save of an encrypted input. Always self-host tesseract.js assets (no network calls). Run OSD or our own rotation detection and a layout pass before OCR.
+- **Source:** Verified (`spikes/p0-03/results/pdflib.json`, `ocr-bench-all.json`)
+
+### 2026-12-10 · Headless-browser measurement traps · `testing` `browser` `perf`
+- **Context:** P0-03 browser harness under the production CSP.
+- **Learning:** Code run through Playwright's `page.evaluate` is exempt from CSP, so an eval probe there reports "allowed": probe from the page's own module code. `performance.measureUserAgentSpecificMemory` isn't available headless; renderer RSS from `ps` varies by up to about 30 % between runs. A 200 × 200 inch page at 300 DPI exhausts canvas memory in pdf.js: cap pixels per render. pdf.js `PDFDocumentProxy` has no `destroy()`: destroy the loading task.
+- **Do / Don't:** Probe CSP from page code, give memory numbers as ranges over several runs, and cap render size in every engine.
+- **Source:** Verified (`spikes/p0-03/web/harness.mjs`, `results/browser.json`)
 
 ### 2026-12-10 · Benchmark corpus: synthetic, reproducible, large files on demand · `testing` `decision`
 - **Context:** P0-07 benchmark corpus v0 and harness.

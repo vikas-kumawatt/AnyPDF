@@ -6,3 +6,5 @@ coverage/
 bench/corpus/
 bench/results/
 bench/.cache/
+# Engine-spike raw results are generated data (P0-03)
+spikes/*/results/

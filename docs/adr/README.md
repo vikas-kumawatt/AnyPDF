@@ -7,7 +7,7 @@ An ADR records one significant decision: the context, the options we weighed, wh
 | No. | Title | Status | Date |
 |---|---|---|---|
 | [0001](0001-astro-static-site-with-react-islands.md) | Astro static site with React islands (revised from a Vite SPA) | Accepted | 2026-12-09 |
-| [0002](0002-pdfium-primary-engine-pdfjs-text-layer.md) | PDFium WASM as the primary engine, with pdf.js for the viewer text layer | **Proposed** (decided by the P0-03 spikes) | 2026-12-09 |
+| [0002](0002-pdfium-primary-engine-pdfjs-text-layer.md) | PDFium WASM as the primary engine, with the viewer text layer built from PDFium (revised from "pdf.js for the viewer text layer") | Accepted, revised (P0-03 [spike report](../spikes/P0-03-engine-spikes.md)) | 2026-12-10 (proposed 2026-12-09) |
 | [0003](0003-licence-and-engine-policy.md) | AnyPDF licence and engine licence policy (D-01) | Accepted | 2026-12-09 |
 | [0004](0004-opfs-first-file-storage.md) | OPFS-first file storage | Accepted | 2026-12-09 |
 | [0005](0005-own-layout-engine-for-pdf-to-office.md) | Our own layout engine for PDF → Office | Accepted | 2026-12-09 (direction first recorded 2026-12-07) |
