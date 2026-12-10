@@ -1,0 +1,19 @@
+From: Sample Person A <sample.person@example.org>
+To: Sample Person B <sample.person.b@example.org>
+Subject: Archive boxes (test message)
+Date: Tue, 01 Dec 2026 10:00:00 +0000
+Message-ID: <bench-0001@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hello,=0AThe sample committee scheduled the length of the review cycle of 6 units after the shelves were moved. The quarterly review compared the number of printed pages of 238 units using the revised checklist. Caf=C3=A9 opens at nine.
+
+--b1
+Content-Type: text/html; charset=utf-8
+
+<p>Hello,</p><p>The sample committee scheduled the length of the review cycle of 6 units after the shelves were moved. The quarterly review compared the number of printed pages of 238 units using the revised checklist. Café opens at nine.</p>
+--b1--

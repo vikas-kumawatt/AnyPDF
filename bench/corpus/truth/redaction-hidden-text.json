@@ -1,0 +1,10 @@
+{
+ "pages": [
+  "Our test department classified the cost of recycled paper of 175 units during the pilot phase.\nThe sample committee summarised the size of the reading room of 370 units in every test\nbuilding. Meanwhile, a synthetic survey reported the length of the review cycle of 52 units\nwith no change in staffing.\n\nSECRET-MARKER-C1\nSECRET-MARKER-C2\nSECRET-MARKER-C3"
+ ],
+ "secrets": [
+  "SECRET-MARKER-C1",
+  "SECRET-MARKER-C2",
+  "SECRET-MARKER-C3"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "pages": [
+  "Sign below (synthetic test form)"
+ ],
+ "fields": [
+  {
+   "name": "signature1",
+   "type": "signature"
+  }
+ ]
+}

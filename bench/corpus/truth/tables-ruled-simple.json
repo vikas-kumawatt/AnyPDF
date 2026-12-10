@@ -1,0 +1,76 @@
+{
+ "pages": [
+  "Item Site Quarter Pages Boxes\nLabels West Q1 6789 20\nPaper Central Q4 2082 105\nBoxes East Q2 6170 47\nLabels North Q3 5158 107\nBoxes Central Q3 1545 70\nEnvelopes West Q2 5709 98\nClips South Q1 8751 78\nClips Central Q2 8334 60"
+ ],
+ "tables": [
+  {
+   "page": 0,
+   "ruled": true,
+   "cells": [
+    [
+     "Item",
+     "Site",
+     "Quarter",
+     "Pages",
+     "Boxes"
+    ],
+    [
+     "Labels",
+     "West",
+     "Q1",
+     "6789",
+     "20"
+    ],
+    [
+     "Paper",
+     "Central",
+     "Q4",
+     "2082",
+     "105"
+    ],
+    [
+     "Boxes",
+     "East",
+     "Q2",
+     "6170",
+     "47"
+    ],
+    [
+     "Labels",
+     "North",
+     "Q3",
+     "5158",
+     "107"
+    ],
+    [
+     "Boxes",
+     "Central",
+     "Q3",
+     "1545",
+     "70"
+    ],
+    [
+     "Envelopes",
+     "West",
+     "Q2",
+     "5709",
+     "98"
+    ],
+    [
+     "Clips",
+     "South",
+     "Q1",
+     "8751",
+     "78"
+    ],
+    [
+     "Clips",
+     "Central",
+     "Q2",
+     "8334",
+     "60"
+    ]
+   ]
+  }
+ ]
+}

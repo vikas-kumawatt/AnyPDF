@@ -28,6 +28,10 @@ export default defineConfig(
       '**/.turbo/**',
       'test-results/**',
       'playwright-report/**',
+      // Checksummed benchmark inputs (some are source files on purpose) and local caches.
+      'bench/corpus/**',
+      'bench/results/**',
+      'bench/.cache/**',
     ],
   },
   js.configs.recommended,
@@ -64,7 +68,12 @@ export default defineConfig(
   },
   {
     // Node-side config and build scripts are not product code.
-    files: ['*.config.{js,ts}', 'tools-cli/**/*.{js,ts}'],
+    files: ['*.config.{js,ts}', 'tools-cli/**/*.{js,ts}', 'bench/**/*.ts'],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    // Dev-only font fetcher for the benchmark corpus (pinned commit, sha256-checked). Never shipped.
+    files: ['bench/src/corpus/fonts.ts'],
+    rules: { 'no-restricted-globals': 'off' },
   },
 );

@@ -1,0 +1,5 @@
+{
+ "pages": [
+  "/** Fictional example module for the benchmark corpus. */\nexport interface Box {\n  code: string;\n  shelf: number;\n  pages: number;\n}\n\nexport function totalPages(boxes: readonly Box[]): number {\n  return boxes.reduce((sum, b) => sum + b.pages, 0);\n}\n\nexport function byShelf(boxes: readonly Box[]): Map<number, Box[]> {\n  const out = new Map<number, Box[]>();\n  for (const b of boxes) {\n    const list = out.get(b.shelf) ?? [];\n    list.push(b);\n    out.set(b.shelf, list);\n  }\n  return out;\n}\n\nconst veryLongLine = 'This line is intentionally long so that a converter must either wrap it or let it run past the right margin of the page';\nexport default veryLongLine;\n"
+ ]
+}

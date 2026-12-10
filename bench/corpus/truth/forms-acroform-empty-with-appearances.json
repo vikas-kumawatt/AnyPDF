@@ -1,0 +1,52 @@
+{
+ "pages": [
+  "Sample registration form (synthetic)\nName\nOrganisation\nE-mail\nPhone\nSubscribe\nSize\nSmall\nMedium\nLarge\nSite\nTopics\nComments"
+ ],
+ "fields": [
+  {
+   "name": "name",
+   "type": "text",
+   "value": ""
+  },
+  {
+   "name": "organisation",
+   "type": "text",
+   "value": ""
+  },
+  {
+   "name": "email",
+   "type": "text",
+   "value": ""
+  },
+  {
+   "name": "phone",
+   "type": "text",
+   "value": ""
+  },
+  {
+   "name": "subscribe",
+   "type": "checkbox",
+   "value": "Off"
+  },
+  {
+   "name": "size",
+   "type": "radio",
+   "value": "Off"
+  },
+  {
+   "name": "site",
+   "type": "combo",
+   "value": "North"
+  },
+  {
+   "name": "topics",
+   "type": "list",
+   "value": "Paper"
+  },
+  {
+   "name": "comments",
+   "type": "text-multiline",
+   "value": ""
+  }
+ ]
+}

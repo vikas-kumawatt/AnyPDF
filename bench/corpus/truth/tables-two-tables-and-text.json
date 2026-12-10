@@ -1,0 +1,104 @@
+{
+ "pages": [
+  "In addition, the paper inventory recorded the count of bound volumes in every test building. In\npractice, the sample committee reviewed the average delivery time in every test building. The\nimaginary library scheduled the size of the reading room of 183 units in every test building. The\nfictional warehouse scheduled the volume of stored folders with no change in staffing. A synthetic\nsurvey scheduled the length of the review cycle during the pilot phase.\n\nItem Site Quarter Pages\nEnvelopes East Q1 6739\nPaper North Q2 1771\nEnvelopes East Q4 1011\nToner Central Q3 9585\nEnvelopes West Q1 6983\nThe archive team measured the cost of recycled paper during the pilot phase. The quarterly\nreview estimated the average delivery time compared with the previous year. A synthetic survey\nrecorded the volume of stored folders during the pilot phase.\n\nItem Site Quarter Pages Boxes\nEnvelopes Central Q2 4869 113\nBoxes North Q1 3433 3\nEnvelopes North Q1 4301 24\nBinders North Q1 9757 32\nBoxes East Q3 2893 93\nEnvelopes North Q3 6077 42"
+ ],
+ "tables": [
+  {
+   "page": 0,
+   "ruled": true,
+   "cells": [
+    [
+     "Item",
+     "Site",
+     "Quarter",
+     "Pages"
+    ],
+    [
+     "Envelopes",
+     "East",
+     "Q1",
+     "6739"
+    ],
+    [
+     "Paper",
+     "North",
+     "Q2",
+     "1771"
+    ],
+    [
+     "Envelopes",
+     "East",
+     "Q4",
+     "1011"
+    ],
+    [
+     "Toner",
+     "Central",
+     "Q3",
+     "9585"
+    ],
+    [
+     "Envelopes",
+     "West",
+     "Q1",
+     "6983"
+    ]
+   ]
+  },
+  {
+   "page": 0,
+   "ruled": false,
+   "cells": [
+    [
+     "Item",
+     "Site",
+     "Quarter",
+     "Pages",
+     "Boxes"
+    ],
+    [
+     "Envelopes",
+     "Central",
+     "Q2",
+     "4869",
+     "113"
+    ],
+    [
+     "Boxes",
+     "North",
+     "Q1",
+     "3433",
+     "3"
+    ],
+    [
+     "Envelopes",
+     "North",
+     "Q1",
+     "4301",
+     "24"
+    ],
+    [
+     "Binders",
+     "North",
+     "Q1",
+     "9757",
+     "32"
+    ],
+    [
+     "Boxes",
+     "East",
+     "Q3",
+     "2893",
+     "93"
+    ],
+    [
+     "Envelopes",
+     "North",
+     "Q3",
+     "6077",
+     "42"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "pages": [
+  "Code (comb)\nPIN (password)\nReference (read-only)\nRequired"
+ ],
+ "fields": [
+  {
+   "name": "code",
+   "type": "text",
+   "value": "AB12CD"
+  },
+  {
+   "name": "pin",
+   "type": "password",
+   "value": "0000"
+  },
+  {
+   "name": "reference",
+   "type": "text",
+   "value": "REF-TEST-001"
+  },
+  {
+   "name": "required",
+   "type": "text",
+   "value": ""
+  }
+ ]
+}

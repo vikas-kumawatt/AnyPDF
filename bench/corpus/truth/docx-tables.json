@@ -1,0 +1,94 @@
+{
+ "pages": [
+  "Quarterly counts\nItem Site Quarter Pages Boxes\nBoxes East Q3 9775 46\nPaper South Q3 7074 57\nLabels South Q2 9707 25\nEnvelopes South Q3 4859 19\nFolders South Q3 1165 117\nBoxes Central Q4 102 107\nThe demonstration project reviewed the number of printed pages for the third quarter. The fictional warehouse measured the rate of misfiled reports after the shelves were moved.\nStock levels  Note\nLabels North Q4\nEnvelopes East Q3\nBinders North Q2\nBoxes Central Q2"
+ ],
+ "tables": [
+  {
+   "page": 0,
+   "ruled": true,
+   "cells": [
+    [
+     "Item",
+     "Site",
+     "Quarter",
+     "Pages",
+     "Boxes"
+    ],
+    [
+     "Boxes",
+     "East",
+     "Q3",
+     "9775",
+     "46"
+    ],
+    [
+     "Paper",
+     "South",
+     "Q3",
+     "7074",
+     "57"
+    ],
+    [
+     "Labels",
+     "South",
+     "Q2",
+     "9707",
+     "25"
+    ],
+    [
+     "Envelopes",
+     "South",
+     "Q3",
+     "4859",
+     "19"
+    ],
+    [
+     "Folders",
+     "South",
+     "Q3",
+     "1165",
+     "117"
+    ],
+    [
+     "Boxes",
+     "Central",
+     "Q4",
+     "102",
+     "107"
+    ]
+   ]
+  },
+  {
+   "page": 0,
+   "ruled": true,
+   "cells": [
+    [
+     "Stock levels",
+     "",
+     "Note"
+    ],
+    [
+     "Labels",
+     "North",
+     "Q4"
+    ],
+    [
+     "Envelopes",
+     "East",
+     "Q3"
+    ],
+    [
+     "Binders",
+     "North",
+     "Q2"
+    ],
+    [
+     "Boxes",
+     "Central",
+     "Q2"
+    ]
+   ]
+  }
+ ],
+ "notes": "Text in document order (page breaks not represented)."
+}

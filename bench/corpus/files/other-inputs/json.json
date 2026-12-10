@@ -1,0 +1,56 @@
+{
+  "title": "Archive inventory (fictional)",
+  "contact": "sample.person@example.org",
+  "sites": [
+    {
+      "site": "North",
+      "boxes": [
+        {
+          "code": "X-403",
+          "pages": 760
+        },
+        {
+          "code": "X-540",
+          "pages": 898
+        },
+        {
+          "code": "X-187",
+          "pages": 23
+        },
+        {
+          "code": "X-892",
+          "pages": 854
+        },
+        {
+          "code": "X-469",
+          "pages": 434
+        }
+      ]
+    },
+    {
+      "site": "South",
+      "boxes": [
+        {
+          "code": "X-836",
+          "pages": 412
+        },
+        {
+          "code": "X-350",
+          "pages": 189
+        },
+        {
+          "code": "X-156",
+          "pages": 528
+        },
+        {
+          "code": "X-309",
+          "pages": 746
+        },
+        {
+          "code": "X-356",
+          "pages": 455
+        }
+      ]
+    }
+  ]
+}

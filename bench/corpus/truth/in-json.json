@@ -1,0 +1,5 @@
+{
+ "pages": [
+  "{\n  \"title\": \"Archive inventory (fictional)\",\n  \"contact\": \"sample.person@example.org\",\n  \"sites\": [\n    {\n      \"site\": \"North\",\n      \"boxes\": [\n        {\n          \"code\": \"X-403\",\n          \"pages\": 760\n        },\n        {\n          \"code\": \"X-540\",\n          \"pages\": 898\n        },\n        {\n          \"code\": \"X-187\",\n          \"pages\": 23\n        },\n        {\n          \"code\": \"X-892\",\n          \"pages\": 854\n        },\n        {\n          \"code\": \"X-469\",\n          \"pages\": 434\n        }\n      ]\n    },\n    {\n      \"site\": \"South\",\n      \"boxes\": [\n        {\n          \"code\": \"X-836\",\n          \"pages\": 412\n        },\n        {\n          \"code\": \"X-350\",\n          \"pages\": 189\n        },\n        {\n          \"code\": \"X-156\",\n          \"pages\": 528\n        },\n        {\n          \"code\": \"X-309\",\n          \"pages\": 746\n        },\n        {\n          \"code\": \"X-356\",\n          \"pages\": 455\n        }\n      ]\n    }\n  ]\n}\n"
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "pages": [
+  "Stock report (fictional)\nIdentity  Figures\nItem Site Quarter Pages\nClips West Q4 8978\nClips East Q1 1309\nPaper East Q4 583\nBoxes East Q1 7073\nBoxes West Q1 9423\nBinders North Q1 7037"
+ ],
+ "tables": [
+  {
+   "page": 0,
+   "ruled": false,
+   "cells": [
+    [
+     "Stock report (fictional)",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Identity",
+     "",
+     "Figures",
+     ""
+    ],
+    [
+     "Item",
+     "Site",
+     "Quarter",
+     "Pages"
+    ],
+    [
+     "Clips",
+     "West",
+     "Q4",
+     "8978"
+    ],
+    [
+     "Clips",
+     "East",
+     "Q1",
+     "1309"
+    ],
+    [
+     "Paper",
+     "East",
+     "Q4",
+     "583"
+    ],
+    [
+     "Boxes",
+     "East",
+     "Q1",
+     "7073"
+    ],
+    [
+     "Boxes",
+     "West",
+     "Q1",
+     "9423"
+    ],
+    [
+     "Binders",
+     "North",
+     "Q1",
+     "7037"
+    ]
+   ]
+  }
+ ],
+ "notes": "One truth entry per sheet in raw cell values (dates are serial numbers, percentages fractions); a converter shows them formatted. Page = sheet index."
+}

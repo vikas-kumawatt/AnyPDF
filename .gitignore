@@ -8,3 +8,15 @@ playwright-report/
 .DS_Store
 .env
 .env.*
+
+# Benchmark (P0-07): font cache, on-demand large corpus files, local results
+bench/.cache/
+bench/corpus/files/large/2500-pages.pdf
+bench/corpus/files/large/10000-pages.pdf
+bench/corpus/files/large/image-heavy-100mb.pdf
+bench/corpus/truth/large-2500-pages.json
+bench/corpus/truth/large-10000-pages.json
+bench/corpus/truth/large-image-heavy-100mb.json
+bench/results/*
+!bench/results/README.md
+!bench/corpus/files/**/*.log

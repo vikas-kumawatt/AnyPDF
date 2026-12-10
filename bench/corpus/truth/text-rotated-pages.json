@@ -1,0 +1,10 @@
+{
+ "pages": [
+  "This page has /Rotate 0",
+  "This page has /Rotate 90",
+  "This page has /Rotate 180",
+  "This page has /Rotate 270",
+  "Negative /Rotate -90",
+  "Text drawn at thirty degrees"
+ ]
+}
