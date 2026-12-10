@@ -343,7 +343,15 @@ export function approxWidth(str: string): number {
   return w;
 }
 
-/** Image XObject from raw 8-bit samples (Flate). */
+const COMPONENTS = { DeviceGray: 1, DeviceRGB: 3, DeviceCMYK: 4 } as const;
+
+/** Bytes of unfiltered image data: each row is padded to a whole byte (ISO 32000-1 §8.9.3). */
+export function imageDataLength(w: number, h: number, components: number, bpc: number): number {
+  return Math.ceil((w * components * bpc) / 8) * h;
+}
+
+/** Image XObject from raw samples (Flate unless `compress` is false). Throws if `samples` does
+ * not hold exactly Width × Height × components × BitsPerComponent / 8 bytes (rows byte-padded). */
 export function rawImage(
   doc: PdfDoc,
   w: number,
@@ -362,6 +370,12 @@ export function rawImage(
     BitsPerComponent: 8,
     ...extra,
   };
+  const bpc = typeof dict['BitsPerComponent'] === 'number' ? dict['BitsPerComponent'] : 8;
+  const want = imageDataLength(w, h, COMPONENTS[colorSpace], bpc);
+  if (samples.length !== want)
+    throw new Error(
+      `rawImage: ${String(w)}x${String(h)} ${colorSpace} at ${String(bpc)} bpc needs ${String(want)} bytes, got ${String(samples.length)}`,
+    );
   return doc.add(compress ? flateStream(dict, samples, 6) : new Stream(dict, samples));
 }
 

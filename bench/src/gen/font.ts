@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import * as fontkit from 'fontkit';
-import { fontPath, type FontKey } from '../corpus/fonts.ts';
+import { assertFontsReady, fontPath, type FontKey } from '../corpus/fonts.ts';
 import type { PdfDoc, Ref } from './pdf.ts';
 import { bstr, flateStream, n, type Dict } from './pdf.ts';
 import { latin1 } from './util.ts';
@@ -46,6 +46,7 @@ const PS_NAME = new WeakMap<FkFont, string>();
 function load(key: FontKey): FkFont {
   let f = cache.get(key);
   if (!f) {
+    assertFontsReady([key]); // a clear "run `pnpm bench:fonts`" error, even for a spec marked fonts: false
     f = fontkit.create(readFileSync(fontPath(key))) as FkFont;
     // Noto Sans Hebrew and the CJK fonts are variable fonts whose default instance is Thin
     // (wght 100); text set in them should use the Regular instance like the other fonts.

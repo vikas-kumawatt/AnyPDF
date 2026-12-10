@@ -6,9 +6,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FILES_DIR, TRUTH_DIR, readManifest } from './build.ts';
+import { checkImageStreams } from './image-streams.ts';
 import { findPersonalData, scanForPersonalData } from './pii.ts';
 import { ALL_SPECS } from './sets/index.ts';
 import { CATEGORIES, PURPOSES } from './types.ts';
+import { PdfDoc, Stream, flateStream, n } from '../gen/pdf.ts';
 import { sha256 } from '../gen/util.ts';
 
 const manifest = readManifest();
@@ -82,5 +84,54 @@ describe('personal-data scan', () => {
 
   it('finds nothing in the committed corpus', () => {
     expect(scanForPersonalData(committed, FILES_DIR, TRUTH_DIR)).toEqual([]);
+  });
+});
+
+describe('image streams', () => {
+  /** A one-object PDF holding the given image streams (no pages: only the image objects matter). */
+  function withImages(...streams: Stream[]): Uint8Array {
+    const doc = new PdfDoc();
+    for (const st of streams) doc.add(st);
+    const pages = doc.add({ Type: n('Pages'), Kids: [], Count: 0 });
+    return doc.save({ root: doc.add({ Type: n('Catalog'), Pages: pages }) }).bytes;
+  }
+  const img = (w: number, h: number, cs: string, bpc: number) => ({
+    Type: n('XObject'),
+    Subtype: n('Image'),
+    Width: w,
+    Height: h,
+    ColorSpace: n(cs),
+    BitsPerComponent: bpc,
+  });
+
+  it('accepts exact lengths, with byte-padded rows', () => {
+    const bytes = withImages(
+      new Stream(img(600, 400, 'DeviceRGB', 16), new Uint8Array(1_440_000)),
+      flateStream(img(3, 2, 'DeviceGray', 1), new Uint8Array(2)),
+      flateStream(img(5, 5, 'DeviceCMYK', 8), new Uint8Array(100)),
+    );
+    expect(checkImageStreams(bytes)).toEqual([]);
+  });
+
+  it('finds short and long image data, raw and Flate', () => {
+    const bytes = withImages(
+      flateStream(img(600, 400, 'DeviceRGB', 16), new Uint8Array(1_050_000)),
+      new Stream(img(10, 10, 'DeviceGray', 8), new Uint8Array(101)),
+    );
+    expect(checkImageStreams(bytes).map((p) => p.message)).toEqual([
+      '600x400, 3 components at 16 bpc needs 1440000 bytes, has 1050000',
+      '10x10, 1 components at 8 bpc needs 100 bytes, has 101',
+    ]);
+  });
+
+  it('matches Width × Height × components × bpc / 8 in every committed PDF', () => {
+    // Damaged files are broken on purpose; encrypted ones are skipped inside the check.
+    const pdfs = committed.filter((e) => e.format === 'pdf' && e.category !== 'damaged');
+    const problems = pdfs.flatMap((e) =>
+      checkImageStreams(readFileSync(join(FILES_DIR, e.file))).map(
+        (p) => `${e.id} ${p.object}: ${p.message}`,
+      ),
+    );
+    expect(problems).toEqual([]);
   });
 });

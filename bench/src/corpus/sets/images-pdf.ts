@@ -234,7 +234,7 @@ export function imagesPdfSpecs(): Spec[] {
       build: () =>
         pdf('images-16-bit', (b, rng) => {
           const p = b.addPage(...A4);
-          const r = photoLike(rng, 500, 350, 1);
+          const r = photoLike(rng, 600, 400, 1);
           const d16 = new Uint8Array(r.data.length * 2);
           for (let i = 0; i < r.data.length; i++) {
             d16[i * 2] = r.data[i] as number;

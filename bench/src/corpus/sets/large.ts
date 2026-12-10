@@ -35,7 +35,8 @@ function textPages(id: string, count: number, compress: boolean, tree: 'flat' | 
 }
 
 export function largeSpecs(): Spec[] {
-  const base = { category: 'large' as const, generator: G, lang: ['en'] };
+  // Standard 14 fonts only: `pnpm bench:corpus --large --only large` needs no font download.
+  const base = { category: 'large' as const, generator: G, lang: ['en'], fonts: false as const };
   return [
     {
       ...base,

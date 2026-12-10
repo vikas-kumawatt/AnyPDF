@@ -133,7 +133,13 @@ export function scanForPersonalData(
   const findings: string[] = [];
   for (const e of entries) {
     const texts: string[] = [];
-    if (e.truth) texts.push(readFileSync(join(truthDir, e.truth), 'utf8'));
+    if (e.truth) {
+      const t = join(truthDir, e.truth);
+      // On-demand files keep their manifest entry when not built in this run (or ever): skip them.
+      if (existsSync(t)) texts.push(readFileSync(t, 'utf8'));
+      else if (e.storage !== 'generated')
+        throw new Error(`${e.id}: truth file ${e.truth} is missing`);
+    }
     const p = join(filesDir, e.file);
     if (existsSync(p)) {
       const b = readFileSync(p);
