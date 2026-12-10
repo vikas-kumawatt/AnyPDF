@@ -22,3 +22,6 @@ bench/results/*
 !bench/corpus/files/**/*.log
 # Downloaded build inputs (e.g. the brand font for pnpm run brand)
 .cache/
+# WASM pipeline outputs (P0-12): built or fetched engines, and release staging
+wasm/dist/
+wasm/release/

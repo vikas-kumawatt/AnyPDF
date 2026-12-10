@@ -36,6 +36,8 @@ This file is the project's long-term memory. **Read it before starting a task. A
 14. **A `license` field is not a licence check.** Read every licence file in the tarball and the libraries inside each WASM ([licence register](docs/licences/engine-licence-register.md)). The gate is `pnpm run licenses`.
 15. **Benchmark files come only from generator specs** in `bench/src/corpus/sets/` (or public files with a recorded licence). They must rebuild identically and pass the personal-data scan. Large files are built on demand, not committed.
 
+15. **WASM engines come from `pnpm wasm:build` / `pnpm wasm:fetch` only** ([wasm/README.md](wasm/README.md)): sources pinned by sha256 (git: commit + tree digest), emsdk image pinned by digest, outputs recorded by sha256 in `wasm/manifest.json`. Never drop a `.wasm` into the repo by hand.
+
 ---
 
 ## Log
@@ -76,6 +78,25 @@ This file is the project's long-term memory. **Read it before starting a task. A
   5. The repo's ESLint (strict type-checked, `checkJs`) applies to `.mjs` in `tools-cli`: add `// @ts-check` and JSDoc types, and import `process` and `Buffer` from `node:` modules (Node globals are only declared for `.js`/`.ts` there).
 - **Do / Don't:** Ship brand text as outlines, never as a subset font. Pin the source font by commit and sha256. When P1-26 lands, make the generator read the token build and delete `tools-cli/src/brand/brand-tokens.json`. Check a final logo at 16 px.
 - **Source:** Verified (local runs, 2026-12-10: opentype.js 2.0.0, Playwright 1.63.0, google/fonts `11798075`; light/dark preview inspected). The "artwork made with an OFL font needs no NOTICE entry" reading is Inferred (OFL FAQ)
+
+### 2026-12-10 · LibreOffice's headless WASM build needs no Qt · `licensing` `office` `engine` `decision`
+- **Context:** P0-12, LibreOffice recipe.
+- **Learning:** `static/README.wasm.md` at `libreoffice-26.8.3.1` describes two WASM builds: the Qt5 GUI build (which statically links Qt 5.15, LGPL-3.0: register F1) and a **headless** build (`--disable-gui`, "No Qt needed") for embedding in another product. It asks for emsdk **4.0.10** for the Qt build. `--with-wasm-module` defaults to `calc writer`; impress is off by default because debug builds get too large for Chromium. Plain `configure` puts the build user's name into the vendor string unless `--with-vendor` is set.
+- **Do / Don't:** Build the Office pack headless (`--disable-gui`) so Qt isn't linked. When the first real build finishes, confirm it from `license.xml` and the WASM strings, then update register F1 and §3.3. Keep `--with-vendor` set for reproducibility.
+- **Source:** Verified (README.wasm.md and configure.ac at the tag; every configure flag in the manifest exists in configure.ac). That the built pack contains no Qt is Inferred: the build wasn't run in P0-12
+
+### 2026-12-10 · WASM pipeline traps (Docker, Emscripten, GitHub) · `engine` `ci` `process`
+- **Context:** P0-12, building seven engines in the emsdk 7.0.4 image.
+- **Learning:**
+  1. The cloud container has `dockerd` but doesn't start it: run `nohup dockerd &` as root. A worker restart kills it. Pulls from Docker Hub work through the proxy, but build containers can't use the session's TLS-intercepting proxy, so a Dockerfile step that needs network (apt, LibreOffice's `make fetch`) can't run from a session.
+  2. `codeload.github.com` is blocked (403), so `github.com/<o>/<r>/archive/<tag>.tar.gz` fails; release assets and `git fetch --depth 1 <url> <commit>` work. Archive tarballs aren't byte-stable anyway, so git sources are pinned by commit plus our own tree digest of `git archive`.
+  3. The emsdk image has CMake and make only (no autotools, meson or pkg-config). The Emscripten CMake toolchain forces a `.js` executable suffix, even with `-DCMAKE_EXECUTABLE_SUFFIX=.mjs`: copy the ES module to `.mjs`. For MozJPEG's `*-static` targets, also rewrite the `.wasm` name inside the glue.
+  4. Tesseract's CMake checks `-mavx` and similar when `CMAKE_SYSTEM_PROCESSOR` looks like x86 (Emscripten says x86). Pre-set `-DHAVE_AVX=OFF -DHAVE_AVX2=OFF -DHAVE_AVX512F=OFF -DHAVE_FMA=OFF -DHAVE_SSE4_1=OFF` to skip the checks.
+  5. A Leptonica build without image libraries prints `pixReadMemTiff: function not present` / `bmfCreate` errors when Tesseract starts. They're harmless: OCR still works (checked with tessdata_fast `eng`).
+  6. With `-ffile-prefix-map=$WORK_DIR=/work`, a local-emsdk build and the Docker build gave byte-identical WASM (OpenJPEG), and two clean Docker builds of qpdf and OpenJPEG were identical.
+  7. ESLint's project service uses the nearest `tsconfig.json`, so scripts outside a package (here `wasm/smoke/`) need their own tsconfig. It's added to `pnpm typecheck`.
+- **Do / Don't:** Keep smoke tests outside the recipe folders, so changing a test doesn't change an engine's input hash. Pin new git sources by running the build once and reviewing the tree digest it prints.
+- **Source:** Verified (P0-12 builds and logs, 2026-12-10)
 
 ### 2026-12-09 · CI pipeline gotchas · `ci` `testing` `licensing`
 - **Context:** P0-06 GitHub Actions workflow.

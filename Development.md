@@ -19,8 +19,8 @@ as_of: 2026-12-09 · Related: [architecture.md](architecture.md), [phase.md](pha
 | Node.js | 22 LTS (≥ 22.13, required by ESLint 10) |
 | pnpm | 10.x, pinned through `packageManager` in `package.json` (`corepack enable`) |
 | TypeScript | 6.0.x (pinned). **Not 7.x yet**: typescript-eslint 8 supports TypeScript < 6.1 |
-| Emscripten SDK | Pinned in `tools-cli/wasm/emsdk-version` (only needed to rebuild WASM; prebuilt artifacts are cached in CI) |
-| Docker | Optional, for reproducible WASM builds and the veraPDF/qpdf CLI in the benchmark |
+| Emscripten SDK | Pinned by Docker image digest in `toolchains` of [`wasm/manifest.json`](wasm/manifest.json) (7.0.4; 4.0.10 for LibreOffice). Only needed locally for `pnpm wasm:build --local`; the normal build runs in Docker |
+| Docker | For `pnpm wasm:build` (reproducible WASM builds, [wasm/README.md](wasm/README.md)) and the veraPDF/qpdf CLI in the benchmark. Not needed for `pnpm wasm:fetch` |
 | Java 17 | Only for running veraPDF in the benchmark |
 | Playwright browsers | `pnpm exec playwright install --with-deps` |
 
@@ -29,7 +29,7 @@ as_of: 2026-12-09 · Related: [architecture.md](architecture.md), [phase.md](pha
 git clone <repo-url> anypdf && cd anypdf
 corepack enable
 pnpm install
-pnpm wasm:fetch          # downloads prebuilt, checksum-verified WASM artifacts from our release bucket/CI cache
+pnpm wasm:fetch          # prebuilt WASM engines from our GitHub releases, sha256-checked, into wasm/dist/
 pnpm dev                 # tokens:build, then Astro dev server on http://localhost:4321 with COOP/COEP headers
 ```
 Useful scripts:
@@ -49,7 +49,8 @@ Useful scripts:
 | `pnpm lint` / `pnpm typecheck` | ESLint (flat config) / `tsc -b` |
 | `pnpm run licenses` | Licence scan against the policy (P0-02). Always with `run`: bare `pnpm licenses` is pnpm's built-in command, not this script |
 | `pnpm size` | Bundle-size budget check |
-| `pnpm wasm:build <engine>` | Rebuild one WASM engine from source (Docker) |
+| `pnpm wasm:fetch [engine…]` | Download the published WASM artifacts listed in `wasm/manifest.json`, check every chunk and file by sha256, and put them in `wasm/dist/` ([wasm/README.md](wasm/README.md)) |
+| `pnpm wasm:build [engine…]` | Build WASM engines from pinned sources in the pinned emsdk Docker image (`--local` for a local emsdk), cached by input hash, then run each engine's smoke test. `--record` prepares a release |
 | `pnpm new:tool <ID> <slug>` | Scaffold a tool folder (manifest, run, tests, locale strings) |
 
 ## 4. Repository conventions

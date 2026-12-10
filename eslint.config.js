@@ -32,6 +32,7 @@ export default defineConfig(
       'bench/corpus/**',
       'bench/results/**',
       'bench/.cache/**',
+      'wasm/release/**',
     ],
   },
   js.configs.recommended,

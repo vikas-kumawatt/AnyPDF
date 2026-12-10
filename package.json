@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "typecheck": "tsc -p tsconfig.json && turbo run typecheck",
+    "typecheck": "tsc -p tsconfig.json && tsc -p wasm/tsconfig.json && turbo run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
@@ -22,7 +22,9 @@
     "bench": "node bench/src/harness/run.ts",
     "bench:corpus": "node bench/src/corpus/build.ts",
     "bench:fonts": "node bench/src/corpus/fonts.ts",
-    "brand": "node tools-cli/src/brand/generate-brand.mjs"
+    "brand": "node tools-cli/src/brand/generate-brand.mjs",
+    "wasm:fetch": "node tools-cli/src/wasm/cli.mjs fetch",
+    "wasm:build": "node tools-cli/src/wasm/cli.mjs build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
