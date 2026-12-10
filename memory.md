@@ -39,6 +39,17 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-10 · Brand assets: outline the text, rasterise with Playwright, keyline the tile · `fonts` `licensing` `pwa` `ux`
+- **Context:** P0-09 placeholder brand (`pnpm run brand`, [docs/brand/placeholder-brand.md](docs/brand/placeholder-brand.md)).
+- **Learning:**
+  1. Converting Playfair Display text to SVG outlines sidesteps the Reserved Font Name rule: no font file ships. opentype.js 2.0.0 (MIT) reads the google/fonts variable TTF and applies `variation: { wght }` in `getPath`, so any weight on the axis works without instancing. It ships no TypeScript types (`@types/opentype.js` is 1.x), so a local `opentype.d.ts` covers the subset we use. Family names are under `font.names.windows`, not `font.names`.
+  2. Playwright's Chromium rasterises SVG to PNG (`screenshot({ omitBackground: true })`) with no extra dependency, and the output is byte-for-byte identical across runs. ICO can hold PNG frames directly, written with a few lines of `Buffer` code.
+  3. A black tile disappears on dark backgrounds; a `gray.500` keyline keeps its edge visible. The `monochrome` manifest icon must be a knockout (alpha only), not white-on-black. At 16 px Playfair's hairlines blur.
+  4. `pnpm run <script> -- --flag` passes a literal `--` to the script; `node:util` `parseArgs` then rejects it as a positional, so filter it out.
+  5. The repo's ESLint (strict type-checked, `checkJs`) applies to `.mjs` in `tools-cli`: add `// @ts-check` and JSDoc types, and import `process` and `Buffer` from `node:` modules (Node globals are only declared for `.js`/`.ts` there).
+- **Do / Don't:** Ship brand text as outlines, never as a subset font. Pin the source font by commit and sha256. When P1-26 lands, make the generator read the token build and delete `tools-cli/src/brand/brand-tokens.json`. Check a final logo at 16 px.
+- **Source:** Verified (local runs, 2026-12-10: opentype.js 2.0.0, Playwright 1.63.0, google/fonts `11798075`; light/dark preview inspected). The "artwork made with an OFL font needs no NOTICE entry" reading is Inferred (OFL FAQ)
+
 ### 2026-12-09 · CI pipeline gotchas · `ci` `testing` `licensing`
 - **Context:** P0-06 GitHub Actions workflow.
 - **Learning:**

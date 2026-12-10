@@ -7,5 +7,8 @@
   "license": "Apache-2.0",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "opentype.js": "2.0.0"
   }
 }

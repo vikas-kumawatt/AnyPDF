@@ -8,3 +8,6 @@ playwright-report/
 .DS_Store
 .env
 .env.*
+
+# Downloaded build inputs (e.g. the brand font for pnpm run brand)
+.cache/
