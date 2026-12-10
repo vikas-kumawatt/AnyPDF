@@ -22,7 +22,10 @@ mkdir -p "$BUILD/libjpeg-turbo" && (
 licence "$SRC/libjpeg-turbo/LICENSE.md" libjpeg-turbo-LICENSE.md
 licence "$SRC/libjpeg-turbo/README.ijg" libjpeg-turbo-README.ijg
 
-# qpdf
+# qpdf. qpdf throws C++ exceptions for routine, recoverable problems (damaged xref, repair,
+# --pages), so it needs native WASM exception handling: ARGS_CXX and ARGS_LINK carry
+# -fwasm-exceptions. Without it every throw is an abort (P0-03 §4). zlib and libjpeg-turbo are C.
+export CXXFLAGS="$CXXFLAGS ${ARGS_CXX[*]}"
 zlib_lib="$(find "$PREFIX/lib" -name 'libz*.a' | head -n 1)"
 mkdir -p "$BUILD/qpdf" && cd "$BUILD/qpdf"
 em_cmake "$SRC/qpdf" \

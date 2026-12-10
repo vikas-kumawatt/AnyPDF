@@ -114,10 +114,14 @@
       "build": {
         "recipe": "wasm/engines/qpdf",
         "sourceDateEpoch": 1796774400,
-        "args": { "cmake": [], "link": [] },
+        "args": { "cmake": [], "cxx": ["-fwasm-exceptions"], "link": ["-fwasm-exceptions"] },
         "outputs": ["qpdf.mjs", "qpdf.wasm"]
       },
-      "artifact": null
+      "artifact": null,
+      "notes": [
+        "Built with -fwasm-exceptions (args.cxx for qpdf's C++ sources, args.link): qpdf throws C++ exceptions for routine, recoverable problems, and without native WASM exception handling every throw aborts the module (P0-03 §4: repair aborted on 18 of 23 damaged corpus files, --empty --pages merge always aborted). zlib and libjpeg-turbo are C and don't need it.",
+        "Verified 2026-12-10 (fix/P0-12-qpdf-wasm-exceptions): Docker build with --verify-repro, reproducible; input hash ef116aa82b9318b6000de3ba4002b881809405f9035707eabb4e27df2f0f9493; qpdf.wasm 2,503,463 B sha256 07b3c248913e9d3b45cbc12180574b11b8cee8541c45794377db1eaad6983ba4, qpdf.mjs 63,798 B sha256 d1166fa31516eaa6f04a8038580ca052f6f907e4ad3bf44796b44a62f60f9070. Not published: artifact stays null until the owner runs --record and creates the release."
+      ]
     },
     "harfbuzz": {
       "description": "HarfBuzz shaping and subsetting (hb-subset) library module exporting the public C API.",

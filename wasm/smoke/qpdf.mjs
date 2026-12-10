@@ -1,5 +1,6 @@
 // @ts-check
-// Smoke test for the qpdf module: version, --check, linearise + AES-256 encrypt, decrypt round trip.
+// Smoke test for the qpdf module: version, --check, linearise + AES-256 encrypt, decrypt round trip,
+// then C++ exception handling (repair, invalid input, --pages merge) in qpdf-exceptions.mjs.
 import { check, load, run, tinyPdf } from './lib.mjs';
 
 const qpdf = await load('qpdf.mjs');
@@ -29,3 +30,4 @@ check(
   'decrypt round trip',
 );
 console.log('qpdf smoke: ok');
+await import('./qpdf-exceptions.mjs');

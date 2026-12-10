@@ -57,7 +57,8 @@ export async function load(file) {
  */
 export function run(tool, args) {
   tool.out.length = 0;
-  const rc = tool.m.callMain(args);
+  // callMain mutates the array it is given (P0-03 §4), so it gets a copy.
+  const rc = tool.m.callMain([...args]);
   if (rc !== 0) throw new Error(`${args.join(' ')} exited ${String(rc)}:\n${tool.out.join('\n')}`);
   return tool.out.join('\n');
 }
