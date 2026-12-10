@@ -1,0 +1,85 @@
+{
+ "pages": [
+  "Item, site and quarter Site Quarter Pages Boxes Share\nEnvelopes North Q4 1528 38 13.9%\nPaper East Q2 6541 61 98.8%\nLabels West Q1 4054 61 49.4%\nFolders West Q1 2498 70 58.4%\nPaper South Q2 1650 20 54.7%\nBinders West Q3 8171 101 30.7%\nBoxes North Q4 1903 112 6.2%\nBoxes Central Q2 2244 92 75.3%"
+ ],
+ "tables": [
+  {
+   "page": 0,
+   "ruled": true,
+   "cells": [
+    [
+     "Item, site and quarter",
+     "",
+     "",
+     "Pages",
+     "Boxes",
+     "Share"
+    ],
+    [
+     "Envelopes",
+     "North",
+     "Q4",
+     "1528",
+     "38",
+     "13.9%"
+    ],
+    [
+     "Paper",
+     "East",
+     "Q2",
+     "6541",
+     "61",
+     "98.8%"
+    ],
+    [
+     "Labels",
+     "West",
+     "Q1",
+     "4054",
+     "61",
+     "49.4%"
+    ],
+    [
+     "Folders",
+     "West",
+     "Q1",
+     "2498",
+     "70",
+     "58.4%"
+    ],
+    [
+     "Paper",
+     "South",
+     "Q2",
+     "1650",
+     "20",
+     "54.7%"
+    ],
+    [
+     "Binders",
+     "West",
+     "Q3",
+     "8171",
+     "101",
+     "30.7%"
+    ],
+    [
+     "Boxes",
+     "North",
+     "Q4",
+     "1903",
+     "112",
+     "6.2%"
+    ],
+    [
+     "Boxes",
+     "Central",
+     "Q2",
+     "2244",
+     "92",
+     "75.3%"
+    ]
+   ]
+  }
+ ]
+}

@@ -18,7 +18,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test",
-    "licenses": "node tools-cli/src/licenses.mjs"
+    "licenses": "node tools-cli/src/licenses.mjs",
+    "bench": "node bench/src/harness/run.ts",
+    "bench:corpus": "node bench/src/corpus/build.ts",
+    "bench:fonts": "node bench/src/corpus/fonts.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

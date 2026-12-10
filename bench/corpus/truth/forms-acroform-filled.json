@@ -1,0 +1,52 @@
+{
+ "pages": [
+  "Sample registration form (synthetic)\nName\nOrganisation\nE-mail\nPhone\nSubscribe\nSize\nSmall\nMedium\nLarge\nSite\nTopics\nComments"
+ ],
+ "fields": [
+  {
+   "name": "name",
+   "type": "text",
+   "value": "Sample Person A"
+  },
+  {
+   "name": "organisation",
+   "type": "text",
+   "value": "Example Paper Co. (fictional)"
+  },
+  {
+   "name": "email",
+   "type": "text",
+   "value": "sample.person@example.org"
+  },
+  {
+   "name": "phone",
+   "type": "text",
+   "value": "555-0100"
+  },
+  {
+   "name": "subscribe",
+   "type": "checkbox",
+   "value": "Yes"
+  },
+  {
+   "name": "size",
+   "type": "radio",
+   "value": "Medium"
+  },
+  {
+   "name": "site",
+   "type": "combo",
+   "value": "East"
+  },
+  {
+   "name": "topics",
+   "type": "list",
+   "value": "Labels"
+  },
+  {
+   "name": "comments",
+   "type": "text-multiline",
+   "value": "Synthetic comment.\nSecond line."
+  }
+ ]
+}

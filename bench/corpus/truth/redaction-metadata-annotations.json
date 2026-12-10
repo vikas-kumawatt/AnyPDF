@@ -1,0 +1,12 @@
+{
+ "pages": [
+  "Our test department summarised the volume of stored folders of 563 units compared with\nthe previous year. The quarterly review measured the volume of stored folders of 448 units\nwith no change in staffing. The fictional warehouse reviewed the cost of recycled paper\nacross all regional sites."
+ ],
+ "secrets": [
+  "SECRET-MARKER-D1",
+  "SECRET-MARKER-D2",
+  "SECRET-MARKER-D3",
+  "SECRET-MARKER-D4",
+  "SECRET-MARKER-D5"
+ ]
+}

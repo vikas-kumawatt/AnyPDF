@@ -1,0 +1,13 @@
+{
+ "pages": [
+  "Name"
+ ],
+ "fields": [
+  {
+   "name": "form1[0].name[0]",
+   "type": "text",
+   "value": "Sample Person A"
+  }
+ ],
+ "notes": "Synthetic minimal XFA; not produced by an XFA designer."
+}

@@ -1,0 +1,23 @@
+{
+ "pages": [
+  "Order form with calculated total (synthetic)\nBoxes\nFolders\nTotal"
+ ],
+ "fields": [
+  {
+   "name": "qty1",
+   "type": "text",
+   "value": "3"
+  },
+  {
+   "name": "qty2",
+   "type": "text",
+   "value": "4"
+  },
+  {
+   "name": "total",
+   "type": "text",
+   "value": "7"
+  }
+ ],
+ "notes": "The stored total is 7; a tool must not recompute it by running JavaScript."
+}

@@ -2,3 +2,7 @@ pnpm-lock.yaml
 dist/
 coverage/
 *.md
+# Benchmark corpus files are checksummed inputs; results are generated
+bench/corpus/
+bench/results/
+bench/.cache/

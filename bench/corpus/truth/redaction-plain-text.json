@@ -1,0 +1,10 @@
+{
+ "pages": [
+  "Our test department reviewed the weight of the shipping boxes before the end of the month.\nThe demonstration project estimated the size of the reading room with no change in staffing.\nReference SECRET-MARKER-A1 is listed here.\n\nThe sample committee classified the rate of misfiled reports using the revised checklist.\nHowever, the fictional warehouse estimated the number of printed pages compared with the\nprevious year. A second marker SECRET-MARKER-A2 follows. In addition, the quarterly review\nscheduled the volume of stored folders of 337 units before the end of the month.\n\nThe last one is SECRET-MARKER-A3. Overall, the paper inventory scheduled the number of\nprinted pages with no change in staffing. In addition, the archive team estimated the weight\nof the shipping boxes before the end of the month."
+ ],
+ "secrets": [
+  "SECRET-MARKER-A1",
+  "SECRET-MARKER-A2",
+  "SECRET-MARKER-A3"
+ ]
+}

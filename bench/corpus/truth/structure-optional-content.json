@@ -1,0 +1,6 @@
+{
+ "pages": [
+  "Text in the visible layer"
+ ],
+ "notes": "The hidden-layer text exists in the content stream; renderers must not draw it."
+}

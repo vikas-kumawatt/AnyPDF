@@ -1,0 +1,92 @@
+{
+ "pages": [
+  "Day Date Boxes Share\nDay 1 46357 487 0.248\nDay 2 46358 170 0.086\nDay 3 46359 6 0.003\nDay 4 46360 293 0.149\nDay 5 46361 265 0.135\nDay 6 46362 128 0.065\nDay 7 46363 317 0.161\nDay 8 46364 125 0.064\nDay 9 46365 149 0.076\nDay 10 46366 27 0.014\nTotal  1967\nAverage  196.7"
+ ],
+ "tables": [
+  {
+   "page": 0,
+   "ruled": false,
+   "cells": [
+    [
+     "Day",
+     "Date",
+     "Boxes",
+     "Share"
+    ],
+    [
+     "Day 1",
+     "46357",
+     "487",
+     "0.248"
+    ],
+    [
+     "Day 2",
+     "46358",
+     "170",
+     "0.086"
+    ],
+    [
+     "Day 3",
+     "46359",
+     "6",
+     "0.003"
+    ],
+    [
+     "Day 4",
+     "46360",
+     "293",
+     "0.149"
+    ],
+    [
+     "Day 5",
+     "46361",
+     "265",
+     "0.135"
+    ],
+    [
+     "Day 6",
+     "46362",
+     "128",
+     "0.065"
+    ],
+    [
+     "Day 7",
+     "46363",
+     "317",
+     "0.161"
+    ],
+    [
+     "Day 8",
+     "46364",
+     "125",
+     "0.064"
+    ],
+    [
+     "Day 9",
+     "46365",
+     "149",
+     "0.076"
+    ],
+    [
+     "Day 10",
+     "46366",
+     "27",
+     "0.014"
+    ],
+    [
+     "Total",
+     "",
+     "1967",
+     ""
+    ],
+    [
+     "Average",
+     "",
+     "196.7",
+     ""
+    ]
+   ]
+  }
+ ],
+ "notes": "One truth entry per sheet in raw cell values (dates are serial numbers, percentages fractions); a converter shows them formatted. Page = sheet index."
+}

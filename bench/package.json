@@ -1,0 +1,15 @@
+{
+  "name": "@anypdf/bench",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Benchmark corpus generators, manifest checks and the engine-agnostic benchmark harness (P0-07). Dev-only: nothing here is served to users.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "fontkit": "3.0.0"
+  }
+}

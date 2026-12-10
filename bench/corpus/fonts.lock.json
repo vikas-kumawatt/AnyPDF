@@ -1,0 +1,53 @@
+{
+  "$comment": "Fonts used to generate the synthetic corpus. They are fetched into bench/.cache/fonts (gitignored) by `pnpm bench:fonts` and checked by sha256. Not committed: only the glyph subsets embedded in the generated documents are. All are OFL-1.1 (with-care category, Development.md §6); embedding a font in a document is allowed by OFL-1.1 (\"The requirement for fonts to remain under this license does not apply to any document created using the Font Software\"). Source: google/fonts at the commit below, the same commit P0-02 verified.",
+  "source": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/",
+  "commit": "1179807583d55291a13604e30b6affd988d08bb4",
+  "licence": "OFL-1.1",
+  "fonts": {
+    "sans": {
+      "path": "notosans/NotoSans[wdth,wght].ttf",
+      "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d",
+      "bytes": 2049096
+    },
+    "serif": {
+      "path": "notoserif/NotoSerif[wdth,wght].ttf",
+      "sha256": "4d8e6761424656867019081a1a01336f3cb086982682698714054fc33f782713",
+      "bytes": 1887192
+    },
+    "mono": {
+      "path": "notosansmono/NotoSansMono[wdth,wght].ttf",
+      "sha256": "2cb2adb378a8f574213e23df697050b83c54c27df465a2015552740b2769a081",
+      "bytes": 1708408
+    },
+    "arabic": {
+      "path": "notosansarabic/NotoSansArabic[wdth,wght].ttf",
+      "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e",
+      "bytes": 844676
+    },
+    "hebrew": {
+      "path": "notosanshebrew/NotoSansHebrew[wdth,wght].ttf",
+      "sha256": "7ef36a2c3593758cdb622e1bdef4f84523e92fbc3ccc667438dd80ff54c2de88",
+      "bytes": 112640
+    },
+    "devanagari": {
+      "path": "notosansdevanagari/NotoSansDevanagari[wdth,wght].ttf",
+      "sha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
+      "bytes": 641944
+    },
+    "sc": {
+      "path": "notosanssc/NotoSansSC[wght].ttf",
+      "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+      "bytes": 17772300
+    },
+    "jp": {
+      "path": "notosansjp/NotoSansJP[wght].ttf",
+      "sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
+      "bytes": 9589900
+    },
+    "kr": {
+      "path": "notosanskr/NotoSansKR[wght].ttf",
+      "sha256": "194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252",
+      "bytes": 10414588
+    }
+  }
+}

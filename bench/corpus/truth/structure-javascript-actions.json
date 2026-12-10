@@ -1,0 +1,6 @@
+{
+ "pages": [
+  "This file contains JavaScript that must not run 1"
+ ],
+ "notes": "Pass if no script runs and the page renders."
+}

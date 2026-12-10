@@ -1,0 +1,23 @@
+{
+ "pages": [
+  "Street\nCity\nReference",
+  "Reference (same field)"
+ ],
+ "fields": [
+  {
+   "name": "address.street",
+   "type": "text",
+   "value": "1 Example Street"
+  },
+  {
+   "name": "address.city",
+   "type": "text",
+   "value": "Testville"
+  },
+  {
+   "name": "reference",
+   "type": "text",
+   "value": "Shown on both pages"
+  }
+ ]
+}

@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    projects: ['packages/*', 'tools-cli'],
+    projects: ['packages/*', 'tools-cli', 'bench'],
     passWithNoTests: false,
   },
 });

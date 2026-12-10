@@ -45,6 +45,7 @@ Useful scripts:
 | `pnpm test` | Vitest unit tests (all packages) |
 | `pnpm test:e2e` | Playwright on Chromium, Firefox and WebKit |
 | `pnpm bench` | Benchmark harness on the corpus, writing `bench/results/<date>.json` and an HTML report |
+| `pnpm bench:corpus` / `pnpm bench:fonts` | Rebuild the synthetic benchmark corpus and its manifest (`--large` adds the on-demand large files) / fetch the sha256-locked Noto fonts it embeds. See `bench/README.md` |
 | `pnpm lint` / `pnpm typecheck` | ESLint (flat config) / `tsc -b` |
 | `pnpm run licenses` | Licence scan against the policy (P0-02). Always with `run`: bare `pnpm licenses` is pnpm's built-in command, not this script |
 | `pnpm size` | Bundle-size budget check |
@@ -219,6 +220,7 @@ Decided in [ADR-0003](docs/adr/0003-licence-and-engine-policy.md) (D-01, 2026-12
 - Build and bundle-size budget (§10): P1-01, once the Astro app and `pnpm size` exist.
 - Cloudflare Pages preview deploy: after the owner connects the repo to Pages. Pages' Git integration builds previews without any CI token (docs/deploy/cloudflare-pages.md §3); a CI deploy would need a `CLOUDFLARE_API_TOKEN` in the Actions secret store.
 - Zero cross-origin request guard: P1-05, as a Playwright fixture inside the e2e job.
-- Nightly benchmark: P0-07, as a separate scheduled workflow.
+
+**Nightly benchmark** (P0-07): `.github/workflows/bench.yml` runs daily at 03:17 UTC and on manual dispatch. It fetches the corpus fonts, rebuilds the corpus without Chromium (large files included), fails if any committed corpus file or the manifest changed (`git diff --exit-code -- bench/corpus`), runs `pnpm bench`, and uploads `bench/results/` as the artifact `bench-results-<run id>` (kept 30 days). Reproduce locally with `pnpm bench:fonts && pnpm bench:corpus --large --no-browser && git diff --stat -- bench/corpus && pnpm bench`.
 
 Checking the workflow itself: `actionlint` (with `shellcheck` installed, it also checks the `run:` scripts), and `pnpm format:check` covers the YAML.

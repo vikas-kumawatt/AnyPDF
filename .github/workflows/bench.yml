@@ -1,0 +1,50 @@
+# Nightly benchmark (P0-07). What it runs and how to reproduce it locally: bench/README.md and
+# Development.md §15.
+name: Benchmark
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench
+  cancel-in-progress: false
+
+env:
+  CI: 'true'
+  TURBO_TELEMETRY_DISABLED: '1'
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+jobs:
+  bench:
+    name: Corpus reproducibility and harness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Setup
+        uses: ./.github/actions/setup
+      - name: Fetch the corpus fonts (pinned commit, sha256-checked)
+        run: pnpm bench:fonts
+      - name: Rebuild the corpus without Chromium, including the large files
+        run: pnpm bench:corpus --large --no-browser
+      - name: Committed files must rebuild byte for byte
+        run: git diff --exit-code --stat -- bench/corpus
+      - name: Run the harness
+        run: pnpm bench
+      - name: Upload the results
+        if: ${{ !cancelled() }}
+        # actions/upload-artifact v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bench-results-${{ github.run_id }}
+          path: bench/results/
+          retention-days: 30
