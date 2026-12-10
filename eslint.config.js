@@ -28,6 +28,7 @@ export default defineConfig(
       '**/.turbo/**',
       'test-results/**',
       'playwright-report/**',
+      'wasm/release/**',
     ],
   },
   js.configs.recommended,

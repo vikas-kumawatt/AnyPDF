@@ -1,0 +1,410 @@
+{
+  "$comment": [
+    "WASM engine manifest (P0-12). One entry per engine: pinned sources, licence (ADR-0003 §7), toolchain, build arguments and, once published, the artifact's file hashes.",
+    "Edit sources, licence and build by hand; `artifact` is written by `pnpm wasm:build <engine> --record`. Recipes live in build.recipe; how it all works: wasm/README.md.",
+    "status: verified = built (or vendored) and checked end to end; pipeline-only = recipe written but not run yet (see notes)."
+  ],
+  "version": 1,
+  "chunkSize": 25165824,
+  "publish": {
+    "baseUrl": "https://github.com/vikas-kumawatt/AnyPDF/releases/download/{tag}/",
+    "tag": "wasm-{engine}-{version}-{hash}"
+  },
+  "toolchains": {
+    "emsdk-7.0.4": {
+      "image": "docker.io/emscripten/emsdk:7.0.4",
+      "version": "7.0.4",
+      "digest": "sha256:b464d7ebaa6bd9998343abb6d79151d7c4ad3ed652113dccb3d4bd33fe2b8f8d"
+    },
+    "emsdk-4.0.10": {
+      "image": "docker.io/emscripten/emsdk:4.0.10",
+      "version": "4.0.10",
+      "digest": "sha256:90b757eb11fa9a0e3ce4d2d9f76d932a56018e4accc37b5a28b2783751e60eb7"
+    }
+  },
+  "engines": {
+    "openjpeg": {
+      "description": "JPEG 2000 (JPX) encoder and decoder: opj_compress and opj_decompress command-line modules.",
+      "version": "2.5.4",
+      "kind": "source",
+      "status": "verified",
+      "toolchain": "emsdk-7.0.4",
+      "sources": [
+        {
+          "name": "openjpeg",
+          "version": "2.5.4",
+          "type": "git",
+          "url": "https://github.com/uclouvain/openjpeg.git",
+          "ref": "v2.5.4",
+          "commit": "6c4a29b00211eb0430fa0e5e890f1ce5c80f409f",
+          "treeSha256": "a6a1dd3f0137a12d49154d057a70736f123f5cc287b77992dedaf2861acb95c7",
+          "spdx": "BSD-2-Clause"
+        }
+      ],
+      "licence": {
+        "spdx": "BSD-2-Clause",
+        "copyright": "Université catholique de Louvain (UCL), Belgium, and the other copyright holders listed in LICENSE",
+        "noticeFiles": ["licenses/openjpeg-LICENSE"],
+        "sourceOffer": false,
+        "modified": false,
+        "register": "docs/licences/engine-licence-register.md (row OpenJPEG)"
+      },
+      "build": {
+        "recipe": "wasm/engines/openjpeg",
+        "sourceDateEpoch": 1796774400,
+        "args": { "cmake": [], "link": [] },
+        "outputs": [
+          "opj_compress.mjs",
+          "opj_compress.wasm",
+          "opj_decompress.mjs",
+          "opj_decompress.wasm"
+        ]
+      },
+      "artifact": null
+    },
+    "qpdf": {
+      "description": "qpdf command-line module (linearise, encrypt/decrypt, repair, check), statically linked with zlib and libjpeg-turbo.",
+      "version": "12.4.3",
+      "kind": "source",
+      "status": "verified",
+      "toolchain": "emsdk-7.0.4",
+      "sources": [
+        {
+          "name": "qpdf",
+          "version": "12.4.3",
+          "type": "archive",
+          "url": "https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3.tar.gz",
+          "sha256": "c65364f01a47bdbbe3347288fcb47974138192b780827ef815fc677429733563",
+          "ref": "v12.4.3",
+          "commit": "ef1d5e746fff340928cbc8ee4dffe82074abbbc7",
+          "spdx": "Apache-2.0"
+        },
+        {
+          "name": "zlib",
+          "version": "1.3.2",
+          "type": "archive",
+          "url": "https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz",
+          "sha256": "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16",
+          "spdx": "Zlib"
+        },
+        {
+          "name": "libjpeg-turbo",
+          "version": "3.1.4.1",
+          "type": "archive",
+          "url": "https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.4.1/libjpeg-turbo-3.1.4.1.tar.gz",
+          "sha256": "ecae8008e2cc9ade2f2c1bb9d5e6d4fb73e7c433866a056bd82980741571a022",
+          "spdx": "IJG AND BSD-3-Clause AND Zlib"
+        }
+      ],
+      "licence": {
+        "spdx": "Apache-2.0 AND Zlib AND IJG AND BSD-3-Clause",
+        "copyright": "2005-2021 Jay Berkenbilt; 2022-2026 Jay Berkenbilt and Manfred Holger; zlib: Jean-loup Gailly and Mark Adler; libjpeg-turbo: the libjpeg-turbo Project and the Independent JPEG Group",
+        "noticeFiles": [
+          "licenses/qpdf-LICENSE.txt",
+          "licenses/qpdf-NOTICE.md",
+          "licenses/zlib-LICENSE",
+          "licenses/libjpeg-turbo-LICENSE.md",
+          "licenses/libjpeg-turbo-README.ijg"
+        ],
+        "sourceOffer": false,
+        "modified": false,
+        "register": "docs/licences/engine-licence-register.md (row qpdf, §3.2)",
+        "notes": "Reproduce NOTICE.md (Apache-2.0 §4(d)). IJG asks for the credit \"this software is based in part on the work of the Independent JPEG Group\" in documentation."
+      },
+      "build": {
+        "recipe": "wasm/engines/qpdf",
+        "sourceDateEpoch": 1796774400,
+        "args": { "cmake": [], "link": [] },
+        "outputs": ["qpdf.mjs", "qpdf.wasm"]
+      },
+      "artifact": null
+    },
+    "harfbuzz": {
+      "description": "HarfBuzz shaping and subsetting (hb-subset) library module exporting the public C API.",
+      "version": "15.2.0",
+      "kind": "source",
+      "status": "verified",
+      "toolchain": "emsdk-7.0.4",
+      "sources": [
+        {
+          "name": "harfbuzz",
+          "version": "15.2.0",
+          "type": "archive",
+          "url": "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz",
+          "sha256": "e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb",
+          "ref": "15.2.0",
+          "spdx": "MIT-Modern-Variant"
+        }
+      ],
+      "licence": {
+        "spdx": "MIT-Modern-Variant",
+        "copyright": "The HarfBuzz authors (see COPYING)",
+        "noticeFiles": ["licenses/harfbuzz-COPYING"],
+        "sourceOffer": false,
+        "modified": false,
+        "register": "docs/licences/engine-licence-register.md (row HarfBuzz)"
+      },
+      "build": {
+        "recipe": "wasm/engines/harfbuzz",
+        "sourceDateEpoch": 1796774400,
+        "args": { "cxx": ["-DHB_NO_MT", "-fno-exceptions", "-fno-rtti"], "link": [] },
+        "outputs": ["harfbuzz.mjs", "harfbuzz.wasm"]
+      },
+      "artifact": null
+    },
+    "mozjpeg": {
+      "description": "MozJPEG cjpeg (encoder) and jpegtran (lossless optimiser) command-line modules.",
+      "version": "4.1.5",
+      "kind": "source",
+      "status": "verified",
+      "toolchain": "emsdk-7.0.4",
+      "sources": [
+        {
+          "name": "mozjpeg",
+          "version": "4.1.5",
+          "type": "git",
+          "url": "https://github.com/mozilla/mozjpeg.git",
+          "ref": "v4.1.5",
+          "commit": "6c9f0897afa1c2738d7222a0a9ab49e8b536a267",
+          "treeSha256": "b5fc1d4cdf008406d71dfbfef8b383fda197f7d75a1050c0c073e7d08aa45577",
+          "spdx": "IJG AND BSD-3-Clause AND Zlib"
+        }
+      ],
+      "licence": {
+        "spdx": "IJG AND BSD-3-Clause AND Zlib",
+        "copyright": "The libjpeg-turbo Project, Mozilla and the Independent JPEG Group (see LICENSE.md and README.ijg)",
+        "noticeFiles": ["licenses/mozjpeg-LICENSE.md", "licenses/mozjpeg-README.ijg"],
+        "sourceOffer": false,
+        "modified": false,
+        "register": "docs/licences/engine-licence-register.md (row jSquash MozJPEG, §3.2)",
+        "notes": "IJG credit in documentation. jSquash's @jsquash/jpeg remains the browser codec; this build gives us jpegtran and a pinned cjpeg."
+      },
+      "build": {
+        "recipe": "wasm/engines/mozjpeg",
+        "sourceDateEpoch": 1796774400,
+        "args": { "cmake": [], "link": [] },
+        "outputs": ["cjpeg.mjs", "cjpeg.wasm", "jpegtran.mjs", "jpegtran.wasm"]
+      },
+      "artifact": null
+    },
+    "jbig2enc": {
+      "description": "jbig2enc command-line module (JBIG2 generic region and symbol coding), statically linked with Leptonica without image I/O libraries.",
+      "version": "0.32",
+      "kind": "source",
+      "status": "verified",
+      "toolchain": "emsdk-7.0.4",
+      "sources": [
+        {
+          "name": "jbig2enc",
+          "version": "0.32",
+          "type": "git",
+          "url": "https://github.com/agl/jbig2enc.git",
+          "ref": "0.32",
+          "commit": "309b2d55c7dfdcf0ab6afccb6d88834afc0bf2c0",
+          "treeSha256": "ca736d2b73f0913fa5eb8caf2e777907ea900e975acd4f4714423883eaabf7c4",
+          "spdx": "Apache-2.0"
+        },
+        {
+          "name": "leptonica",
+          "version": "1.87.0",
+          "type": "archive",
+          "url": "https://github.com/DanBloomberg/leptonica/releases/download/1.87.0/leptonica-1.87.0.tar.gz",
+          "sha256": "c73363397f96eb1295602bf44d708a994ad42046c791bf03ea0505d829bdb6a7",
+          "spdx": "BSD-2-Clause"
+        }
+      ],
+      "licence": {
+        "spdx": "Apache-2.0 AND BSD-2-Clause",
+        "copyright": "2006 Google Inc. (jbig2enc); 2001-2020 Leptonica",
+        "noticeFiles": [
+          "licenses/jbig2enc-COPYING",
+          "licenses/jbig2enc-PATENTS",
+          "licenses/leptonica-LICENSE.txt"
+        ],
+        "sourceOffer": false,
+        "modified": false,
+        "register": "docs/licences/engine-licence-register.md (rows jbig2enc, Leptonica)",
+        "notes": "doc/PATENTS: use may require patent licences in some countries (JBIG2 Annex I); ADR-0003 §9."
+      },
+      "build": {
+        "recipe": "wasm/engines/jbig2enc",
+        "sourceDateEpoch": 1796774400,
+        "args": { "cxx": [], "link": [] },
+        "outputs": ["jbig2.mjs", "jbig2.wasm"]
+      },
+      "artifact": null
+    },
+    "tesseract": {
+      "description": "Tesseract OCR command-line module (LSTM engine), statically linked with Leptonica without image I/O libraries. Language data (tessdata) is a separate pack.",
+      "version": "5.5.5",
+      "kind": "source",
+      "status": "verified",
+      "toolchain": "emsdk-7.0.4",
+      "sources": [
+        {
+          "name": "tesseract",
+          "version": "5.5.5",
+          "type": "git",
+          "url": "https://github.com/tesseract-ocr/tesseract.git",
+          "ref": "5.5.5",
+          "commit": "4292f6890aa86ef64eba32090358f40f69dd6d28",
+          "treeSha256": "f11ccf5c19e240bdeb5a68116fb98080a403f35e1184fcd8bd3ba5e0e72b68e5",
+          "spdx": "Apache-2.0"
+        },
+        {
+          "name": "leptonica",
+          "version": "1.87.0",
+          "type": "archive",
+          "url": "https://github.com/DanBloomberg/leptonica/releases/download/1.87.0/leptonica-1.87.0.tar.gz",
+          "sha256": "c73363397f96eb1295602bf44d708a994ad42046c791bf03ea0505d829bdb6a7",
+          "spdx": "BSD-2-Clause"
+        }
+      ],
+      "licence": {
+        "spdx": "Apache-2.0 AND BSD-2-Clause",
+        "copyright": "The Tesseract authors (see AUTHORS); 2001-2020 Leptonica",
+        "noticeFiles": [
+          "licenses/tesseract-LICENSE",
+          "licenses/tesseract-AUTHORS",
+          "licenses/leptonica-LICENSE.txt"
+        ],
+        "sourceOffer": false,
+        "modified": false,
+        "register": "docs/licences/engine-licence-register.md (rows Tesseract (upstream), Leptonica)"
+      },
+      "build": {
+        "recipe": "wasm/engines/tesseract",
+        "sourceDateEpoch": 1796774400,
+        "args": { "cmake": [], "link": [] },
+        "outputs": ["tesseract.mjs", "tesseract.wasm"]
+      },
+      "artifact": null
+    },
+    "pdfium": {
+      "description": "PDFium WASM, vendored from the EmbedPDF prebuilt (@embedpdf/engine-runtime-wasm32) until ADR-0002 / P0-03(a) decide between it and our own build.",
+      "version": "3.6.0",
+      "kind": "vendored",
+      "status": "verified",
+      "sources": [
+        {
+          "name": "pdfium",
+          "version": "3.6.0",
+          "type": "npm",
+          "url": "https://registry.npmjs.org/@embedpdf/engine-runtime-wasm32/-/engine-runtime-wasm32-3.6.0.tgz",
+          "sha256": "141f6f346d604df32d80a4d254b5953be1c20cd98ae47b445cb368cbf870eaf6",
+          "integrity": "sha512-6+odcgwc3VOPOqI4nmFZSA2VlvvoLnmbP6ppcXQ9aNUJsCl/kr6Tsbk+M/w2i4cv06czPLzgweVUNVc0+09NYA==",
+          "commit": "d70edea3",
+          "spdx": "Apache-2.0 AND BSD-3-Clause"
+        }
+      ],
+      "licence": {
+        "spdx": "Apache-2.0 AND BSD-3-Clause AND FTL AND IJG AND Zlib AND libpng-2.0 AND BSD-2-Clause AND MIT AND libtiff",
+        "copyright": "2026 CloudPDF LTD (EmbedPDF runtime); 2014 The PDFium Authors; third parties in register §3.1",
+        "noticeFiles": ["licenses/embedpdf-LICENSE", "licenses/embedpdf-NOTICE.md"],
+        "sourceOffer": false,
+        "modified": false,
+        "register": "docs/licences/engine-licence-register.md (rows PDFium WASM, §3.1, finding F3)",
+        "notes": "F3: the npm tarball omits PDFium's BSD-3 licence and every third-party notice, including the FreeType (FTL) credit. The pack manifest and the third-party licences page must add them from register §3.1."
+      },
+      "build": {
+        "recipe": "wasm/engines/pdfium",
+        "sourceDateEpoch": 1796774400,
+        "vendor": {
+          "embedpdf.wasm": "pdfium/lib/embedpdf.wasm",
+          "embedpdf.browser.js": "pdfium/lib/embedpdf.browser.js",
+          "embedpdf.node.js": "pdfium/lib/embedpdf.node.js",
+          "licenses/embedpdf-LICENSE": "pdfium/LICENSE",
+          "licenses/embedpdf-NOTICE.md": "pdfium/NOTICE.md"
+        },
+        "outputs": ["embedpdf.wasm", "embedpdf.browser.js", "embedpdf.node.js"]
+      },
+      "artifact": null,
+      "notes": [
+        "Not built from source: PDFium's build needs gclient/gn and Chromium toolchains, and the EmbedPDF fork carries WASM patches. A from-source recipe is a follow-up once P0-03(a) picks the engine line."
+      ]
+    },
+    "libreoffice": {
+      "description": "LibreOffice core, headless (no Qt, no GUI), for Office/EPUB/HTML to PDF in a lazily loaded Office pack.",
+      "version": "26.8.3.1",
+      "kind": "source",
+      "status": "pipeline-only",
+      "toolchain": "emsdk-4.0.10",
+      "sources": [
+        {
+          "name": "libreoffice",
+          "version": "26.8.3.1",
+          "type": "archive",
+          "url": "https://download.documentfoundation.org/libreoffice/src/26.8.3/libreoffice-26.8.3.1.tar.xz",
+          "sha256": "83006a81376988d04a73eaa4dcf44f6f12774a81fd763726406a831905a9de28",
+          "ref": "libreoffice-26.8.3.1",
+          "commit": "861effc5289d539f15c4c18d1ba8579ffd78728b",
+          "spdx": "MPL-2.0"
+        }
+      ],
+      "licence": {
+        "spdx": "MPL-2.0 AND LicenseRef-LibreOffice-third-party",
+        "copyright": "LibreOffice contributors; Oracle and/or its affiliates (OpenOffice.org portions); third parties listed in readlicense_oo/license/license.xml",
+        "noticeFiles": [
+          "licenses/libreoffice-COPYING.MPL",
+          "licenses/libreoffice-NOTICE",
+          "licenses/libreoffice-license.xml"
+        ],
+        "sourceOffer": true,
+        "modified": false,
+        "register": "docs/licences/engine-licence-register.md (rows LibreOffice, §3.3, finding F1)",
+        "notes": "Configured headless (--disable-gui), so Qt is not linked (README.wasm.md at the tag: 'No Qt needed'). GPL parts configured out per register §3.3. MPL §3.2 source offer: the upstream tarball (pinned above), wasm/engines/libreoffice and this manifest entry. The licence list of the real build must be re-checked against license.xml when it first completes."
+      },
+      "build": {
+        "recipe": "wasm/engines/libreoffice",
+        "sourceDateEpoch": 1796774400,
+        "heavy": true,
+        "network": true,
+        "args": {
+          "configure": [
+            "--host=wasm32-local-emscripten",
+            "--disable-gui",
+            "--with-wasm-module=writer calc impress",
+            "--with-package-format=emscripten",
+            "--disable-debug",
+            "--disable-crashdump",
+            "--disable-scripting",
+            "--disable-poppler",
+            "--disable-pdfium",
+            "--without-myspell-dicts",
+            "--without-fonts",
+            "--with-theme=colibre",
+            "--disable-coinmp",
+            "--disable-lpsolve",
+            "--disable-gpgmepp",
+            "--disable-ldap",
+            "--disable-cups",
+            "--disable-dbus",
+            "--disable-dconf",
+            "--disable-online-update",
+            "--disable-extension-update",
+            "--disable-extensions",
+            "--disable-report-builder",
+            "--disable-librelogo",
+            "--disable-sdremote",
+            "--disable-firebird-sdbc",
+            "--disable-mariadb-sdbc",
+            "--disable-postgresql-sdbc",
+            "--without-java",
+            "--without-help",
+            "--without-helppack-integration",
+            "--without-galleries",
+            "--without-templates",
+            "--with-lang=en-US",
+            "--with-vendor=AnyPDF build"
+          ]
+        },
+        "outputs": ["soffice.js", "soffice.wasm", "soffice.data"]
+      },
+      "artifact": null,
+      "notes": [
+        "Not run in P0-12: a full build takes hours and several GB. Not verified: the configure flags against this tag, the output file names, and that no GPL component remains in the built license.xml.",
+        "The fetch stage needs network (apt packages and LibreOffice's external tarballs, which its own download.lst pins by sha256); the compile stage runs with --network=none."
+      ]
+    }
+  }
+}

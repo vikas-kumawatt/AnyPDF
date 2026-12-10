@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "turbo run build",
-    "typecheck": "tsc -p tsconfig.json && turbo run typecheck",
+    "typecheck": "tsc -p tsconfig.json && tsc -p wasm/tsconfig.json && turbo run typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
@@ -18,7 +18,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test",
-    "licenses": "node tools-cli/src/licenses.mjs"
+    "licenses": "node tools-cli/src/licenses.mjs",
+    "wasm:fetch": "node tools-cli/src/wasm/cli.mjs fetch",
+    "wasm:build": "node tools-cli/src/wasm/cli.mjs build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
