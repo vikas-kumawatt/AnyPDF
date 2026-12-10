@@ -73,8 +73,8 @@ as_of: 2026-12-09 · Status: draft v0.3 (v0.2: Astro static generation for SEO, 
 
 | Capability | Primary engine | Licence | Fallback / notes |
 |---|---|---|---|
-| Parse, render, text extraction with positions, annotations, forms, page objects, editing, flattening | **PDFium compiled to WASM** (e.g. `@embedpdf/engine-runtime-wasm32` or the older `@embedpdf/pdfium`, or our own Emscripten build) | BSD-3-Clause (PDFium) + FreeType FTL, libjpeg-turbo, libpng, zlib, OpenJPEG, lcms2 and others compiled in; wrapper Apache-2.0 (`@embedpdf/engine-runtime-wasm32` 3.6.0) or MIT (`@embedpdf/pdfium` 2.15.1). We must ship the notices the packages omit | pdf.js as a second renderer (cross-checks and the viewer text layer) |
-| Viewer text layer, find, accessible rendering | **pdf.js** | Apache-2.0 (`pdfjs-dist` 6.5.438). Don't serve its `standard_fonts/LiberationSans-*` (GPL-2.0) | |
+| Parse, render, text extraction with positions, annotations, forms, page objects, editing, flattening | **PDFium compiled to WASM** (e.g. `@embedpdf/engine-runtime-wasm32` or the older `@embedpdf/pdfium`, or our own Emscripten build) | BSD-3-Clause (PDFium) + FreeType FTL, libjpeg-turbo, libpng, zlib, OpenJPEG, lcms2 and others compiled in; wrapper Apache-2.0 (`@embedpdf/engine-runtime-wasm32` 3.6.0) or MIT (`@embedpdf/pdfium` 2.15.1). We must ship the notices the packages omit | pdf.js as a second renderer for cross-checks in tests only (ADR-0002) |
+| Viewer text layer, find, selection and copy | **PDFium** text and character boxes, laid out by our viewer (ADR-0002, decided by the P0-03 spikes) | as above | pdf.js (`pdfjs-dist` 6.5.438, Apache-2.0) is not shipped: dev/CI cross-check renderer only, and a fallback candidate. Don't serve its `standard_fonts/LiberationSans-*` (GPL-2.0) |
 | Document assembly (merge, copy pages, add content streams, forms, outlines) in JS | **pdf-lib** (maintained fork, e.g. `@cantoo/pdf-lib`) + `@pdf-lib/fontkit` | MIT | |
 | Structure: linearise, AES-256 encryption and decryption, repair, object streams, `--check` | **qpdf compiled to WASM** | Apache-2.0, with a `NOTICE.md` to reproduce (qpdf v12.4.3) | |
 | Text shaping in generated PDFs (Arabic, Indic, CJK) | **HarfBuzz WASM** (`harfbuzzjs`) + font subsetting (`hb-subset`) | MIT (harfbuzzjs 1.6.4) + MIT-Modern-Variant (HarfBuzz) | |
@@ -120,7 +120,7 @@ An `EngineRegistry` maps each capability to the engine that implements it, and l
 - The PDFium WASM heap loads the file once. Pages are rendered one at a time and the bitmaps are freed right away (`ImageBitmap.close()`).
 - Page-wise streaming processors (compress, OCR, rasterise, convert-to-images) process page `i`, write the result, and release memory before page `i+1`.
 - Big outputs are written straight to OPFS, then delivered with `showSaveFilePicker` (Chromium) or a blob download as the fallback.
-- Use multithreaded WASM (pthreads via SharedArrayBuffer) where the engine supports it, which requires COOP/COEP. If those headers are missing, fall back to single-threaded builds.
+- Use multithreaded WASM (pthreads via SharedArrayBuffer) where the engine supports it, which requires COOP/COEP. If those headers are missing, fall back to single-threaded builds. PDFium is the exception: a pool of single-threaded workers in both cases (ADR-0002; P0-03 measured the same throughput with and without COOP/COEP).
 
 ## 5. Application modules (monorepo layout)
 
@@ -192,7 +192,7 @@ export interface ToolManifest<O> {
 - Failure handling: classify the error (wrong password, damaged file, out of memory, unsupported feature) and map it to a user message and fix (PRD R-C11).
 
 ### 6.3 Viewer and editor
-- A virtualised page list. Each page is a stack of layers: **raster** (PDFium tiles at the current zoom, with a cache), **text layer** (pdf.js, for selection and search), **annotation layer** (SVG, interactive), and **editor overlay** (the object model for added content).
+- A virtualised page list. Each page is a stack of layers: **raster** (PDFium tiles at the current zoom, with a cache), **text layer** (built from PDFium text and character boxes, for selection, search and copy; ADR-0002), **annotation layer** (SVG, interactive), and **editor overlay** (the object model for added content).
 - The edit model is a document object model plus an operation log, so undo/redo is the list of operations. On save, operations are applied through `ContentEditor` and `FormEngine`, and saved as an incremental update where possible.
 - Text editing (EDT-02): hit-test text objects with PDFium page objects, edit in an overlay, then on commit remove the original text object and write a new one with the same font (the embedded subset if it has the glyphs, otherwise a matched substitute embedded and subset through HarfBuzz).
 
@@ -297,7 +297,7 @@ export interface ToolManifest<O> {
 ## 11. Architecture decision records
 Recorded in `docs/adr/NNNN-title.md`; index and how-to in [docs/adr/README.md](docs/adr/README.md).
 - [ADR-0001](docs/adr/0001-astro-static-site-with-react-islands.md) Astro static site with React islands (revised 2026-12-09 from "Vite SPA" because SEO is now P0). Accepted
-- [ADR-0002](docs/adr/0002-pdfium-primary-engine-pdfjs-text-layer.md) PDFium as the primary engine, with pdf.js for the viewer text layer. **Proposed** until the P0-03 spikes
+- [ADR-0002](docs/adr/0002-pdfium-primary-engine-pdfjs-text-layer.md) PDFium as the primary engine, with the viewer text layer built from PDFium (revised from pdf.js after the [P0-03 spikes](docs/spikes/P0-03-engine-spikes.md)). Accepted
 - [ADR-0003](docs/adr/0003-licence-and-engine-policy.md) Engine adapter layer and licence policy (D-01). Accepted
 - [ADR-0004](docs/adr/0004-opfs-first-file-storage.md) OPFS-first file storage. Accepted
 - [ADR-0005](docs/adr/0005-own-layout-engine-for-pdf-to-office.md) Our own layout engine for PDF→Office. Accepted

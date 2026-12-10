@@ -1,0 +1,259 @@
+{
+ "versions": {
+  "jbig2enc": "0.32",
+  "openjpeg": "2.5.4",
+  "mozjpeg": "4.1.5"
+ },
+ "instantiateMs": {
+  "jbig2enc": 3.8718390000003637,
+  "opj_compress": 2.268303000000742,
+  "opj_decompress": 3.5049810000018624,
+  "cjpeg": 4.684801999999763,
+  "jpegtran": 6.300835999994888
+ },
+ "jbig2": [
+  {
+   "id": "scanned-en-clean-300-bw",
+   "pages": 1,
+   "size": "2481x3509",
+   "flateBytes": 61687,
+   "genericBytes": 23299,
+   "genericMsPerPage": 68.65692200000001,
+   "genericPagesPixelExactInPdfium": "1/1",
+   "symbolBytes": 5029,
+   "symbolMsTotal": 41.36629899999991,
+   "symbolRc": 0,
+   "symbolPixelDiffPctInPdfium": [
+    0.05450371239775098
+   ]
+  },
+  {
+   "id": "scanned-en-two-column",
+   "pages": 1,
+   "size": "2481x3509",
+   "flateBytes": 110043,
+   "genericBytes": 42930,
+   "genericMsPerPage": 71.13061799999991,
+   "genericPagesPixelExactInPdfium": "1/1",
+   "symbolBytes": 7842,
+   "symbolMsTotal": 64.76977000000011,
+   "symbolRc": 0,
+   "symbolPixelDiffPctInPdfium": [
+    0.09823303444163675
+   ]
+  },
+  {
+   "id": "scanned-en-multipage-5",
+   "pages": 5,
+   "size": "2481x3509",
+   "flateBytes": 370156,
+   "genericBytes": 141600,
+   "genericMsPerPage": 66.63670900000007,
+   "genericPagesPixelExactInPdfium": "5/5",
+   "symbolBytes": 21126,
+   "symbolMsTotal": 166.80560699999933,
+   "symbolRc": 0,
+   "symbolPixelDiffPctInPdfium": [
+    0.05939698562882409,
+    0.0722389562211709,
+    0.07786736909259302,
+    0.07045853990470063,
+    0.08050927717509729
+   ]
+  }
+ ],
+ "jpx": [
+  {
+   "image": "photo-rgb-150dpi",
+   "mode": "lossless",
+   "rawBytes": 6524880,
+   "flateBytes": 967180,
+   "jp2Bytes": 518702,
+   "encodeMs": 314.35299100000066,
+   "decodeMs": 254.86020300000018,
+   "roundTripIdentical": true,
+   "ssim": 1,
+   "pdfiumDecodes": true,
+   "pdfiumSsimVsOpenjpeg": 1
+  },
+  {
+   "image": "photo-rgb-150dpi",
+   "mode": "lossy-r20",
+   "rawBytes": 6524880,
+   "flateBytes": 967180,
+   "jp2Bytes": 325738,
+   "encodeMs": 320.18525299999965,
+   "decodeMs": 205.41018299999996,
+   "roundTripIdentical": false,
+   "ssim": 0.9986371399388906,
+   "pdfiumDecodes": true,
+   "pdfiumSsimVsOpenjpeg": 1
+  },
+  {
+   "image": "photo-rgb-150dpi",
+   "mode": "lossy-r60",
+   "rawBytes": 6524880,
+   "flateBytes": 967180,
+   "jp2Bytes": 108448,
+   "encodeMs": 306.2661100000005,
+   "decodeMs": 174.2722300000005,
+   "roundTripIdentical": false,
+   "ssim": 0.997045871820478,
+   "pdfiumDecodes": true,
+   "pdfiumSsimVsOpenjpeg": 1
+  },
+  {
+   "image": "scan-gray-300dpi",
+   "mode": "lossless",
+   "rawBytes": 8705829,
+   "flateBytes": 304035,
+   "jp2Bytes": 807414,
+   "encodeMs": 492.4450730000008,
+   "decodeMs": 446.7892040000006,
+   "roundTripIdentical": true,
+   "ssim": 1,
+   "pdfiumDecodes": true,
+   "pdfiumSsimVsOpenjpeg": 1
+  },
+  {
+   "image": "scan-gray-300dpi",
+   "mode": "lossy-r20",
+   "rawBytes": 8705829,
+   "flateBytes": 304035,
+   "jp2Bytes": 435163,
+   "encodeMs": 471.2408510000023,
+   "decodeMs": 391.59706300000107,
+   "roundTripIdentical": false,
+   "ssim": 0.9986378262087687,
+   "pdfiumDecodes": true,
+   "pdfiumSsimVsOpenjpeg": 1
+  },
+  {
+   "image": "scan-gray-300dpi",
+   "mode": "lossy-r60",
+   "rawBytes": 8705829,
+   "flateBytes": 304035,
+   "jp2Bytes": 145101,
+   "encodeMs": 473.9657810000026,
+   "decodeMs": 322.07231200000024,
+   "roundTripIdentical": false,
+   "ssim": 0.987018817291931,
+   "pdfiumDecodes": true,
+   "pdfiumSsimVsOpenjpeg": 1
+  }
+ ],
+ "jpeg": [
+  {
+   "image": "photo-rgb-150dpi",
+   "quality": 60,
+   "encoder": "mozjpeg",
+   "bytes": 15028,
+   "encodeMs": 145.54184600000008,
+   "ssimViaPdfium": 0.996486713356928
+  },
+  {
+   "image": "photo-rgb-150dpi",
+   "quality": 60,
+   "encoder": "libjpeg-turbo (-revert)",
+   "bytes": 44550,
+   "encodeMs": 31.56860500000039,
+   "ssimViaPdfium": 0.9970684287512855
+  },
+  {
+   "image": "photo-rgb-150dpi",
+   "quality": 75,
+   "encoder": "mozjpeg",
+   "bytes": 18513,
+   "encodeMs": 173.75606100000005,
+   "ssimViaPdfium": 0.9976425176374835
+  },
+  {
+   "image": "photo-rgb-150dpi",
+   "quality": 75,
+   "encoder": "libjpeg-turbo (-revert)",
+   "bytes": 47865,
+   "encodeMs": 28.328972999999678,
+   "ssimViaPdfium": 0.9977751038695847
+  },
+  {
+   "image": "photo-rgb-150dpi",
+   "quality": 85,
+   "encoder": "mozjpeg",
+   "bytes": 28436,
+   "encodeMs": 234.74958799999877,
+   "ssimViaPdfium": 0.9979734764648639
+  },
+  {
+   "image": "photo-rgb-150dpi",
+   "quality": 85,
+   "encoder": "libjpeg-turbo (-revert)",
+   "bytes": 63875,
+   "encodeMs": 40.23840999999811,
+   "ssimViaPdfium": 0.9980410880125818
+  },
+  {
+   "image": "scan-gray-300dpi",
+   "quality": 60,
+   "encoder": "mozjpeg",
+   "bytes": 252877,
+   "encodeMs": 591.5284820000015,
+   "ssimViaPdfium": 0.9975689633907983
+  },
+  {
+   "image": "scan-gray-300dpi",
+   "quality": 60,
+   "encoder": "libjpeg-turbo (-revert)",
+   "bytes": 443272,
+   "encodeMs": 58.67982599999959,
+   "ssimViaPdfium": 0.9962382666993785
+  },
+  {
+   "image": "scan-gray-300dpi",
+   "quality": 75,
+   "encoder": "mozjpeg",
+   "bytes": 315004,
+   "encodeMs": 610.6998170000006,
+   "ssimViaPdfium": 0.998414064127145
+  },
+  {
+   "image": "scan-gray-300dpi",
+   "quality": 75,
+   "encoder": "libjpeg-turbo (-revert)",
+   "bytes": 525310,
+   "encodeMs": 61.54765500000212,
+   "ssimViaPdfium": 0.9975792369178773
+  },
+  {
+   "image": "scan-gray-300dpi",
+   "quality": 85,
+   "encoder": "mozjpeg",
+   "bytes": 397794,
+   "encodeMs": 733.9489919999978,
+   "ssimViaPdfium": 0.9991145763674197
+  },
+  {
+   "image": "scan-gray-300dpi",
+   "quality": 85,
+   "encoder": "libjpeg-turbo (-revert)",
+   "bytes": 631970,
+   "encodeMs": 58.95599100000254,
+   "ssimViaPdfium": 0.9986274199767731
+  }
+ ],
+ "jpegtran": [
+  {
+   "id": "img-photo-jpeg",
+   "inBytes": 107857,
+   "outBytes": 108024,
+   "savedPct": -0.15483464216508036,
+   "ms": 151.29431599999953
+  },
+  {
+   "id": "img-large-jpeg",
+   "inBytes": 197508,
+   "outBytes": 131615,
+   "savedPct": 33.36219292383093,
+   "ms": 1026.5202959999951
+  }
+ ]
+}

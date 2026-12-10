@@ -1,0 +1,471 @@
+{
+ "version": "@cantoo/pdf-lib 2.11.1",
+ "merge": [
+  {
+   "name": "mixed-7",
+   "inputs": [
+    "text-report-en",
+    "multilingual-ja",
+    "multilingual-ar",
+    "forms-acroform-filled",
+    "structure-outline-named-dests",
+    "structure-links",
+    "structure-annotations"
+   ],
+   "inputBytes": 92325,
+   "outputBytes": 77331,
+   "msMedian": 22.121293999999978,
+   "rssGrowthMiB": -3,
+   "qpdfCheck": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   },
+   "expected": {
+    "pages": 26,
+    "chars": 45633,
+    "annots": 26,
+    "links": 6,
+    "widgets": 11,
+    "outline": 9
+   },
+   "got": {
+    "pages": 26,
+    "chars": 45633,
+    "annots": 26,
+    "links": 6,
+    "widgets": 11,
+    "outline": 0,
+    "fieldsReadableByPdfium": 0
+   }
+  },
+  {
+   "name": "large-1000+report",
+   "inputs": [
+    "large-1000-pages",
+    "text-report-en"
+   ],
+   "inputBytes": 731376,
+   "outputBytes": 689252,
+   "msMedian": 205.49515600000018,
+   "rssGrowthMiB": 41,
+   "qpdfCheck": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   },
+   "expected": {
+    "pages": 1013,
+    "chars": 826796,
+    "annots": 0,
+    "links": 0,
+    "widgets": 0,
+    "outline": 0
+   },
+   "got": {
+    "pages": 1013,
+    "chars": 826796,
+    "annots": 0,
+    "links": 0,
+    "widgets": 0,
+    "outline": 0,
+    "fieldsReadableByPdfium": 0
+   }
+  },
+  {
+   "name": "large-5x1000",
+   "inputs": [
+    "large-1000-pages",
+    "large-1000-pages",
+    "large-1000-pages",
+    "large-1000-pages",
+    "large-1000-pages"
+   ],
+   "inputBytes": 3484615,
+   "outputBytes": 3303219,
+   "msMedian": 1341.8151700000003,
+   "rssGrowthMiB": 17,
+   "qpdfCheck": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   },
+   "expected": {
+    "pages": 5000,
+    "chars": 3925570,
+    "annots": 0,
+    "links": 0,
+    "widgets": 0,
+    "outline": 0
+   },
+   "got": {
+    "pages": 5000,
+    "chars": 3925570,
+    "annots": 0,
+    "links": 0,
+    "widgets": 0,
+    "outline": 0,
+    "fieldsReadableByPdfium": 0
+   }
+  }
+ ],
+ "forms": [
+  {
+   "id": "forms-acroform-empty-with-appearances",
+   "fields": [
+    "TextField:name",
+    "TextField:organisation",
+    "TextField:email",
+    "TextField:phone",
+    "CheckBox:subscribe",
+    "RadioGroup:size",
+    "Dropdown:site",
+    "OptionList:topics",
+    "TextField:comments"
+   ],
+   "hasXfa": false,
+   "fillMs": 16.806604999999763,
+   "mismatchPdfLib": [
+    "size: \"L\" != \"Large\""
+   ],
+   "valuesSet": 8,
+   "valuesBackInPdfLib": 7,
+   "pdfiumOpens": true,
+   "valuesBackInPdfium": 8,
+   "mismatchPdfium": [],
+   "qpdfCheckFilled": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   },
+   "flattenedWidgets": 0,
+   "flattenedTextValuesVisible": 7,
+   "flattenedMissing": [],
+   "flattenedTextValuesExpected": 7,
+   "qpdfCheckFlat": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   }
+  },
+  {
+   "id": "forms-acroform-filled",
+   "fields": [
+    "TextField:name",
+    "TextField:organisation",
+    "TextField:email",
+    "TextField:phone",
+    "CheckBox:subscribe",
+    "RadioGroup:size",
+    "Dropdown:site",
+    "OptionList:topics",
+    "TextField:comments"
+   ],
+   "hasXfa": false,
+   "fillMs": 10.191286000000218,
+   "mismatchPdfLib": [
+    "size: \"L\" != \"Large\""
+   ],
+   "valuesSet": 8,
+   "valuesBackInPdfLib": 7,
+   "pdfiumOpens": true,
+   "valuesBackInPdfium": 8,
+   "mismatchPdfium": [],
+   "qpdfCheckFilled": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   },
+   "flattenedWidgets": 0,
+   "flattenedTextValuesVisible": 7,
+   "flattenedMissing": [],
+   "flattenedTextValuesExpected": 7,
+   "qpdfCheckFlat": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   }
+  },
+  {
+   "id": "forms-acroform-need-appearances",
+   "fields": [
+    "TextField:name",
+    "TextField:organisation",
+    "TextField:email",
+    "TextField:phone",
+    "CheckBox:subscribe",
+    "RadioGroup:size",
+    "Dropdown:site",
+    "OptionList:topics",
+    "TextField:comments"
+   ],
+   "hasXfa": false,
+   "fillMs": 5.991374000000178,
+   "valuesSet": 7,
+   "valuesBackInPdfLib": 7,
+   "pdfiumOpens": true,
+   "valuesBackInPdfium": 6,
+   "mismatchPdfium": [
+    "subscribe: \"Off\" != \"checked\""
+   ],
+   "qpdfCheckFilled": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   },
+   "flattenedWidgets": 0,
+   "flattenedTextValuesVisible": 6,
+   "flattenedMissing": [],
+   "flattenedTextValuesExpected": 6,
+   "qpdfCheckFlat": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   }
+  },
+  {
+   "id": "forms-field-flags",
+   "fields": [
+    "TextField:code",
+    "TextField:pin",
+    "TextField:reference",
+    "TextField:required"
+   ],
+   "hasXfa": false,
+   "fillMs": 4.770394000000124,
+   "valuesSet": 3,
+   "valuesBackInPdfLib": 3,
+   "pdfiumOpens": true,
+   "valuesBackInPdfium": 3,
+   "mismatchPdfium": [],
+   "qpdfCheckFilled": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   },
+   "flattenedWidgets": 0,
+   "flattenedTextValuesVisible": 2,
+   "flattenedMissing": [
+    "Test 1"
+   ],
+   "flattenedTextValuesExpected": 3,
+   "qpdfCheckFlat": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   }
+  },
+  {
+   "id": "forms-hierarchical-names",
+   "fields": [
+    "TextField:address.street",
+    "TextField:address.city",
+    "TextField:reference"
+   ],
+   "hasXfa": false,
+   "fillMs": 3.115293999999267,
+   "valuesSet": 3,
+   "valuesBackInPdfLib": 3,
+   "pdfiumOpens": true,
+   "valuesBackInPdfium": 3,
+   "mismatchPdfium": [],
+   "qpdfCheckFilled": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   },
+   "flattenedWidgets": 0,
+   "flattenedTextValuesVisible": 3,
+   "flattenedMissing": [],
+   "flattenedTextValuesExpected": 3,
+   "qpdfCheckFlat": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   }
+  },
+  {
+   "id": "forms-signature-field-empty",
+   "fields": [
+    "Signature:signature1"
+   ],
+   "hasXfa": false,
+   "signatureField": true,
+   "fillMs": 0.8705910000007862,
+   "valuesSet": 0,
+   "valuesBackInPdfLib": 0,
+   "pdfiumOpens": true,
+   "valuesBackInPdfium": 0,
+   "mismatchPdfium": [],
+   "qpdfCheckFilled": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   },
+   "flattenedWidgets": 0,
+   "flattenedTextValuesVisible": 0,
+   "flattenedMissing": [],
+   "flattenedTextValuesExpected": 0,
+   "qpdfCheckFlat": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   }
+  },
+  {
+   "id": "forms-xfa-hybrid",
+   "fields": [
+    "TextField:form1[0].name[0]"
+   ],
+   "hasXfa": false,
+   "fillMs": 3.7182450000000244,
+   "valuesSet": 1,
+   "valuesBackInPdfLib": 1,
+   "pdfiumOpens": true,
+   "valuesBackInPdfium": 1,
+   "mismatchPdfium": [],
+   "qpdfCheckFilled": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   },
+   "flattenedWidgets": 0,
+   "flattenedTextValuesVisible": 1,
+   "flattenedMissing": [],
+   "flattenedTextValuesExpected": 1,
+   "qpdfCheckFlat": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   }
+  },
+  {
+   "id": "forms-calculation-javascript",
+   "fields": [
+    "TextField:qty1",
+    "TextField:qty2",
+    "TextField:total"
+   ],
+   "hasXfa": false,
+   "fillMs": 1.9227160000000367,
+   "valuesSet": 2,
+   "valuesBackInPdfLib": 2,
+   "pdfiumOpens": true,
+   "valuesBackInPdfium": 2,
+   "mismatchPdfium": [],
+   "qpdfCheckFilled": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   },
+   "flattenedWidgets": 0,
+   "flattenedTextValuesVisible": 2,
+   "flattenedMissing": [],
+   "flattenedTextValuesExpected": 2,
+   "qpdfCheckFlat": {
+    "rc": 0,
+    "ok": true,
+    "warnings": false,
+    "summary": [
+     "No syntax or stream encoding errors found; the file may still contain",
+     "errors that qpdf cannot detect"
+    ]
+   }
+  }
+ ],
+ "encrypted": [
+  {
+   "id": "encrypted-aes-256-user-password",
+   "loads": true,
+   "pages": 1,
+   "savedOpensInPdfium": true,
+   "savedStillEncrypted": false
+  },
+  {
+   "id": "encrypted-rc4-128-user-password",
+   "loads": true,
+   "pages": 1,
+   "savedOpensInPdfium": true,
+   "savedStillEncrypted": false
+  },
+  {
+   "id": "encrypted-aes-256-owner-only-restricted",
+   "loads": true,
+   "pages": 1,
+   "savedOpensInPdfium": true,
+   "savedStillEncrypted": false
+  }
+ ]
+}

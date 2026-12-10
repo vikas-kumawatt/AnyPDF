@@ -1,0 +1,5629 @@
+{
+ "environment": {
+  "date": "2026-12-10T10:24:26.940Z",
+  "browser": "Chromium 158.0.8127.88 (headless, Playwright 1.63.0)",
+  "page": {
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+   "hardwareConcurrency": 4,
+   "crossOriginIsolated": true,
+   "trustedTypes": true,
+   "deviceMemory": 16
+  },
+  "cspProbe": {
+   "plainStringWorker": "blocked (TypeError)",
+   "evalFromPageCode": "blocked (EvalError)"
+  },
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpus": 4,
+  "memGiB": 16,
+  "os": "Linux 6.18.44-fc-v1478",
+  "node": "v22.23.5",
+  "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'",
+  "note": "Cloud container (4 vCPU Xeon @ 2.10 GHz, 15 GiB). Not the PRD reference laptop; see the report."
+ },
+ "artifacts": {
+  "wasm/dist/pdfium/embedpdf.wasm": "dde08fd23e7852d8b83748feffb10c806106eb2f4be883733789a996f12dd01c",
+  "wasm/dist/pdfium/embedpdf.browser.js": "329edc9b0b1909320b1121e0a7fc9f6238ac926e74e7a75270f5d133b3d56d80",
+  "spikes/p0-03/node_modules/pdfjs-dist/build/pdf.min.mjs": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440",
+  "spikes/p0-03/node_modules/pdfjs-dist/build/pdf.worker.min.mjs": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa",
+  "spikes/p0-03/node_modules/pdfjs-dist/build/pdf.renderer.min.mjs": "51a99dd41ad3edb55716c13f03a8d8827990bbf00688431e70e303a1dbb9ed0d"
+ },
+ "ttfp": {
+  "pdfium": [
+   {
+    "ok": true,
+    "totalMs": 168.04000000003725,
+    "workerAndWasmMs": 107.43500000005588,
+    "wasmInstantiateMs": 77.65499999979511,
+    "readOpfsMs": 5.459999999962747,
+    "openMs": 3.864999999757856,
+    "firstRenderMs": 50.37000000011176,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 148.47999999998137,
+    "workerAndWasmMs": 88.875,
+    "wasmInstantiateMs": 67.01500000013039,
+    "readOpfsMs": 4.440000000409782,
+    "openMs": 3.694999999832362,
+    "firstRenderMs": 50.96499999985099,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 142.1999999997206,
+    "workerAndWasmMs": 91.56499999994412,
+    "wasmInstantiateMs": 69.83499999996275,
+    "readOpfsMs": 5.234999999869615,
+    "openMs": 3.7700000000186265,
+    "firstRenderMs": 41.02000000001863,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 153.26500000013039,
+    "workerAndWasmMs": 96.88499999977648,
+    "wasmInstantiateMs": 73.43000000016764,
+    "readOpfsMs": 4.959999999962747,
+    "openMs": 3.890000000130385,
+    "firstRenderMs": 47.09000000031665,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 129.39000000013039,
+    "workerAndWasmMs": 84.85999999986961,
+    "wasmInstantiateMs": 64.57999999960884,
+    "readOpfsMs": 5.319999999832362,
+    "openMs": 3.7749999999068677,
+    "firstRenderMs": 34.83499999996275,
+    "pages": 1000
+   }
+  ],
+  "pdfjsMain": [
+   {
+    "ok": true,
+    "totalMs": 100.80499999970198,
+    "readOpfsMs": 3.8449999997392297,
+    "openMs": 61.69500000029802,
+    "firstRenderMs": 35.264999999664724,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 125.25499999988824,
+    "readOpfsMs": 3.955000000074506,
+    "openMs": 84.72999999998137,
+    "firstRenderMs": 36.56999999983236,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 103.23500000033528,
+    "readOpfsMs": 3.360000000335276,
+    "openMs": 59.794999999925494,
+    "firstRenderMs": 40.080000000074506,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 114.78500000014901,
+    "readOpfsMs": 5.165000000037253,
+    "openMs": 62.71500000031665,
+    "firstRenderMs": 46.90499999979511,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 97.375,
+    "readOpfsMs": 3.330000000074506,
+    "openMs": 59.049999999813735,
+    "firstRenderMs": 34.99500000011176,
+    "pages": 1000
+   }
+  ],
+  "pdfjsWorkerRender": [
+   {
+    "ok": true,
+    "totalMs": 109.27000000001863,
+    "readOpfsMs": 4.410000000149012,
+    "openMs": 61.93500000005588,
+    "firstRenderMs": 42.924999999813735,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 107.04000000003725,
+    "readOpfsMs": 3.3950000000186265,
+    "openMs": 63.58999999985099,
+    "firstRenderMs": 40.05500000016764,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 110.72000000020489,
+    "readOpfsMs": 3.2599999997764826,
+    "openMs": 71.15500000026077,
+    "firstRenderMs": 36.30500000016764,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 110.0449999999255,
+    "readOpfsMs": 3.4350000000558794,
+    "openMs": 68.77000000001863,
+    "firstRenderMs": 37.83999999985099,
+    "pages": 1000
+   },
+   {
+    "ok": true,
+    "totalMs": 100.93999999994412,
+    "readOpfsMs": 3.5249999999068677,
+    "openMs": 57.93500000005588,
+    "firstRenderMs": 39.47999999998137,
+    "pages": 1000
+   }
+  ]
+ },
+ "render": [
+  {
+   "id": "text-report-en",
+   "set": "text",
+   "pages": [
+    0,
+    6,
+    12
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 13,
+    "times": [
+     47.31999999983236,
+     21.075000000186265,
+     11.274999999906868
+    ],
+    "rasterMs": [
+     28.794999999925494,
+     11.485000000335276,
+     3.6799999997019768
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1271.8549999999814,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 13,
+    "times": [
+     116.13499999977648,
+     71.65500000026077,
+     51.44499999983236
+    ],
+    "rasterMs": [
+     60.54000000003725,
+     38.34999999962747,
+     13.56000000005588
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1294.7749999999069,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 13,
+    "times": [
+     50.52999999979511,
+     28.790000000037253,
+     14.304999999701977
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 13,
+    "times": [
+     59.28000000026077,
+     58.68000000016764,
+     42.955000000074506
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 13,
+    "times": [
+     71.8249999997206,
+     25.425000000279397,
+     27.12000000011176
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "text-two-column",
+   "set": "text",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     71.00499999988824
+    ],
+    "rasterMs": [
+     47.21500000031665
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1241.964999999851,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     111.02000000001863
+    ],
+    "rasterMs": [
+     65.72500000009313
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1147.6899999999441,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     57.29000000003725
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     55.70999999996275
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     67.59500000020489
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "text-standard14-fonts",
+   "set": "text",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     44.639999999664724
+    ],
+    "rasterMs": [
+     16.820000000298023
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1026.4550000000745,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     85.98500000033528
+    ],
+    "rasterMs": [
+     34.419999999925494
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1069.464999999851,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     91.91500000003725
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     65.14500000001863
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     99.0500000002794
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "text-type3-font",
+   "set": "text",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     19.625
+    ],
+    "rasterMs": [
+     6.900000000372529
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1101.6650000000373,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     57.56499999994412
+    ],
+    "rasterMs": [
+     14.305000000167638
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1084.0699999998324,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     24.37999999988824
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     39.77499999990687
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     28.759999999776483
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "text-vector-graphics",
+   "set": "text",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     43.87999999988824
+    ],
+    "rasterMs": [
+     28.195000000298023
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1074.1550000002608,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     146.06499999994412
+    ],
+    "rasterMs": [
+     108.1750000002794
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1067.3999999999069,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     33.515000000130385
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     68.96500000031665
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     36.9499999997206
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "text-rotated-pages",
+   "set": "text",
+   "pages": [
+    0,
+    1,
+    2
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 6,
+    "times": [
+     28.324999999720603,
+     10.575000000186265,
+     14.589999999850988
+    ],
+    "rasterMs": [
+     11.959999999962747,
+     2.790000000037253,
+     3.915000000037253
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1754,
+      1240
+     ],
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1068.4550000000745,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 6,
+    "times": [
+     65.61000000033528,
+     39.10499999998137,
+     37.16000000014901
+    ],
+    "rasterMs": [
+     24.225000000093132,
+     8.93500000005588,
+     8.694999999832362
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      3508,
+      2480
+     ],
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1055.8500000000931,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 6,
+    "times": [
+     26.46999999973923,
+     16.819999999832362,
+     13.620000000111759
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1754,
+      1240
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 6,
+    "times": [
+     39.52000000001863,
+     49.06499999994412,
+     48.14999999990687
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      3508,
+      2480
+     ],
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 6,
+    "times": [
+     37.829999999608845,
+     17.494999999646097,
+     16.509999999776483
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1754,
+      1240
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "text-mixed-page-sizes",
+   "set": "text",
+   "pages": [
+    0,
+    1,
+    2
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 6,
+    "times": [
+     33.5,
+     10.979999999981374,
+     18.149999999906868
+    ],
+    "rasterMs": [
+     16.75,
+     3.4099999996833503,
+     5.009999999776483
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1275,
+      1650
+     ],
+     [
+      1754,
+      2480
+     ]
+    ],
+    "fontsMs": 1083.7150000003166,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 6,
+    "times": [
+     56.830000000074506,
+     37.54000000003725,
+     86.65499999979511
+    ],
+    "rasterMs": [
+     19.40999999968335,
+     9.454999999608845,
+     18.33999999985099
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2550,
+      3300
+     ],
+     [
+      3508,
+      4961
+     ]
+    ],
+    "fontsMs": 1001.2949999999255,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 6,
+    "times": [
+     28.929999999701977,
+     25.68500000005588,
+     24.169999999925494
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1275,
+      1650
+     ],
+     [
+      1754,
+      2480
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 6,
+    "times": [
+     50.53000000026077,
+     41.50999999977648,
+     92.85499999998137
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2550,
+      3300
+     ],
+     [
+      3508,
+      4961
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 6,
+    "times": [
+     54.30500000016764,
+     19.43999999994412,
+     48.95999999996275
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1275,
+      1650
+     ],
+     [
+      1754,
+      2480
+     ]
+    ]
+   }
+  },
+  {
+   "id": "text-huge-page",
+   "set": "text",
+   "pages": [
+    0,
+    1
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 2,
+    "times": [
+     228.25,
+     47.34500000020489
+    ],
+    "rasterMs": [
+     54.08499999996275,
+     12.880000000353903
+    ],
+    "sizes": [
+     [
+      6325,
+      6325
+     ],
+     [
+      3000,
+      3000
+     ]
+    ],
+    "fontsMs": 1106.5100000002421,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 2,
+    "times": [
+     245.0050000003539,
+     163.50499999988824
+    ],
+    "rasterMs": [
+     55.68000000016764,
+     32.06499999994412
+    ],
+    "sizes": [
+     [
+      6325,
+      6325
+     ],
+     [
+      6000,
+      6000
+     ]
+    ],
+    "fontsMs": 1100.4950000001118,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 2,
+    "times": [
+     199.13999999966472,
+     204.875
+    ],
+    "sizes": [
+     [
+      6325,
+      6325
+     ],
+     [
+      6325,
+      6325
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 2,
+    "times": [
+     211.51499999966472,
+     199.82000000029802
+    ],
+    "sizes": [
+     [
+      6325,
+      6325
+     ],
+     [
+      6325,
+      6325
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 2,
+    "times": [
+     246.01499999966472,
+     230.39500000001863
+    ],
+    "sizes": [
+     [
+      6325,
+      6325
+     ],
+     [
+      6325,
+      6325
+     ]
+    ]
+   }
+  },
+  {
+   "id": "text-pdf-2-0",
+   "set": "text",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     45.85000000009313
+    ],
+    "rasterMs": [
+     28.459999999962747
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1076.4899999997579,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     98.37999999988824
+    ],
+    "rasterMs": [
+     59.64999999990687
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1091.1749999998137,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     39.06999999983236
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     52.37000000011176
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     54.90500000026077
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "text-letter-size",
+   "set": "text",
+   "pages": [
+    0,
+    1
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 2,
+    "times": [
+     67.97999999998137,
+     18.725000000093132
+    ],
+    "rasterMs": [
+     47.43999999994412,
+     9.479999999981374
+    ],
+    "sizes": [
+     [
+      1275,
+      1650
+     ],
+     [
+      1275,
+      1650
+     ]
+    ],
+    "fontsMs": 1044.0800000000745,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 2,
+    "times": [
+     95.58499999996275,
+     48.625
+    ],
+    "rasterMs": [
+     58.72999999998137,
+     21.290000000037253
+    ],
+    "sizes": [
+     [
+      2550,
+      3300
+     ],
+     [
+      2550,
+      3300
+     ]
+    ],
+    "fontsMs": 1036.4350000000559,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 2,
+    "times": [
+     42.140000000130385,
+     19.18999999994412
+    ],
+    "sizes": [
+     [
+      1275,
+      1650
+     ],
+     [
+      1275,
+      1650
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 2,
+    "times": [
+     48.364999999757856,
+     56.41500000003725
+    ],
+    "sizes": [
+     [
+      2550,
+      3300
+     ],
+     [
+      2550,
+      3300
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 2,
+    "times": [
+     59.079999999608845,
+     19.774999999906868
+    ],
+    "sizes": [
+     [
+      1275,
+      1650
+     ],
+     [
+      1275,
+      1650
+     ]
+    ]
+   }
+  },
+  {
+   "id": "multilingual-ar",
+   "set": "scripts",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     44.135000000242144
+    ],
+    "rasterMs": [
+     25.99500000011176
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1102.7649999996647,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     102.27000000001863
+    ],
+    "rasterMs": [
+     59.72999999998137
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1045.8599999998696,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     38.580000000074506
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     51.00999999977648
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     54.99000000022352
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "multilingual-he",
+   "set": "scripts",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     47.56999999983236
+    ],
+    "rasterMs": [
+     27.009999999776483
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1071.1850000000559,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     83.85999999986961
+    ],
+    "rasterMs": [
+     42.45999999996275
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1113.0550000001676,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     37.12999999988824
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     50.99500000011176
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     41.825000000186265
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "multilingual-hi",
+   "set": "scripts",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     55.1750000002794
+    ],
+    "rasterMs": [
+     38.169999999925494
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1074.9249999998137,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     100.99500000011176
+    ],
+    "rasterMs": [
+     60.764999999664724
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1215.2749999999069,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     48.625
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     54.359999999869615
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     42.02499999990687
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "multilingual-ja",
+   "set": "scripts",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     55.14999999990687
+    ],
+    "rasterMs": [
+     37.68499999959022
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1145.1899999999441,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     124.29999999981374
+    ],
+    "rasterMs": [
+     73.85499999998137
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1228.5149999996647,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     58.41500000003725
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     54.22500000009313
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     47.54000000003725
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "multilingual-zh-hans",
+   "set": "scripts",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     48.0050000003539
+    ],
+    "rasterMs": [
+     32.299999999813735
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1136.6899999999441,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     93.43000000016764
+    ],
+    "rasterMs": [
+     49.85499999998137
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1196.1650000000373,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     55.08499999996275
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     51.24500000011176
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     41.20999999996275
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "multilingual-ko",
+   "set": "scripts",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     49.330000000074506
+    ],
+    "rasterMs": [
+     32.06000000005588
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1153.3649999997579,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     91.83499999996275
+    ],
+    "rasterMs": [
+     52.56499999994412
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1139.1349999997765,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     42.78500000014901
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     57.169999999925494
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     57.989999999757856
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "multilingual-bidi-mixed",
+   "set": "scripts",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     38.22000000020489
+    ],
+    "rasterMs": [
+     15.640000000130385
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1125.6999999997206,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     71.48499999986961
+    ],
+    "rasterMs": [
+     23.84500000020489
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1045.5099999997765,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     42.3699999996461
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     48.44499999983236
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     44.860000000335276
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "multilingual-all-scripts",
+   "set": "scripts",
+   "pages": [
+    0,
+    6,
+    11
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 12,
+    "times": [
+     40.859999999869615,
+     27.864999999757856,
+     15.830000000074506
+    ],
+    "rasterMs": [
+     19.34500000020489,
+     7.275000000372529,
+     7.9249999998137355
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1150.6399999996647,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 12,
+    "times": [
+     65.45000000018626,
+     41.58499999996275,
+     40.96500000031665
+    ],
+    "rasterMs": [
+     29.00499999988824,
+     14.754999999888241,
+     13.379999999888241
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1028.5900000003166,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 12,
+    "times": [
+     41.169999999925494,
+     26.5,
+     28.06000000005588
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 12,
+    "times": [
+     47.47999999998137,
+     51.8249999997206,
+     39.43000000016764
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 12,
+    "times": [
+     44.66500000003725,
+     19.244999999646097,
+     15.524999999906868
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "multilingual-ja-non-embedded",
+   "set": "scripts",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     39.57000000029802
+    ],
+    "rasterMs": [
+     18.515000000130385
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1183.6749999998137,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     70.52000000001863
+    ],
+    "rasterMs": [
+     28.634999999776483
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1010.1850000000559,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     78.8699999996461
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     51.4499999997206
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     93.81000000005588
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "tables-rtl-arabic",
+   "set": "scripts",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     32.97999999998137
+    ],
+    "rasterMs": [
+     15.024999999906868
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1009.339999999851,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     83.01500000013039
+    ],
+    "rasterMs": [
+     23.81499999994412
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1048.0949999997392,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     47.22500000009313
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     42.84499999973923
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     36.69499999983236
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "tables-cjk",
+   "set": "scripts",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     33.85499999998137
+    ],
+    "rasterMs": [
+     16.979999999981374
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1040.1499999999069,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     67.1199999996461
+    ],
+    "rasterMs": [
+     26.695000000298023
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1045.3050000001676,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     27.87999999988824
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     51.85499999998137
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     39.25499999988824
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "tagged-chromium-ja",
+   "set": "scripts",
+   "pages": [
+    0,
+    1,
+    2
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     58.41500000003725
+    ],
+    "rasterMs": [
+     16.875
+    ],
+    "sizes": [
+     [
+      1241,
+      1756
+     ]
+    ],
+    "fontsMs": 1029.3349999999627,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     94.29999999981374
+    ],
+    "rasterMs": [
+     28.25
+    ],
+    "sizes": [
+     [
+      2483,
+      3512
+     ]
+    ],
+    "fontsMs": 1064.6149999997579,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     113.08999999985099
+    ],
+    "sizes": [
+     [
+      1241,
+      1756
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     85.47000000020489
+    ],
+    "sizes": [
+     [
+      2483,
+      3512
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     111.04000000003725
+    ],
+    "sizes": [
+     [
+      1241,
+      1756
+     ]
+    ]
+   }
+  },
+  {
+   "id": "scanned-en-clean-300-bw",
+   "set": "scanned",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     100.45999999996275
+    ],
+    "rasterMs": [
+     89.23499999986961
+    ],
+    "sizes": [
+     [
+      1241,
+      1754
+     ]
+    ],
+    "fontsMs": 1179.2749999999069,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     170.77000000001863
+    ],
+    "rasterMs": [
+     134.36500000022352
+    ],
+    "sizes": [
+     [
+      2481,
+      3509
+     ]
+    ],
+    "fontsMs": 1068.9400000004098,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     139.92499999981374
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     114.76000000024214
+    ],
+    "sizes": [
+     [
+      2481,
+      3509
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     195.86500000022352
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ]
+    ]
+   }
+  },
+  {
+   "id": "scanned-en-clean-300-gray",
+   "set": "scanned",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     124.66500000003725
+    ],
+    "rasterMs": [
+     112.56500000040978
+    ],
+    "sizes": [
+     [
+      1241,
+      1754
+     ]
+    ],
+    "fontsMs": 1030.554999999702,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     172.43999999994412
+    ],
+    "rasterMs": [
+     140.16500000003725
+    ],
+    "sizes": [
+     [
+      2481,
+      3509
+     ]
+    ],
+    "fontsMs": 1290.0800000000745,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     173.90000000037253
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     153.56999999983236
+    ],
+    "sizes": [
+     [
+      2481,
+      3509
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     243.29000000003725
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ]
+    ]
+   }
+  },
+  {
+   "id": "scanned-en-colour-jpeg",
+   "set": "scanned",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     201.3000000002794
+    ],
+    "rasterMs": [
+     188.910000000149
+    ],
+    "sizes": [
+     [
+      1241,
+      1754
+     ]
+    ],
+    "fontsMs": 1063.2600000002421,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     312.89999999990687
+    ],
+    "rasterMs": [
+     276.7050000000745
+    ],
+    "sizes": [
+     [
+      2481,
+      3509
+     ]
+    ],
+    "fontsMs": 1125.2750000003725,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     154.60499999998137
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     99.60999999986961
+    ],
+    "sizes": [
+     [
+      2481,
+      3509
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     131.2949999999255
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ]
+    ]
+   }
+  },
+  {
+   "id": "scanned-en-camera-photo",
+   "set": "scanned",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     134.41500000003725
+    ],
+    "rasterMs": [
+     123.22500000009313
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ]
+    ],
+    "fontsMs": 1098.9799999999814,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     221.87999999988824
+    ],
+    "rasterMs": [
+     188.1199999996461
+    ],
+    "sizes": [
+     [
+      2481,
+      3510
+     ]
+    ],
+    "fontsMs": 1113.8549999999814,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     81.97500000009313
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     72.88500000024214
+    ],
+    "sizes": [
+     [
+      2481,
+      3510
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     56.18000000016764
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ]
+    ]
+   }
+  },
+  {
+   "id": "scanned-zh-hans-clean-300-bw",
+   "set": "scanned",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     94.80500000016764
+    ],
+    "rasterMs": [
+     83.61000000033528
+    ],
+    "sizes": [
+     [
+      1241,
+      1754
+     ]
+    ],
+    "fontsMs": 1252.0099999997765,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     176.285000000149
+    ],
+    "rasterMs": [
+     140.62000000011176
+    ],
+    "sizes": [
+     [
+      2481,
+      3509
+     ]
+    ],
+    "fontsMs": 1254.445000000298,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     127.89000000013039
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     131.48500000033528
+    ],
+    "sizes": [
+     [
+      2481,
+      3509
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     204.45000000018626
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ]
+    ]
+   }
+  },
+  {
+   "id": "scanned-en-multipage-5",
+   "set": "scanned",
+   "pages": [
+    0,
+    1,
+    2
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 5,
+    "times": [
+     126.7550000003539,
+     52.299999999813735,
+     53.34999999962747
+    ],
+    "rasterMs": [
+     111.84500000020489,
+     44.68000000016764,
+     45.544999999925494
+    ],
+    "sizes": [
+     [
+      1241,
+      1754
+     ],
+     [
+      1241,
+      1754
+     ],
+     [
+      1241,
+      1754
+     ]
+    ],
+    "fontsMs": 1200.1999999997206,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 5,
+    "times": [
+     177.74500000011176,
+     113.62000000011176,
+     111.20000000018626
+    ],
+    "rasterMs": [
+     138.02499999990687,
+     86.34499999973923,
+     79.43999999994412
+    ],
+    "sizes": [
+     [
+      2481,
+      3509
+     ],
+     [
+      2481,
+      3509
+     ],
+     [
+      2481,
+      3509
+     ]
+    ],
+    "fontsMs": 1080.1750000002794,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 5,
+    "times": [
+     126.39000000013039,
+     118.08499999996275,
+     131.97499999962747
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ],
+     [
+      1241,
+      1755
+     ],
+     [
+      1241,
+      1755
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 5,
+    "times": [
+     112.64999999990687,
+     115.26000000024214,
+     108.93999999994412
+    ],
+    "sizes": [
+     [
+      2481,
+      3509
+     ],
+     [
+      2481,
+      3509
+     ],
+     [
+      2481,
+      3509
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 5,
+    "times": [
+     202.714999999851,
+     188.16500000003725,
+     189.9049999997951
+    ],
+    "sizes": [
+     [
+      1241,
+      1755
+     ],
+     [
+      1241,
+      1755
+     ],
+     [
+      1241,
+      1755
+     ]
+    ]
+   }
+  },
+  {
+   "id": "forms-acroform-empty-with-appearances",
+   "set": "forms",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     42.984999999869615
+    ],
+    "rasterMs": [
+     18.794999999925494
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1082.6149999997579,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     73.67499999981374
+    ],
+    "rasterMs": [
+     24.509999999776483
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1107.5649999999441,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     46.989999999757856
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     39.75999999977648
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     49.59000000031665
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "forms-acroform-filled",
+   "set": "forms",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     52.43999999994412
+    ],
+    "rasterMs": [
+     25.24500000011176
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1192.5799999996088,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     85.02000000001863
+    ],
+    "rasterMs": [
+     35.56000000005588
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1052.410000000149,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     55.34500000020489
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     47.77500000037253
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     80.54000000003725
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "forms-acroform-need-appearances",
+   "set": "forms",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     60.74500000011176
+    ],
+    "rasterMs": [
+     22.555000000167638
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1132.7650000001304,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     92.30500000016764
+    ],
+    "rasterMs": [
+     32.9250000002794
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1083.1200000001118,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     56.16000000014901
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     69.37000000011176
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     79.95000000018626
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "forms-field-flags",
+   "set": "forms",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     35.125
+    ],
+    "rasterMs": [
+     14.925000000279397
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1125.380000000354,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     74.29000000003725
+    ],
+    "rasterMs": [
+     24.705000000074506
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1164.3199999998324,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     39.16500000003725
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     61.58499999996275
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     42.15499999979511
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "forms-signature-field-empty",
+   "set": "forms",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     27.434999999590218
+    ],
+    "rasterMs": [
+     8.930000000167638
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1102.0449999999255,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     73.52000000001863
+    ],
+    "rasterMs": [
+     20.97000000020489
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1182.9849999998696,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     33.72000000020489
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     48.30499999970198
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     40.674999999813735
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "forms-xfa-hybrid",
+   "set": "forms",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     35.114999999757856
+    ],
+    "rasterMs": [
+     10.93999999994412
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1244.464999999851,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     74.60000000009313
+    ],
+    "rasterMs": [
+     26.259999999776483
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1184.4599999999627,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     44.4499999997206
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     46.03999999957159
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     50.455000000074506
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "images-cmyk",
+   "set": "images",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     96.39000000013039
+    ],
+    "rasterMs": [
+     73.44499999983236
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1286.4199999999255,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     141.5
+    ],
+    "rasterMs": [
+     105.45999999996275
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1265.4449999998324,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     130.72500000009313
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     60.889999999664724
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     124.04000000003725
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "images-soft-mask-alpha",
+   "set": "images",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     112.75
+    ],
+    "rasterMs": [
+     98.69500000029802
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1313.9349999995902,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     206.27500000037253
+    ],
+    "rasterMs": [
+     167.2799999997951
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1313.8100000000559,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     60.03000000026077
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     67
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     52.25499999988824
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "images-16-bit",
+   "set": "images",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     57
+    ],
+    "rasterMs": [
+     41.55499999970198
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1228.2350000003353,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     115.625
+    ],
+    "rasterMs": [
+     76.5050000003539
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1310.4250000002794,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     46.81500000040978
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     49.05500000016764
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     42.64999999990687
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "structure-annotations",
+   "set": "structure",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     47.890000000130385
+    ],
+    "rasterMs": [
+     31.319999999832362
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1162.839999999851,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     92.9499999997206
+    ],
+    "rasterMs": [
+     49.20999999996275
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1237.9599999999627,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     48.875
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     55.11500000022352
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     58.43499999959022
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "structure-optional-content",
+   "set": "structure",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     25.294999999925494
+    ],
+    "rasterMs": [
+     10.149999999906868
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1113.1400000001304,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     58.0500000002794
+    ],
+    "rasterMs": [
+     15.705000000074506
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1058.2949999999255,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     31.600000000093132
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     43.93000000016764
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     36.625
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "structure-links",
+   "set": "structure",
+   "pages": [
+    0,
+    1,
+    2
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     41.10499999998137,
+     10.470000000204891,
+     16.43999999994412
+    ],
+    "rasterMs": [
+     21.180000000167638,
+     2.7250000000931323,
+     3.7299999999813735
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1108.744999999646,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     65.49500000011176,
+     40.64999999990687,
+     39.85499999998137
+    ],
+    "rasterMs": [
+     26.989999999757856,
+     10.824999999720603,
+     10.805000000167638
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1162.1949999998324,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     30.919999999925494,
+     16.71500000031665,
+     19.944999999832362
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     53.90500000026077,
+     61.139999999664724,
+     45.71499999985099
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     35.21999999973923,
+     15.609999999869615,
+     20.260000000242144
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "large-1000-pages",
+   "set": "large",
+   "pages": [
+    0,
+    500,
+    999
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1000,
+    "times": [
+     37.66000000014901,
+     31.010000000242144,
+     31.09499999973923
+    ],
+    "rasterMs": [
+     17.205000000074506,
+     4.490000000223517,
+     4.220000000204891
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1158.8000000002794,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1000,
+    "times": [
+     86.13500000024214,
+     60.96500000031665,
+     54.580000000074506
+    ],
+    "rasterMs": [
+     40.12000000011176,
+     16.625,
+     19.015000000130385
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1098.7549999998882,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1000,
+    "times": [
+     37.58499999996275,
+     15.265000000130385,
+     27.070000000298023
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1000,
+    "times": [
+     49.6300000003539,
+     49.58999999985099,
+     47.1750000002794
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1000,
+    "times": [
+     39.84500000020489,
+     18.054999999701977,
+     20.90499999979511
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "damaged-bad-startxref",
+   "set": "damaged",
+   "pages": [
+    0,
+    1,
+    2
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     32.25,
+     11.790000000037253,
+     11.010000000242144
+    ],
+    "rasterMs": [
+     13.299999999813735,
+     2.7199999997392297,
+     3.0049999998882413
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1080.0449999999255,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     58.984999999869615,
+     37.64500000001863,
+     40.09000000031665
+    ],
+    "rasterMs": [
+     18.184999999590218,
+     9.919999999925494,
+     9.330000000074506
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1047.1749999998137,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     41.89500000001863,
+     18.270000000018626,
+     16.005000000353903
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     46.27499999990687,
+     47.94500000029802,
+     61.44499999983236
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     41.94500000029802,
+     19.50499999988824,
+     16.759999999776483
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "damaged-truncated-half",
+   "set": "damaged",
+   "pages": [
+    0,
+    1,
+    2
+   ],
+   "pdfium150": {
+    "ok": false,
+    "error": "format"
+   },
+   "pdfium300": {
+    "ok": false,
+    "error": "format"
+   },
+   "pdfjs150": {
+    "ok": false,
+    "error": "InvalidPDFException: Invalid PDF structure."
+   },
+   "pdfjs300": {
+    "ok": false,
+    "error": "InvalidPDFException: Invalid PDF structure."
+   },
+   "pdfjsWorker150": {
+    "ok": false,
+    "error": "InvalidPDFException: Invalid PDF structure."
+   }
+  },
+  {
+   "id": "damaged-page-tree-cycle",
+   "set": "damaged",
+   "pages": [
+    0,
+    1,
+    2
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     32.28500000014901,
+     12.135000000242144,
+     8.975000000093132
+    ],
+    "rasterMs": [
+     13,
+     2.7250000000931323,
+     2.224999999627471
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1163.714999999851,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     65.43500000005588,
+     47.82000000029802,
+     47.05500000016764
+    ],
+    "rasterMs": [
+     22.34500000020489,
+     15.040000000037253,
+     10.074999999720603
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1212.4950000001118,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     45.205000000074506,
+     24.209999999962747,
+     13.100000000093132
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     47.02000000001863,
+     58.510000000242144,
+     40.58499999996275
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     41.18999999994412,
+     36.359999999869615,
+     16.350000000093132
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "damaged-decompression-bomb",
+   "set": "damaged",
+   "pages": [
+    0,
+    1,
+    2
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     36.75499999988824,
+     1460.8799999998882,
+     11.225000000093132
+    ],
+    "rasterMs": [
+     13.305000000167638,
+     2.614999999757856,
+     2.4250000002793968
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1182.7549999998882,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     57.68500000005588,
+     1416.4300000001676,
+     38.75499999988824
+    ],
+    "rasterMs": [
+     18.53000000026077,
+     9.375,
+     9.975000000093132
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1016.554999999702,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     36.78000000026077,
+     1293.029999999795,
+     41.78500000014901
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     58.33999999985099,
+     1269.6749999998137,
+     89.64500000001863
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     36.96999999973923,
+     1324.339999999851,
+     57.4250000002794
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "damaged-corrupt-flate-stream",
+   "set": "damaged",
+   "pages": [
+    0,
+    1,
+    2
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     18.615000000223517,
+     26.075000000186265,
+     19.115000000223517
+    ],
+    "rasterMs": [
+     4.9799999999813735,
+     8.93999999994412,
+     4.050000000279397
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1344.7450000001118,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     44.63499999977648,
+     55.10499999998137,
+     37.65500000026077
+    ],
+    "rasterMs": [
+     10.34499999973923,
+     18.65499999979511,
+     9.415000000037253
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1213.6400000001304,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     33.22500000009313,
+     29.694999999832362,
+     18.91000000014901
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     37.81000000005588,
+     54.924999999813735,
+     46.06499999994412
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ],
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 3,
+    "times": [
+     26.640000000130385,
+     40.89999999990687,
+     44.6750000002794
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ],
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "encrypted-aes-256-user-password",
+   "set": "encrypted",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     48.200000000186265
+    ],
+    "rasterMs": [
+     26.760000000242144
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1395.4399999999441,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     107.8699999996461
+    ],
+    "rasterMs": [
+     63.125
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1161.8649999997579,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     52.32000000029802
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     67.06999999983236
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     55.454999999608845
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "encrypted-rc4-40-user-password",
+   "set": "encrypted",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     67.79000000003725
+    ],
+    "rasterMs": [
+     47.700000000186265
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1344.8000000002794,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     105.89999999990687
+    ],
+    "rasterMs": [
+     61.265000000130385
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1232.2199999997392,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     57.74000000022352
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     82.10499999998137
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     53.60499999998137
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "encrypted-aes-256-unicode-password",
+   "set": "encrypted",
+   "pages": [
+    0
+   ],
+   "pdfium150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     57.734999999869615
+    ],
+    "rasterMs": [
+     36.6750000002794
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ],
+    "fontsMs": 1211.6699999999255,
+    "fontsRegistered": 7
+   },
+   "pdfium300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     106.46499999985099
+    ],
+    "rasterMs": [
+     62.044999999925494
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ],
+    "fontsMs": 1320.6499999999069,
+    "fontsRegistered": 7
+   },
+   "pdfjs150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     55.3000000002794
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   },
+   "pdfjs300": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     60.72500000009313
+    ],
+    "sizes": [
+     [
+      2480,
+      3508
+     ]
+    ]
+   },
+   "pdfjsWorker150": {
+    "ok": true,
+    "pages": 1,
+    "times": [
+     58.43999999994412
+    ],
+    "sizes": [
+     [
+      1240,
+      1754
+     ]
+    ]
+   }
+  },
+  {
+   "id": "encrypted-unknown-security-handler",
+   "set": "encrypted",
+   "pages": [
+    0,
+    1,
+    2
+   ],
+   "pdfium150": {
+    "ok": false,
+    "error": "security"
+   },
+   "pdfium300": {
+    "ok": false,
+    "error": "security"
+   },
+   "pdfjs150": {
+    "ok": false,
+    "error": "UnknownErrorException: unknown encryption method"
+   },
+   "pdfjs300": {
+    "ok": false,
+    "error": "UnknownErrorException: unknown encryption method"
+   },
+   "pdfjsWorker150": {
+    "ok": false,
+    "error": "UnknownErrorException: unknown encryption method"
+   }
+  }
+ ],
+ "robust": [
+  {
+   "id": "damaged-bad-startxref",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "wrong-startxref"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 117.9550000000745
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 89.91500000003725
+   }
+  },
+  {
+   "id": "damaged-broken-prev-chain",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "bad-prev"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 119.22500000009313
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 92.47000000020489
+   }
+  },
+  {
+   "id": "damaged-corrupt-flate-stream",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "corrupt-flate"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 110.3699999996461
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 77.03499999968335
+   }
+  },
+  {
+   "id": "damaged-decompression-bomb",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "decompression-bomb"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 120.25499999988824
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 76.56499999994412
+   }
+  },
+  {
+   "id": "damaged-deep-nesting",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "deep-nesting"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 138.30499999970198
+   },
+   "pdfjs": {
+    "outcome": "error",
+    "error": "UnknownErrorException: Maximum call stack size exceeded",
+    "ms": 64.40500000026077
+   }
+  },
+  {
+   "id": "damaged-duplicate-object-numbers",
+   "expect": {
+    "opens": true,
+    "defect": "duplicate-objects"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 127.46499999985099
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 81.43000000016764
+   }
+  },
+  {
+   "id": "damaged-empty-file",
+   "expect": {
+    "opens": false,
+    "errorClass": "not-pdf",
+    "defect": "empty"
+   },
+   "pdfium": {
+    "outcome": "error",
+    "error": "format",
+    "ms": 86.52499999990687
+   },
+   "pdfjs": {
+    "outcome": "error",
+    "error": "InvalidPDFException: The PDF file is empty, i.e. its size is zero bytes.",
+    "ms": 51.424999999813735
+   }
+  },
+  {
+   "id": "damaged-garbage-before-header",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "leading-garbage"
+   },
+   "pdfium": {
+    "outcome": "error",
+    "error": "format",
+    "ms": 109.875
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 86.61500000022352
+   }
+  },
+  {
+   "id": "damaged-missing-page-object",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "dangling-page"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 111.93999999994412
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 2,
+    "ms": 79.82500000018626
+   }
+  },
+  {
+   "id": "damaged-no-header",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "missing-header"
+   },
+   "pdfium": {
+    "outcome": "error",
+    "error": "format",
+    "ms": 91.17499999981374
+   },
+   "pdfjs": {
+    "outcome": "error",
+    "error": "InvalidPDFException: Invalid PDF structure.",
+    "ms": 60.85499999998137
+   }
+  },
+  {
+   "id": "damaged-no-xref-table",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "missing-xref"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 118.02499999990687
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 89.60999999986961
+   }
+  },
+  {
+   "id": "damaged-not-a-pdf-html",
+   "expect": {
+    "opens": false,
+    "errorClass": "not-pdf",
+    "defect": "wrong-format"
+   },
+   "pdfium": {
+    "outcome": "error",
+    "error": "format",
+    "ms": 102.10499999998137
+   },
+   "pdfjs": {
+    "outcome": "error",
+    "error": "InvalidPDFException: Invalid PDF structure.",
+    "ms": 57.14500000001863
+   }
+  },
+  {
+   "id": "damaged-not-a-pdf-zip",
+   "expect": {
+    "opens": false,
+    "errorClass": "not-pdf",
+    "defect": "wrong-format"
+   },
+   "pdfium": {
+    "outcome": "error",
+    "error": "format",
+    "ms": 95.56999999983236
+   },
+   "pdfjs": {
+    "outcome": "error",
+    "error": "InvalidPDFException: Invalid PDF structure.",
+    "ms": 54.68500000005588
+   }
+  },
+  {
+   "id": "damaged-objects-only-no-structure",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "no-trailer-no-xref"
+   },
+   "pdfium": {
+    "outcome": "error",
+    "error": "format",
+    "ms": 117.7050000000745
+   },
+   "pdfjs": {
+    "outcome": "error",
+    "error": "InvalidPDFException: Invalid PDF structure.",
+    "ms": 59.419999999925494
+   }
+  },
+  {
+   "id": "damaged-page-count-wrong",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "wrong-count"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 10,
+    "ms": 129.01000000024214
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 74.72999999998137
+   }
+  },
+  {
+   "id": "damaged-page-tree-cycle",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "page-tree-cycle"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 115.46499999985099
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 90.93500000005588
+   }
+  },
+  {
+   "id": "damaged-stream-length-wrong",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "wrong-stream-length"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 106.11499999975786
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 85.39000000013039
+   }
+  },
+  {
+   "id": "damaged-trailer-root-missing-object",
+   "expect": {
+    "opens": false,
+    "errorClass": "damaged",
+    "defect": "dangling-root"
+   },
+   "pdfium": {
+    "outcome": "error",
+    "error": "format",
+    "ms": 90.32000000029802
+   },
+   "pdfjs": {
+    "outcome": "error",
+    "error": "InvalidPDFException: Invalid Root reference.",
+    "ms": 63.28500000014901
+   }
+  },
+  {
+   "id": "damaged-truncated-half",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "truncated"
+   },
+   "pdfium": {
+    "outcome": "error",
+    "error": "format",
+    "ms": 89.94499999983236
+   },
+   "pdfjs": {
+    "outcome": "error",
+    "error": "InvalidPDFException: Invalid PDF structure.",
+    "ms": 57.64500000001863
+   }
+  },
+  {
+   "id": "damaged-truncated-no-eof",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "missing-eof"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 100.21499999985099
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 89.26500000013039
+   }
+  },
+  {
+   "id": "damaged-xref-offsets-shifted",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "wrong-xref-offsets"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 113.18999999994412
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 93.25499999988824
+   }
+  },
+  {
+   "id": "damaged-xref-stream-bad-w",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "bad-xref-stream"
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 136.4199999999255
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 3,
+    "ms": 90.3300000000745
+   }
+  },
+  {
+   "id": "damaged-zero-pages",
+   "expect": {
+    "opens": true,
+    "pages": 0,
+    "errorClass": "empty",
+    "defect": "zero-pages"
+   },
+   "pdfium": {
+    "outcome": "opened-no-pages",
+    "ms": 100.95999999996275
+   },
+   "pdfjs": {
+    "outcome": "opened-no-pages",
+    "ms": 60.705000000074506
+   }
+  },
+  {
+   "id": "encrypted-aes-128-metadata-unencrypted",
+   "expect": {
+    "opens": true,
+    "encrypted": true,
+    "userPassword": "bench-user",
+    "ownerPassword": "bench-owner",
+    "errorClass": "wrong-password",
+    "pages": 1
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 152.56499999994412
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 97.68999999994412
+   }
+  },
+  {
+   "id": "encrypted-aes-128-user-password",
+   "expect": {
+    "opens": true,
+    "encrypted": true,
+    "userPassword": "bench-user",
+    "ownerPassword": "bench-owner",
+    "errorClass": "wrong-password",
+    "pages": 1
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 131.68499999959022
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 114.20499999960884
+   }
+  },
+  {
+   "id": "encrypted-aes-256-owner-only-restricted",
+   "expect": {
+    "opens": true,
+    "encrypted": true,
+    "userPassword": "",
+    "ownerPassword": "bench-owner",
+    "pages": 1
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 137.0500000002794
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 201.17499999981374
+   }
+  },
+  {
+   "id": "encrypted-aes-256-unicode-password",
+   "expect": {
+    "opens": true,
+    "encrypted": true,
+    "userPassword": "pässwörd-测试-٣",
+    "ownerPassword": "owner-pässwörd",
+    "errorClass": "wrong-password",
+    "pages": 1
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 165.535000000149
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 206.13500000024214
+   }
+  },
+  {
+   "id": "encrypted-aes-256-user-password",
+   "expect": {
+    "opens": true,
+    "encrypted": true,
+    "userPassword": "bench-user",
+    "ownerPassword": "bench-owner",
+    "errorClass": "wrong-password",
+    "pages": 1
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 153.214999999851
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 205.34499999973923
+   }
+  },
+  {
+   "id": "encrypted-rc4-128-owner-only-no-modify",
+   "expect": {
+    "opens": true,
+    "encrypted": true,
+    "userPassword": "",
+    "ownerPassword": "bench-owner",
+    "pages": 1
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 144.44499999983236
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 117.27000000001863
+   }
+  },
+  {
+   "id": "encrypted-rc4-128-user-password",
+   "expect": {
+    "opens": true,
+    "encrypted": true,
+    "userPassword": "bench-user",
+    "ownerPassword": "bench-owner",
+    "errorClass": "wrong-password",
+    "pages": 1
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 137.5749999997206
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 98.60000000009313
+   }
+  },
+  {
+   "id": "encrypted-rc4-128-xref-stream",
+   "expect": {
+    "opens": true,
+    "encrypted": true,
+    "userPassword": "bench-user",
+    "ownerPassword": "bench-owner",
+    "errorClass": "wrong-password",
+    "pages": 1
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 128.95000000018626
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 105.60499999998137
+   }
+  },
+  {
+   "id": "encrypted-rc4-40-user-password",
+   "expect": {
+    "opens": true,
+    "encrypted": true,
+    "userPassword": "bench-user",
+    "ownerPassword": "bench-owner",
+    "errorClass": "wrong-password",
+    "pages": 1
+   },
+   "pdfium": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 156.86500000022352
+   },
+   "pdfjs": {
+    "outcome": "rendered",
+    "pages": 1,
+    "ms": 96.59499999973923
+   }
+  },
+  {
+   "id": "encrypted-unknown-security-handler",
+   "expect": {
+    "opens": false,
+    "encrypted": true,
+    "errorClass": "unsupported"
+   },
+   "pdfium": {
+    "outcome": "error",
+    "error": "security",
+    "ms": 115.41500000003725
+   },
+   "pdfjs": {
+    "outcome": "error",
+    "error": "UnknownErrorException: unknown encryption method",
+    "ms": 54.39500000001863
+   }
+  }
+ ],
+ "textFiles": [
+  "text-report-en",
+  "text-two-column",
+  "text-standard14-fonts",
+  "text-rotated-pages",
+  "text-pdf-2-0",
+  "text-letter-size",
+  "multilingual-ar",
+  "multilingual-he",
+  "multilingual-hi",
+  "multilingual-ja",
+  "multilingual-zh-hans",
+  "multilingual-ko",
+  "multilingual-bidi-mixed",
+  "multilingual-all-scripts",
+  "multilingual-ja-non-embedded",
+  "tables-rtl-arabic",
+  "tables-cjk",
+  "tagged-chromium-ja",
+  "large-1000-pages",
+  "encrypted-aes-256-user-password",
+  "encrypted-rc4-40-user-password",
+  "encrypted-aes-256-unicode-password"
+ ],
+ "thumbs": [
+  {
+   "mode": "prod",
+   "crossOriginIsolated": true,
+   "engine": "pdfium",
+   "workers": 1,
+   "pagesPerSec": 851.3174136970897,
+   "ms": 234.93000000016764,
+   "first24Ms": 70.49500000011176
+  },
+  {
+   "mode": "prod",
+   "crossOriginIsolated": true,
+   "engine": "pdfium",
+   "workers": 2,
+   "pagesPerSec": 1100.6246044639354,
+   "ms": 181.714999999851,
+   "first24Ms": 63.6199999996461
+  },
+  {
+   "mode": "prod",
+   "crossOriginIsolated": true,
+   "engine": "pdfium",
+   "workers": 3,
+   "pagesPerSec": 1102.748600889185,
+   "ms": 181.36499999975786,
+   "first24Ms": 65.86499999975786
+  },
+  {
+   "mode": "prod",
+   "crossOriginIsolated": true,
+   "engine": "pdfium",
+   "workers": 4,
+   "pagesPerSec": 1107.7570688752528,
+   "ms": 180.5449999999255,
+   "first24Ms": 77.70000000018626
+  },
+  {
+   "mode": "prod",
+   "crossOriginIsolated": true,
+   "engine": "pdfjs",
+   "workerRendering": false,
+   "pagesPerSec": 233.28240000931103,
+   "ms": 857.3300000000745,
+   "first24Ms": 124.375
+  },
+  {
+   "mode": "prod",
+   "crossOriginIsolated": true,
+   "engine": "pdfjs",
+   "workerRendering": true,
+   "pagesPerSec": 227.42908476850081,
+   "ms": 879.3950000000186,
+   "first24Ms": 149.375
+  },
+  {
+   "mode": "nocoi",
+   "crossOriginIsolated": false,
+   "engine": "pdfium",
+   "workers": 1,
+   "pagesPerSec": 882.2232024695,
+   "ms": 226.70000000018626,
+   "first24Ms": 65.3000000002794
+  },
+  {
+   "mode": "nocoi",
+   "crossOriginIsolated": false,
+   "engine": "pdfium",
+   "workers": 2,
+   "pagesPerSec": 1132.502831256481,
+   "ms": 176.60000000009313,
+   "first24Ms": 64.5
+  },
+  {
+   "mode": "nocoi",
+   "crossOriginIsolated": false,
+   "engine": "pdfium",
+   "workers": 3,
+   "pagesPerSec": 1239.1573729870843,
+   "ms": 161.39999999990687,
+   "first24Ms": 73.5
+  },
+  {
+   "mode": "nocoi",
+   "crossOriginIsolated": false,
+   "engine": "pdfium",
+   "workers": 4,
+   "pagesPerSec": 1226.993865030675,
+   "ms": 163,
+   "first24Ms": 67.79999999981374
+  },
+  {
+   "mode": "nocoi",
+   "crossOriginIsolated": false,
+   "engine": "pdfjs",
+   "workerRendering": false,
+   "pagesPerSec": 232.20712875877757,
+   "ms": 861.3000000002794,
+   "first24Ms": 126.8000000002794
+  },
+  {
+   "mode": "nocoi",
+   "crossOriginIsolated": false,
+   "engine": "pdfjs",
+   "workerRendering": true,
+   "pagesPerSec": 216.77866897895058,
+   "ms": 922.6000000000931,
+   "first24Ms": 161.3000000002794
+  }
+ ],
+ "memory": [
+  {
+   "id": "large-1000-pages",
+   "fileBytes": 696923,
+   "pagesTouched": 20,
+   "pdfiumWasmHeapBytes": 20643840,
+   "rssPdfiumDelta": 132493312,
+   "rssSecondParserDelta": 22503424,
+   "rssPdfjsAloneDelta": 64290816
+  },
+  {
+   "id": "large-image-heavy-100mb",
+   "fileBytes": 105610894,
+   "pagesTouched": 20,
+   "pdfiumWasmHeapBytes": 268828672,
+   "rssPdfiumDelta": 413331456,
+   "rssSecondParserDelta": 14327808,
+   "rssPdfjsAloneDelta": 159567872
+  }
+ ],
+ "console": {
+  "pageLoads": 270,
+  "messages": [
+   {
+    "count": 264,
+    "message": "[prod] error: This document requires 'TrustedScript' assignment. The action has been blocked. @ /spike/harness.mjs:9"
+   },
+   {
+    "count": 1,
+    "message": "[prod] error: This document requires 'TrustedScriptURL' assignment. The action has been blocked. @ /spike/harness.mjs:125"
+   },
+   {
+    "count": 6,
+    "message": "[nocoi] error: This document requires 'TrustedScript' assignment. The action has been blocked. @ /spike/harness.mjs:9"
+   }
+  ]
+ }
+}

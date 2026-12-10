@@ -1,9 +1,10 @@
-# ADR-0002: PDFium WASM as the primary engine, with pdf.js for the viewer text layer
+# ADR-0002: PDFium WASM as the primary engine, with the viewer text layer built from PDFium
 
-- **Status:** **Proposed** (2026-12-09). Becomes Accepted or Rejected when the P0-03 spikes report their numbers (§6). Until then nothing may be built that only works with PDFium; code goes through the capability interfaces as usual.
-- **Task:** P0-10 (written), P0-03 (decides) · **Related ADRs:** [ADR-0003](0003-licence-and-engine-policy.md) (licence policy), [ADR-0006](0006-never-execute-pdf-javascript.md) (no PDF JavaScript)
+- **Status:** **Accepted, revised** (2026-12-10, P0-03). Proposed on 2026-12-09 as "PDFium WASM as the primary engine, with pdf.js for the viewer text layer". The P0-03 spikes confirmed point 1 and failed the text-layer measure behind point 2, so point 2 was revised before acceptance (allowed for a Proposed ADR, [README](README.md) rule 6), as §6 of this ADR foresaw. The file name keeps the original title so links stay valid.
+- **Decided by:** Claude, under the product owner's delegation in task P0-03 ("ADR-0002 is decided with the evidence"), on the numbers in the [P0-03 spike report](../spikes/P0-03-engine-spikes.md).
+- **Task:** P0-10 (written), P0-03 (decided) · **Related ADRs:** [ADR-0003](0003-licence-and-engine-policy.md) (licence policy), [ADR-0006](0006-never-execute-pdf-javascript.md) (no PDF JavaScript)
 
-**Labels.** **Verified** means checked against a named source. **Inferred** means reasoned, not yet measured. Every performance and fidelity statement in this ADR is Inferred: that is why it is Proposed.
+**Labels.** **Verified** means checked against a named source. **Inferred** means reasoned, not yet measured. **Measured** means produced by the P0-03 spike code (`spikes/p0-03/results/`) on the machine described in the [spike report §1](../spikes/P0-03-engine-spikes.md#1-environment-measured). Sections 1–2 are kept as written when Proposed; their Inferred statements are answered in §8.
 
 ---
 
@@ -24,7 +25,7 @@ Constraints:
 - Apache-2.0, pure JS, mature viewer with a text layer, find and accessibility support.
 - It is a viewer, not an editor: no page-object editing, limited form writing, no flattening, and rendering speed on heavy pages is generally below a native engine compiled to WASM (Inferred).
 
-### (b) PDFium compiled to WASM as the primary engine, pdf.js for the viewer text layer (proposed)
+### (b) PDFium compiled to WASM as the primary engine, pdf.js for the viewer text layer (proposed on 2026-12-09; accepted in revised form, §3)
 - PDFium (BSD-3 / Apache-2.0; wrapper licence to verify in P0-02) is Chromium's PDF engine: render, text with glyph boxes, annotations, forms, page objects, editing, flattening ([architecture §4.1](../../architecture.md#41-candidate-engines-and-licences)). Builds exist (for example `@embedpdf/pdfium`) or we build our own with Emscripten (P0-12).
 - pdf.js is kept for what it does best: the text layer for selection and search, find, and accessible rendering in the viewer ([architecture §6.3](../../architecture.md#63-viewer-and-editor)), plus cross-check rendering in tests.
 - Document assembly stays with pdf-lib, structure operations with qpdf; those are separate decisions in architecture §4.1 and not part of this ADR.
@@ -35,31 +36,38 @@ Constraints:
 ### (d) pdf-lib plus pdf.js, no native engine
 - pdf-lib can assemble and edit structure but doesn't render; pdf.js renders but doesn't edit. Text editing (EDT-02), flattening and redaction would need us to write a content-stream engine ourselves (Inferred). Rejected as too much scope.
 
-## 3. Decision (proposed)
+## 3. Decision
 
-1. **PDFium WASM is the primary engine** for `Loader`, `Renderer`, `TextExtractor`, `ContentEditor` and `FormEngine` ([architecture §4.2](../../architecture.md#42-capability-interfaces-sketch)). Packaged in `packages/engine-pdfium`, loaded in the core PDF worker and the render pool.
-2. **pdf.js provides the viewer text layer**, find and accessible rendering, and is the second renderer used to cross-check outputs in tests.
-3. Both sit behind the capability interfaces, and the `EngineRegistry` maps capabilities to engines, so the choice can be reversed per capability without touching tools.
-4. Multithreaded PDFium where `crossOriginIsolated` is true; a single-threaded build otherwise ([architecture §4.3](../../architecture.md#43-memory-model)).
+1. **PDFium WASM is the primary engine** for `Loader`, `Renderer`, `TextExtractor`, `ContentEditor` and `FormEngine` ([architecture §4.2](../../architecture.md#42-capability-interfaces-sketch)). Packaged in `packages/engine-pdfium`, loaded in the core PDF worker and the render pool. *(Unchanged; Measured in §8.)*
+2. **Revised.** **The viewer's text layer, find, selection and copy are built from PDFium**: `TextExtractor` text (with C0 control characters removed) and per-character boxes, laid out as a DOM text layer by our viewer (P1-17). P1-17 may reuse pdf.js's `TextLayer` display class fed with PDFium-derived text content if that proves cheaper than our own layer; pdf.js's parser and worker are not used for it. **pdf.js is not shipped in the app.** It stays a dev/CI dependency as the second renderer that cross-checks outputs in tests (PRD §6.2), and a fallback candidate should the PDFium layer fail accessibility testing. *(Was: "pdf.js provides the viewer text layer, find and accessible rendering".)*
+3. Both sit behind the capability interfaces, and the `EngineRegistry` maps capabilities to engines, so the choice can be reversed per capability without touching tools. *(Unchanged.)*
+4. **Revised.** **Single-threaded PDFium in a pool of workers** (sized as in architecture §6.2), the same with or without `crossOriginIsolated`. A multithreaded PDFium build is not planned: no such build exists, and the single-threaded pool already gives about 1,100 thumbnail pages/s with or without COOP/COEP (§8 row 10). Adding one needs a measured speed-up first. *(Was: "Multithreaded PDFium where `crossOriginIsolated` is true; a single-threaded build otherwise".)*
+5. **New, from the spike.** The PDFium adapter (P1-10) always opens documents with the form-fill environment and draws with `FPDF_FFLDraw`, and registers bundled fallback fonts per script on demand (CJK as lazy packs). Without them PDFium showed no NeedAppearances values and drew a blank page for a non-embedded Japanese font (§8 row 4).
 
-## 4. Consequences (if accepted)
+## 4. Consequences
 
 **Good**
-- One permissive engine covers render, text, forms, annotations and editing, which is most of the P0 and P1 tools.
-- Rendering fidelity of the engine shipped in Chrome, which many users already compare against (Inferred).
-- pdf.js keeps its mature text-layer and accessibility behaviour in the viewer, which we would otherwise have to rebuild.
+- One permissive engine covers render, text, forms, annotations and editing, which is most of the P0 and P1 tools (Measured: §8 row 11).
+- One parser per document in the viewer: no second parse (pdf.js `getDocument` took 62 ms vs PDFium's 4 ms on the 1,000-page file), no second heap (+14–24 MB per document), and copy/find use PDFium's text, which is markedly more correct for Arabic (Measured: §8 rows 6–8).
+- Precache stays at about 3.3 MB brotli for PDFium + pdf-lib + qpdf, well inside the ≈ 6 MB budget (Measured: §8 row 9).
+- No COOP/COEP dependency for rendering throughput (Measured: §8 row 10, Chromium).
 
 **Bad**
-- **Two parsers on the viewer path.** The viewer opens each file in PDFium (raster) and pdf.js (text layer): two parses, two heaps, and text-layer boxes that can drift from the raster when the engines disagree on font metrics (Inferred). P0-03 measures this (§6).
-- PDFium bundles third-party C libraries (FreeType, libjpeg-turbo, OpenJPEG, lcms, zlib, libpng), each with its own notice duty, and the wrapper's licence is unverified (ADR-0003 §4, P0-02).
-- wasm32 limits the heap to about 4 GB (lower on iOS), which caps what PDFium can hold in memory and makes the page-streaming design in architecture §4.3 mandatory (PRD §10).
-- A custom Emscripten build is likely (P0-12) to control size, threads and the JS engine flag (ADR-0006), which is ongoing maintenance.
+- **We build the text layer, find and selection ourselves** (P1-17), work pdf.js would have given us; accessibility of that layer must be tested with screen readers (Inferred cost; may be reduced by reusing pdf.js's `TextLayer` display class).
+- PDFium's text boxes and pdf.js's text-layer spans use different height conventions (§8 row 7), so a later switch back to pdf.js for the text layer would need calibration.
+- PDFium must carry its own fallback fonts (about 41 MB uncompressed for the seven Noto families tested; CJK 4.7–8.5 MB brotli each) as lazy packs, and registering them costs about 1 s per worker (Measured).
+- At 300 DPI the spike's pixel hand-off (copy out of the WASM heap and transfer) took longer than rasterisation, making PDFium slower than pdf.js end to end; P1-10 must avoid the copy (Measured: §8 row 2).
+- PDFium bundles third-party C libraries (FreeType, libjpeg-turbo, OpenJPEG, lcms, zlib, libpng), each with its own notice duty (ADR-0003 §4, P0-02).
+- wasm32 limits the heap to about 4 GB (lower on iOS). The 100 MB image-heavy file needed a 269 MB PDFium heap, so a 500 MB file would need roughly 1.3 GB (Inferred extrapolation), and the page-streaming design in architecture §4.3 stays mandatory (PRD §10).
+- The vendored `@embedpdf/engine-runtime-wasm32` build has no V8 and no XFA (Measured); if we move to our own Emscripten build (P0-12), those flags are ongoing maintenance.
 
 ## 5. Follow-ups
-- **P0-02:** licence of the PDFium build or wrapper and of every library compiled into it.
-- **P0-03(a):** the measurements in §6; spike report in `docs/spikes/`; this ADR moved to Accepted or Rejected in the same PR.
-- **P0-12:** reproducible PDFium WASM build with sha256 and provenance.
-- **P1-10:** PDFium adapter. **P1-17:** viewer (pdf.js text layer).
+- **P0-02:** licence of the PDFium build or wrapper and of every library compiled into it. *(Done 2026-12-09.)*
+- **P0-03(a):** the measurements in §6; spike report in `docs/spikes/`; this ADR decided. *(Done 2026-12-10: [spike report](../spikes/P0-03-engine-spikes.md).)*
+- **P0-12:** reproducible PDFium WASM build with sha256 and provenance. *(Done 2026-12-10: vendored from npm with sha256.)*
+- **P1-10:** PDFium adapter, with the form-fill environment, on-demand fallback fonts, C0 filtering in `TextExtractor`, a pixel hand-off without a row-by-row copy, and comb-field flattening checked.
+- **P1-17:** viewer with the **text layer built from PDFium** (§3 point 2), including selection, find, copy and a screen-reader test; RTL and CJK files from the corpus in its tests.
+- **Still to measure** (not blocking): Firefox and Safari runs of rows 2, 3, 10 and 13; row 8 with a 500 MB file; rows 1–3 on the PRD reference laptop.
 
 ## 6. What P0-03 must measure to accept or reject
 
@@ -86,5 +94,28 @@ Thresholds marked *PRD* come from the PRD; those marked *proposed* are proposed 
 **Reject or revise** if PDFium fails row 1, 4, 5 or 11, or if row 9 cannot fit the budget. Possible outcomes then: pdf.js as the primary renderer with PDFium only as a lazy editing pack, or reopening the commercial-licence question in ADR-0003 §6 point 3 through a new ADR. If only row 7 or 8 fails, the likely fix is to build the text layer from PDFium glyph boxes instead of pdf.js, which would be a new ADR superseding point 2 of this one.
 
 ## 7. Open questions
-1. **Is pdf.js needed in the viewer at all?** PDFium already gives glyph boxes, so a text layer built from PDFium data would avoid the second parse and the alignment risk in §4. pdf.js would then be a test-only cross-check renderer. The architecture chose pdf.js for its mature selection, find and accessibility behaviour; rows 7 and 8 in §6 are there to show whether that benefit is worth the cost. Not changing the decision now.
-2. **pdf.js in the precache budget.** Architecture §7 lists PDFium, pdf-lib and qpdf as the precached core engines but not pdf.js, which the viewer needs offline from day one. Row 9 should size the budget with pdf.js included.
+1. **Is pdf.js needed in the viewer at all?** **Answered (2026-12-10): no.** Row 7 failed (mean IoU 0.740 < 0.8), pdf.js extracts wrong text on the Arabic files (so its copy and find would be wrong there), and it costs a second parse and +14–24 MB per document. pdf.js becomes a test-only cross-check renderer (§3 point 2). Evidence in §8.
+2. **pdf.js in the precache budget.** **Answered:** with pdf.js core and decoders the core engines would be 3.83 MB brotli (4.96 gzip), inside the budget, but pdf.js is no longer shipped, so the core is 3.29 MB brotli (4.29 gzip) (Measured, §8 row 9).
+3. **New.** Does the PDFium-built text layer reach the accessibility of pdf.js's? Not measured; P1-17 must test it with a screen reader before release.
+
+## 8. Evidence (P0-03, 2026-12-10)
+
+Measured in headless Chromium 158 under the production CSP, Trusted Types and COOP/COEP, on a 4 vCPU cloud machine (not the PRD reference laptop; no Firefox or Safari). Full tables, method and deviations: [P0-03 spike report](../spikes/P0-03-engine-spikes.md#2-spike-a-adr-0002-6-row-by-row).
+
+| # | Result | Verdict |
+|---|---|---|
+| 1 | Time to first page, 1,000-page file: PDFium 148 ms median of 5 cold runs (max 168) | Pass |
+| 2 | Median ms/page on 72 pages: 150 DPI PDFium 40.2 vs pdf.js 41.8; 300 DPI 78.8 vs 54.1. PDFium rasterisation alone 16.8 / 27.6; the rest is the pixel hand-off | Pass at 150 DPI; not met at 300 DPI (fix in P1-10) |
+| 3 | Thumbnails: 851–1,239 pages/s with 1–4 PDFium workers (pdf.js ≈ 230) | Pass |
+| 4 | 72 pages, mean SSIM 0.988; 13 below 0.98, all "both acceptable" by eye against poppler; PDFium wrong 0, pdf.js wrong 0. Requires the fallback fonts and form-fill environment (§3 point 5) | Pass, conditional |
+| 5 | 33 damaged/encrypted files: no hang, no crash; same outcomes as pdf.js | Pass |
+| 6 | Mean CER 0.0185 (pdf.js 0.050); worst Arabic file 0.233 (pdf.js 1.150); needs C0 filtering | Pass |
+| 7 | IoU 0.740 (x-only 0.998, y-only 0.742); Arabic spans unmatched because pdf.js text differs | **Fail** → §3 point 2 revised |
+| 8 | Heap 20.6 MB (1,000 pages) / 268.8 MB (100 MB file); second parser +14–24 MB; 500 MB not measured | Pass (partial) |
+| 9 | PDFium 2.51 MB brotli; core 3.29 MB (3.83 with pdf.js) | Pass |
+| 10 | No MT build exists; worker pool same throughput with and without COI (Chromium only) | Partial → §3 point 4 revised |
+| 11 | Forms fill/read/flatten, annotations read/write, page objects, passwords: all through PDFium | Pass |
+| 12 | No V8 in the binary; XFA not loaded; pdf.js without eval and scripting | Pass |
+| 13 | Zero CSP or Trusted Types violations from either engine in 270 page loads; one `createScriptURL` allow-list policy for workers | Pass |
+
+No reject condition in §6 was triggered (rows 1, 4, 5, 9 and 11 pass).

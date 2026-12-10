@@ -1,0 +1,13 @@
+{
+  "name": "@anypdf/spike-p0-03",
+  "private": true,
+  "type": "module",
+  "description": "P0-03 engine spikes. Throwaway measurement code, never shipped. See docs/spikes/P0-03-engine-spikes.md.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
+    "pdfjs-dist": "6.5.438",
+    "tesseract.js": "7.0.0",
+    "tesseract.js-core": "6.1.2"
+  }
+}

@@ -1,0 +1,20 @@
+{
+ "$comment": "P0-03 row 4: classification by eye of every page where PDFium vs pdf.js SSIM < 0.98 at 150 DPI, from the side-by-side images (PDFium | pdf.js | poppler) written by src/score.mjs. Configuration: PDFium with the form-fill environment and the bundled Noto fallback fonts registered; pdf.js with eval off, system fonts off and without LiberationSans (register F2). 'viewed' false means the page was not looked at individually and is classified by analogy with the viewed pages of the same kind (Inferred).",
+ "reviewedOn": "2026-12-10",
+ "pages": [
+  { "id": "text-two-column", "page": 0, "viewed": true, "class": "both acceptable", "why": "Glyph anti-aliasing and hinting only" },
+  { "id": "text-pdf-2-0", "page": 0, "viewed": true, "class": "both acceptable", "why": "Glyph anti-aliasing only" },
+  { "id": "multilingual-ja-non-embedded", "page": 0, "viewed": true, "class": "both acceptable", "why": "With a Noto JP fallback registered PDFium draws the text (in Noto); pdf.js draws it with a browser fallback font, so glyph shapes differ. WITHOUT the fallback font PDFium drew nothing (blank page, as did poppler on this machine): 'PDFium wrong' in the default configuration" },
+  { "id": "scanned-en-clean-300-bw", "page": 0, "viewed": true, "class": "both acceptable", "why": "Image downsampling filter differs (pdf.js slightly crisper)" },
+  { "id": "scanned-en-clean-300-gray", "page": 0, "viewed": false, "class": "both acceptable", "why": "Same scan-resampling pattern (Inferred)" },
+  { "id": "scanned-en-colour-jpeg", "page": 0, "viewed": true, "class": "both acceptable", "why": "Image downsampling filter differs" },
+  { "id": "scanned-en-camera-photo", "page": 0, "viewed": true, "class": "both acceptable", "why": "Same image; resampling and a sub-pixel shift of the rotated scan" },
+  { "id": "scanned-en-multipage-5", "page": 0, "viewed": false, "class": "both acceptable", "why": "Same scan-resampling pattern (Inferred)" },
+  { "id": "scanned-en-multipage-5", "page": 1, "viewed": false, "class": "both acceptable", "why": "Same scan-resampling pattern (Inferred)" },
+  { "id": "scanned-en-multipage-5", "page": 2, "viewed": false, "class": "both acceptable", "why": "Same scan-resampling pattern (Inferred)" },
+  { "id": "forms-acroform-need-appearances", "page": 0, "viewed": true, "class": "both acceptable", "why": "Both generate appearances for NeedAppearances; styles differ (PDFium draws the combo arrow and radio circles, pdf.js does not). Without the form-fill environment PDFium showed no values at all" },
+  { "id": "images-16-bit", "page": 0, "viewed": true, "class": "both acceptable (corpus defect)", "why": "The corpus image stream holds 1,050,000 bytes where 600x400 RGB 16-bit needs 1,440,000. PDFium and pdf.js paint the missing rows black, poppler leaves them white" },
+  { "id": "encrypted-rc4-40-user-password", "page": 0, "viewed": true, "class": "both acceptable", "why": "Glyph anti-aliasing only" }
+ ],
+ "summary": { "pdfiumWrong": 0, "pdfjsWrong": 0, "bothAcceptable": 13, "pdfiumWrongWithoutFallbackFonts": 1 }
+}

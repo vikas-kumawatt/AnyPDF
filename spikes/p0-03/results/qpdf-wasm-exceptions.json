@@ -1,0 +1,843 @@
+{
+ "version": "qpdf 12.4.3, P0-12 recipe + -fwasm-exceptions (test build)",
+ "instantiateMs": 16.581824999999995,
+ "ops": [
+  {
+   "id": "text-report-en",
+   "bytes": 34453,
+   "pages": 13,
+   "check": {
+    "rc": 0,
+    "ms": 7.590535000000017,
+    "ok": true
+   },
+   "encryptAes256": {
+    "rc": 0,
+    "ms": 23.49480300000002,
+    "outBytes": 36666,
+    "aesv3": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 13
+    },
+    "pdfiumWithoutPassword": {
+     "ok": false,
+     "error": "password"
+    }
+   },
+   "linearize": {
+    "rc": 0,
+    "ms": 2.7644829999999843,
+    "outBytes": 35376,
+    "checkLinearization": true,
+    "pdfium": {
+     "ok": true,
+     "pages": 13
+    }
+   },
+   "linearizeEncryptObjStreams": {
+    "rc": 0,
+    "ms": 18.29393299999998,
+    "outBytes": 34647,
+    "checkLinearization": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 13
+    }
+   }
+  },
+  {
+   "id": "multilingual-ja",
+   "bytes": 21493,
+   "pages": 1,
+   "check": {
+    "rc": 0,
+    "ms": 1.4813500000000204,
+    "ok": true
+   },
+   "encryptAes256": {
+    "rc": 0,
+    "ms": 15.199913999999978,
+    "outBytes": 23206,
+    "aesv3": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 1
+    },
+    "pdfiumWithoutPassword": {
+     "ok": false,
+     "error": "password"
+    }
+   },
+   "linearize": {
+    "rc": 0,
+    "ms": 1.0080800000000067,
+    "outBytes": 22242,
+    "checkLinearization": true,
+    "pdfium": {
+     "ok": true,
+     "pages": 1
+    }
+   },
+   "linearizeEncryptObjStreams": {
+    "rc": 0,
+    "ms": 15.339790999999991,
+    "outBytes": 21903,
+    "checkLinearization": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 1
+    }
+   }
+  },
+  {
+   "id": "forms-acroform-filled",
+   "bytes": 7708,
+   "pages": 1,
+   "check": {
+    "rc": 0,
+    "ms": 2.5020509999999376,
+    "ok": true
+   },
+   "encryptAes256": {
+    "rc": 0,
+    "ms": 15.283649999999966,
+    "outBytes": 11617,
+    "aesv3": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 1
+    },
+    "pdfiumWithoutPassword": {
+     "ok": false,
+     "error": "password"
+    }
+   },
+   "linearize": {
+    "rc": 0,
+    "ms": 1.6402419999999438,
+    "outBytes": 8387,
+    "checkLinearization": true,
+    "pdfium": {
+     "ok": true,
+     "pages": 1
+    }
+   },
+   "linearizeEncryptObjStreams": {
+    "rc": 0,
+    "ms": 16.178031000000033,
+    "outBytes": 7416,
+    "checkLinearization": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 1
+    }
+   }
+  },
+  {
+   "id": "structure-object-streams",
+   "bytes": 9472,
+   "pages": 3,
+   "check": {
+    "rc": 0,
+    "ms": 1.6262940000000299,
+    "ok": true
+   },
+   "encryptAes256": {
+    "rc": 0,
+    "ms": 17.361718999999994,
+    "outBytes": 10369,
+    "aesv3": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 3
+    },
+    "pdfiumWithoutPassword": {
+     "ok": false,
+     "error": "password"
+    }
+   },
+   "linearize": {
+    "rc": 0,
+    "ms": 1.8573320000000422,
+    "outBytes": 10613,
+    "checkLinearization": true,
+    "pdfium": {
+     "ok": true,
+     "pages": 3
+    }
+   },
+   "linearizeEncryptObjStreams": {
+    "rc": 0,
+    "ms": 16.03857299999993,
+    "outBytes": 11468,
+    "checkLinearization": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 3
+    }
+   }
+  },
+  {
+   "id": "structure-outline-named-dests",
+   "bytes": 6814,
+   "pages": 6,
+   "check": {
+    "rc": 0,
+    "ms": 1.2180029999999533,
+    "ok": true
+   },
+   "encryptAes256": {
+    "rc": 0,
+    "ms": 17.055656,
+    "outBytes": 9295,
+    "aesv3": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 6
+    },
+    "pdfiumWithoutPassword": {
+     "ok": false,
+     "error": "password"
+    }
+   },
+   "linearize": {
+    "rc": 0,
+    "ms": 1.2029319999999188,
+    "outBytes": 7533,
+    "checkLinearization": true,
+    "pdfium": {
+     "ok": true,
+     "pages": 6
+    }
+   },
+   "linearizeEncryptObjStreams": {
+    "rc": 0,
+    "ms": 15.057277,
+    "outBytes": 6779,
+    "checkLinearization": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 6
+    }
+   }
+  },
+  {
+   "id": "large-1000-pages",
+   "bytes": 696923,
+   "pages": 1000,
+   "check": {
+    "rc": 0,
+    "ms": 71.52423699999986,
+    "ok": true
+   },
+   "encryptAes256": {
+    "rc": 0,
+    "ms": 46.31545899999992,
+    "outBytes": 728851,
+    "aesv3": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 1000
+    },
+    "pdfiumWithoutPassword": {
+     "ok": false,
+     "error": "password"
+    }
+   },
+   "linearize": {
+    "rc": 0,
+    "ms": 34.082807,
+    "outBytes": 706725,
+    "checkLinearization": true,
+    "pdfium": {
+     "ok": true,
+     "pages": 1000
+    }
+   },
+   "linearizeEncryptObjStreams": {
+    "rc": 0,
+    "ms": 60.35821100000021,
+    "outBytes": 690226,
+    "checkLinearization": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 1000
+    }
+   }
+  },
+  {
+   "id": "large-image-heavy-100mb",
+   "bytes": 105610894,
+   "pages": 20,
+   "check": {
+    "rc": 0,
+    "ms": 45.27808200000004,
+    "ok": true
+   },
+   "encryptAes256": {
+    "rc": 0,
+    "ms": 5243.986986,
+    "outBytes": 86498885,
+    "aesv3": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 20
+    },
+    "pdfiumWithoutPassword": {
+     "ok": false,
+     "error": "password"
+    }
+   },
+   "linearize": {
+    "rc": 0,
+    "ms": 12663.460852,
+    "outBytes": 86497128,
+    "checkLinearization": true,
+    "pdfium": {
+     "ok": true,
+     "pages": 20
+    }
+   },
+   "linearizeEncryptObjStreams": {
+    "rc": 0,
+    "ms": 14222.303804000003,
+    "outBytes": 86498220,
+    "checkLinearization": true,
+    "pdfiumWithPassword": {
+     "ok": true,
+     "pages": 20
+    }
+   }
+  }
+ ],
+ "decrypt": [
+  {
+   "id": "encrypted-aes-128-metadata-unencrypted",
+   "rc": 0,
+   "ms": 1.7748310000024503,
+   "notEncrypted": true,
+   "pdfiumOpensWithoutPassword": true
+  },
+  {
+   "id": "encrypted-aes-128-user-password",
+   "rc": 0,
+   "ms": 1.1674829999974463,
+   "notEncrypted": true,
+   "pdfiumOpensWithoutPassword": true
+  },
+  {
+   "id": "encrypted-aes-256-owner-only-restricted",
+   "rc": 0,
+   "ms": 17.021779999995488,
+   "notEncrypted": true,
+   "pdfiumOpensWithoutPassword": true
+  },
+  {
+   "id": "encrypted-aes-256-unicode-password",
+   "rc": 0,
+   "ms": 20.244790000004286,
+   "notEncrypted": true,
+   "pdfiumOpensWithoutPassword": true
+  },
+  {
+   "id": "encrypted-aes-256-user-password",
+   "rc": 0,
+   "ms": 18.170164999995905,
+   "notEncrypted": true,
+   "pdfiumOpensWithoutPassword": true
+  },
+  {
+   "id": "encrypted-rc4-128-owner-only-no-modify",
+   "rc": 0,
+   "ms": 1.4170259999955306,
+   "notEncrypted": true,
+   "pdfiumOpensWithoutPassword": true
+  },
+  {
+   "id": "encrypted-rc4-128-user-password",
+   "rc": 0,
+   "ms": 1.0739640000028885,
+   "notEncrypted": true,
+   "pdfiumOpensWithoutPassword": true
+  },
+  {
+   "id": "encrypted-rc4-128-xref-stream",
+   "rc": 0,
+   "ms": 1.155378000003111,
+   "notEncrypted": true,
+   "pdfiumOpensWithoutPassword": true
+  },
+  {
+   "id": "encrypted-rc4-40-user-password",
+   "rc": 0,
+   "ms": 0.8710439999995288,
+   "notEncrypted": true,
+   "pdfiumOpensWithoutPassword": true
+  },
+  {
+   "id": "encrypted-unknown-security-handler",
+   "rc": 2,
+   "ms": 1.2189629999993485,
+   "error": "qpdf.mjs: /e.pdf (encryption dictionary, offset 399): unsupported encryption filter"
+  }
+ ],
+ "repair": [
+  {
+   "id": "damaged-bad-startxref",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "wrong-startxref"
+   },
+   "rc": 3,
+   "aborted": false,
+   "ms": 1.5158300000039162,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-broken-prev-chain",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "bad-prev"
+   },
+   "rc": 3,
+   "aborted": false,
+   "ms": 0.9751039999973727,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-corrupt-flate-stream",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "corrupt-flate"
+   },
+   "rc": 0,
+   "aborted": false,
+   "ms": 0.6507659999988391,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-decompression-bomb",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "decompression-bomb"
+   },
+   "rc": 0,
+   "aborted": false,
+   "ms": 0.9656570000006468,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-deep-nesting",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "deep-nesting"
+   },
+   "rc": 3,
+   "aborted": false,
+   "ms": 1.087346999993315,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-duplicate-object-numbers",
+   "expect": {
+    "opens": true,
+    "defect": "duplicate-objects"
+   },
+   "rc": 0,
+   "aborted": false,
+   "ms": 0.7116890000033891,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-empty-file",
+   "expect": {
+    "opens": false,
+    "errorClass": "not-pdf",
+    "defect": "empty"
+   },
+   "rc": 2,
+   "aborted": false,
+   "ms": 0.4246609999972861,
+   "pdfiumBefore": {
+    "ok": false,
+    "error": "format"
+   },
+   "pdfiumAfter": {
+    "ok": false,
+    "error": "no output"
+   }
+  },
+  {
+   "id": "damaged-garbage-before-header",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "leading-garbage"
+   },
+   "rc": 3,
+   "aborted": false,
+   "ms": 0.9103959999993094,
+   "pdfiumBefore": {
+    "ok": false,
+    "error": "format"
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-missing-page-object",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "dangling-page"
+   },
+   "rc": 3,
+   "aborted": false,
+   "ms": 1.2245360000015353,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 2
+   }
+  },
+  {
+   "id": "damaged-no-header",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "missing-header"
+   },
+   "rc": 2,
+   "aborted": false,
+   "ms": 1.2382570000045234,
+   "pdfiumBefore": {
+    "ok": false,
+    "error": "format"
+   },
+   "pdfiumAfter": {
+    "ok": false,
+    "error": "no output"
+   }
+  },
+  {
+   "id": "damaged-no-xref-table",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "missing-xref"
+   },
+   "rc": 3,
+   "aborted": false,
+   "ms": 0.9402719999998226,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-not-a-pdf-html",
+   "expect": {
+    "opens": false,
+    "errorClass": "not-pdf",
+    "defect": "wrong-format"
+   },
+   "rc": 2,
+   "aborted": false,
+   "ms": 0.5174880000049598,
+   "pdfiumBefore": {
+    "ok": false,
+    "error": "format"
+   },
+   "pdfiumAfter": {
+    "ok": false,
+    "error": "no output"
+   }
+  },
+  {
+   "id": "damaged-not-a-pdf-zip",
+   "expect": {
+    "opens": false,
+    "errorClass": "not-pdf",
+    "defect": "wrong-format"
+   },
+   "rc": 2,
+   "aborted": false,
+   "ms": 0.444642999995267,
+   "pdfiumBefore": {
+    "ok": false,
+    "error": "format"
+   },
+   "pdfiumAfter": {
+    "ok": false,
+    "error": "no output"
+   }
+  },
+  {
+   "id": "damaged-objects-only-no-structure",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "no-trailer-no-xref"
+   },
+   "rc": 3,
+   "aborted": false,
+   "ms": 0.8026299999983166,
+   "pdfiumBefore": {
+    "ok": false,
+    "error": "format"
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-page-count-wrong",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "wrong-count"
+   },
+   "rc": 3,
+   "aborted": false,
+   "ms": 0.5986189999966882,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 10
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 10
+   }
+  },
+  {
+   "id": "damaged-page-tree-cycle",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "page-tree-cycle"
+   },
+   "rc": 2,
+   "aborted": false,
+   "ms": 1.0982909999947879,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": false,
+    "error": "no output"
+   }
+  },
+  {
+   "id": "damaged-stream-length-wrong",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "wrong-stream-length"
+   },
+   "rc": 3,
+   "aborted": false,
+   "ms": 0.811742999998387,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-trailer-root-missing-object",
+   "expect": {
+    "opens": false,
+    "errorClass": "damaged",
+    "defect": "dangling-root"
+   },
+   "rc": 2,
+   "aborted": false,
+   "ms": 0.4130379999987781,
+   "pdfiumBefore": {
+    "ok": false,
+    "error": "format"
+   },
+   "pdfiumAfter": {
+    "ok": false,
+    "error": "no output"
+   }
+  },
+  {
+   "id": "damaged-truncated-half",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "truncated"
+   },
+   "rc": 2,
+   "aborted": false,
+   "ms": 0.5510050000011688,
+   "pdfiumBefore": {
+    "ok": false,
+    "error": "format"
+   },
+   "pdfiumAfter": {
+    "ok": false,
+    "error": "no output"
+   }
+  },
+  {
+   "id": "damaged-truncated-no-eof",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "missing-eof"
+   },
+   "rc": 3,
+   "aborted": false,
+   "ms": 0.7757960000017192,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-xref-offsets-shifted",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "wrong-xref-offsets"
+   },
+   "rc": 3,
+   "aborted": false,
+   "ms": 0.8328980000005686,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 3
+   }
+  },
+  {
+   "id": "damaged-xref-stream-bad-w",
+   "expect": {
+    "opens": true,
+    "errorClass": "damaged",
+    "defect": "bad-xref-stream"
+   },
+   "rc": 2,
+   "aborted": false,
+   "ms": 0.507063000004564,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 3
+   },
+   "pdfiumAfter": {
+    "ok": false,
+    "error": "no output"
+   }
+  },
+  {
+   "id": "damaged-zero-pages",
+   "expect": {
+    "opens": true,
+    "pages": 0,
+    "errorClass": "empty",
+    "defect": "zero-pages"
+   },
+   "rc": 0,
+   "aborted": false,
+   "ms": 0.5368270000035409,
+   "pdfiumBefore": {
+    "ok": true,
+    "pages": 0
+   },
+   "pdfiumAfter": {
+    "ok": true,
+    "pages": 0
+   }
+  }
+ ],
+ "heapBytesAfterOps": null,
+ "merge": {
+  "inputs": [
+   "text-report-en",
+   "multilingual-ja",
+   "multilingual-ar",
+   "forms-acroform-filled",
+   "structure-outline-named-dests",
+   "structure-links",
+   "structure-annotations"
+  ],
+  "rc": 0,
+  "ms": 11.074833000006038,
+  "outBytes": 88004,
+  "pages": 26,
+  "topLevelOutline": 0,
+  "namedWidgets": 11,
+  "check": 0
+ }
+}

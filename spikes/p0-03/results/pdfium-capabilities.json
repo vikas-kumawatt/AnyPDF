@@ -1,0 +1,267 @@
+{
+ "forms": [
+  {
+   "id": "forms-acroform-empty-with-appearances",
+   "fields": [
+    "textfield:name",
+    "textfield:organisation",
+    "textfield:email",
+    "textfield:phone",
+    "checkbox:subscribe",
+    "radiobutton:size",
+    "radiobutton:size",
+    "radiobutton:size",
+    "combobox:site",
+    "listbox:topics",
+    "textfield:comments"
+   ],
+   "filled": 5,
+   "checkbox": {
+    "name": "subscribe",
+    "before": false,
+    "after": true
+   },
+   "flattenResult": [
+    1
+   ],
+   "valuesBackAfterSave": 5,
+   "widgetsAfterFlatten": 0,
+   "valuesInPageTextAfterFlatten": 5
+  },
+  {
+   "id": "forms-acroform-need-appearances",
+   "fields": [
+    "textfield:name",
+    "textfield:organisation",
+    "textfield:email",
+    "textfield:phone",
+    "checkbox:subscribe",
+    "radiobutton:size",
+    "radiobutton:size",
+    "radiobutton:size",
+    "combobox:site",
+    "listbox:topics",
+    "textfield:comments"
+   ],
+   "filled": 5,
+   "checkbox": {
+    "name": "subscribe",
+    "before": true,
+    "after": false
+   },
+   "flattenResult": [
+    1
+   ],
+   "valuesBackAfterSave": 5,
+   "widgetsAfterFlatten": 0,
+   "valuesInPageTextAfterFlatten": 5
+  },
+  {
+   "id": "forms-hierarchical-names",
+   "fields": [
+    "textfield:address.street",
+    "textfield:address.city",
+    "textfield:reference",
+    "textfield:reference"
+   ],
+   "filled": 3,
+   "checkbox": null,
+   "flattenResult": [
+    1,
+    1
+   ],
+   "valuesBackAfterSave": 4,
+   "widgetsAfterFlatten": 0,
+   "valuesInPageTextAfterFlatten": 3
+  },
+  {
+   "id": "forms-field-flags",
+   "fields": [
+    "textfield:code",
+    "textfield:pin",
+    "textfield:reference",
+    "textfield:required"
+   ],
+   "filled": 3,
+   "checkbox": null,
+   "flattenResult": [
+    1
+   ],
+   "valuesBackAfterSave": 2,
+   "widgetsAfterFlatten": 0,
+   "valuesInPageTextAfterFlatten": 1
+  },
+  {
+   "id": "forms-xfa-hybrid",
+   "fields": [
+    "textfield:form1[0].name[0]"
+   ],
+   "filled": 1,
+   "checkbox": null,
+   "flattenResult": [
+    1
+   ],
+   "valuesBackAfterSave": 1,
+   "widgetsAfterFlatten": 0,
+   "valuesInPageTextAfterFlatten": 1
+  }
+ ],
+ "annotations": [
+  {
+   "id": "structure-annotations",
+   "subtypesRead": [
+    1,
+    9,
+    5,
+    15,
+    3,
+    13,
+    4,
+    10,
+    12
+   ],
+   "created": true,
+   "countAfterSave": 10,
+   "lastSubtypeAfterSave": 5
+  },
+  {
+   "id": "structure-links",
+   "subtypesRead": [
+    2,
+    2
+   ],
+   "created": true,
+   "countAfterSave": 3,
+   "lastSubtypeAfterSave": 5
+  },
+  {
+   "id": "text-report-en",
+   "subtypesRead": [],
+   "created": true,
+   "countAfterSave": 1,
+   "lastSubtypeAfterSave": 5
+  }
+ ],
+ "pageObjects": [
+  {
+   "id": "text-report-en",
+   "pagesScanned": 13,
+   "counts": {
+    "text": 511
+   },
+   "ms": 11.552290999999997
+  },
+  {
+   "id": "text-vector-graphics",
+   "pagesScanned": 1,
+   "counts": {
+    "path": 6,
+    "shading": 1
+   },
+   "ms": 1.0160300000000007
+  },
+  {
+   "id": "images-soft-mask-alpha",
+   "pagesScanned": 1,
+   "counts": {
+    "path": 20,
+    "image": 1
+   },
+   "ms": 1.1017160000000104
+  },
+  {
+   "id": "structure-optional-content",
+   "pagesScanned": 1,
+   "counts": {
+    "text": 2
+   },
+   "ms": 0.8723979999999756
+  },
+  {
+   "id": "large-1000-pages",
+   "pagesScanned": 50,
+   "counts": {
+    "text": 450
+   },
+   "ms": 8.987528999999995
+  }
+ ],
+ "passwords": [
+  {
+   "id": "encrypted-aes-128-metadata-unencrypted",
+   "expect": true,
+   "withPassword": "ok (1 pages)",
+   "wrongPassword": "password",
+   "noPassword": "password"
+  },
+  {
+   "id": "encrypted-aes-128-user-password",
+   "expect": true,
+   "withPassword": "ok (1 pages)",
+   "wrongPassword": "password",
+   "noPassword": "password"
+  },
+  {
+   "id": "encrypted-aes-256-owner-only-restricted",
+   "expect": true,
+   "withPassword": "ok (1 pages)",
+   "wrongPassword": "password",
+   "noPassword": "opened"
+  },
+  {
+   "id": "encrypted-aes-256-unicode-password",
+   "expect": true,
+   "withPassword": "ok (1 pages)",
+   "wrongPassword": "password",
+   "noPassword": "password"
+  },
+  {
+   "id": "encrypted-aes-256-user-password",
+   "expect": true,
+   "withPassword": "ok (1 pages)",
+   "wrongPassword": "password",
+   "noPassword": "password"
+  },
+  {
+   "id": "encrypted-rc4-128-owner-only-no-modify",
+   "expect": true,
+   "withPassword": "ok (1 pages)",
+   "wrongPassword": "password",
+   "noPassword": "opened"
+  },
+  {
+   "id": "encrypted-rc4-128-user-password",
+   "expect": true,
+   "withPassword": "ok (1 pages)",
+   "wrongPassword": "password",
+   "noPassword": "password"
+  },
+  {
+   "id": "encrypted-rc4-128-xref-stream",
+   "expect": true,
+   "withPassword": "ok (1 pages)",
+   "wrongPassword": "password",
+   "noPassword": "password"
+  },
+  {
+   "id": "encrypted-rc4-40-user-password",
+   "expect": true,
+   "withPassword": "ok (1 pages)",
+   "wrongPassword": "password",
+   "noPassword": "password"
+  },
+  {
+   "id": "encrypted-unknown-security-handler",
+   "expect": false,
+   "withPassword": "security",
+   "wrongPassword": "security",
+   "noPassword": "security"
+  }
+ ],
+ "security": {
+  "xfaPackets": 4,
+  "loadXfa": 0,
+  "documentJavaScriptActions": 1,
+  "note": "No V8 strings in embedpdf.wasm (strings | grep -c \"v8::\" = 0). FPDF_LoadXFA is exported but returns false (no XFA engine). JavaScript actions can be listed for stripping; nothing executes them."
+ }
+}

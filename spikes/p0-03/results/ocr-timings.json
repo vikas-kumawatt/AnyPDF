@@ -1,0 +1,24 @@
+{
+  "note": "Node 22, tesseract.js 7.0.0 core 6.1.2 (LSTM_ONLY, tessdata_fast eng), single worker, quiet 4 vCPU host; PDFium rasterise at 300 DPI included; ms per page",
+  "msPerPage": {
+    "en-already-ocrd": 2970,
+    "en-blurred": 3169,
+    "en-camera-photo": 2541,
+    "en-clean-300-bw": 2114,
+    "en-clean-300-gray": 2214,
+    "en-colour-jpeg": 3920,
+    "en-heavy-jpeg-q30": 2084,
+    "en-low-150dpi": 1850,
+    "en-multipage-5": 2522,
+    "en-noisy": 3032,
+    "en-sideways-90": 5916,
+    "en-skew-2deg": 2466,
+    "en-skew-minus-5deg": 2546,
+    "en-table": 1475,
+    "en-two-column": 3687,
+    "en-upside-down": 2420
+  },
+  "median": 2531.5,
+  "min": 1475,
+  "max": 5916
+}
