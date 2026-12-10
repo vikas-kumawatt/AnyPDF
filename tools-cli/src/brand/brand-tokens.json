@@ -1,0 +1,37 @@
+{
+  "$description": "Snapshot of the design.md §2.2 primitives that the placeholder brand (P0-09, D-03) uses. packages/tokens does not exist yet; when P1-26 creates it, make generate-brand.mjs read these values from the token build and delete this file.",
+  "color": {
+    "gray": {
+      "0": { "$type": "color", "$value": "#FFFFFF" },
+      "50": { "$type": "color", "$value": "#FAFAFA" },
+      "500": { "$type": "color", "$value": "#8C8C8C" },
+      "950": { "$type": "color", "$value": "#0F0F0F" },
+      "1000": { "$type": "color", "$value": "#000000" }
+    }
+  },
+  "font": {
+    "family": {
+      "serif": { "$type": "fontFamily", "$value": "Playfair Display" }
+    }
+  },
+  "brand": {
+    "$description": "Placeholder brand choices. Weights are values on Playfair Display's wght axis (400-900).",
+    "name": { "$value": "AnyPDF" },
+    "wordmark": {
+      "weight": { "$type": "fontWeight", "$value": 700 },
+      "on-light": { "$value": "{color.gray.1000}" },
+      "on-dark": { "$value": "{color.gray.0}" }
+    },
+    "icon": {
+      "glyph": { "$value": "A" },
+      "weight": { "$type": "fontWeight", "$value": 900 },
+      "tile": { "$value": "{color.gray.1000}" },
+      "ink": { "$value": "{color.gray.0}" },
+      "keyline": { "$value": "{color.gray.500}" }
+    },
+    "preview": {
+      "light-bg": { "$value": "{color.gray.0}" },
+      "dark-bg": { "$value": "{color.gray.950}" }
+    }
+  }
+}

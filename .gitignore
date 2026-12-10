@@ -20,3 +20,5 @@ bench/corpus/truth/large-image-heavy-100mb.json
 bench/results/*
 !bench/results/README.md
 !bench/corpus/files/**/*.log
+# Downloaded build inputs (e.g. the brand font for pnpm run brand)
+.cache/

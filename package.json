@@ -21,7 +21,8 @@
     "licenses": "node tools-cli/src/licenses.mjs",
     "bench": "node bench/src/harness/run.ts",
     "bench:corpus": "node bench/src/corpus/build.ts",
-    "bench:fonts": "node bench/src/corpus/fonts.ts"
+    "bench:fonts": "node bench/src/corpus/fonts.ts",
+    "brand": "node tools-cli/src/brand/generate-brand.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
