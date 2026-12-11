@@ -347,7 +347,8 @@
         "noticeFiles": [
           "licenses/libreoffice-COPYING.MPL",
           "licenses/libreoffice-NOTICE",
-          "licenses/libreoffice-license.xml"
+          "licenses/libreoffice-license.xml",
+          "licenses/libreoffice-LICENSE.html"
         ],
         "sourceOffer": true,
         "modified": false,

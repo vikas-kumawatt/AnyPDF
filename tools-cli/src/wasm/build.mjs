@@ -199,7 +199,7 @@ async function runOnce(name, e, m, builder, cachedSources, outDir, opts, fresh) 
         // network, and a TLS-intercepting one needs its CA: passed as a BuildKit secret, so it
         // stays out of the image and the cache key. The compile stage still has --network=none.
         args.push('--network', 'host');
-        const ca = process.env.ANYPDF_WASM_CA_BUNDLE ?? process.env.SSL_CERT_FILE;
+        const ca = process.env['ANYPDF_WASM_CA_BUNDLE'] ?? process.env['SSL_CERT_FILE'];
         if (ca !== undefined && ca !== '' && existsSync(ca)) {
           args.push('--secret', `id=proxy-ca,src=${ca}`);
         }

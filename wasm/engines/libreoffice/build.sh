@@ -50,6 +50,8 @@ case "${LO_STEP:?LO_STEP must be configure, fetch or build}" in
     licence "$LO/COPYING.MPL" libreoffice-COPYING.MPL
     licence "$LO/NOTICE" libreoffice-NOTICE
     licence "$LO/readlicense_oo/license/license.xml" libreoffice-license.xml
+    # license.xml filtered by this build's BUILD_TYPE: the third-party list of what was built in.
+    licence "$LO/workdir/CustomTarget/readlicense_oo/license/LICENSE.html" libreoffice-LICENSE.html
     check_outputs
     ;;
   *)

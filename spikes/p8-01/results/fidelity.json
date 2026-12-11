@@ -1,0 +1,126 @@
+{
+ "measured": "2026-12-11T09:10:48.359Z",
+ "label": "Measured",
+ "rows": [
+  {
+   "id": "docx-arabic-rtl",
+   "wasm": {
+    "error": "missing"
+   },
+   "native": {
+    "pages": 1,
+    "cer": 0.008445945945945946,
+    "wer": 0.09345794392523364,
+    "readingOrder": 0.5
+   }
+  },
+  {
+   "id": "docx-cjk",
+   "wasm": {
+    "error": "missing"
+   },
+   "native": {
+    "pages": 1,
+    "cer": 0.01644736842105263,
+    "wer": 2.25,
+    "readingOrder": 0
+   }
+  },
+  {
+   "id": "docx-columns",
+   "wasm": {
+    "error": "missing"
+   },
+   "native": {
+    "pages": 2,
+    "cer": 0,
+    "wer": 0,
+    "readingOrder": 1
+   }
+  },
+  {
+   "id": "docx-header-footer",
+   "wasm": {
+    "error": "missing"
+   },
+   "native": {
+    "pages": 3,
+    "cer": 0.04072231435415515,
+    "wer": 0.04387990762124711,
+    "readingOrder": 1
+   }
+  },
+  {
+   "id": "docx-headings-lists",
+   "wasm": {
+    "error": "missing"
+   },
+   "native": {
+    "pages": 1,
+    "cer": 0.013564431047475508,
+    "wer": 0.032407407407407406,
+    "readingOrder": 1
+   }
+  },
+  {
+   "id": "docx-hindi",
+   "wasm": {
+    "error": "missing"
+   },
+   "native": {
+    "pages": 1,
+    "cer": 0.03656597774244833,
+    "wer": 0.3283582089552239,
+    "readingOrder": 0
+   }
+  },
+  {
+   "id": "docx-hyperlinks",
+   "wasm": {
+    "error": "missing"
+   },
+   "native": {
+    "pages": 1,
+    "cer": 0,
+    "wer": 0,
+    "readingOrder": 1
+   }
+  },
+  {
+   "id": "docx-images",
+   "wasm": {
+    "error": "missing"
+   },
+   "native": {
+    "pages": 1,
+    "cer": 0,
+    "wer": 0,
+    "readingOrder": 1
+   }
+  },
+  {
+   "id": "docx-simple",
+   "wasm": {
+    "error": "missing"
+   },
+   "native": {
+    "pages": 1,
+    "cer": 0,
+    "wer": 0,
+    "readingOrder": 1
+   }
+  },
+  {
+   "id": "docx-tables",
+   "wasm": {
+    "error": "missing"
+   },
+   "native": {
+    "pages": 1,
+    "cer": 0,
+    "wer": 0,
+    "readingOrder": 1
+   }
+  }
+ ]
+}
