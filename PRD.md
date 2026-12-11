@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Product | AnyPDF, a PDF toolkit delivered as an installable web app (PWA) |
-| Version of this doc | 0.2 (draft). v0.2 adds the monochrome token-driven design, multi-language support at P0 and SEO requirements at P0 |
-| as_of | 2026-12-09 |
+| Version of this doc | 0.2.1 (draft). v0.2 adds the monochrome token-driven design, multi-language support at P0 and SEO requirements at P0. v0.2.1 states that PDF JavaScript is never executed (§6.3, EDT-06; ADR-0006) |
+| as_of | 2026-12-11 |
 | Owner | _TBD (product owner)_ |
 | Status | Draft, needs review of the open decisions in §11 |
 
@@ -132,7 +132,7 @@ Every tool **must** meet the requirements common to all tools (§5.0). Each tool
 | EDT-03 | Find & replace text | Across the whole document, regex allowed, with a preview list | NEW | P1 |
 | EDT-04 | Annotate | Highlight, underline, strike-through, squiggly, sticky note, freehand, shapes, text box, callout. Saved as **standard PDF annotations** that other viewers can edit | PC P24 SP ST | P0 |
 | EDT-05 | Sign (e-signature) | Draw, type (several fonts), upload, or **photograph** a signature with automatic background removal and ink cleanup. Saved signatures stay on the device. Initials, date stamps, placement on multiple pages | PC IL SJ P24 SP ST | P0 |
-| EDT-06 | Fill forms | AcroForm (text, checkbox, radio, dropdown, list, signature field), JavaScript formatting and calculations where they can run safely, flatten after filling (optional). Best-effort XFA, with a notice when unsupported | PC IL SJ P24 SP ST | P0 |
+| EDT-06 | Fill forms | AcroForm (text, checkbox, radio, dropdown, list, signature field), formatting and calculations for known AcroForm built-ins (e.g. `AFNumber_Format`, `AFSimple_Calculate`) interpreted by our own code, never by executing the PDF's JavaScript (ADR-0006), flatten after filling (optional). Best-effort XFA, with a notice when unsupported | PC IL SJ P24 SP ST | P0 |
 | EDT-07 | Create forms | Add and edit fields, tab order, required fields, default values, export values, auto-detect fields from lines and boxes | PC IL P24 ST | P1 |
 | EDT-08 | Form logic | Calculations, validation and show/hide rules | PC | P2 |
 | EDT-09 | Crop | Visual crop applied to all or selected pages, **auto-crop to content**, crop on odd and even pages separately | PC IL SJ IH P24 SP ST | P0 |
@@ -318,7 +318,7 @@ AI features must say clearly that they are **assistive**, that their output may 
 ### 6.3 Privacy and security
 - CSP: `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'`. Inline scripts that Astro emits are allowed only by `'sha256-…'` hashes added at build time, never by `'unsafe-inline'`. The headers also include the COOP/COEP needed for multithreaded WASM, `Referrer-Policy: no-referrer`, and a `Permissions-Policy` that allows only the camera, and only for our own origin (Scan to PDF). The template is `deploy/cloudflare/_headers` (P0-08), explained in [docs/deploy/cloudflare-pages.md](docs/deploy/cloudflare-pages.md).
 - No third-party scripts, fonts or CDNs at runtime. Everything is self-hosted.
-- Untrusted PDFs are parsed only in Workers. PDF JavaScript is **never** executed, except for sandboxed form calculations in EDT-06.
+- Untrusted PDFs are parsed only in Workers. PDF JavaScript is **never** executed, in any sandbox. For form formatting and calculations (EDT-06), known AcroForm built-ins are recognised as data and interpreted by our own code ([ADR-0006](docs/adr/0006-never-execute-pdf-javascript.md)).
 - Supply chain: lockfile, `npm audit` and licence scan in CI, Subresource Integrity (SRI) on WASM, reproducible builds, provenance recorded for vendored WASM binaries.
 - Clearing all data really deletes OPFS, IndexedDB and caches.
 

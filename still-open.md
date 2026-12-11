@@ -45,7 +45,6 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 
 - [ ] **Inline styles under `style-src 'self'`**: Astro's island style and React `style=""` attributes. ADR-0001 §6. Decide in P1-01.
 - [ ] **What "clear all data" does to the offline precache.** ADR-0004 §6.
-- [ ] **PRD wording on PDF JavaScript**: PRD §6.3 and EDT-06 read as if some JavaScript runs in a sandbox; ADR-0006 says none ever does. Fix the PRD wording. ADR-0006 §6 question 1.
 - [ ] **Arithmetic subset for form calculations** (field references, `+ - * /`). Decide in P6-05. ADR-0006 §6 question 2.
 - [ ] **Scope of the CI grep for font names** (source code only, not docs or the licences page). ADR-0007 §6. Decide in P1-28.
 - [ ] **Slugs for non-Latin locales** (native script, transliteration or English). ADR-0008 §6 question 1.
