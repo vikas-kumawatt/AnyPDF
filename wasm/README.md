@@ -57,7 +57,7 @@ Commit the manifest change together with the release. Asset names are file paths
 | Engine | Version | How | Status |
 |---|---|---|---|
 | OpenJPEG | 2.5.4 | source (git) | Built, reproducible, smoke: lossless JP2 round trip |
-| qpdf (+ zlib 1.3.2, libjpeg-turbo 3.1.4.1) | 12.4.3 | source (release tarballs) | Built, reproducible, smoke: check, linearise + AES-256, decrypt |
+| qpdf (+ zlib 1.3.2, libjpeg-turbo 3.1.4.1) | 12.4.3 | source (release tarballs) | Built with `-fwasm-exceptions`, reproducible, smoke: check, linearise + AES-256, decrypt, repair of a damaged corpus file, `--empty --pages` merge |
 | HarfBuzz (with hb-subset) | 15.2.0 | source (release tarball) | Built, smoke: version, shaping, subset API exported |
 | MozJPEG (cjpeg, jpegtran) | 4.1.5 | source (git) | Built, smoke: encode and optimise |
 | jbig2enc (+ Leptonica 1.87.0) | 0.32 | source (git + tarball) | Built, smoke: symbol-mode encode |

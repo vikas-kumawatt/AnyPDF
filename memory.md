@@ -43,6 +43,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-10 · qpdf rebuilt with -fwasm-exceptions; other C++ engines checked · `engine` `ci`
+- **Context:** P0-12 follow-up (`fix/P0-12-qpdf-wasm-exceptions`), from P0-03 §4.
+- **Learning:** `-fwasm-exceptions` goes in `build.args` in the manifest (qpdf: `cxx` exported into `CXXFLAGS` before CMake, plus `link`), so the input hash changes with it. Don't pass `-DCMAKE_CXX_FLAGS`: it replaces the env `CXXFLAGS` and drops `-ffile-prefix-map`. The Docker build is reproducible and gives the same `qpdf.wasm` as the P0-03 test build (sha256 `07b3c248…6983ba4`, +303 KB raw). HarfBuzz is built with `-fno-exceptions` and doesn't throw; jbig2enc has no `throw`; Tesseract 5.5.5 throws only for a malformed `-c` CLI argument and an invalid dropout layer (training network specs), so all three stay without it. In the cloud session the Docker daemon must be started (`dockerd`), and Docker Hub can return 429 for the pinned emsdk image: `docker pull` it with retries first.
+- **Do / Don't:** When an engine that throws is added, put `-fwasm-exceptions` in both its compile and link args, and add a smoke check that hits a throwing path. If the Tesseract adapter ever passes user-built `-c` values, validate the `key=value` form first or rebuild Tesseract with the flag.
+- **Source:** Verified (`pnpm wasm:build qpdf --verify-repro`; `wasm/smoke/qpdf-exceptions.mjs` passes on the new build and fails with "Aborted" on the old one; source grep of jbig2enc 0.32 and Tesseract 5.5.5 at the pinned commits)
+
 ### 2026-12-10 · ADR-0002 decided: PDFium everywhere, pdf.js test-only · `engine` `decision` `perf`
 - **Context:** P0-03 engine spikes ([report](docs/spikes/P0-03-engine-spikes.md)).
 - **Learning:** PDFium passed every ADR-0002 reject row (first page of 1,000 pages in 148 ms, no hangs or crashes on 33 damaged/encrypted files, PDFium wrong on 0 of 72 pages, core engines 3.29 MB brotli). The pdf.js text layer failed row 7 (IoU 0.740 vs 0.8): horizontal positions agree (x-IoU 0.998), the line-height convention doesn't, and pdf.js extracts wrong text on the Arabic files (CER up to 1.15 vs PDFium 0.23). A single-threaded PDFium worker pool gave the same throughput with and without COOP/COEP.
@@ -58,7 +64,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 ### 2026-12-10 · qpdf WASM needs -fwasm-exceptions; callMain mutates its args · `engine` `ci`
 - **Context:** P0-03 spike (c) on the P0-12 qpdf build.
 - **Learning:** Emscripten builds without exception support turn every C++ `throw` into an abort, and qpdf throws for routine recoverable problems: repair aborted on 18/23 damaged files and `--empty --pages` merge always aborted. Adding `-fwasm-exceptions` to the compile and link flags removed every abort (+0.04 MB brotli). Separately, `callMain(args)` changes the array it's given, and getopt-based CLIs (OpenJPEG) keep option state between calls.
-- **Do / Don't:** Build every C++ engine that throws with `-fwasm-exceptions` (fix the P0-12 qpdf recipe). Pass `callMain` a copy of the arguments, and use a fresh module instance per CLI call for getopt tools.
+- **Do / Don't:** Build every C++ engine that throws with `-fwasm-exceptions` (qpdf recipe fixed on `fix/P0-12-qpdf-wasm-exceptions`). Pass `callMain` a copy of the arguments, and use a fresh module instance per CLI call for getopt tools.
 - **Source:** Verified (`spikes/p0-03/results/qpdf.json` vs `qpdf-wasm-exceptions.json`)
 
 ### 2026-12-10 · pdf-lib and tesseract.js traps · `engine` `forms` `ocr` `licensing`
