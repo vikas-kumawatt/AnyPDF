@@ -17,6 +17,10 @@
 #              each against the sha256 in its own download.lst
 #   build      compile (no network) and copy the emscripten package to $OUT_DIR
 source "$WORK_DIR/common/env.sh"
+# LibreOffice chooses its own optimisation and debug flags. The shared -O3 in CFLAGS breaks its
+# configure: with -O3, emcc warns about limited post-link optimisation in the split-DWARF probe
+# (on by default for Emscripten in configure.ac), and the probe uses -Werror.
+unset CFLAGS CXXFLAGS
 
 LO="$SRC/libreoffice"
 TARBALLS="$WORK_DIR/tarballs"
@@ -29,9 +33,13 @@ case "${LO_STEP:?LO_STEP must be configure, fetch or build}" in
     ;;
   fetch)
     make fetch
+    # The cross-toolset (native tools run during the build) has externals of its own, which the
+    # build step would otherwise download (Makefile.in, cross-toolset).
+    make gb_Side=build fetch
     ;;
   build)
-    make -j"$JOBS" build-nocheck
+    # No build-nocheck target at this tag; LibreOffice reads its parallelism from PARALLELISM.
+    make build PARALLELISM="$JOBS"
     pkg="workdir/installation/LibreOffice/emscripten"
     if [[ ! -d "$pkg" ]]; then
       echo "emscripten package not found at $pkg; contents of instdir/program:" >&2
