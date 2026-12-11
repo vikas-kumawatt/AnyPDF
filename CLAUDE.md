@@ -27,4 +27,5 @@
 
 ## When you finish
 - If your work finishes any item in `still-open.md`, delete that item from the list in the same commit. If your work leaves something unfinished, found or deferred that no `tasks.md` row covers, add it to `still-open.md` with its source.
+- Update `README.md` in the same commit whenever your work changes what it describes: project status or phase, setup and quick-start steps, `pnpm` scripts and commands, requirements (Node, pnpm, Docker), the list of documents, the repo layout, the licence, or deploy steps. Keep it accurate for someone arriving from GitHub. If nothing it covers changed, leave it alone.
 - Mark your ticket in `tasks.md` and add any learnings to `memory.md` (template at the top of that file).
