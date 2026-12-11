@@ -154,7 +154,3 @@ jobs:
   # TODO(P1-05): zero cross-origin request guard. Lands as a Playwright fixture that fails a
   # test on any request leaving the origin, so it runs inside the e2e job above; no new job is
   # needed. Remove this note once the fixture is in place and e2e covers the built app.
-
-  # TODO(P0-07): nightly benchmark. Belongs in its own workflow (.github/workflows/bench.yml)
-  # on `schedule` (e.g. cron '17 3 * * *') plus `workflow_dispatch`, running `pnpm bench` and
-  # uploading bench/results/<date>.json and the HTML report as an artifact.
