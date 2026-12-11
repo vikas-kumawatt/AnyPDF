@@ -22,7 +22,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 ## Quick rules (summary of the log, keep it current)
 1. Don't copy PDFCraft code. It is AGPL-3.0. Behaviour only.
 2. Every engine sits behind an adapter. AnyPDF is Apache-2.0 and ships no AGPL/GPL engine (D-01, ADR-0003); check Development.md §6 before adding anything.
-3. Large engines (Office ~75 MB, Python-based ~62 MB) are lazy packs with consent and an offline cache, never part of the app shell.
+3. Large engines (Office ~37 MiB brotli measured, Python-based ~62 MB) are lazy packs with consent and an offline cache, never part of the app shell.
 4. Multithreaded WASM needs COOP/COEP. Test `crossOriginIsolated` on every host. On Cloudflare Pages, check each header with `curl -I` (matching `_headers` rules merge). Keep every served file under 25 MiB.
 5. Bundle fonts for every script we support. Never rely on system fonts for text we write into PDFs.
 6. Rotate with `/Rotate`, never by re-embedding pages, so forms, links, labels and outlines are preserved.
@@ -57,6 +57,24 @@ This file is the project's long-term memory. **Read it before starting a task. A
   3. The font check ran for every build, even one that only builds Standard 14 font files. Specs marked `fonts: false` (the `large` set) build without `pnpm bench:fonts`; anything else fails before writing a file, with a one-line "run `pnpm bench:fonts`" message.
 - **Do / Don't:** Build image XObjects through `rawImage` (it throws on a sample-length mismatch) and keep the `image streams` test in `corpus.test.ts` green. Mark a new spec `fonts: false` only if it uses Standard 14 fonts and no Chromium; `gen/font.ts` still fails clearly if it is wrong.
 - **Source:** Verified (the old `16-bit.pdf` fails the new check: 1,050,000 of 1,440,000 bytes; `--large --only image-heavy` and `--only large-2500` rebuild with unchanged sha256; `pnpm bench --adapter oracle` scores 1; 2026-12-10)
+
+### 2026-12-11 · LibreOffice WASM pack: 36.8 MiB brotli, 2.2 s cold, 64 ms warm DOCX → PDF · `office` `perf` `engine`
+- **Context:** P8-01 groundwork, spike (d) ([report](docs/spikes/P8-01-libreoffice-wasm.md)).
+- **Learning:** Our headless 26.8.3.1 build is 190 MiB raw / 36.8 MiB brotli; `soffice.wasm` alone is 147.5 MiB raw and **32.8 MiB brotli, over Cloudflare's 25 MiB limit even compressed**. In Chromium on the 4-vCPU container: UNO ready in 2.2 s (loopback, so no download time), first conversion 0.7 s, then 37–104 ms per 1–3-page DOCX. Text fidelity is identical to desktop LibreOffice; SSIM ≥ 0.96 on 9/10 files. The pack has **no fonts** (`--without-fonts`), so fonts must be written into its file system (`/usr/share/fonts/…` is in its fontconfig) in `preRun`. `soffice.data.js.metadata` is fetched at run time and must ship too.
+- **Do / Don't:** Ship `soffice.wasm` in 24 MiB parts and reassemble before `WebAssembly.compile`. Load OFL fonts before boot. Keep one warm instance: boot is 30× a warm conversion. Run conversions through UNO (`Module.uno_scripts` + `Module.uno_mainPort`), not `--convert-to`.
+- **Source:** Verified (`spikes/p8-01/results/`). Reference-laptop and production-CSP behaviour: Inferred, not measured
+
+### 2026-12-11 · LibreOffice WASM recipe traps · `engine` `ci` `office`
+- **Context:** P8-01, first real run of the P0-12 LibreOffice recipe.
+- **Learning:** The cross build's native side needs **GCC ≥ 13** (emsdk 4.0.10's image has 11.4) plus meson and ninja; `CFLAGS=-O3` with `-Werror` breaks a configure probe; build-side externals need `make gb_Side=build fetch`; the target is `make build PARALLELISM=n` (no `build-nocheck`); `$container` must be set to build as root; `NOTICE` is generated into `instdir/`. snapshot.ubuntu.com returns 5xx on cache misses (retry, it's not a block). A BuildKit secret read by apt needs `mode=0444`. Compile: 2 h 18 min on 4 vCPUs, 6.7 GB tree.
+- **Do / Don't:** Use the recipe as fixed on `build/P8-01-libreoffice-wasm`. Budget about 2.5 h and 7 GB of disk. Run long builds in a resumable loop: a worker restart kills `dockerd`, and `make` resumes where it stopped.
+- **Source:** Verified (build logs of the 2026-12-11 run; `wasm/README.md` LibreOffice section)
+
+### 2026-12-11 · Built LibreOffice pack: no Qt, no GPL-only part · `licensing` `office`
+- **Context:** P8-01; confirms the 2026-12-10 "needs no Qt" entry and register F1.
+- **Learning:** In the built output `ENABLE_QT5`/`QT6` are empty, there are no Qt or poppler strings, and the build's own licence list (`workdir/CustomTarget/readlicense_oo/license/LICENSE.html`, `license.xml` filtered by `BUILD_TYPE`) has no GPL-only component. Zstandard links the GPL text but is BSD-dual. The Hunspell/Hyphen/MyThes engines are compiled in, without dictionaries.
+- **Do / Don't:** Ship `LICENSE.html` with the pack (now a recipe output). Re-run `spikes/p8-01/src/licence.mjs` on every new LibreOffice version. Still to decide: the Hunspell engine licence choice (needs-adr) or stripping it.
+- **Source:** Verified (`spikes/p8-01/results/licence.json`, register F1 and §3.3)
 
 ### 2026-12-10 · ADR-0002 decided: PDFium everywhere, pdf.js test-only · `engine` `decision` `perf`
 - **Context:** P0-03 engine spikes ([report](docs/spikes/P0-03-engine-spikes.md)).
@@ -129,7 +147,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Context:** P0-12, LibreOffice recipe.
 - **Learning:** `static/README.wasm.md` at `libreoffice-26.8.3.1` describes two WASM builds: the Qt5 GUI build (which statically links Qt 5.15, LGPL-3.0: register F1) and a **headless** build (`--disable-gui`, "No Qt needed") for embedding in another product. It asks for emsdk **4.0.10** for the Qt build. `--with-wasm-module` defaults to `calc writer`; impress is off by default because debug builds get too large for Chromium. Plain `configure` puts the build user's name into the vendor string unless `--with-vendor` is set.
 - **Do / Don't:** Build the Office pack headless (`--disable-gui`) so Qt isn't linked. When the first real build finishes, confirm it from `license.xml` and the WASM strings, then update register F1 and §3.3. Keep `--with-vendor` set for reproducibility.
-- **Source:** Verified (README.wasm.md and configure.ac at the tag; every configure flag in the manifest exists in configure.ac). That the built pack contains no Qt is Inferred: the build wasn't run in P0-12
+- **Source:** Verified (README.wasm.md and configure.ac at the tag; every configure flag in the manifest exists in configure.ac). No Qt in the built pack: Verified 2026-12-11 (P8-01, entry above)
 
 ### 2026-12-10 · WASM pipeline traps (Docker, Emscripten, GitHub) · `engine` `ci` `process`
 - **Context:** P0-12, building seven engines in the emsdk 7.0.4 image.

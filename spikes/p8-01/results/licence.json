@@ -1,0 +1,341 @@
+{
+ "measured": "2026-12-11T11:40:53.881Z",
+ "label": "Measured",
+ "components": 93,
+ "componentNames": [
+  "Contents",
+  "Argon2",
+  "C++ Boost Library",
+  "Box2D",
+  "Cairo",
+  "Dragonbox",
+  "fast_float",
+  "expat XML Parser Toolkit",
+  "Freetype Library",
+  "fontconfig",
+  "frozen",
+  "GLM",
+  "Graphite2",
+  "HarfBuzz",
+  "Hunspell",
+  "Hyphen",
+  "IAccessible2",
+  "ICU",
+  "libabw",
+  "libcdr",
+  "libcurl",
+  "libe-book",
+  "libetonyek",
+  "libfixmath",
+  "libfreehand",
+  "libjpeg-turbo",
+  "liblangtag",
+  "libtiff",
+  "liborcus",
+  "libmspub",
+  "libmwaw",
+  "libnumbertext",
+  "libodfgen",
+  "libpng",
+  "libwebp",
+  "libpagemaker",
+  "libqxp",
+  "librevenge",
+  "libstaroffice",
+  "libvisio",
+  "libwpd",
+  "libwpg",
+  "libwps",
+  "libxml2",
+  "libxslt",
+  "libzmf",
+  "Little CMS (lcms2)",
+  "md4c",
+  "mdds",
+  "MyThes",
+  "Network Security Services (NSS)",
+  "OpenSSL",
+  "Pixman",
+  "Random123: a Library of Counter-Based Random Number Generators",
+  "Raptor RDF Parser Library",
+  "Rasqal RDF Query Library",
+  "Redland RDF Application Framework",
+  "SANE",
+  "SVGPathSeg polyfill",
+  "UnixODBC",
+  "XML Security Library (xmlsec)",
+  "zlib",
+  "Zstandard",
+  "zxcvbn-c",
+  "Colibre",
+  "0. Additional Definitions.",
+  "1. Exception to Section 3 of the GNU GPL.",
+  "2. Conveying Modified Versions.",
+  "3. Object Code Incorporating Material from Library Header Files.",
+  "4. Combined Works.",
+  "5. Combined Libraries.",
+  "6. Revised Versions of the GNU Lesser General Public License.",
+  "Preamble",
+  "TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION",
+  "END OF TERMS AND CONDITIONS",
+  "How to Apply These Terms to Your New Libraries",
+  "Preamble",
+  "TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION",
+  "END OF TERMS AND CONDITIONS",
+  "How to Apply These Terms to Your New Libraries",
+  "1. Definitions",
+  "2. License Grants and Conditions",
+  "3. Responsibilities",
+  "4. Inability to Comply Due to Statute or Regulation",
+  "5. Termination",
+  "6. Disclaimer of Warranty",
+  "7. Limitation of Liability",
+  "8. Litigation",
+  "9. Miscellaneous",
+  "10. Versions of the License",
+  "Exhibit A - Source Code Form License Notice",
+  "Exhibit B - “Incompatible With Secondary Licenses” Notice",
+  "APPENDIX: How to apply the Apache License to your work"
+ ],
+ "gplOnly": [],
+ "gplWithInlineAlternative": [
+  "Zstandard"
+ ],
+ "gplAmongOptions": [
+  {
+   "name": "Contents",
+   "links": [
+    "a__Libraries",
+    "a__Extensions",
+    "a__Artwork",
+    "a__LGPL_version_3",
+    "a__LGPL_version_2_1",
+    "a__LGPL_version_2",
+    "a__GPL_version_3",
+    "a__GPL_version_2",
+    "a__MPL_version_1_1",
+    "a__MPL_version_2",
+    "a__SIL_Open_Font_License__version_1_1",
+    "a__Apache_License_version_2_0"
+   ]
+  },
+  {
+   "name": "Hunspell",
+   "links": [
+    "a__GPL_version_2",
+    "a__LGPL_version_2_1",
+    "a__MPL_version_1_1"
+   ]
+  },
+  {
+   "name": "Hyphen",
+   "links": [
+    "a__GPL_version_2",
+    "a__LGPL_version_2_1",
+    "a__MPL_version_1_1"
+   ]
+  },
+  {
+   "name": "Zstandard",
+   "links": [
+    "a__GPL_version_2"
+   ]
+  }
+ ],
+ "strings": {
+  "soffice.data": {
+   "qt": {
+    "count": 0,
+    "samples": []
+   },
+   "poppler": {
+    "count": 0,
+    "samples": []
+   },
+   "hunspell": {
+    "count": 0,
+    "samples": []
+   },
+   "hyphen": {
+    "count": 1,
+    "samples": [
+     "<components xmlns=\"http://openoffice.org/2010/uno-components\"><component loader=\"com.sun.star.loader.SharedLibrary\" envi"
+    ]
+   },
+   "mythes": {
+    "count": 0,
+    "samples": []
+   },
+   "culmus": {
+    "count": 0,
+    "samples": []
+   },
+   "libertine": {
+    "count": 0,
+    "samples": []
+   },
+   "breeze": {
+    "count": 1,
+    "samples": [
+     "      </info></set></component></oor:component-schema><oor:component-data xmlns:install=\"http://openoffice.org/2004/inst"
+    ]
+   },
+   "elementary": {
+    "count": 0,
+    "samples": []
+   },
+   "coinmp": {
+    "count": 0,
+    "samples": []
+   },
+   "lpsolve": {
+    "count": 0,
+    "samples": []
+   }
+  },
+  "soffice.wasm": {
+   "qt": {
+    "count": 0,
+    "samples": []
+   },
+   "poppler": {
+    "count": 0,
+    "samples": []
+   },
+   "hunspell": {
+    "count": 3,
+    "samples": [
+     "Hunspell SpellChecker",
+     "file:///usr/share/hunspell",
+     "STR_DESCRIPTION_HUNSPELL"
+    ]
+   },
+   "hyphen": {
+    "count": 2,
+    "samples": [
+     "Libhyphen Hyphenator",
+     "STR_DESCRIPTION_LIBHYPHEN"
+    ]
+   },
+   "mythes": {
+    "count": 3,
+    "samples": [
+     "MyThes Thesaurus",
+     "file:///usr/share/mythes",
+     "STR_DESCRIPTION_MYTHES"
+    ]
+   },
+   "culmus": {
+    "count": 1,
+    "samples": [
+     "culmus"
+    ]
+   },
+   "libertine": {
+    "count": 2,
+    "samples": [
+     "Linux Libertine O",
+     "Linux Libertine G"
+    ]
+   },
+   "breeze": {
+    "count": 1,
+    "samples": [
+     "breeze_dark"
+    ]
+   },
+   "elementary": {
+    "count": 0,
+    "samples": []
+   },
+   "coinmp": {
+    "count": 1,
+    "samples": [
+     "com.sun.star.comp.Calc.CoinMPSolver"
+    ]
+   },
+   "lpsolve": {
+    "count": 0,
+    "samples": []
+   }
+  }
+ },
+ "buildType": [
+  "ABW",
+  "ARGON2",
+  "BOOST",
+  "BOX2D",
+  "CAIRO",
+  "CDR",
+  "CPPUNIT",
+  "CURL",
+  "DESKTOP",
+  "DRAGONBOX",
+  "EBOOK",
+  "EMSCRIPTEN",
+  "ETONYEK",
+  "EXPAT",
+  "FAST_FLOAT",
+  "FONTCONFIG",
+  "FREEHAND",
+  "FREETYPE",
+  "FROZEN",
+  "GLM",
+  "GRAPHITE",
+  "HARFBUZZ",
+  "HUNSPELL",
+  "HYPHEN",
+  "ICU",
+  "LCMS2",
+  "LIBEXTTEXTCAT",
+  "LIBJPEG_TURBO",
+  "LIBLANGTAG",
+  "LIBNUMBERTEXT",
+  "LIBPNG",
+  "LIBTIFF",
+  "LIBWEBP",
+  "LIBXML2",
+  "LIBXSLT",
+  "LibO",
+  "MD4C",
+  "MDDS",
+  "MSPUB",
+  "MWAW",
+  "MYTHES",
+  "ODFGEN",
+  "OPENSSL",
+  "OPENSYMBOL",
+  "ORCUS",
+  "PAGEMAKER",
+  "QXP",
+  "REDLAND",
+  "REVENGE",
+  "SANE",
+  "STAROFFICE",
+  "VISIO",
+  "WPD",
+  "WPG",
+  "WPS",
+  "XMLSEC",
+  "ZLIB",
+  "ZMF",
+  "ZSTD",
+  "ZXCVBN"
+ ],
+ "configured": {
+  "ENABLE_POPPLER": "",
+  "ENABLE_QT5": "",
+  "ENABLE_QT6": "",
+  "USING_X11": "",
+  "WITH_MYSPELL_DICTS": "",
+  "WITH_FONTS": "",
+  "WITH_THEMES": "colibre",
+  "ENABLE_COINMP": "",
+  "ENABLE_LPSOLVE": "",
+  "ENABLE_PDFIUM": "",
+  "ENABLE_HEADLESS": "TRUE",
+  "DISABLE_GUI": "TRUE",
+  "OOO_VENDOR": "AnyPDF build",
+  "MPL_SUBSET": ""
+ }
+}

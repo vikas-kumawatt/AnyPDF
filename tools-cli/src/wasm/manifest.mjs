@@ -37,6 +37,7 @@ export const MANIFEST_PATH = join(REPO_ROOT, 'wasm/manifest.json');
  *   version: string, kind: 'source' | 'vendored', status: 'verified' | 'pipeline-only',
  *   toolchain?: string, description: string, sources: Source[], licence: Licence, build: Build,
  *   artifact: Artifact | null, notes?: string[],
+ *   measuredBuild?: Record<string, unknown>,
  * }} Engine
  * @typedef {{
  *   version: 1, chunkSize: number, publish: { baseUrl: string, tag: string },

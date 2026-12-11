@@ -191,7 +191,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 ## Phase 8: Office & document → PDF → v0.5 Beta
 | Status | ID | Task | Owner | Notes / PR |
 |---|---|---|---|---|
-| [ ] | P8-01 | Office pack: LibreOffice WASM in a dedicated worker, consent and size dialog, warm instance, idle shutdown | | |
+| [ ] | P8-01 | Office pack: LibreOffice WASM in a dedicated worker, consent and size dialog, warm instance, idle shutdown | | Groundwork only (branch `build/P8-01-libreoffice-wasm`, 2026-12-11): recipe builds, licence checked (no Qt, no GPL-only part), spike (d) measured: [report](docs/spikes/P8-01-libreoffice-wasm.md). Still to do: `--record` pipeline build and publish, Hunspell engine decision, fonts, worker, consent dialog, warm instance, idle shutdown |
 | [ ] | P8-02 | Font bundle for Office conversion: Liberation, Carlito, Caladea, Noto; local fonts (optional) | | |
 | [ ] | P8-03 | Word (DOC, DOCX, ODT, RTF, WPS) → PDF, with bookmarks from headings [CTP-03] | | |
 | [ ] | P8-04 | Excel (XLS, XLSX, ODS, CSV) → PDF, with fit width and sheet choice [CTP-04] | | |
