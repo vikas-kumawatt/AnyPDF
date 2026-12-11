@@ -6,11 +6,21 @@ The goal is to match the tool range of the leading PDF websites and beat them on
 
 ## Status
 
-**Phase 0: Foundations & decisions.** There is no usable app yet. The repository holds the planning documents and the monorepo scaffold (pnpm, Turborepo, TypeScript, ESLint, Stylelint, Prettier, Vitest, Playwright). Progress is tracked in [tasks.md](tasks.md).
+**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is next.** There is no usable app yet. Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
+
+What exists so far:
+
+- Planning documents and architecture decision records (below).
+- The monorepo scaffold: pnpm, Turborepo, TypeScript, ESLint, Stylelint, Prettier, Vitest, Playwright, and CI on GitHub Actions.
+- A licence register and a licence gate for every engine, font and dependency.
+- Engine spikes with measured results: PDFium is the primary engine ([ADR-0002](docs/adr/0002-pdfium-primary-engine-pdfjs-text-layer.md)), plus qpdf, pdf-lib, tesseract.js, image codecs and a GPL-free LibreOffice build.
+- A reproducible WASM build pipeline for the engines.
+- A benchmark corpus of 207 synthetic files and a benchmark harness.
+- A placeholder monochrome brand (wordmark and app icons).
 
 ## Quick start
 
-Requires Node.js ≥ 22.13 (see [Development.md §2](Development.md#2-prerequisites)).
+Requires Node.js ≥ 22.13 and pnpm 10 through corepack. Docker is needed only to build the WASM engines. See [Development.md §2](Development.md#2-prerequisites) for every prerequisite.
 
 ```bash
 corepack enable && pnpm install && pnpm check
@@ -24,6 +34,35 @@ PW_BROWSERS=chromium pnpm test:e2e
 
 CI runs e2e on Chromium, Firefox and WebKit.
 
+### Commands
+
+| Command | What it does |
+|---|---|
+| `pnpm check` | Lint, typecheck and unit tests |
+| `pnpm format` / `pnpm format:check` | Format with Prettier, or check formatting |
+| `pnpm test:e2e` | Playwright end-to-end tests |
+| `pnpm run licenses` | Licence gate against [tools-cli/licence-policy.json](tools-cli/licence-policy.json). Use `pnpm run`: plain `pnpm licenses` is pnpm's own report |
+| `pnpm bench` | Run the benchmark harness; writes JSON and HTML reports to `bench/results/` ([bench/README.md](bench/README.md)) |
+| `pnpm bench:corpus` | Rebuild the synthetic benchmark corpus (`--large` adds the on-demand large files) |
+| `pnpm bench:fonts` | Download the pinned fonts the corpus generator needs |
+| `pnpm wasm:fetch` | Download the published WASM engines and verify their sha256 (nothing is published yet) |
+| `pnpm wasm:build` | Build the WASM engines from pinned sources in Docker ([wasm/README.md](wasm/README.md)) |
+| `pnpm run brand` | Regenerate the placeholder brand assets ([docs/brand/placeholder-brand.md](docs/brand/placeholder-brand.md)) |
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `apps/web/` | The web app (so far only the brand assets in `public/`) |
+| `packages/` | Shared packages (so far `core`) |
+| `tools-cli/` | Build and repo tooling: licence gate, WASM pipeline, brand generator |
+| `wasm/` | WASM engine recipes and the sha256 manifest |
+| `bench/` | Benchmark corpus, ground truth and harness |
+| `spikes/` | Throwaway spike code and raw results, never imported by product code |
+| `deploy/cloudflare/` | `_headers` and `_redirects` for Cloudflare Pages |
+| `e2e/` | Playwright tests |
+| `docs/` | ADRs, spike reports, licence register, brand and deploy guides |
+
 ## Documents
 
 | Document | What it covers |
@@ -33,9 +72,16 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | [design.md](design.md) | Design system: monochrome UI, tokens, typography |
 | [phase.md](phase.md) | Phases, task definitions and exit criteria |
 | [tasks.md](tasks.md) | Task tracker (status of every task ID) |
+| [still-open.md](still-open.md) | Loose ends from finished work: follow-ups, unverified checks, open questions, owner actions |
 | [Development.md](Development.md) | Ground rules, conventions, Definition of Done, testing |
 | [memory.md](memory.md) | Learnings log: read it before starting a task |
 | [docs/adr/](docs/adr/) | Architecture decision records |
+| [docs/spikes/](docs/spikes/) | Engine spike reports: [P0-03 engines](docs/spikes/P0-03-engine-spikes.md), [P8-01 LibreOffice](docs/spikes/P8-01-libreoffice-wasm.md) |
+| [docs/licences/engine-licence-register.md](docs/licences/engine-licence-register.md) | Licence of every engine, library and font at its pinned version |
+| [docs/deploy/cloudflare-pages.md](docs/deploy/cloudflare-pages.md) | Deploying to Cloudflare Pages and checking the security headers |
+| [docs/brand/placeholder-brand.md](docs/brand/placeholder-brand.md) | The placeholder brand and how it is generated |
+| [wasm/README.md](wasm/README.md) | The WASM build pipeline |
+| [bench/README.md](bench/README.md) | The benchmark corpus and harness |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
 | [SECURITY.md](SECURITY.md) | How to report a vulnerability |
 
