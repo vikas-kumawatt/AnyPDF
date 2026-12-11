@@ -5,7 +5,7 @@
 - The Neolytix knowledge base (`company-at-a-glance.md`, team pages, the `Agam\Inbox` observations folder) has been searched for through the Microsoft 365 connector and is **not reachable** from these sessions (checked 2026-12-07 and 2026-12-09). Don't search for it again or report that it's missing. Record learnings in `memory.md` instead.
 
 ## Before you start a ticket
-1. Read `memory.md`, then the parts of `Development.md` your ticket touches. The other planning docs are `PRD.md`, `architecture.md`, `design.md`, `phase.md`, `tasks.md` and `docs/adr/`.
+1. Read `memory.md` and `still-open.md`, then the parts of `Development.md` your ticket touches. The other planning docs are `PRD.md`, `architecture.md`, `design.md`, `phase.md`, `tasks.md` and `docs/adr/`.
 2. Work on **one ticket** (a task ID from `tasks.md`) per session.
 3. Set a repo-local git identity in every fresh clone. **Never commit with a `@neolytix.com` address**:
    ```bash
@@ -22,8 +22,9 @@
   - No real personal data in fixtures.
 - Branch `<type>/<TASK-ID>-<short-name>`, with a Conventional Commit containing `[TASK-ID]`.
 - Run `pnpm check` and `pnpm format:check` before pushing.
-- Other sessions often edit `tasks.md` and `memory.md` at the same time. Fetch `origin/main` and rebase before pushing, keeping both sides' `memory.md` entries and each ticket's own `tasks.md` status.
+- Other sessions often edit `tasks.md`, `memory.md` and `still-open.md` at the same time. Fetch `origin/main` and rebase before pushing, keeping both sides' `memory.md` entries, every `still-open.md` removal and addition, and each ticket's own `tasks.md` status.
 - Push your branch. Don't open a pull request unless the owner asks.
 
 ## When you finish
+- If your work finishes any item in `still-open.md`, delete that item from the list in the same commit. If your work leaves something unfinished, found or deferred that no `tasks.md` row covers, add it to `still-open.md` with its source.
 - Mark your ticket in `tasks.md` and add any learnings to `memory.md` (template at the top of that file).

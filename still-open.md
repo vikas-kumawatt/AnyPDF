@@ -1,0 +1,61 @@
+# Still open
+
+as_of: 2026-12-11 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
+
+The planned backlog lives in [tasks.md](tasks.md). This file lists only what finished work left unfinished, found or deferred: follow-ups, unverified acceptance checks, open questions and owner actions. **When an item is done, delete it from this list** (see [CLAUDE.md](CLAUDE.md)). Each item names its source so it can be checked.
+
+## 1. Owner actions (need the repository owner)
+
+- [ ] **Connect the repo to Cloudflare Pages.** Then run the header checks in [docs/deploy/cloudflare-pages.md](docs/deploy/cloudflare-pages.md) §5, including `crossOriginIsolated === true` on a preview deploy. Source: P0-08 acceptance.
+- [ ] **Enable the preview-deploy job in CI** once Pages is connected: add the `CLOUDFLARE_API_TOKEN` secret and uncomment the `TODO(P0-06 follow-up)` block in `.github/workflows/ci.yml`. Source: P0-06.
+- [ ] **Create the GitHub releases that host the built WASM engines**, so `pnpm wasm:fetch` has something to download. Every `artifact` in `wasm/manifest.json` is `null` until then. Source: P0-12.
+- [ ] **D-03: final brand, domain and logo.** The current wordmark and icon are placeholders. Source: P0-09, tasks.md decisions.
+- [ ] **D-04: monetisation model.** Not started. Source: tasks.md decisions.
+- [ ] **D-06: opt-in timestamp server for digital signatures.** Not started. Source: tasks.md decisions.
+
+## 2. Unverified acceptance checks
+
+- [ ] **See a real GitHub Actions run of `ci.yml` pass.** It has only been run locally. Source: P0-06 ("green pipeline on a PR").
+- [ ] **See a real run of the nightly benchmark workflow** (`.github/workflows/bench.yml`). Source: P0-07.
+- [ ] **Run the engine checks in Firefox and Safari.** P0-03 rows 10 (thread fallback) and 13 (CSP and Trusted Types) are Chromium-only, because the cloud container has no Firefox or WebKit. Source: P0-03 §8.
+- [ ] **Measure on the PRD §6.1 reference laptop** (mid-range 2023, 8 GB). All P0-03 and P8-01 timings come from a 4-vCPU cloud container. Source: P0-03, P8-01.
+- [ ] **Measure the 500 MB memory case.** P0-03 only had a 100 MB file and extrapolated. Source: P0-03 §8.
+
+## 3. Engine follow-ups
+
+- [ ] **LibreOffice: run `pnpm wasm:build libreoffice --record` end to end under BuildKit** and publish the chunked artifact. The build so far was run step by step with `docker run`. Source: P8-01 report §5, wasm/README.md.
+- [ ] **LibreOffice: decide on the Hunspell, Hyphen and MyThes engines.** They're compiled in (no dictionaries). Either write an ADR choosing MPL-1.1 or LGPL-2.1 from their tri-licence (the policy file marks it `needs-adr`), or strip them from the build. Source: P8-01 report §2, engine-licence-register.md, tools-cli/licence-policy.json.
+- [ ] **LibreOffice: ship fonts in the pack.** It's built `--without-fonts`, so OFL fonts must be loaded before boot (the bench Noto set, plus metric-compatible fonts for Office documents). Check the licence of each font version first: the Liberation copy inside pdf.js is GPL-2.0 with a font exception (P0-02 F2); that newer Liberation releases are OFL is **inferred, not verified**. Source: P8-01 report §5.
+- [ ] **LibreOffice: test under the production CSP** (Trusted Types, `importScripts` of the UNO script inside its worker) and measure download, chunk reassembly and memory. It's linked with `TOTAL_MEMORY=1GB`, so each instance may reserve 1 GiB (**inferred** from the link flags). Source: P8-01 report §5.
+- [ ] **LibreOffice: confirm the CJK fidelity gap** (SSIM 0.858 against desktop LibreOffice; the report infers the desktop reference is the odd one out). Source: P8-01 report §4.
+- [ ] **PDFium: reduce the 300 DPI pixel hand-off cost.** Rasterising is fast, but copying the bitmap out of the WASM heap row by row makes PDFium slower than pdf.js end to end at 300 DPI (ADR-0002 row 2). Source: P0-03 §2.
+- [ ] **PDFium text layer: test accessibility with a screen reader** before release (ADR-0002 open question 3). Belongs to P1-17.
+- [ ] **pdf-lib: handle what it drops** — outlines and the AcroForm field dictionary on merge, encryption on save. Source: P0-03 spike (b).
+- [ ] **OCR: add orientation detection (OSD) and layout analysis.** Rotated pages fail (CER 0.86–0.92) and two-column reading order scores 0.63. Source: P0-03 spike (e).
+- [ ] **DjVu: spike `djvu-rs`** (MIT) for fidelity and check it isn't derived from DjVuLibre (GPL). Belongs to P15-16. Source: P0-02.
+- [ ] **XPS/OXPS: no permissive parser found** (libgxps is LGPL). Needs a decision or our own parser for P15-17. Source: P0-02.
+
+## 4. Benchmark corpus gaps
+
+- [ ] **Check the PDF/A and PDF/UA files with veraPDF.** They only claim conformance today. Source: P0-07, bench/README.md.
+- [ ] **Add HEIC, AVIF and JPEG XL inputs.** Source: P0-07.
+- [ ] **Enable the SSIM-based bench tasks** once a renderer adapter exists. Source: P0-07.
+
+## 5. Open questions from the ADRs (each assigned to a later ticket)
+
+- [ ] **Inline styles under `style-src 'self'`**: Astro's island style and React `style=""` attributes. ADR-0001 §6. Decide in P1-01.
+- [ ] **What "clear all data" does to the offline precache.** ADR-0004 §6.
+- [ ] **PRD wording on PDF JavaScript**: PRD §6.3 and EDT-06 read as if some JavaScript runs in a sandbox; ADR-0006 says none ever does. Fix the PRD wording. ADR-0006 §6 question 1.
+- [ ] **Arithmetic subset for form calculations** (field references, `+ - * /`). Decide in P6-05. ADR-0006 §6 question 2.
+- [ ] **Scope of the CI grep for font names** (source code only, not docs or the licences page). ADR-0007 §6. Decide in P1-28.
+- [ ] **Slugs for non-Latin locales** (native script, transliteration or English). ADR-0008 §6 question 1.
+- [ ] **Locale codes in URLs vs `hreflang`** (`/pt-br/` vs `pt-BR`). ADR-0008 §6 question 2. Confirm in P1-19.
+- [ ] **The root `/` redirect and crawlers** on a static host. ADR-0008 §6 question 3.
+
+## 6. Small clean-ups
+
+- [ ] **Remove the stale `TODO(P0-07)` nightly-benchmark note in `.github/workflows/ci.yml`.** `bench.yml` already exists. Source: found while writing this file.
+- [ ] **Switch the brand generator to the token build** and delete `tools-cli/src/brand/brand-tokens.json`. Belongs to P1-26. Source: P0-09.
+- [ ] **`pnpm run brand` needs the Playfair Display font in `tools-cli/.cache/fonts/`**; it fails without it. Document or automate the download. Source: found on merge of P0-09.
+- [ ] **CI size-budget step** (TODO in `ci.yml`). Enable in P1-01 once the app builds.
+- [ ] **CI zero cross-origin request guard** (TODO in `ci.yml`). Lands with P1-05.
