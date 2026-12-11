@@ -56,6 +56,5 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 
 - [ ] **Remove the stale `TODO(P0-07)` nightly-benchmark note in `.github/workflows/ci.yml`.** `bench.yml` already exists. Source: found while writing this file.
 - [ ] **Switch the brand generator to the token build** and delete `tools-cli/src/brand/brand-tokens.json`. Belongs to P1-26. Source: P0-09.
-- [ ] **`pnpm run brand` needs the Playfair Display font in `tools-cli/.cache/fonts/`**; it fails without it. Document or automate the download. Source: found on merge of P0-09.
 - [ ] **CI size-budget step** (TODO in `ci.yml`). Enable in P1-01 once the app builds.
 - [ ] **CI zero cross-origin request guard** (TODO in `ci.yml`). Lands with P1-05.
