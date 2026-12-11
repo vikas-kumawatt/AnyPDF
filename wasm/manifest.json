@@ -353,7 +353,7 @@
         "sourceOffer": true,
         "modified": false,
         "register": "docs/licences/engine-licence-register.md (rows LibreOffice, §3.3, finding F1)",
-        "notes": "Configured headless (--disable-gui), so Qt is not linked (README.wasm.md at the tag: 'No Qt needed'). GPL parts configured out per register §3.3. MPL §3.2 source offer: the upstream tarball (pinned above), wasm/engines/libreoffice and this manifest entry. The licence list of the real build must be re-checked against license.xml when it first completes."
+        "notes": "Configured headless (--disable-gui): the built tree has ENABLE_QT5/QT6 empty and no Qt strings in soffice.wasm, so Qt is not linked (checked 2026-12-11, spikes/p8-01/results/licence.json). Built licence list (licenses/libreoffice-LICENSE.html, license.xml filtered by this build's BUILD_TYPE): no component is GPL-only; Zstandard links the GPLv2 text but is dual-licensed BSD, Hunspell and Hyphen are MPL/LGPL/GPL tri-licensed (we take MPL/LGPL). No poppler, no dictionaries, no fonts other than LibreOffice's own OpenSymbol; artwork is Colibre (CC0) only. MPL §3.2 source offer: the upstream tarball (pinned above), wasm/engines/libreoffice and this manifest entry."
       },
       "build": {
         "recipe": "wasm/engines/libreoffice",
@@ -399,12 +399,59 @@
             "--with-vendor=AnyPDF build"
           ]
         },
-        "outputs": ["soffice.js", "soffice.wasm", "soffice.data"]
+        "outputs": ["soffice.js", "soffice.wasm", "soffice.data", "soffice.data.js.metadata"]
+      },
+      "measuredBuild": {
+        "$comment": "One build of this recipe for P8-01 spike (d), 2026-12-11, in a 4-vCPU cloud container. Same images and build.sh steps as the Dockerfile, run with docker run (configure and fetch with network, build with --network none), not through `pnpm wasm:build`, so it is not a published artifact. Report: docs/spikes/P8-01-libreoffice-wasm.md.",
+        "date": "2026-12-11",
+        "emsdk": "4.0.10 (b7dc6e5747465580df5984e723b9d1f10d8e804b)",
+        "buildSideCompiler": "gcc 13.3.0 (Ubuntu 24.04 tools stage)",
+        "libreofficeTag": "libreoffice-26.8.3.1",
+        "configure": "build.args.configure above, accepted with --enable-option-checking=fatal",
+        "compileMinutes": 138,
+        "jobs": 4,
+        "files": [
+          {
+            "name": "soffice.data",
+            "size": 43932386,
+            "gzip9": 5475313,
+            "brotli11": 3993264,
+            "sha256": "6d2d92070802e95b493a16468575333e104e8245454d733e4bbfe257dd779a3f",
+            "chunks": 2
+          },
+          {
+            "name": "soffice.data.js.metadata",
+            "size": 200829,
+            "gzip9": 24950,
+            "brotli11": 18501,
+            "sha256": "c3b43dc09a27bb5ca4d0b13bd879f556067ee7cd3b7e812a9bff6f2ba85472f5",
+            "chunks": 1
+          },
+          {
+            "name": "soffice.js",
+            "size": 749098,
+            "gzip9": 135507,
+            "brotli11": 111742,
+            "sha256": "b91b35d9b0a626c592f20822de1757ed3556dec3306eb3ceda6a67acf9c6a9b6",
+            "chunks": 1
+          },
+          {
+            "name": "soffice.wasm",
+            "size": 154676632,
+            "gzip9": 51997649,
+            "brotli11": 34417999,
+            "sha256": "0af14386431e580dd23079cf5e3d6d51aeb5f500f84dcb4d9563b78d2cb5183d",
+            "chunks": 7
+          }
+        ],
+        "total": { "size": 199564375, "gzip9": 57634573, "brotli11": 38542321 }
       },
       "artifact": null,
       "notes": [
-        "Not run in P0-12: a full build takes hours and several GB. Not verified: the configure flags against this tag, the output file names, and that no GPL component remains in the built license.xml.",
-        "The fetch stage needs network (apt packages and LibreOffice's external tarballs, which its own download.lst pins by sha256); the compile stage runs with --network=none."
+        "Built once on 2026-12-11 for P8-01 spike (d) (see measuredBuild); not yet built and recorded through `pnpm wasm:build libreoffice --record`, so status stays pipeline-only and artifact is null.",
+        "Verified by that build: the configure flags against this tag, the output names (soffice.js, soffice.wasm, soffice.data under workdir/installation/LibreOffice/emscripten), and the built licence list.",
+        "The fetch stage needs network (apt packages from snapshot.ubuntu.com and LibreOffice's external tarballs for both the host and the build side, which its own download.lst pins by sha256); the compile stage runs with --network=none.",
+        "soffice.wasm is 147.5 MiB raw and 32.8 MiB brotli: over the 25 MiB per-file limit either way, so it ships in chunks (7 of 24 MiB raw)."
       ]
     }
   }

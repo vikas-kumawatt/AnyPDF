@@ -24,10 +24,22 @@ for (const m of html.matchAll(/<h2>([\s\S]*?)<\/h2>([\s\S]*?)(?=<h2>|<h1>|$)/g))
     .replace(/\s+/g, ' ')
     .trim();
   const links = [...new Set([...m[2].matchAll(/href="#(a__[A-Za-z0-9_]+)"/g)].map((l) => l[1]))];
-  components.push({ name, links });
+  // Some entries link to a GPL text but carry their other licence inline (Zstandard: "dual-licensed
+  // under BSD or GPLv2", with the BSD text in the entry), so record whether one is quoted inline.
+  const text = m[2].replace(/<[^>]+>/g, ' ');
+  const inlineAlternative =
+    /dual-licensed|BSD License|MIT license|Redistribution and use in source and binary forms/i.test(
+      text,
+    );
+  components.push({ name, links, inlineAlternative });
 }
 const isGpl = (l) => /^a__GPL/.test(l);
-const gplOnly = components.filter((c) => c.links.length > 0 && c.links.every(isGpl));
+const gplOnly = components.filter(
+  (c) => c.links.length > 0 && c.links.every(isGpl) && !c.inlineAlternative,
+);
+const gplWithInlineAlternative = components.filter(
+  (c) => c.links.length > 0 && c.links.every(isGpl) && c.inlineAlternative,
+);
 const gplAny = components.filter((c) => c.links.some(isGpl));
 
 // Marker scan over printable runs (like `strings -n 6`).
@@ -105,6 +117,7 @@ const out = {
   components: components.length,
   componentNames: components.map((c) => c.name),
   gplOnly: gplOnly.map((c) => c.name),
+  gplWithInlineAlternative: gplWithInlineAlternative.map((c) => c.name),
   gplAmongOptions: gplAny.map((c) => ({ name: c.name, links: c.links })),
   strings,
   buildType,

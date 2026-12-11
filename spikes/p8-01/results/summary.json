@@ -1,0 +1,336 @@
+{
+ "label": "Measured",
+ "measured": "2026-12-11T11:39:53.758Z",
+ "machine": {
+  "note": "4-vCPU cloud container, not the reference laptop",
+  "cpus": 4,
+  "cpuModel": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "memGiB": 15.7,
+  "browser": "chromium 158.0.8127.88"
+ },
+ "rounds": 5,
+ "failures": 0,
+ "coldStartReadyMs": {
+  "n": 5,
+  "min": 2100,
+  "median": 2175,
+  "max": 2232
+ },
+ "coldStartMarksMs": {
+  "scriptLoaded": {
+   "n": 5,
+   "min": 22,
+   "median": 22,
+   "max": 27
+  },
+  "preRun": {
+   "n": 5,
+   "min": 596,
+   "median": 652,
+   "max": 711
+  },
+  "unoMain": {
+   "n": 5,
+   "min": 1110,
+   "median": 1235,
+   "max": 1285
+  },
+  "ready": {
+   "n": 5,
+   "min": 2100,
+   "median": 2175,
+   "max": 2232
+  }
+ },
+ "firstConversionAfterBootMs": {
+  "n": 5,
+  "min": 683,
+  "median": 689,
+  "max": 746
+ },
+ "firstConversionFile": "arabic-rtl.docx",
+ "warmAllFilesMs": {
+  "n": 50,
+  "min": 37,
+  "median": 64,
+  "max": 104
+ },
+ "perFile": {
+  "arabic-rtl.docx": {
+   "pass1": {
+    "n": 5,
+    "min": 683,
+    "median": 689,
+    "max": 746
+   },
+   "warm": {
+    "n": 5,
+    "min": 43,
+    "median": 53,
+    "max": 57
+   },
+   "warmLoad": {
+    "n": 5,
+    "min": 24,
+    "median": 33,
+    "max": 39
+   },
+   "warmExport": {
+    "n": 5,
+    "min": 13,
+    "median": 14,
+    "max": 16
+   },
+   "pdfBytes": 19909
+  },
+  "cjk.docx": {
+   "pass1": {
+    "n": 5,
+    "min": 95,
+    "median": 161,
+    "max": 365
+   },
+   "warm": {
+    "n": 5,
+    "min": 42,
+    "median": 54,
+    "max": 61
+   },
+   "warmLoad": {
+    "n": 5,
+    "min": 22,
+    "median": 24,
+    "max": 29
+   },
+   "warmExport": {
+    "n": 5,
+    "min": 14,
+    "median": 21,
+    "max": 24
+   },
+   "pdfBytes": 33302
+  },
+  "columns.docx": {
+   "pass1": {
+    "n": 5,
+    "min": 109,
+    "median": 141,
+    "max": 175
+   },
+   "warm": {
+    "n": 5,
+    "min": 65,
+    "median": 74,
+    "max": 92
+   },
+   "warmLoad": {
+    "n": 5,
+    "min": 22,
+    "median": 23,
+    "max": 29
+   },
+   "warmExport": {
+    "n": 5,
+    "min": 35,
+    "median": 42,
+    "max": 54
+   },
+   "pdfBytes": 22142
+  },
+  "header-footer.docx": {
+   "pass1": {
+    "n": 5,
+    "min": 118,
+    "median": 143,
+    "max": 180
+   },
+   "warm": {
+    "n": 5,
+    "min": 77,
+    "median": 85,
+    "max": 104
+   },
+   "warmLoad": {
+    "n": 5,
+    "min": 35,
+    "median": 41,
+    "max": 52
+   },
+   "warmExport": {
+    "n": 5,
+    "min": 36,
+    "median": 37,
+    "max": 42
+   },
+   "pdfBytes": 25092
+  },
+  "headings-lists.docx": {
+   "pass1": {
+    "n": 5,
+    "min": 63,
+    "median": 85,
+    "max": 171
+   },
+   "warm": {
+    "n": 5,
+    "min": 43,
+    "median": 45,
+    "max": 60
+   },
+   "warmLoad": {
+    "n": 5,
+    "min": 24,
+    "median": 26,
+    "max": 42
+   },
+   "warmExport": {
+    "n": 5,
+    "min": 13,
+    "median": 14,
+    "max": 15
+   },
+   "pdfBytes": 28029
+  },
+  "hindi.docx": {
+   "pass1": {
+    "n": 5,
+    "min": 77,
+    "median": 154,
+    "max": 196
+   },
+   "warm": {
+    "n": 5,
+    "min": 52,
+    "median": 64,
+    "max": 78
+   },
+   "warmLoad": {
+    "n": 5,
+    "min": 29,
+    "median": 31,
+    "max": 34
+   },
+   "warmExport": {
+    "n": 5,
+    "min": 19,
+    "median": 26,
+    "max": 40
+   },
+   "pdfBytes": 18442
+  },
+  "hyperlinks.docx": {
+   "pass1": {
+    "n": 5,
+    "min": 50,
+    "median": 59,
+    "max": 66
+   },
+   "warm": {
+    "n": 5,
+    "min": 37,
+    "median": 41,
+    "max": 52
+   },
+   "warmLoad": {
+    "n": 5,
+    "min": 24,
+    "median": 28,
+    "max": 36
+   },
+   "warmExport": {
+    "n": 5,
+    "min": 8,
+    "median": 9,
+    "max": 11
+   },
+   "pdfBytes": 13452
+  },
+  "images.docx": {
+   "pass1": {
+    "n": 5,
+    "min": 232,
+    "median": 260,
+    "max": 385
+   },
+   "warm": {
+    "n": 5,
+    "min": 69,
+    "median": 85,
+    "max": 97
+   },
+   "warmLoad": {
+    "n": 5,
+    "min": 36,
+    "median": 43,
+    "max": 51
+   },
+   "warmExport": {
+    "n": 5,
+    "min": 27,
+    "median": 31,
+    "max": 41
+   },
+   "pdfBytes": 23696
+  },
+  "simple.docx": {
+   "pass1": {
+    "n": 5,
+    "min": 60,
+    "median": 64,
+    "max": 72
+   },
+   "warm": {
+    "n": 5,
+    "min": 53,
+    "median": 62,
+    "max": 73
+   },
+   "warmLoad": {
+    "n": 5,
+    "min": 25,
+    "median": 31,
+    "max": 42
+   },
+   "warmExport": {
+    "n": 5,
+    "min": 17,
+    "median": 20,
+    "max": 32
+   },
+   "pdfBytes": 15714
+  },
+  "tables.docx": {
+   "pass1": {
+    "n": 5,
+    "min": 95,
+    "median": 127,
+    "max": 142
+   },
+   "warm": {
+    "n": 5,
+    "min": 85,
+    "median": 91,
+    "max": 95
+   },
+   "warmLoad": {
+    "n": 5,
+    "min": 57,
+    "median": 59,
+    "max": 64
+   },
+   "warmExport": {
+    "n": 5,
+    "min": 21,
+    "median": 24,
+    "max": 25
+   },
+   "pdfBytes": 37975
+  }
+ },
+ "jsHeapAfterBootBytes": {
+  "n": 5,
+  "min": 157000000,
+  "median": 157000000,
+  "max": 157000000
+ }
+}

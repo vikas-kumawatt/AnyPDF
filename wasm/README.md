@@ -63,15 +63,18 @@ Commit the manifest change together with the release. Asset names are file paths
 | jbig2enc (+ Leptonica 1.87.0) | 0.32 | source (git + tarball) | Built, smoke: symbol-mode encode |
 | Tesseract (+ Leptonica 1.87.0) | 5.5.5 | source (git + tarball) | Built, smoke: version. OCR checked once by hand with `eng.traineddata` (tessdata_fast); tessdata is a separate pack |
 | PDFium (`@embedpdf/engine-runtime-wasm32`) | 3.6.0 | vendored npm tarball | Verified, smoke: open a PDF, count pages. Not built from source (see the manifest notes) |
-| LibreOffice core, headless | 26.8.3.1 | source (release tarball, PGP signature checked) | **Pipeline only, not run**: see below |
+| LibreOffice core, headless | 26.8.3.1 | source (release tarball, PGP signature checked) | **Pipeline only**: built once outside the pipeline driver for P8-01 (2026-12-11), not published; see below |
 
 ### LibreOffice
 
-The recipe follows `static/README.wasm.md` at the pinned tag: emsdk **4.0.10**, and the **headless** variant (`--disable-gui`), which needs no Qt. That means the Office pack doesn't statically link Qt 5.15 (LGPL-3.0), which removes register finding F1's Qt part (still to be confirmed against the first real build's `license.xml`). The GPL parts are configured out as register §3.3 asks (`--disable-poppler`, `--without-myspell-dicts`, `--without-fonts`, `--with-theme=colibre`, and no COIN-OR or lp_solve). Every configure flag exists in `configure.ac` at the tag, but the build itself hasn't run. Not yet verified:
+The recipe follows `static/README.wasm.md` at the pinned tag: emsdk **4.0.10**, and the **headless** variant (`--disable-gui`), which needs no Qt. The GPL parts are configured out as register §3.3 asks (`--disable-poppler`, `--without-myspell-dicts`, `--without-fonts`, `--with-theme=colibre`, and no COIN-OR or lp_solve).
 
-- that configure accepts this combination, and the output file names (`soffice.js`, `soffice.wasm`, `soffice.data` are expected but not observed);
-- the native tool list in the Dockerfile (apt, pinned to Ubuntu snapshot `20261201T000000Z`);
-- that the built `license.xml` lists no GPL component;
-- the Hunspell engine (tri-licensed, MPL-1.1 needs an ADR under the policy) may still be compiled in even without dictionaries.
+**Built once on 2026-12-11** for P8-01 spike (d) ([report](../docs/spikes/P8-01-libreoffice-wasm.md); sizes and sha256 in the manifest's `measuredBuild`). That build was run with `docker run` on the Dockerfile's images and `build.sh` steps, not through `pnpm wasm:build --record`, so nothing is published yet and the status stays pipeline-only. What it verified:
+
+- configure accepts the whole flag set (with `--enable-option-checking=fatal`), and the output is `soffice.js`, `soffice.wasm` and `soffice.data` (+ `soffice.data.js.metadata`) in `workdir/installation/LibreOffice/emscripten`;
+- the built licence list has no GPL-only component and the build links no Qt (register F1 and §3.3);
+- the recipe fixes it needed: an Ubuntu 24.04 tools stage (the native build side needs GCC 13 or later) with meson and ninja, `CFLAGS`/`CXXFLAGS` unset (`-O3` plus `-Werror` broke a configure probe), `make gb_Side=build fetch` so the build-side externals are fetched before the offline step, `make build` (there is no `build-nocheck` target), `container=docker` (LibreOffice refuses to build as root otherwise), `NOTICE` taken from `instdir/`, and apt retries because snapshot.ubuntu.com returns 5xx on cache misses.
+
+Still open: the Hunspell, Hyphen and MyThes **engines** are compiled in (no dictionaries are), so the MPL-1.1 needs-adr decision in the policy file still has to be made, or the engines stripped. A full `pnpm wasm:build libreoffice` run of the final Dockerfile under BuildKit has not been done.
 
 Its fetch stage needs network (apt and LibreOffice's own `make fetch`, which checks each external tarball against the sha256 in its `download.lst`); the compile stage runs with `--network=none`. MPL-2.0 §3.2 source offer: the pinned upstream tarball, `engines/libreoffice/` and its manifest entry.

@@ -1,0 +1,53 @@
+{
+ "measured": "2026-12-11T11:36:37.140Z",
+ "label": "Measured",
+ "chunkSize": 25165824,
+ "files": [
+  {
+   "file": "favicon.ico",
+   "bytes": 5430,
+   "gzip9": 1154,
+   "brotli11": 815,
+   "sha256": "8e1e0314906d126df146bf0106ff0c001991272a6efb8152e171a6083fc57b0a",
+   "chunksRaw": 1
+  },
+  {
+   "file": "soffice.data",
+   "bytes": 43932386,
+   "gzip9": 5475313,
+   "brotli11": 3993264,
+   "sha256": "6d2d92070802e95b493a16468575333e104e8245454d733e4bbfe257dd779a3f",
+   "chunksRaw": 2
+  },
+  {
+   "file": "soffice.data.js.metadata",
+   "bytes": 200829,
+   "gzip9": 24950,
+   "brotli11": 18501,
+   "sha256": "c3b43dc09a27bb5ca4d0b13bd879f556067ee7cd3b7e812a9bff6f2ba85472f5",
+   "chunksRaw": 1
+  },
+  {
+   "file": "soffice.js",
+   "bytes": 749098,
+   "gzip9": 135507,
+   "brotli11": 111742,
+   "sha256": "b91b35d9b0a626c592f20822de1757ed3556dec3306eb3ceda6a67acf9c6a9b6",
+   "chunksRaw": 1
+  },
+  {
+   "file": "soffice.wasm",
+   "bytes": 154676632,
+   "gzip9": 51997649,
+   "brotli11": 34417999,
+   "sha256": "0af14386431e580dd23079cf5e3d6d51aeb5f500f84dcb4d9563b78d2cb5183d",
+   "chunksRaw": 7
+  }
+ ],
+ "total": {
+  "bytes": 199564375,
+  "gzip9": 57634573,
+  "brotli11": 38542321,
+  "chunksRaw": 12
+ }
+}
