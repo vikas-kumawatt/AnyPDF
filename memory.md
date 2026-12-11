@@ -49,6 +49,15 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Do / Don't:** When an engine that throws is added, put `-fwasm-exceptions` in both its compile and link args, and add a smoke check that hits a throwing path. If the Tesseract adapter ever passes user-built `-c` values, validate the `key=value` form first or rebuild Tesseract with the flag.
 - **Source:** Verified (`pnpm wasm:build qpdf --verify-repro`; `wasm/smoke/qpdf-exceptions.mjs` passes on the new build and fails with "Aborted" on the old one; source grep of jbig2enc 0.32 and Tesseract 5.5.5 at the pinned commits)
 
+### 2026-12-10 · Corpus: check image stream lengths; `--only` builds any subset · `testing` `pdf-spec`
+- **Context:** P0-07 fix (`fix/P0-07-corpus-defects`), defects found by the P0-03 engine spikes.
+- **Learning:**
+  1. `images-16-bit` declared 600 × 400 but the generator drew 500 × 350 samples (1,050,000 bytes, not 1,440,000). No reader complained: engines silently paint the missing rows black, so neither the oracle run nor an open test catches it. Image data must be exactly ceil(Width × components × BPC / 8) × Height bytes after Flate (ISO 32000-1 §8.9.3).
+  2. `pnpm bench:corpus --only X` keeps previous manifest entries for specs it does not build. For on-demand files those entries name truth files that may not exist locally, and the personal-data scan read them unconditionally (ENOENT). Unbuilt generated files are now skipped; a missing committed truth file is still an error.
+  3. The font check ran for every build, even one that only builds Standard 14 font files. Specs marked `fonts: false` (the `large` set) build without `pnpm bench:fonts`; anything else fails before writing a file, with a one-line "run `pnpm bench:fonts`" message.
+- **Do / Don't:** Build image XObjects through `rawImage` (it throws on a sample-length mismatch) and keep the `image streams` test in `corpus.test.ts` green. Mark a new spec `fonts: false` only if it uses Standard 14 fonts and no Chromium; `gen/font.ts` still fails clearly if it is wrong.
+- **Source:** Verified (the old `16-bit.pdf` fails the new check: 1,050,000 of 1,440,000 bytes; `--large --only image-heavy` and `--only large-2500` rebuild with unchanged sha256; `pnpm bench --adapter oracle` scores 1; 2026-12-10)
+
 ### 2026-12-10 · ADR-0002 decided: PDFium everywhere, pdf.js test-only · `engine` `decision` `perf`
 - **Context:** P0-03 engine spikes ([report](docs/spikes/P0-03-engine-spikes.md)).
 - **Learning:** PDFium passed every ADR-0002 reject row (first page of 1,000 pages in 148 ms, no hangs or crashes on 33 damaged/encrypted files, PDFium wrong on 0 of 72 pages, core engines 3.29 MB brotli). The pdf.js text layer failed row 7 (IoU 0.740 vs 0.8): horizontal positions agree (x-IoU 0.998), the line-height convention doesn't, and pdf.js extracts wrong text on the Arabic files (CER up to 1.15 vs PDFium 0.23). A single-threaded PDFium worker pool gave the same throughput with and without COOP/COEP.

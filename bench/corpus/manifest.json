@@ -1908,8 +1908,8 @@
       ],
       "description": "A 16 bits-per-component RGB image (PDF 1.5+).",
       "storage": "committed",
-      "bytes": 966283,
-      "sha256": "28a24415facbd4fd75c6b5d0490ec8efce64a4404b9b7e3880e2e6074d4e6ff6",
+      "bytes": 1298201,
+      "sha256": "fe8a9cb581a443273d7358ab3dbff96b42b30f75668e2234d001de0b654047d3",
       "provenance": {
         "origin": "synthetic",
         "generator": "bench/src/corpus/sets/images-pdf.ts",

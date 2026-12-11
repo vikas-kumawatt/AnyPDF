@@ -6,6 +6,11 @@
  *   pnpm bench:corpus --only damaged   # ids or categories containing this text
  *   pnpm bench:corpus --no-browser     # skip Chromium specs, keep their existing entries
  *
+ * `--only` may select any subset: files it does not select keep their previous manifest entry,
+ * and on-demand files that are not built here (or were never built) are left alone.
+ * Fonts (`pnpm bench:fonts`) are checked before anything is built, and only when a selected spec
+ * needs them.
+ *
  * Specs whose output does not depend on Chromium are deterministic: the same generator code
  * gives the same bytes. Chromium-made files depend on the Chromium version, so they are
  * committed and their manifest entry records the version.
@@ -45,8 +50,9 @@ async function main() {
   const noBrowser = args.includes('--no-browser');
   const onlyIdx = args.indexOf('--only');
   const only = onlyIdx >= 0 ? args[onlyIdx + 1] : undefined;
+  if (onlyIdx >= 0 && (!only || only.startsWith('--')))
+    fail('--only needs a value: an id or category, or part of one.');
 
-  assertFontsReady();
   const old = existsSync(MANIFEST_PATH) ? readManifest() : undefined;
   const oldById = new Map(old?.entries.map((e) => [e.id, e]) ?? []);
   const ids = new Set<string>();
@@ -65,6 +71,19 @@ async function main() {
     (!only || s.id.includes(only) || s.category.includes(only)) &&
     (s.storage !== 'generated' || large) &&
     !(s.browser && noBrowser);
+  const toBuild = ALL_SPECS.filter(selected);
+  if (!toBuild.length)
+    fail(
+      `nothing to build${only ? ` for --only ${only}` : ''}${large ? '' : ' (on-demand files need --large)'}.`,
+    );
+  // Fail before writing anything, not halfway through the build.
+  if (toBuild.some((s) => s.fonts !== false)) {
+    try {
+      assertFontsReady();
+    } catch (e) {
+      fail((e as Error).message);
+    }
+  }
 
   for (const spec of ALL_SPECS) {
     const prev = oldById.get(spec.id);
@@ -120,6 +139,11 @@ async function main() {
   };
   writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n');
   console.log(`manifest: ${String(entries.length)} entries`);
+}
+
+function fail(message: string): never {
+  console.error(`bench:corpus: ${message}`);
+  process.exit(1);
 }
 
 function entryFor(

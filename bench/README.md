@@ -18,6 +18,8 @@ pnpm bench                       # run the built-in adapters on the corpus
 pnpm bench --adapter ./my-engine.ts --task open,extract-text --only scanned
 ```
 
+`--only` builds any subset; files it doesn't select keep their manifest entry. The build checks the fonts before writing anything, and only when a selected file needs them: `pnpm bench:corpus --large --only large` works without `pnpm bench:fonts`. `corpus.test.ts` also checks that every uncompressed or Flate image in the committed PDFs holds exactly Width × Height × components × bits / 8 bytes.
+
 `pnpm bench` needs no fonts, browser or network. It reads the committed files, checks each sha256 against the manifest, and skips generated files that haven't been built (they are listed in the report). It exits with status 1 when a committed file is missing or changed.
 
 ## Corpus

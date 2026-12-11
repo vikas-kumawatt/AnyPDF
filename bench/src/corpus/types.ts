@@ -141,6 +141,8 @@ export interface Spec {
   storage?: 'committed' | 'generated';
   /** Needs headless Chromium (output then depends on the Chromium version). */
   browser?: boolean;
+  /** `false`: uses only the Standard 14 fonts, so it builds without `pnpm bench:fonts`. */
+  fonts?: false;
   generator: string;
   build(ctx: BuildContext): Built | Promise<Built>;
 }
