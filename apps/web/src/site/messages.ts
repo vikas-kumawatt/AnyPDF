@@ -58,6 +58,20 @@ const PLACEHOLDER_EN = {
   'root.title': 'AnyPDF',
   'root.chooseLanguage': 'Choose a language',
   'notFound.title': 'Page not found',
+  'dev.tokens.title': 'Design tokens',
+  'dev.tokens.lead':
+    'Every token from the token build, rendered live from its CSS custom property.',
+  'dev.tokens.token': 'Token',
+  'dev.tokens.property': 'Custom property',
+  'dev.tokens.value': 'Value',
+  'dev.tokens.preview': 'Preview',
+  'dev.tokens.sample': 'Merge, split and sign PDFs on your device.',
+  'dev.tokens.themesHeading': 'Themes',
+  'dev.tokens.themeLight': 'Light theme',
+  'dev.tokens.themeDark': 'Dark theme',
+  'dev.tokens.rolesHeading': 'Typography roles',
+  'dev.tokens.localesHeading': 'Locale overrides',
+  'dev.tokens.localeLabel': 'Locale: {lang}',
 } as const;
 
 export type MessageKey = keyof typeof PLACEHOLDER_EN;

@@ -85,6 +85,11 @@
 /:locale/settings/*
   X-Robots-Tag: noindex
 
+# Developer pages (/dev/tokens/ and its stylesheet, P1-26) ship with the site but are never indexed.
+# The pages also carry <meta name="robots" content="noindex">; sitemaps leave them out (routes.ts isIndexable).
+/dev/*
+  X-Robots-Tag: noindex
+
 # Keep *.pages.dev URLs (production alias and previews) out of search indexes. The public site is
 # served from the custom domain (D-03).
 https://:project.pages.dev/*

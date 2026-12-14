@@ -43,6 +43,24 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-14 · Tailwind layers: a stylesheet that loads first can lose to preflight · `ux` `browser`
+- **Context:** P1-26 follow-up, `/dev/tokens/` (`apps/web/src/styles/dev-tokens.css`).
+- **Learning:** Cascade layer order is fixed by the first `@layer` statement the browser sees. A page stylesheet with `@layer components { … }` that loads before Tailwind's bundle declares `components` before `base`, so preflight's `* { margin: 0; padding: 0; border: 0 solid }` beats every component rule, including those in `base.css`. Astro orders CSS by import order, which is easy to get wrong.
+- **Do / Don't:** Start any extra stylesheet that uses layers with `@layer theme, base, components, utilities;` and import it after the layout. `theme()` only works in files Tailwind processes; in plain CSS use a `md:` utility in markup instead.
+- **Source:** Verified (`/dev/tokens/` lost its padding and swatch borders until the statement was added; Chromium, 2026-12-14)
+
+### 2026-12-14 · Building the Astro app against other tokens: Astro API in a child process, regex aliases · `testing` `ci`
+- **Context:** P1-26 follow-up, `e2e/tokens.spec.ts` built-app tests.
+- **Learning:** Astro's `build()` with inline `vite.resolve.alias` (`/^@anypdf\/tokens\/(tokens|theme)\.css$/` and `/^@anypdf\/tokens$/`) merges with `astro.config.ts`, and `@tailwindcss/vite` follows the alias for CSS `@import`s, so a variant token build reaches the real app without touching the repo. Called inside the Playwright worker it failed ("Cannot find package 'react'"): Astro writes its prerender entry under `process.cwd()` (the repo root). Run it with `cwd: apps/web` in a child process (`e2e/lib/build-app.ts`), with separate `outDir`, `cacheDir` and Vite `cacheDir`.
+- **Do / Don't:** Never edit `packages/tokens/src` in place for a test. Use `--src/--out` for the token build and `e2e/lib/build-app.ts` for the app.
+- **Source:** Verified (`PW_BROWSERS=chromium pnpm test:e2e`, 30 passed, 2026-12-14)
+
+### 2026-12-14 · Per-element CSS values under `style-src 'self'`: generate a stylesheet · `browser` `ux` `decision`
+- **Context:** P1-26 follow-up, `/dev/tokens/` previews.
+- **Learning:** The CSP blocks `style=""` and postbuild fails on it, and every inline `<style>` adds a hash to the one global CSP line. For per-element values (one preview per token) the page links `/dev/tokens.css`, an Astro endpoint (`src/pages/dev/tokens.css.ts`) that writes `[data-token="color.bg"] { --preview: var(--color-bg); }` from the token build, and one generic rule per preview kind reads `var(--preview)`. Declaring `--preview` on the preview element itself means it resolves inside nested `data-theme`/`lang` sections. Endpoints with a file extension are emitted as files despite `trailingSlash: 'always'`.
+- **Do / Don't:** For data-driven styling, use a generated stylesheet keyed by data attributes, not `style` props or inline `<style>`.
+- **Source:** Verified (`e2e/site.spec.ts` `/dev/tokens/` test: no CSP violations, `--preview` set; Chromium)
+
 ### 2026-12-14 · Astro 7 under the strict CSP: 3 inline scripts, 1 inline style, no style="" · `browser` `pwa` `decision`
 - **Context:** P1-01 (`feat/P1-01-astro-site-shell`), ADR-0001 §6 question 1.
 - **Learning:** Astro 7.5.1 with React 19 emits one inline `<style>` (`astro-island,astro-slot,astro-static-slot{display:contents}`) and one inline script for the island runtime plus one per `client:*` directive in use, only on pages with an island. React emits no `style=""` unless a `style` prop is used. With these hashed into `dist/_headers`, the island runtime and TanStack Router run under `require-trusted-types-for 'script'` with no violation in Chromium. A `<style>` element hash needs no `'unsafe-hashes'`.

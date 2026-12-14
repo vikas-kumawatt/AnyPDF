@@ -1,0 +1,127 @@
+---
+/**
+ * /dev/tokens/: every design token, rendered live (P1-26, packages/tokens/README.md). Not localised and
+ * noindex: a developer page, outside /{locale}/ (site/routes.ts DEV_PAGES), never in a sitemap.
+ * Each preview reads its token's custom property, so editing a token in packages/tokens/src and running
+ * `pnpm tokens:build` (which `pnpm dev` and `pnpm build` do first) changes this page.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/dev-tokens.css';
+import { localeTables, TEXT_ROLES, themeTables, tokenGroups, type TokenRow } from '../../site/dev-tokens.ts';
+import { DEFAULT_LOCALE } from '../../site/locales.ts';
+import { t } from '../../site/messages.ts';
+
+const locale = DEFAULT_LOCALE;
+const title = t(locale, 'dev.tokens.title');
+const sample = t(locale, 'dev.tokens.sample');
+const TEXT_KINDS = new Set(['font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing']);
+const tables: { id: string; heading: string; rows: TokenRow[] }[] = tokenGroups().map((g) => ({
+  id: `group-${g.group}`,
+  heading: g.group,
+  rows: g.rows,
+}));
+---
+
+<BaseLayout locale={locale} title={title} noindex>
+  <link slot="head" rel="stylesheet" href="/dev/tokens.css" />
+  <h1>{title}</h1>
+  <p class="lead">{t(locale, 'dev.tokens.lead')}</p>
+
+  <nav aria-label={title}>
+    <ul class="token-index">
+      {tables.map((table) => <li><a href={`#${table.id}`}><code>{table.heading}</code></a></li>)}
+      <li><a href="#themes">{t(locale, 'dev.tokens.themesHeading')}</a></li>
+      <li><a href="#roles">{t(locale, 'dev.tokens.rolesHeading')}</a></li>
+      <li><a href="#locales">{t(locale, 'dev.tokens.localesHeading')}</a></li>
+    </ul>
+  </nav>
+
+  {
+    tables.map((table) => (
+      <section id={table.id} data-token-group={table.heading}>
+        <h2><code>{table.heading}</code></h2>
+        <div class="token-table-wrap">
+          <table class="token-table">
+            <thead>
+              <tr>
+                <th scope="col">{t(locale, 'dev.tokens.token')}</th>
+                <th scope="col">{t(locale, 'dev.tokens.property')}</th>
+                <th scope="col">{t(locale, 'dev.tokens.value')}</th>
+                <th scope="col">{t(locale, 'dev.tokens.preview')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map((row) => (
+                <tr data-token-row={row.name}>
+                  <th scope="row"><code>{row.name}</code></th>
+                  <td><code>{row.property}</code></td>
+                  <td><code>{row.value}</code></td>
+                  <td>
+                    <span class="token-preview" data-kind={row.kind} data-token={row.name}>
+                      {TEXT_KINDS.has(row.kind) ? sample : null}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+
+  <section id="themes">
+    <h2>{t(locale, 'dev.tokens.themesHeading')}</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      {
+        themeTables().map(({ theme, rows }) => (
+          <section data-theme={theme} class="token-theme bg-bg text-text p-4 rounded-lg border-hairline border-border">
+            <h3>{t(locale, theme === 'dark' ? 'dev.tokens.themeDark' : 'dev.tokens.themeLight')}</h3>
+            <ul class="token-swatches">
+              {rows.map((row) => (
+                <li data-theme-token={row.name}>
+                  <span class="token-preview" data-kind={row.kind} data-token={row.name} />
+                  <code>{row.name}</code>
+                  <code>{row.value}</code>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="roles">
+    <h2>{t(locale, 'dev.tokens.rolesHeading')}</h2>
+    {
+      TEXT_ROLES.map((role) => (
+        <div class="token-role">
+          <code>text-{role}</code>
+          <p data-role={role} data-role-probe={role}>{sample}</p>
+        </div>
+      ))
+    }
+  </section>
+
+  <section id="locales">
+    <h2>{t(locale, 'dev.tokens.localesHeading')}</h2>
+    {
+      localeTables().map(({ lang, rows }) => (
+        <section lang={lang} class="token-locale p-4">
+          <h3>{t(locale, 'dev.tokens.localeLabel', { lang })}</h3>
+          <p data-role="h3" data-locale-probe={`${lang}-heading`}>{sample}</p>
+          <p data-role="body" data-locale-probe={`${lang}-body`}>{sample}</p>
+          <ul class="token-swatches">
+            {rows.map((row) => (
+              <li>
+                <code>{row.name}</code>
+                <code>{row.value}</code>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </section>
+</BaseLayout>

@@ -17,8 +17,8 @@ What exists so far:
 - A reproducible WASM build pipeline for the engines.
 - A benchmark corpus of 207 synthetic files and a benchmark harness.
 - A placeholder monochrome brand (wordmark and app icons).
-- The site shell in `apps/web` (P1-01): Astro static output with React islands, every route in [design.md §3](design.md#3-information-architecture) for the nine v1.0 locales, a TanStack Router app shell for the app-only pages, CSP hashes written into `_headers` at build time, and a size-budget check in CI. Strings, styles and content are clearly marked placeholders until P1-19, P1-26 and P1-31.
-- The design-token package `packages/tokens`: every colour, font, size and other visual value, built into CSS custom properties, a Tailwind v4 theme and TypeScript constants.
+- The site shell in `apps/web` (P1-01): Astro static output with React islands, every route in [design.md §3](design.md#3-information-architecture) for the nine v1.0 locales, a TanStack Router app shell for the app-only pages, CSP hashes written into `_headers` at build time, and a size-budget check in CI. Strings and content are clearly marked placeholders until P1-19 and P1-31.
+- The design-token package `packages/tokens`: every colour, font, size and other visual value, built into CSS custom properties, a Tailwind v4 theme and TypeScript constants. `apps/web` takes all its styles from it through Tailwind v4, and `/dev/tokens/` (noindex) renders every token live.
 - The engine interfaces, typed engine errors and the lazy engine registry (`packages/engine-api`), with a contract test suite every engine adapter will run.
 - The storage package `packages/storage`: files in the browser's private file system (OPFS), metadata in IndexedDB, the persistent-storage request, a quota reading and a tested "Clear all data".
 
@@ -49,8 +49,8 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | Command | What it does |
 |---|---|
 | `pnpm check` | Lint, typecheck and unit tests |
-| `pnpm dev` | Astro dev server for `apps/web` |
-| `pnpm build` | Build the site into `apps/web/dist` and write the CSP hashes into `dist/_headers` |
+| `pnpm dev` | Astro dev server for `apps/web` (Turborepo rebuilds the design tokens first) |
+| `pnpm build` | Rebuild the design tokens, build the site into `apps/web/dist` and write the CSP hashes into `dist/_headers` |
 | `pnpm preview` | Serve `apps/web/dist` with the headers from `dist/_headers` |
 | `pnpm size` | Check the built site against the size budgets ([Development.md §10](Development.md#10-performance-practices)) |
 | `pnpm format` / `pnpm format:check` | Format with Prettier, or check formatting |

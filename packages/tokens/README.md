@@ -6,7 +6,7 @@ The only source of visual values in AnyPDF (PLAT-12, [ADR-0007](../../docs/adr/0
 
 | File | Tier |
 |---|---|
-| `primitive.json` | Raw values: grey ramp, alpha scrims, font stacks, type scale, weights, line heights, letter spacing, space, radius, border widths, shadows, durations, easings, z-index, breakpoints, target sizes |
+| `primitive.json` | Raw values: grey ramp, alpha scrims, font stacks, type scale, weights, line heights, letter spacing, space, radius, border widths, shadows, durations, easings, z-index, breakpoints, target sizes, layout sizes (`size.layout.content-max`, `size.layout.panel-min`) |
 | `semantic.json` | Meaning: `font.heading/body/code`, typography roles `text.<role>.*`, focus ring, link underline, chart/diff patterns |
 | `component.json` | Per-component: `button.*`, `input.*`, `card.*`, `dialog.*`, and the placeholder brand (`brand.*`, read by `pnpm run brand`) |
 | `themes/light.json`, `themes/dark.json` | Semantic colour roles per theme |
@@ -29,9 +29,12 @@ Style Dictionary 5 loads and resolves each token set (base = light + default loc
 
 Never edit `build/` by hand. `test/build.test.ts` fails when it is out of date with `src/`.
 
+`pnpm build` and `pnpm dev` run this build first: `apps/web` depends on `@anypdf/tokens`, and Turborepo's `^build` runs the package's `build` script before the app's. The package's own `turbo.json` declares `build/**` as its outputs, so the step is cached until `src/` or `scripts/` change.
+
 ## Using tokens
 
-- **CSS entry** (the app, P1-01): `@import 'tailwindcss'; @import '@anypdf/tokens/tokens.css'; @import '@anypdf/tokens/theme.css';`
+- **CSS entry**: `@import 'tailwindcss'; @import '@anypdf/tokens/tokens.css'; @import '@anypdf/tokens/theme.css';`, as in `apps/web/src/styles/base.css` (Tailwind through `@tailwindcss/vite` in `astro.config.ts`). A stylesheet that may load before it and declares `@layer components` must restate `@layer theme, base, components, utilities;` first, or Tailwind's preflight overrides it.
+- **See them**: `/dev/tokens/` in the app (`pnpm dev`, noindex) lists every token with its custom property, value and a live preview, both themes, the typography roles and the locale overrides.
 - **Utilities**: colours are the semantic role names (`bg-surface`, `bg-action`, `text-text`, `text-text-muted`, `border-border-strong`); `font-heading`, `font-body`, `font-code`; `text-h1` … `text-overline` set family, size, weight, line height and tracking together; `p-4`, `gap-2` (only the `space.*` steps), `rounded-md`, `shadow-sm`, `font-bold`, `leading-snug`, `tracking-caps`, `duration-fast`, `ease-standard`, `z-modal`, `border-thick`, `sm:`/`md:`/`lg:`. Tailwind's own palette, sizes and fonts don't exist.
 - **CSS**: `var(--color-text)`, `var(--button-bg)`, `var(--text-h1-size)`.
 - **TS / canvas**: `import { cssVar, readToken } from '@anypdf/tokens'`. `cssVar('color.text')` gives `var(--color-text)` for style strings; `readToken('color.text')` gives the current computed value where `var()` can't go (canvas `fillStyle`).
@@ -40,11 +43,11 @@ Never edit `build/` by hand. `test/build.test.ts` fails when it is out of date w
 ## Tests
 
 - `test/build.test.ts` (Vitest): the committed build is current, references cascade, the dark and locale blocks are complete, and the Tailwind theme only generates token utilities.
-- `e2e/tokens.spec.ts` (Playwright, P1-26 acceptance): copies `src/`, changes `font.family.serif` in `primitive.json` or `color.action` in `themes/light.json`, rebuilds, and checks that every heading (in every locale) or every action surface on the fixture page `test/fixtures/app.html` changes, and nothing else.
+- `e2e/tokens.spec.ts` (Playwright, P1-26 acceptance): copies `src/`, changes `font.family.serif` in `primitive.json` or `color.action` in `themes/light.json`, rebuilds, and checks that every heading (in every locale) or every action surface changes, and nothing else: first on the fixture page `test/fixtures/app.html`, then in the real app, which `e2e/lib/build-app.ts` builds against the edited tokens (tool pages in `en` and `ar`, and `/dev/tokens/`).
+- `apps/web/src/site/dev-tokens.test.ts` (Vitest): `/dev/tokens/` lists every token once and its generated stylesheet uses only `var()`.
 
 ## Not here yet
 - Font files, `@font-face`, `fonts.css`, size-adjusted fallbacks: P1-27.
 - Lint and CI guards (token-only, contrast, hue): P1-28.
 - Theme switching and `prefers-color-scheme`: P1-02.
 - `output.*` defaults for user-content colours and fonts (annotation colour, watermark font): with the tools that need them.
-- The `/dev/tokens` page: once the app exists (P1-01).
