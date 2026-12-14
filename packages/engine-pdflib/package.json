@@ -1,0 +1,18 @@
+{
+  "name": "@anypdf/engine-pdflib",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "pdf-lib adapter (@cantoo/pdf-lib): the Assembler role, plus a Loader, with outline and AcroForm preservation on merge (P1-11).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@anypdf/engine-api": "workspace:*",
+    "@cantoo/pdf-lib": "2.11.1"
+  }
+}
