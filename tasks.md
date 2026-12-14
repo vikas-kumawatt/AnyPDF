@@ -13,7 +13,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase | Total | Done | Progress |
 |---|---|---|---|
 | Phase 0: Foundations & decisions | 12 | 12 | 100% |
-| Phase 1: Platform core | 33 | 0 | 0% |
+| Phase 1: Platform core | 33 | 1 | 3% |
 | Phase 2: Organize tools | 22 | 0 | 0% |
 | Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
 | Phase 4: Images, extraction, compression v1, repair | 12 | 0 | 0% |
@@ -28,7 +28,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase 13: Hardening & v1.0 launch | 7 | 0 | 0% |
 | Phase 14: Local AI → v1.1 | 12 | 0 | 0% |
 | Phase 15: Remaining P2 tools & power features → v1.2+ | 50 | 0 | 0% |
-| **All** | **239** | **12** | **5%** |
+| **All** | **239** | **13** | **5%** |
 
 
 ## Phase 0: Foundations & decisions
@@ -58,7 +58,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P1-06 | Storage package: OPFS file store, IndexedDB (Dexie) metadata, `storage.persist()`, quota display, "Clear all data" [PLAT-09] | | |
 | [ ] | P1-07 | Pack manager: pack manifests, consent dialog showing the size, download with progress, sha256 check, Cache Storage, removal [PLAT-02] | | |
 | [ ] | P1-08 | Job system: worker pools, Comlink RPC, priority queue, progress events, AbortSignal cancellation, error classifier | | |
-| [ ] | P1-09 | `engine-api` interfaces and `EngineRegistry` with lazy loading | | |
+| [x] | P1-09 | `engine-api` interfaces and `EngineRegistry` with lazy loading | Claude | Done 2026-12-14 on branch `feat/P1-09-engine-api`: [packages/engine-api](packages/engine-api/README.md). Role interfaces with capability flags (loader, renderer, text, assembler, structure; provisional ocr, converter, codec), `EngineError` with 13 codes for P1-20, AbortSignal on every operation, `EngineRegistry` (lazy, shared and retried loads, `prefer`/`priority`). **Contract suite** `@anypdf/engine-api/contract` (loader, renderer, text, assembler, structure) on 8 corpus fixtures checked against the manifest and truth; an in-memory fake engine (`@anypdf/engine-api/testing`) passes it, and a mutated fake fails it. P1-10/11/12 run `describeEngineContract` with their adapter |
 | [ ] | P1-10 | PDFium adapter: open (including password), page count, render (tiles, regions), text runs with boxes, page sizes and rotation | | |
 | [ ] | P1-11 | pdf-lib adapter (Assembler): copy pages, create docs, outline and form preservation helpers | | |
 | [ ] | P1-12 | qpdf adapter (StructureOps): check, encrypt/decrypt (AES-256), linearise, repair | | |

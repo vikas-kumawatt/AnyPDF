@@ -90,6 +90,8 @@ importers:
 
   packages/core: {}
 
+  packages/engine-api: {}
+
   packages/tokens:
     devDependencies:
       style-dictionary:

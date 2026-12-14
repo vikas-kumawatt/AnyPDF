@@ -34,6 +34,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **pdf-lib: handle what it drops** — outlines and the AcroForm field dictionary on merge, encryption on save. Source: P0-03 spike (b).
 - [ ] **OCR: add orientation detection (OSD) and layout analysis.** Rotated pages fail (CER 0.86–0.92) and two-column reading order scores 0.63. Source: P0-03 spike (e).
 - [ ] **DjVu: spike `djvu-rs`** (MIT) for fidelity and check it isn't derived from DjVuLibre (GPL). Belongs to P15-16. Source: P0-02.
+- [ ] **Engine roles without a contract suite yet.** `ocr`, `converter` and `codec` in `packages/engine-api` are provisional shapes with no contract tests; `FormEngine`, `ContentEditor` and `Optimizer` from architecture §4.2 are not defined yet. Each needs its interface confirmed and a contract suite when its first adapter lands. The suite also runs in Node only (it reads the corpus with `node:fs`), so adapters are not contract-tested inside a browser worker. Source: P1-09.
 - [ ] **XPS/OXPS: no permissive parser found** (libgxps is LGPL). Needs a decision or our own parser for P15-17. Source: P0-02.
 
 ## 4. Benchmark corpus gaps
