@@ -95,6 +95,12 @@ importers:
 
   packages/engine-api: {}
 
+  packages/engine-qpdf:
+    dependencies:
+      '@anypdf/engine-api':
+        specifier: workspace:*
+        version: link:../engine-api
+
   packages/storage:
     dependencies:
       dexie:

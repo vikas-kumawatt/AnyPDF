@@ -1,0 +1,17 @@
+{
+  "name": "@anypdf/engine-qpdf",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "qpdf adapter (StructureOps: check, encrypt/decrypt, linearise, repair) on the qpdf WASM build from wasm/ (P1-12). Also fills a structural loader role (page count, sizes, rotation, encryption).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@anypdf/engine-api": "workspace:*"
+  }
+}

@@ -13,7 +13,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase | Total | Done | Progress |
 |---|---|---|---|
 | Phase 0: Foundations & decisions | 12 | 12 | 100% |
-| Phase 1: Platform core | 33 | 4 | 12% |
+| Phase 1: Platform core | 33 | 5 | 15% |
 | Phase 2: Organize tools | 22 | 0 | 0% |
 | Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
 | Phase 4: Images, extraction, compression v1, repair | 12 | 0 | 0% |
@@ -61,7 +61,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [x] | P1-09 | `engine-api` interfaces and `EngineRegistry` with lazy loading | Claude | Done 2026-12-14 on branch `feat/P1-09-engine-api`: [packages/engine-api](packages/engine-api/README.md). Role interfaces with capability flags (loader, renderer, text, assembler, structure; provisional ocr, converter, codec), `EngineError` with 13 codes for P1-20, AbortSignal on every operation, `EngineRegistry` (lazy, shared and retried loads, `prefer`/`priority`). **Contract suite** `@anypdf/engine-api/contract` (loader, renderer, text, assembler, structure) on 8 corpus fixtures checked against the manifest and truth; an in-memory fake engine (`@anypdf/engine-api/testing`) passes it, and a mutated fake fails it. P1-10/11/12 run `describeEngineContract` with their adapter |
 | [ ] | P1-10 | PDFium adapter: open (including password), page count, render (tiles, regions), text runs with boxes, page sizes and rotation | | |
 | [ ] | P1-11 | pdf-lib adapter (Assembler): copy pages, create docs, outline and form preservation helpers | | |
-| [ ] | P1-12 | qpdf adapter (StructureOps): check, encrypt/decrypt (AES-256), linearise, repair | | |
+| [x] | P1-12 | qpdf adapter (StructureOps): check, encrypt/decrypt (AES-256), linearise, repair | Claude | Done 2026-12-14 on branch `feat/P1-12-qpdf-adapter`: [packages/engine-qpdf](packages/engine-qpdf/README.md). `structure` (check, AES-256 and AES-128 encrypt with permissions, decrypt incl. RC4/40-bit inputs, linearise, repair) and a structural `loader` (page count, crop box sizes, rotation, encryption from `--json=2`). A fresh qpdf instance per call from one compiled module; passwords only in that call's arguments, redacted from every message. **Contract suite green** (`loader` + `structure`, 25 tests; the qpdf loader is the verifier until PDFium lands) plus corpus tests: AES-256 round trips with Unicode passwords, every encrypted corpus file decrypted, every damaged file with its expected repair outcome (`garbage-before-header` repaired to 3 pages). The binary isn't committed: tests skip without `wasm/dist/qpdf/`, and the new CI job `engine-wasm` builds it in Docker and runs them with `ANYPDF_REQUIRE_WASM=1` (not yet seen running on Actions, [still-open.md](still-open.md) §2) |
 | [ ] | P1-13 | Tool framework: `ToolManifest`, zod→form generator, worker runner, result panel (preview, size, warnings), download (single file, ZIP, save to folder), output naming [R-C10], presets storage [R-C9], "Continue with…" | | |
 | [ ] | P1-14 | Home: categories, tool cards, instant search, favourites, recently used (opt-in), smart-drop suggestions [PLAT-05] | | |
 | [ ] | P1-15 | Command palette [AUTO-05] | | |
