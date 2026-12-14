@@ -78,6 +78,7 @@ export default defineConfig(
       'bench/**/*.ts',
       'apps/*/*.config.ts',
       'apps/web/scripts/**/*.ts',
+      'packages/*/scripts/**/*.ts',
     ],
     languageOptions: { globals: { ...globals.node } },
   },

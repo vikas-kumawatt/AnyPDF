@@ -1,0 +1,19 @@
+{
+  "name": "@anypdf/engine-pdfium",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PDFium adapter (P1-10): the loader, renderer and text roles of @anypdf/engine-api over the vendored PDFium WASM (ADR-0002). The Node module loader under ./testing is test-only.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "measure:handoff": "node scripts/measure-handoff.ts"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@anypdf/engine-api": "workspace:*"
+  }
+}

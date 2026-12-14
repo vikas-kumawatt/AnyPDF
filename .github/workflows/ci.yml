@@ -39,6 +39,10 @@ jobs:
         run: pnpm lint
       - name: Typecheck
         run: pnpm typecheck
+      # The PDFium adapter's contract tests and corpus sweep (P1-10) need the vendored WASM.
+      # Vendored build: downloads the pinned npm tarball and checks its sha256; no Docker.
+      - name: PDFium WASM
+        run: pnpm wasm:build pdfium
       - name: Unit tests
         run: pnpm test
 
