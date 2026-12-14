@@ -112,6 +112,23 @@ test.describe('with JavaScript', () => {
     expect(problems).toEqual([]);
   });
 
+  test('/dev/tokens/ is noindex and renders under the production CSP with no violations', async ({
+    page,
+  }) => {
+    const problems = await watchForProblems(page);
+    const response = await page.goto('/dev/tokens/');
+    expect(response?.status()).toBe(200);
+    expect(response?.headers()['x-robots-tag']).toBe('noindex');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Design tokens');
+    // The per-token preview stylesheet loads (style-src 'self') and sets --preview.
+    const preview = await page
+      .locator('[data-token-row="color.action"] .token-preview')
+      .evaluate((el) => getComputedStyle(el).getPropertyValue('--preview').trim());
+    expect(preview).not.toBe('');
+    expect(problems).toEqual([]);
+  });
+
   test('public pages without islands load no JavaScript', async ({ page }) => {
     const scripts: string[] = [];
     page.on('request', (r) => {

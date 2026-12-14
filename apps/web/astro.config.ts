@@ -1,4 +1,5 @@
 import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 /**
@@ -8,6 +9,8 @@ import { defineConfig } from 'astro/config';
  *   URL ends in a slash (ADR-0008 §3 point 1).
  * - build.inlineStylesheets 'never': the CSP has style-src 'self' (no inline styles, ADR-0001 §6).
  * - scripts/postbuild.ts then hashes the inline scripts Astro emits into the CSP in dist/_headers.
+ * - Tailwind v4 through its Vite plugin: src/styles/base.css imports it, then the design tokens
+ *   (@anypdf/tokens, P1-26), so every utility and every value comes from the token build.
  */
 export default defineConfig({
   output: 'static',
@@ -17,6 +20,7 @@ export default defineConfig({
     inlineStylesheets: 'never',
   },
   integrations: [react()],
+  vite: { plugins: [tailwindcss()] },
   devToolbar: { enabled: false },
   // Link prefetching is off: public pages ship no JavaScript (Development.md §10).
   prefetch: false,

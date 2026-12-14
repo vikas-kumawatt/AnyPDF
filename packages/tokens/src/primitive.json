@@ -150,6 +150,12 @@
       "$type": "dimension",
       "min": { "$value": "24px" },
       "touch": { "$value": "44px" }
+    },
+    "layout": {
+      "$type": "dimension",
+      "$description": "Page layout sizes: the widest a page's content runs, and the least block size a working panel (tool area, drop zone) takes before it has content.",
+      "content-max": { "$value": "72rem" },
+      "panel-min": { "$value": "12rem" }
     }
   }
 }

@@ -1,0 +1,135 @@
+/*
+ * Layout for /dev/tokens/ (P1-26). `--preview` is set per token by the generated /dev/tokens.css; each
+ * preview kind shows it through the matching property. Token values only.
+ *
+ * The layer order is restated from Tailwind (base.css) because this file can load first: a layer
+ * declared here first would otherwise sort before `base`, and the preflight reset would win.
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .token-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .token-table-wrap {
+    overflow-x: auto;
+  }
+
+  .token-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-family: var(--text-body-sm-family);
+    font-size: var(--text-body-sm-size);
+    line-height: var(--text-body-sm-line-height);
+  }
+
+  .token-table :where(th, td) {
+    padding: var(--space-2) var(--space-3);
+    border-block-end: var(--border-width-hairline) solid var(--color-border);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  .token-table thead th {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .token-table tbody th {
+    font-weight: var(--font-weight-regular);
+  }
+
+  .token-swatches {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .token-swatches li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .token-theme h3 {
+    margin-block-start: 0;
+  }
+
+  .token-role,
+  .token-locale {
+    margin-block-end: var(--space-6);
+  }
+
+  .token-preview {
+    display: inline-block;
+  }
+
+  .token-preview[data-kind='color'],
+  .token-preview[data-kind='pattern'],
+  .token-preview[data-kind='radius'],
+  .token-preview[data-kind='border-width'],
+  .token-preview[data-kind='shadow'] {
+    inline-size: var(--space-12);
+    block-size: var(--space-8);
+    vertical-align: middle;
+  }
+
+  .token-preview[data-kind='color'] {
+    border: var(--border-width-hairline) solid var(--color-border-strong);
+    background: var(--preview);
+  }
+
+  .token-preview[data-kind='pattern'] {
+    border: var(--border-width-hairline) solid var(--color-border-strong);
+    background: var(--preview);
+  }
+
+  .token-preview[data-kind='radius'] {
+    border: var(--border-width-thick) solid var(--color-text);
+    border-radius: var(--preview);
+  }
+
+  .token-preview[data-kind='border-width'] {
+    border: var(--preview) solid var(--color-text);
+  }
+
+  .token-preview[data-kind='shadow'] {
+    border-radius: var(--radius-md);
+    background: var(--color-surface-raised);
+    box-shadow: var(--preview);
+  }
+
+  .token-preview[data-kind='length'] {
+    inline-size: var(--preview);
+    block-size: var(--space-2);
+    background: var(--color-text);
+  }
+
+  .token-preview[data-kind='font-family'] {
+    font-family: var(--preview);
+  }
+
+  .token-preview[data-kind='font-size'] {
+    font-size: var(--preview);
+    line-height: var(--font-line-height-tight);
+  }
+
+  .token-preview[data-kind='font-weight'] {
+    font-weight: var(--preview);
+  }
+
+  .token-preview[data-kind='line-height'] {
+    max-inline-size: var(--space-24);
+    line-height: var(--preview);
+  }
+
+  .token-preview[data-kind='letter-spacing'] {
+    letter-spacing: var(--preview);
+  }
+}

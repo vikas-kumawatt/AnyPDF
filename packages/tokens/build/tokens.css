@@ -107,6 +107,8 @@
   --breakpoint-lg: 1440px;
   --size-target-min: 24px;
   --size-target-touch: 44px;
+  --size-layout-content-max: 72rem;
+  --size-layout-panel-min: 12rem;
   --text-display-family: var(--font-heading);
   --text-display-size: var(--font-size-5xl);
   --text-display-weight: var(--font-weight-bold);

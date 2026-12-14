@@ -7,7 +7,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "pnpm --filter @anypdf/web dev",
+    "dev": "turbo run dev --filter=@anypdf/web",
     "build": "turbo run build",
     "preview": "pnpm --filter @anypdf/web preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p wasm/tsconfig.json && turbo run typecheck",
