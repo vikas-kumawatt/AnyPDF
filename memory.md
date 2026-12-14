@@ -37,7 +37,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 15. **Benchmark files come only from generator specs** in `bench/src/corpus/sets/` (or public files with a recorded licence). They must rebuild identically and pass the personal-data scan. Large files are built on demand, not committed.
 
 15. **WASM engines come from `pnpm wasm:build` / `pnpm wasm:fetch` only** ([wasm/README.md](wasm/README.md)): sources pinned by sha256 (git: commit + tree digest), emsdk image pinned by digest, outputs recorded by sha256 in `wasm/manifest.json`. Never drop a `.wasm` into the repo by hand.
-16. **PDFium is the engine for render, text and the viewer text layer; pdf.js is test-only** (ADR-0002). Open with the form-fill environment, register fallback fonts on demand, strip C0 controls from text. Build C++ engines with `-fwasm-exceptions`.
+16. **PDFium is the engine for render, text and the viewer text layer; pdf.js is test-only** (ADR-0002). Open with the form-fill environment, register fallback fonts on demand, strip C0 controls from text. Build C++ engines with `-fwasm-exceptions`. Use it through `@anypdf/engine-pdfium`; run `pnpm wasm:build pdfium` before its tests.
 
 ---
 
@@ -60,6 +60,31 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Learning:** The CSP blocks `style=""` and postbuild fails on it, and every inline `<style>` adds a hash to the one global CSP line. For per-element values (one preview per token) the page links `/dev/tokens.css`, an Astro endpoint (`src/pages/dev/tokens.css.ts`) that writes `[data-token="color.bg"] { --preview: var(--color-bg); }` from the token build, and one generic rule per preview kind reads `var(--preview)`. Declaring `--preview` on the preview element itself means it resolves inside nested `data-theme`/`lang` sections. Endpoints with a file extension are emitted as files despite `trailingSlash: 'always'`.
 - **Do / Don't:** For data-driven styling, use a generated stylesheet keyed by data attributes, not `style` props or inline `<style>`.
 - **Source:** Verified (`e2e/site.spec.ts` `/dev/tokens/` test: no CSP violations, `--preview` set; Chromium)
+
+### 2026-12-14 · PDFium C API traps found while writing the adapter · `engine` `testing`
+- **Context:** P1-10 (`feat/P1-10-pdfium-adapter`), [packages/engine-pdfium](packages/engine-pdfium/README.md).
+- **Learning:**
+  1. `FPDF_GetPageWidthF`/`HeightF` already apply `/Rotate`; `FPDF_GetPageBoundingBox` (FS_RECTF left, top, right, bottom) gives the unrotated media ∩ crop box.
+  2. `FPDFBitmap_FillRect` writes BGRA even when rendering with `FPDF_REVERSE_BYTE_ORDER`: swap red and blue in the background colour or a coloured background comes out wrong (white and black hide it).
+  3. `FPDF_RenderPageBitmap` does not draw form widgets; only `FPDF_FFLDraw` does (needs `FORM_OnAfterLoadPage`).
+  4. `FPDF_GetLastError` is 4 for both a missing and a wrong password, 3 for HTML, ZIP, empty files and damaged PDFs alike, and stays stale after a successful load.
+  5. `EPDF_GetPageRotateByIndex(doc, i)` returned 0 for every page of `text-rotated-pages`: load the page and use `FPDFPage_GetRotation`.
+  6. Generated `\r\n` and spaces from `FPDFText_*` have zero-size boxes; `FPDFText_GetUnicode` returns full code points (wchar_t is 32-bit), read it with `>>> 0`.
+  7. PDFium trusts `/Count` (`damaged-page-count-wrong`: 10 pages reported, 3 exist) and refuses a header after 1 KiB of junk.
+- **Do / Don't:** Test pixel output with a non-grey background. Never let one unloadable page fail `pageInfos` for the document. Use the adapter's tests (`src/engine.test.ts`) as the reference when calling PDFium directly elsewhere.
+- **Source:** Verified (`packages/engine-pdfium/src/engine.test.ts` and `corpus.test.ts`, probes on the corpus, 2026-12-14)
+
+### 2026-12-14 · PDFium hand-off: the copy out of the heap is the cost, not its shape or the transfer · `perf` `engine`
+- **Context:** P1-10, still-open.md "300 DPI pixel hand-off", measured with `pnpm --filter @anypdf/engine-pdfium measure:handoff` (Chromium 158, module worker, production CSP and Trusted Types, 62 corpus pages).
+- **Learning:** At 300 DPI (8.5 MP): rasterise only 26.0 ms median, spike row-by-row copy 50.5, one whole-bitmap `HEAPU8.slice` 50.5, the adapter 48.2. Transferring the buffer costs about nothing (end to end ≈ worker time). The WASM heap can't be transferred, so one copy is the floor inside the adapter.
+- **Do / Don't:** Don't expect a faster copy to fix it. Shrink what is copied (tiles, regions at the visible zoom) or keep the pixels in the worker (`OffscreenCanvas`). Make measurement workers reply with errors: an uncapped raw render of `text-huge-page` threw in `postMessage` and the page waited forever.
+- **Source:** Verified in Chromium only, on a 4-vCPU cloud container (packages/engine-pdfium/README.md). Firefox, Safari and the reference laptop: not measured
+
+### 2026-12-14 · PDFium tests need the WASM: CI builds it, local runs skip · `ci` `testing`
+- **Context:** P1-10.
+- **Learning:** `pnpm wasm:fetch` has nothing to download yet, but `pnpm wasm:build pdfium` is a vendored build: it downloads the pinned npm tarball, checks its sha256 and needs no Docker (about 1 s). The adapter's tests skip without `wasm/dist/pdfium/` locally and fail when `CI=true`.
+- **Do / Don't:** Run `pnpm wasm:build pdfium` once in a fresh clone before `pnpm check`. Keep the "PDFium WASM" step before "Unit tests" in `ci.yml` until the artifact is published, then switch it to `pnpm wasm:fetch pdfium`.
+- **Source:** Verified locally (`pnpm check` green with the build; skip path seen before it). That the CI step works on GitHub Actions is Inferred: no Actions run yet (still-open.md §2)
 
 ### 2026-12-14 · Astro 7 under the strict CSP: 3 inline scripts, 1 inline style, no style="" · `browser` `pwa` `decision`
 - **Context:** P1-01 (`feat/P1-01-astro-site-shell`), ADR-0001 §6 question 1.

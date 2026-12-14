@@ -20,17 +20,18 @@ What exists so far:
 - The site shell in `apps/web` (P1-01): Astro static output with React islands, every route in [design.md §3](design.md#3-information-architecture) for the nine v1.0 locales, a TanStack Router app shell for the app-only pages, CSP hashes written into `_headers` at build time, and a size-budget check in CI. Strings and content are clearly marked placeholders until P1-19 and P1-31.
 - The design-token package `packages/tokens`: every colour, font, size and other visual value, built into CSS custom properties, a Tailwind v4 theme and TypeScript constants. `apps/web` takes all its styles from it through Tailwind v4, and `/dev/tokens/` (noindex) renders every token live.
 - The engine interfaces, typed engine errors and the lazy engine registry (`packages/engine-api`), with a contract test suite every engine adapter will run.
+- The PDFium adapter `packages/engine-pdfium`: open (with passwords), page sizes and rotation, rendering of whole pages and regions, and text with character boxes. It passes the contract suite and renders the whole benchmark corpus without a crash; it is not wired into the app yet.
 - The storage package `packages/storage`: files in the browser's private file system (OPFS), metadata in IndexedDB, the persistent-storage request, a quota reading and a tested "Clear all data".
 
 ## Quick start
 
-Requires Node.js ≥ 22.23.4 (Astro 7) and pnpm 10 through corepack. Docker is needed only to build the WASM engines. See [Development.md §2](Development.md#2-prerequisites) for every prerequisite.
+Requires Node.js ≥ 22.23.4 (Astro 7) and pnpm 10 through corepack. Docker is needed only to build the WASM engines from source. See [Development.md §2](Development.md#2-prerequisites) for every prerequisite.
 
 ```bash
-corepack enable && pnpm install && pnpm check
+corepack enable && pnpm install && pnpm wasm:build pdfium && pnpm check
 ```
 
-`pnpm check` runs lint, typecheck and unit tests. To build the site and serve it locally with its production headers on `http://127.0.0.1:4321/`:
+`pnpm check` runs lint, typecheck and unit tests. `pnpm wasm:build pdfium` downloads the pinned PDFium WASM (a vendored npm tarball, sha256-checked, no Docker) into `wasm/dist/`; without it the PDFium adapter's tests are skipped locally and fail in CI. To build the site and serve it locally with its production headers on `http://127.0.0.1:4321/`:
 
 ```bash
 pnpm build && pnpm preview
@@ -69,7 +70,7 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | Path | Contents |
 |---|---|
 | `apps/web/` | The Astro site and app: pages, layouts, islands, the app shell, build scripts, and `public/` (brand assets, `_headers` and `_redirects` for Cloudflare Pages) |
-| `packages/` | Shared packages (so far `core`; `tokens`, the design tokens; `engine-api`, the engine interfaces, registry and contract suite; and `storage`, local file storage and clear-all) |
+| `packages/` | Shared packages (so far `core`; `tokens`, the design tokens; `engine-api`, the engine interfaces, registry and contract suite; `engine-pdfium`, the PDFium adapter; and `storage`, local file storage and clear-all) |
 | `tools-cli/` | Build and repo tooling: licence gate, WASM pipeline, brand generator |
 | `wasm/` | WASM engine recipes and the sha256 manifest |
 | `bench/` | Benchmark corpus, ground truth and harness |
