@@ -1,0 +1,53 @@
+{
+  "home": {
+    "title": "PDF tools that run on your device",
+    "lead": "Your files never leave your device.",
+    "toolsHeading": "Tools",
+    "convertHeading": "Convert",
+    "guidesHeading": "Guides",
+    "compareHeading": "Comparisons"
+  },
+  "info": {
+    "privacy": "Privacy",
+    "about": "About",
+    "faq": "FAQ",
+    "benchmarks": "Benchmarks",
+    "licenses": "Licences",
+    "placeholderBody": "Placeholder page. Content arrives with the content collections."
+  },
+  "convert": {
+    "title": "Convert {from} to {to}",
+    "lead": "Placeholder format page."
+  },
+  "guide": {
+    "title": "Guide: {slug}",
+    "lead": "Placeholder guide."
+  },
+  "compare": {
+    "title": "Comparison: {slug}",
+    "lead": "Placeholder comparison page."
+  },
+  "root": {
+    "title": "AnyPDF",
+    "chooseLanguage": "Choose a language"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn't exist. Try the home page."
+  },
+  "devTokens": {
+    "title": "Design tokens",
+    "lead": "Every token from the token build, rendered live from its CSS custom property.",
+    "token": "Token",
+    "property": "Custom property",
+    "value": "Value",
+    "preview": "Preview",
+    "sample": "Merge, split and sign PDFs on your device.",
+    "themesHeading": "Themes",
+    "themeLight": "Light theme",
+    "themeDark": "Dark theme",
+    "rolesHeading": "Typography roles",
+    "localesHeading": "Locale overrides",
+    "localeLabel": "Locale: {lang}"
+  }
+}

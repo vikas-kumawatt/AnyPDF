@@ -1,0 +1,145 @@
+{
+  "$comment": [
+    "Every locale AnyPDF knows (ADR-0008 §3 point 2, architecture §6.11). Adding a locale is an entry here plus its files under locales/{code}/ and slugs/{code}.json: no code change.",
+    "code: BCP 47 tag, used as-is for <html lang> and for i18next. hreflang: the value for <link rel=alternate hreflang> (P1-29); equal to code for every locale. segment: the URL prefix, always code in lowercase (ADR-0008 §6 question 2, answered in P1-19).",
+    "name: the locale's name in its own language and script, shown by the language switcher. englishName: for docs and tooling only, never shown. dir: text direction. script: ISO 15924 code of the UI script, which the token build uses for per-script fonts (design.md §2.6).",
+    "slugs: 'localised' means slugs/{code}.json maps tool ID to a slug in that language, written in ASCII (transliterated, e.g. zusammenfuegen); 'english' means the locale reuses the English slugs (ADR-0008 §6 question 1, answered in P1-19: AR, HI, ZH-Hans and JA).",
+    "wave: v1.0 (D-05), v1.1 (second wave) or pseudo (test-only, built only with ANYPDF_PSEUDO_LOCALES=1). translation: source (EN), complete (a missing key fails i18n:check), pending (missing keys fall back to English with a warning) or generated (pseudo-locales, derived from EN at load time).",
+    "Run pnpm i18n:check after editing this file."
+  ],
+  "sourceLocale": "en",
+  "locales": [
+    {
+      "code": "en",
+      "hreflang": "en",
+      "segment": "en",
+      "name": "English",
+      "englishName": "English",
+      "dir": "ltr",
+      "script": "Latn",
+      "slugs": "localised",
+      "wave": "v1.0",
+      "translation": "source"
+    },
+    {
+      "code": "es",
+      "hreflang": "es",
+      "segment": "es",
+      "name": "Español",
+      "englishName": "Spanish",
+      "dir": "ltr",
+      "script": "Latn",
+      "slugs": "localised",
+      "wave": "v1.0",
+      "translation": "pending"
+    },
+    {
+      "code": "fr",
+      "hreflang": "fr",
+      "segment": "fr",
+      "name": "Français",
+      "englishName": "French",
+      "dir": "ltr",
+      "script": "Latn",
+      "slugs": "localised",
+      "wave": "v1.0",
+      "translation": "pending"
+    },
+    {
+      "code": "de",
+      "hreflang": "de",
+      "segment": "de",
+      "name": "Deutsch",
+      "englishName": "German",
+      "dir": "ltr",
+      "script": "Latn",
+      "slugs": "localised",
+      "wave": "v1.0",
+      "translation": "pending"
+    },
+    {
+      "code": "pt-BR",
+      "hreflang": "pt-BR",
+      "segment": "pt-br",
+      "name": "Português (Brasil)",
+      "englishName": "Portuguese (Brazil)",
+      "dir": "ltr",
+      "script": "Latn",
+      "slugs": "localised",
+      "wave": "v1.0",
+      "translation": "pending"
+    },
+    {
+      "code": "ar",
+      "hreflang": "ar",
+      "segment": "ar",
+      "name": "العربية",
+      "englishName": "Arabic",
+      "dir": "rtl",
+      "script": "Arab",
+      "slugs": "english",
+      "wave": "v1.0",
+      "translation": "pending"
+    },
+    {
+      "code": "hi",
+      "hreflang": "hi",
+      "segment": "hi",
+      "name": "हिन्दी",
+      "englishName": "Hindi",
+      "dir": "ltr",
+      "script": "Deva",
+      "slugs": "english",
+      "wave": "v1.0",
+      "translation": "pending"
+    },
+    {
+      "code": "zh-Hans",
+      "hreflang": "zh-Hans",
+      "segment": "zh-hans",
+      "name": "简体中文",
+      "englishName": "Chinese (Simplified)",
+      "dir": "ltr",
+      "script": "Hans",
+      "slugs": "english",
+      "wave": "v1.0",
+      "translation": "pending"
+    },
+    {
+      "code": "ja",
+      "hreflang": "ja",
+      "segment": "ja",
+      "name": "日本語",
+      "englishName": "Japanese",
+      "dir": "ltr",
+      "script": "Jpan",
+      "slugs": "english",
+      "wave": "v1.0",
+      "translation": "pending"
+    },
+    {
+      "code": "en-XA",
+      "hreflang": "en-XA",
+      "segment": "en-xa",
+      "name": "[Ëñĝļîšĥ ·· pšéûðö]",
+      "englishName": "Pseudo-locale: accented, 40% longer",
+      "dir": "ltr",
+      "script": "Latn",
+      "slugs": "english",
+      "wave": "pseudo",
+      "translation": "generated"
+    },
+    {
+      "code": "ar-XB",
+      "hreflang": "ar-XB",
+      "segment": "ar-xb",
+      "name": "\u202ePseudo RTL\u202c",
+      "englishName": "Pseudo-locale: right-to-left",
+      "dir": "rtl",
+      "script": "Latn",
+      "slugs": "english",
+      "wave": "pseudo",
+      "translation": "generated"
+    }
+  ]
+}

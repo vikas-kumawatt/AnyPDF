@@ -13,6 +13,7 @@
     "typecheck": "astro sync && tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@anypdf/i18n": "workspace:*",
     "@anypdf/tokens": "workspace:*",
     "@tanstack/react-router": "1.171.0",
     "react": "19.3.1",

@@ -1,4 +1,6 @@
+import type { IslandI18n } from '@anypdf/i18n';
 import { useEffect, useState } from 'react';
+import { useT } from './useT.ts';
 
 /**
  * The interactive tool area (ADR-0001 §3 point 2). Hydrates with `client:idle`.
@@ -8,13 +10,12 @@ import { useEffect, useState } from 'react';
  */
 export interface ToolAppProps {
   toolId: string;
-  locale: string;
-  label: string;
-  loadingText: string;
-  readyText: string;
+  /** Messages for the `app` namespace, from `islandMessages(locale, ['app'])`. */
+  i18n: IslandI18n;
 }
 
-export default function ToolApp({ toolId, locale, label, loadingText, readyText }: ToolAppProps) {
+export default function ToolApp({ toolId, i18n }: ToolAppProps) {
+  const t = useT(i18n);
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
     setHydrated(true);
@@ -23,12 +24,13 @@ export default function ToolApp({ toolId, locale, label, loadingText, readyText 
   return (
     <section
       className="tool-app"
-      aria-label={label}
+      aria-label={t('app.toolApp.label')}
       data-tool-id={toolId}
-      data-locale={locale}
+      data-locale={i18n.locale}
       data-state={hydrated ? 'ready' : 'static'}
     >
-      <p>{hydrated ? readyText : loadingText}</p>
+      <p>{hydrated ? t('app.toolApp.ready') : t('app.toolApp.loading')}</p>
+      {hydrated && <p data-file-count="0">{t('app.toolApp.files', { count: 0 })}</p>}
     </section>
   );
 }

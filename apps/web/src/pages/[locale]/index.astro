@@ -1,38 +1,30 @@
 ---
 /** Home (design.md §4.1). TODO(P1-31/P1-12): categories, search, favourites, drop zone. */
+import type { LocaleInfo } from '@anypdf/i18n';
+import { slugs } from '@anypdf/i18n/catalogues';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { localeStaticPaths, type LocaleSegment } from '../../site/locales.ts';
-import { t, toolNameKey } from '../../site/messages.ts';
+import { getT, toolText } from '../../site/i18n.ts';
+import { localeStaticPaths } from '../../site/locales.ts';
 import { COMPARISONS, FORMAT_PAIRS, GUIDES, TOOLS } from '../../site/placeholder-content.ts';
 import { comparePath, convertPath, guidePath, toolPath } from '../../site/routes.ts';
 
 export const getStaticPaths = localeStaticPaths;
-const { locale } = Astro.params as { locale: LocaleSegment };
+const { locale } = Astro.props as { locale: LocaleInfo };
+const t = getT(locale.code);
+const seg = locale.segment;
 ---
 
-<BaseLayout locale={locale} title={t(locale, 'home.title')}>
-  <h1>{t(locale, 'home.title')}</h1>
-  <p class="lead">{t(locale, 'home.lead')}</p>
+<BaseLayout locale={locale} route={{ kind: 'home' }} title={t('pages.home.title')}>
+  <h1>{t('pages.home.title')}</h1>
+  <p class="lead">{t('pages.home.lead')}</p>
   <section>
-    <h2>{t(locale, 'home.toolsHeading')}</h2>
+    <h2>{t('pages.home.toolsHeading')}</h2>
     <ul>
       {
         TOOLS.map((tool) => (
           <li>
-            <a href={toolPath(locale, tool.slug)}>{t(locale, toolNameKey(tool.id))}</a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-  <section>
-    <h2>{t(locale, 'home.convertHeading')}</h2>
-    <ul>
-      {
-        FORMAT_PAIRS.map((pair) => (
-          <li>
-            <a href={convertPath(locale, pair.from, pair.to)}>
-              {t(locale, 'convert.title', { from: pair.from.toUpperCase(), to: pair.to.toUpperCase() })}
+            <a href={toolPath(seg, slugs.toolSlug(locale.code, tool.id))}>
+              {toolText(locale, tool.id, 'name')}
             </a>
           </li>
         ))
@@ -40,24 +32,41 @@ const { locale } = Astro.params as { locale: LocaleSegment };
     </ul>
   </section>
   <section>
-    <h2>{t(locale, 'home.guidesHeading')}</h2>
+    <h2>{t('pages.home.convertHeading')}</h2>
     <ul>
       {
-        GUIDES.map((guide) => (
+        FORMAT_PAIRS.map((pair) => (
           <li>
-            <a href={guidePath(locale, guide.slug)}>{t(locale, 'guide.title', { slug: guide.slug })}</a>
+            <a href={convertPath(seg, pair.from, pair.to)}>
+              {t('pages.convert.title', {
+                from: pair.from.toUpperCase(),
+                to: pair.to.toUpperCase(),
+              })}
+            </a>
           </li>
         ))
       }
     </ul>
   </section>
   <section>
-    <h2>{t(locale, 'home.compareHeading')}</h2>
+    <h2>{t('pages.home.guidesHeading')}</h2>
+    <ul>
+      {
+        GUIDES.map((guide) => (
+          <li>
+            <a href={guidePath(seg, guide.slug)}>{t('pages.guide.title', { slug: guide.slug })}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <section>
+    <h2>{t('pages.home.compareHeading')}</h2>
     <ul>
       {
         COMPARISONS.map((c) => (
           <li>
-            <a href={comparePath(locale, c.slug)}>{t(locale, 'compare.title', { slug: c.slug })}</a>
+            <a href={comparePath(seg, c.slug)}>{t('pages.compare.title', { slug: c.slug })}</a>
           </li>
         ))
       }

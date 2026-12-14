@@ -1,20 +1,21 @@
 ---
 /** A static information page (design.md §3). TODO(P1-31): content from the content collections. */
+import type { LocaleInfo } from '@anypdf/i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { type LocaleSegment } from '../site/locales.ts';
-import { t } from '../site/messages.ts';
-import { type InfoPage } from '../site/routes.ts';
+import { getT } from '../site/i18n.ts';
+import type { InfoPage } from '../site/routes.ts';
 
 interface Props {
-  locale: LocaleSegment;
+  locale: LocaleInfo;
   page: InfoPage;
 }
 
 const { locale, page } = Astro.props;
-const title = t(locale, `page.${page}.title`);
+const t = getT(locale.code);
+const title = t(`pages.info.${page}`);
 ---
 
-<BaseLayout locale={locale} title={title}>
+<BaseLayout locale={locale} route={{ kind: 'info', page }} title={title}>
   <h1>{title}</h1>
-  <p>{t(locale, 'page.placeholderBody')}</p>
+  <p>{t('pages.info.placeholderBody')}</p>
 </BaseLayout>

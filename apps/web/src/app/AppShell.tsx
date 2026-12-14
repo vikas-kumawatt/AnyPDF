@@ -1,3 +1,4 @@
+import { findLocaleByCode, type IslandI18n } from '@anypdf/i18n';
 import {
   Link,
   Outlet,
@@ -7,33 +8,59 @@ import {
   createRouter,
   useRouterState,
 } from '@tanstack/react-router';
-import { DEFAULT_LOCALE, isLocaleSegment, type LocaleSegment } from '../site/locales.ts';
-import { t } from '../site/messages.ts';
-import { APP_ROUTES, type AppRoute } from '../site/routes.ts';
+import { createContext, useContext, useEffect, useMemo } from 'react';
+import { useT } from '../islands/useT.ts';
+import { APP_ROUTES, appPath, type AppRoute } from '../site/routes.ts';
 
 /**
  * Client app shell for the noindex app-only pages (ADR-0001 §3 point 3): /{locale}/workspace/,
  * /viewer/, /workflows/, /settings/. Each of those URLs is also a static Astro page that mounts this
  * shell, so a reload or a deep link works on a static host; navigation between them stays client-side.
- * TODO(P1-03/P2+): real screens. TODO(P1-19): strings.
+ * Strings come from the `common` and `app` namespaces the page passes in (`useT`).
+ * TODO(P1-03/P2+): real screens.
  */
 
-/** The locale is the first path segment of every app route (`/$locale/…/`). */
-function useLocale(): LocaleSegment {
-  const segment = useRouterState({ select: (s) => s.location.pathname.split('/')[1] ?? '' });
-  return isLocaleSegment(segment) ? segment : DEFAULT_LOCALE;
+interface ShellContext {
+  readonly segment: string;
+  readonly t: ReturnType<typeof useT>;
+}
+
+const Shell = createContext<ShellContext | null>(null);
+
+function useShell(): ShellContext {
+  const ctx = useContext(Shell);
+  if (!ctx) throw new Error('AppShell context missing');
+  return ctx;
+}
+
+/**
+ * The language switcher in the static header and footer links to the page that was loaded. After a
+ * client-side navigation, point its links at the current app route instead, so switching language
+ * keeps the page (design.md §9). App routes have no localised slugs: only the prefix changes.
+ */
+function useLanguageLinks(route: AppRoute | undefined): void {
+  useEffect(() => {
+    if (!route) return;
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-locale-link]')) {
+      const segment = a.dataset['localeLink'];
+      if (segment) a.setAttribute('href', appPath(segment, route));
+    }
+  }, [route]);
 }
 
 function Root() {
-  const locale = useLocale();
+  const { segment, t } = useShell();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const route = APP_ROUTES.find((r) => pathname === appPath(segment, r));
+  useLanguageLinks(route);
   return (
     <div className="app-shell" data-app-shell="ready">
-      <nav aria-label={t(locale, 'nav.primary')}>
+      <nav aria-label={t('common.nav.primary')}>
         <ul>
-          {APP_ROUTES.map((route) => (
-            <li key={route}>
-              <Link to={`/$locale/${route}/`} params={{ locale }}>
-                {t(locale, `nav.${route}`)}
+          {APP_ROUTES.map((r) => (
+            <li key={r}>
+              <Link to={`/$locale/${r}/`} params={{ locale: segment }}>
+                {t(`common.nav.${r}`)}
               </Link>
             </li>
           ))}
@@ -45,11 +72,11 @@ function Root() {
 }
 
 function AppScreen({ route }: { route: AppRoute }) {
-  const locale = useLocale();
+  const { t } = useShell();
   return (
     <section data-app-route={route}>
-      <h1>{t(locale, `app.${route}.title`)}</h1>
-      <p>{t(locale, 'app.placeholderBody')}</p>
+      <h1>{t(`app.screens.${route}`)}</h1>
+      <p>{t('app.placeholderBody')}</p>
     </section>
   );
 }
@@ -74,6 +101,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
-export default function AppShell() {
-  return <RouterProvider router={router} />;
+export interface AppShellProps {
+  /** `islandMessages(locale, ['common', 'app'])` from the page. */
+  i18n: IslandI18n;
+}
+
+export default function AppShell({ i18n }: AppShellProps) {
+  const t = useT(i18n);
+  const segment = findLocaleByCode(i18n.locale)?.segment ?? i18n.locale.toLowerCase();
+  const ctx = useMemo(() => ({ segment, t }), [segment, t]);
+  return (
+    <Shell.Provider value={ctx}>
+      <RouterProvider router={router} />
+    </Shell.Provider>
+  );
 }

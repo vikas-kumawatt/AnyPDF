@@ -28,6 +28,9 @@
     font-weight: var(--text-body-weight);
     line-height: var(--text-body-line-height);
     letter-spacing: var(--text-body-letter-spacing);
+
+    /* Long words (German compounds, the en-XA pseudo-locale) wrap instead of overflowing (design.md §9). */
+    overflow-wrap: anywhere;
   }
 
   h1 {
@@ -161,4 +164,45 @@
     border: var(--border-width-thick) dashed var(--color-border-strong);
     border-radius: var(--radius-md);
   }
+}
+
+/* Text for screen readers only. */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Language switcher (P1-19). TODO(P1-03): menu component. */
+.language-switcher ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header .language-switcher {
+  margin-inline-start: auto;
+}
+
+.site-header .language-switcher summary {
+  cursor: pointer;
+}
+
+.site-header .language-switcher[open] ul {
+  margin-block-start: var(--space-2);
+}
+
+.site-footer .language-switcher {
+  margin-block-start: var(--space-3);
+}
+
+.language-switcher a[aria-current='true'] {
+  text-decoration: none;
+  border-block-end: var(--border-width-thick) solid currentcolor;
 }

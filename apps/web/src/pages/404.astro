@@ -1,10 +1,19 @@
 ---
-/** Served by Cloudflare Pages for unknown paths. TODO(P1-19): localised 404 per locale prefix. */
+/** Served by Cloudflare Pages for unknown paths outside a locale prefix. Localised 404s: [locale]/404. */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getT } from '../site/i18n.ts';
 import { DEFAULT_LOCALE } from '../site/locales.ts';
-import { t } from '../site/messages.ts';
+import { homePath } from '../site/routes.ts';
+
+const t = getT(DEFAULT_LOCALE.code);
 ---
 
-<BaseLayout locale={DEFAULT_LOCALE} title={t(DEFAULT_LOCALE, 'notFound.title')} noindex>
-  <h1>{t(DEFAULT_LOCALE, 'notFound.title')}</h1>
+<BaseLayout
+  locale={DEFAULT_LOCALE}
+  route={{ kind: 'notFound' }}
+  title={t('pages.notFound.title')}
+  noindex
+>
+  <h1>{t('pages.notFound.title')}</h1>
+  <p><a href={homePath(DEFAULT_LOCALE.segment)}>{t('pages.notFound.body')}</a></p>
 </BaseLayout>

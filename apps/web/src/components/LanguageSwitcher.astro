@@ -1,0 +1,81 @@
+---
+/**
+ * Language switcher (design.md §9, ADR-0008 §3 point 5): every locale in its own name, each linking to
+ * the same page in that locale. Plain links, so it works without JavaScript. In the header it is a
+ * <details> disclosure; in the footer a list. On app pages the shell keeps the links in step with
+ * client-side navigation (`data-locale-link`, see src/app/AppShell.tsx).
+ * TODO(P1-03): restyle with the header/menu components. Saving the choice as a preference for `/`
+ * belongs with Settings → Language (design.md §4.7) and the root page (P1-29).
+ */
+import type { LocaleInfo } from '@anypdf/i18n';
+import { pathFor } from '../site/alternates.ts';
+import { getT } from '../site/i18n.ts';
+import { siteLocales } from '../site/locales.ts';
+import type { RouteRef } from '../site/routes.ts';
+
+interface Props {
+  locale: LocaleInfo;
+  route: RouteRef;
+  variant: 'header' | 'footer';
+}
+
+const { locale, route, variant } = Astro.props;
+const t = getT(locale.code);
+const links = siteLocales().map((l) => ({
+  locale: l,
+  href: pathFor(route, l),
+  current: l.code === locale.code,
+}));
+---
+
+{
+  variant === 'header' ? (
+    <details class="language-switcher" data-language-switcher="header">
+      <summary>
+        <span class="visually-hidden">{t('common.language.current', { name: locale.name })}</span>
+        <span aria-hidden="true">{locale.name}</span>
+      </summary>
+      <nav aria-label={t('common.language.switcher')}>
+        <ul>
+          {links.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                hreflang={l.locale.hreflang}
+                lang={l.locale.code}
+                dir={l.locale.dir}
+                aria-current={l.current ? 'true' : undefined}
+                data-locale-link={l.locale.segment}
+              >
+                {l.locale.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  ) : (
+    <nav
+      class="language-switcher"
+      aria-label={t('common.language.label')}
+      data-language-switcher="footer"
+    >
+      <ul>
+        {links.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              hreflang={l.locale.hreflang}
+              lang={l.locale.code}
+              dir={l.locale.dir}
+              aria-current={l.current ? 'true' : undefined}
+              data-locale-link={l.locale.segment}
+            >
+              {l.locale.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

@@ -1,0 +1,19 @@
+{
+  "ORG-01": {
+    "name": "Merge PDF",
+    "lead": "Combine PDFs into one file on your device."
+  },
+  "OPT-01": {
+    "name": "Compress PDF",
+    "lead": "Make PDFs smaller on your device."
+  },
+  "page": {
+    "howItWorks": "How it works",
+    "step1": "Add your files.",
+    "step2": "Choose the options.",
+    "step3": "Download the result.",
+    "faq": "FAQ",
+    "related": "Related tools",
+    "privacyNote": "Files are processed in your browser. Nothing is uploaded."
+  }
+}

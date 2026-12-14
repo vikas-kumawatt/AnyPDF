@@ -1,29 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
+import { TOOL_IDS, publicLocales, toolSlug } from './locales.ts';
 
 /**
  * P1-01 acceptance: the routes in design.md §3 render, and public pages show their content with
  * JavaScript disabled. Runs against the built site served with dist/_headers, so the production CSP
- * (script hashes, style-src 'self', Trusted Types) applies.
- *
- * TODO(P1-19): the locale list duplicates apps/web/src/site/locales.ts until packages/i18n exists.
+ * (script hashes, style-src 'self', Trusted Types) applies. Locales come from packages/i18n/locales.json.
  */
-const LOCALES = [
-  { segment: 'en', lang: 'en', dir: 'ltr' },
-  { segment: 'es', lang: 'es', dir: 'ltr' },
-  { segment: 'fr', lang: 'fr', dir: 'ltr' },
-  { segment: 'de', lang: 'de', dir: 'ltr' },
-  { segment: 'pt-br', lang: 'pt-BR', dir: 'ltr' },
-  { segment: 'ar', lang: 'ar', dir: 'rtl' },
-  { segment: 'hi', lang: 'hi', dir: 'ltr' },
-  { segment: 'zh-hans', lang: 'zh-Hans', dir: 'ltr' },
-  { segment: 'ja', lang: 'ja', dir: 'ltr' },
-] as const;
+const LOCALES = publicLocales();
 
-/** One URL per public route kind in design.md §3 (sample entries, see placeholder-content.ts). */
+/**
+ * One URL per public route kind in design.md §3 (sample entries, see placeholder-content.ts). Tool
+ * pages use the English slugs here; locales with localised slugs are covered in i18n.spec.ts.
+ */
 const PUBLIC_ROUTES = [
   '',
-  'merge-pdf/',
-  'compress-pdf/',
+  'convert/heic-to-pdf/',
   'convert/heic-to-pdf/',
   'guides/sample-guide/',
   'compare/sample-comparison/',
@@ -58,11 +49,12 @@ test.describe('public routes render with JavaScript disabled', () => {
 
   for (const locale of LOCALES) {
     test(`${locale.segment}: every public route kind`, async ({ page }) => {
-      for (const route of PUBLIC_ROUTES) {
+      const tools = TOOL_IDS.map((id) => `${toolSlug(locale, id)}/`);
+      for (const route of [...PUBLIC_ROUTES, ...tools]) {
         const url = `/${locale.segment}/${route}`;
         const response = await page.goto(url);
         expect(response?.status(), url).toBe(200);
-        await expect(page.locator('html'), url).toHaveAttribute('lang', locale.lang);
+        await expect(page.locator('html'), url).toHaveAttribute('lang', locale.code);
         await expect(page.locator('html'), url).toHaveAttribute('dir', locale.dir);
         await expect(page.locator('h1'), url).toHaveCount(1);
         await expect(page.getByRole('heading', { level: 1 }), url).toBeVisible();
@@ -138,7 +130,7 @@ test.describe('with JavaScript', () => {
     expect(scripts).toEqual([]);
   });
 
-  for (const locale of [LOCALES[0], LOCALES[5]]) {
+  for (const locale of LOCALES.filter((l) => l.segment === 'en' || l.segment === 'ar')) {
     test(`${locale.segment}: app routes mount the TanStack Router shell and navigate client-side`, async ({
       page,
     }) => {

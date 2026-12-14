@@ -11,5 +11,21 @@ export default {
   rules: {
     // Tailwind v4 resolves `@import 'tailwindcss'` and package imports in string form (P1-26).
     'import-notation': 'string',
+    // Logical properties only, so RTL locales mirror for free (design.md §9, Development.md §4.2).
+    'property-disallowed-list': [
+      [
+        /^(margin|padding|border|scroll-margin|scroll-padding)-(left|right)(-|$)/,
+        /^(left|right)$/,
+        /^border-(top|bottom)-(left|right)-radius$/,
+      ],
+      {
+        message: (/** @type {string} */ property) =>
+          `Physical property "${property}": use the logical form (margin-inline-start, inset-inline-end, border-start-start-radius…) (design.md §9)`,
+      },
+    ],
+    'declaration-property-value-disallowed-list': [
+      { '/^(float|clear|text-align|caption-side|resize)$/': ['left', 'right'] },
+      { message: 'Use start/end instead of left/right (design.md §9)' },
+    ],
   },
 };

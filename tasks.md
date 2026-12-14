@@ -13,7 +13,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase | Total | Done | Progress |
 |---|---|---|---|
 | Phase 0: Foundations & decisions | 12 | 12 | 100% |
-| Phase 1: Platform core | 33 | 5 | 15% |
+| Phase 1: Platform core | 33 | 8 | 24% |
 | Phase 2: Organize tools | 22 | 0 | 0% |
 | Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
 | Phase 4: Images, extraction, compression v1, repair | 12 | 0 | 0% |
@@ -28,7 +28,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase 13: Hardening & v1.0 launch | 7 | 0 | 0% |
 | Phase 14: Local AI → v1.1 | 12 | 0 | 0% |
 | Phase 15: Remaining P2 tools & power features → v1.2+ | 50 | 0 | 0% |
-| **All** | **239** | **17** | **7%** |
+| **All** | **239** | **20** | **8%** |
 
 
 ## Phase 0: Foundations & decisions
@@ -68,7 +68,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | [ ] | P1-16 | File intake: drag and drop anywhere, picker, paste, File Handling API (`launchQueue`), Share Target handler [PLAT-03] | | |
 | [ ] | P1-17 | Viewer: virtualised pages, zoom/fit, thumbnails, outline, text search (text layer built from PDFium, ADR-0002), selection and copy, night mode, presentation mode, print [VIEW-01] | | |
 | [ ] | P1-18 | Settings page: general, appearance, storage, offline packs, diagnostics, about and licences [PLAT-11] | | |
-| [ ] | P1-19 | i18n framework [PLAT-07]: i18next + ICU shared by Astro and islands, `locales.json`, localised slug maps, language switcher, `Intl` helpers, RTL via logical properties, pseudo-locales `en-XA` and `ar-XB`, `i18n:check` in CI, `no-literal-string` lint | | |
+| [x] | P1-19 | i18n framework [PLAT-07]: i18next + ICU shared by Astro and islands, `locales.json`, localised slug maps, language switcher, `Intl` helpers, RTL via logical properties, pseudo-locales `en-XA` and `ar-XB`, `i18n:check` in CI, `no-literal-string` lint | Claude | Done 2026-12-14 on branch `feat/P1-19-i18n`: `packages/i18n` ([README](packages/i18n/README.md)): `locales.json` (9 v1.0 locales + 2 pseudo, with `code`/`hreflang`/`segment` mapping), English ICU catalogues (other locales `pending`, falling back to English with a warning), `slugs/{code}.json`, i18next 27 + i18next-icu as the one formatter for Astro (`getT`) and islands (`useT` + `islandMessages` props), `Intl` helpers, pseudo-locales generated from English (built with `ANYPDF_PSEUDO_LOCALES=1`), `pnpm i18n:check` in `pnpm check` and CI. apps/web: P1-01 placeholders replaced, header and footer language switcher that keeps the page (static links; the app shell retargets them after client-side navigation), localised 404 per locale. Lint: `i18next/no-literal-string` + visible-attribute rule on `.tsx` and `.astro` (`eslint-plugin-astro`), physical left/right in ESLint (classes) and Stylelint (properties). ADR-0008 §6 questions 1 (English ASCII slugs for AR/HI/ZH-Hans/JA, owner may overturn before P12-01) and 2 answered. Acceptance in Chromium: `e2e/i18n.spec.ts` (switcher reciprocity on every page kind, pseudo-locales without overflow at 1280 and 360 px), `packages/i18n/scripts/lint.test.ts` (literal strings fail lint) |
 | [ ] | P1-20 | Error UX (ErrorPanel) and error-to-message mapping [R-C11] | | |
 | [ ] | P1-21 | Password prompt flow for encrypted inputs, with a retry [R-C8] | | |
 | [ ] | P1-22 | Batch infrastructure: N files × one tool, queue, per-file status report, ZIP output with duplicate-safe names [AUTO-01] [ORG-22] | | |
