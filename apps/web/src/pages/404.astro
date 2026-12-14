@@ -1,0 +1,10 @@
+---
+/** Served by Cloudflare Pages for unknown paths. TODO(P1-19): localised 404 per locale prefix. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_LOCALE } from '../site/locales.ts';
+import { t } from '../site/messages.ts';
+---
+
+<BaseLayout locale={DEFAULT_LOCALE} title={t(DEFAULT_LOCALE, 'notFound.title')} noindex>
+  <h1>{t(DEFAULT_LOCALE, 'notFound.title')}</h1>
+</BaseLayout>

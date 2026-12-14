@@ -16,7 +16,7 @@ as_of: 2026-12-09 · Related: [architecture.md](architecture.md), [phase.md](pha
 ## 2. Prerequisites
 | Tool | Version |
 |---|---|
-| Node.js | 22 LTS (≥ 22.13, required by ESLint 10) |
+| Node.js | 22 LTS (≥ 22.23.4, required by Astro 7; ESLint 10 needs ≥ 22.13) |
 | pnpm | 10.x, pinned through `packageManager` in `package.json` (`corepack enable`) |
 | TypeScript | 6.0.x (pinned). **Not 7.x yet**: typescript-eslint 8 supports TypeScript < 6.1 |
 | Emscripten SDK | Pinned by Docker image digest in `toolchains` of [`wasm/manifest.json`](wasm/manifest.json) (7.0.4; 4.0.10 for LibreOffice). Only needed locally for `pnpm wasm:build --local`; the normal build runs in Docker |
@@ -41,14 +41,14 @@ Useful scripts:
 | `pnpm i18n:check` | Missing or unused keys, ICU syntax, placeholder parity across locales, slug uniqueness |
 | `pnpm seo:check` | Offline crawl of `dist/`: titles and descriptions (unique, lengths), canonicals, hreflang reciprocity, JSON-LD validity, orphan pages, broken links, `noindex` on app routes |
 | `pnpm lhci` | Lighthouse CI on page templates (LTR, RTL, CJK) against the SEO and performance budgets |
-| `pnpm preview` | Serve the production build locally with the production headers |
+| `pnpm preview` | Serve `apps/web/dist` on `http://127.0.0.1:4321/` with the headers from `dist/_headers` (`apps/web/scripts/serve.ts`) |
 | `pnpm test` | Vitest unit tests (all packages) |
-| `pnpm test:e2e` | Playwright on Chromium, Firefox and WebKit |
+| `pnpm test:e2e` | Playwright on Chromium, Firefox and WebKit, against the built site served by `pnpm preview` (Playwright builds and starts it; `E2E_SKIP_BUILD=1` reuses a build) |
 | `pnpm bench` | Benchmark harness on the corpus, writing `bench/results/<date>.json` and an HTML report |
 | `pnpm bench:corpus` / `pnpm bench:fonts` | Rebuild the synthetic benchmark corpus and its manifest (`--large` adds the on-demand large files) / fetch the sha256-locked Noto fonts it embeds. See `bench/README.md` |
 | `pnpm lint` / `pnpm typecheck` | ESLint (flat config) / `tsc -b` |
 | `pnpm run licenses` | Licence scan against the policy (P0-02). Always with `run`: bare `pnpm licenses` is pnpm's built-in command, not this script |
-| `pnpm size` | Bundle-size budget check |
+| `pnpm size` | Size-budget check of `apps/web/dist` against §10 (`apps/web/scripts/size.ts`); run after `pnpm build` |
 | `pnpm wasm:fetch [engine…]` | Download the published WASM artifacts listed in `wasm/manifest.json`, check every chunk and file by sha256, and put them in `wasm/dist/` ([wasm/README.md](wasm/README.md)) |
 | `pnpm wasm:build [engine…]` | Build WASM engines from pinned sources in the pinned emsdk Docker image (`--local` for a local emsdk), cached by input hash, then run each engine's smoke test. `--record` prepares a release |
 | `pnpm new:tool <ID> <slug>` | Scaffold a tool folder (manifest, run, tests, locale strings) |
@@ -215,10 +215,10 @@ Decided in [ADR-0003](docs/adr/0003-licence-and-engine-policy.md) (D-01, 2026-12
 | `quality` | `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` | The same four commands (`pnpm format:check && pnpm check`) |
 | `e2e` (matrix: `chromium`, `firefox`, `webkit`) | `pnpm exec playwright install --with-deps <browser>`, then `PW_BROWSERS=<browser> pnpm test:e2e --trace off`. A manual re-run (attempt 2 or later) uses `--trace retain-on-failure` instead. On failure, `playwright-report/` and `test-results/` are uploaded as the artifact `playwright-report-<browser>-attempt-<n>` (kept 14 days) | `CI=true PW_BROWSERS=chromium pnpm test:e2e --trace off` (with `CI=true` you get the CI retries and the HTML report). Open a report with `pnpm exec playwright show-report` |
 | `licences` | `pnpm run --if-present licenses` (ADR-0003 §7). Passes without doing anything until P0-02 adds the script and policy file | `pnpm run --if-present licenses` |
+| `build` | `pnpm build` (Astro, then the CSP hash step), then `pnpm size` (§10 budgets) | `pnpm build && pnpm size` |
 | `identity` | `.github/scripts/check-commit-identity.sh <base> <head>`: fails if any commit in the push or PR range has an author or committer email ending in `@neolytix.com` (§13) | `.github/scripts/check-commit-identity.sh origin/main HEAD` before pushing |
 
 **Not yet in CI** (commented TODO blocks at the end of `ci.yml`):
-- Build and bundle-size budget (§10): P1-01, once the Astro app and `pnpm size` exist.
 - Cloudflare Pages preview deploy: after the owner connects the repo to Pages. Pages' Git integration builds previews without any CI token (docs/deploy/cloudflare-pages.md §3); a CI deploy would need a `CLOUDFLARE_API_TOKEN` in the Actions secret store.
 - Zero cross-origin request guard: P1-05, as a Playwright fixture inside the e2e job.
 

@@ -4,7 +4,7 @@
 - **Task:** P0-10 · **Related requirements:** PLAT-07, PLAT-08, PLAT-13 (PRD §6.7) · **Related ADRs:** [ADR-0008](0008-locale-urls-slugs-and-translation.md) (URLs), [ADR-0007](0007-design-tokens-monochrome-fonts.md) (styling)
 - **Decided by:** the product owner's "SEO heavy" requirement, which raised PLAT-07 and PLAT-08 to P0; recorded in [memory.md](../../memory.md) (2026-12-09, "SEO at P0 moved the build from a Vite SPA to Astro static + React islands")
 
-**Labels.** **Verified** means checked against a named source. **Inferred** means reasoned, not yet tested; no app exists yet, so every statement about framework behaviour here is Inferred until P1-01 builds the first page.
+**Labels.** **Verified** means checked against a named source. **Inferred** means reasoned, not yet tested. This ADR was written before any app existed; §6 records what P1-01 (2026-12-14, Astro 7.5.1, React 19.3.1) measured on the first build. Statements elsewhere stay Inferred unless §6 says otherwise.
 
 ---
 
@@ -78,4 +78,13 @@ The first plan was a Vite SPA. That was written before SEO became P0, and it was
 - **P1-05:** security headers in dev and prod, and the zero cross-origin requests guard.
 
 ## 6. Open questions
-1. **Inline `<style>` and `style=""` attributes under `style-src 'self'`.** As far as we know, Astro adds a small inline `<style>` for its island elements (`astro-island { display: contents }`), and React components rendered to static HTML emit `style="…"` attributes for any `style` prop. `build.inlineStylesheets: 'never'` covers bundled CSS but probably not these. A header CSP with `style-src 'self'` blocks both (Inferred, not tested). P1-01 should check the built HTML for inline styles and either hash them into `style-src` (`'unsafe-hashes'` for attributes), or keep `style` props out of server-rendered islands. This doesn't change the decision; it adds work to P1-01 next to the script hashes.
+1. **Inline `<style>` and `style=""` attributes under `style-src 'self'`.** *Answered in P1-01, see below.* As far as we know, Astro adds a small inline `<style>` for its island elements (`astro-island { display: contents }`), and React components rendered to static HTML emit `style="…"` attributes for any `style` prop. `build.inlineStylesheets: 'never'` covers bundled CSS but probably not these. A header CSP with `style-src 'self'` blocks both (Inferred, not tested). P1-01 should check the built HTML for inline styles and either hash them into `style-src` (`'unsafe-hashes'` for attributes), or keep `style` props out of server-rendered islands. This doesn't change the decision; it adds work to P1-01 next to the script hashes.
+
+   **Answer (P1-01, 2026-12-14). Verified** on the built site (Astro 7.5.1, @astrojs/react 7.1.10, React 19.3.1) by grepping `apps/web/dist/**/*.html` and by the e2e suite under the production headers in Chromium (`e2e/site.spec.ts`):
+   - **Inline `<style>`:** Astro emits exactly one, `astro-island,astro-slot,astro-static-slot{display:contents}`, on every page with an island. Bundled CSS is external (`build.inlineStylesheets: 'never'`).
+   - **`style=""` attributes:** none. React only emits one for a `style` prop, and the shell uses none.
+   - **Inline scripts:** three distinct ones: the island runtime (`astro-island` custom element), plus one per hydration directive in use (`client:idle`, `client:only`). Pages without islands have no script at all.
+   - **Decision:** the post-build step (`apps/web/scripts/postbuild.ts`) hashes every inline `<style>` into `style-src` and every executable inline `<script>` into `script-src` of `dist/_headers`. A `<style>` element hash needs no `'unsafe-hashes'`. **`style=""` attributes are not allowed**: the step fails the build if one appears, so `'unsafe-hashes'` never enters the CSP. Keep `style` props out of server-rendered React; setting `element.style` from JS after hydration is unaffected. `base.css` repeats the `display: contents` rule so layout does not depend on the inline one.
+   - **Trusted Types:** the island runtime and TanStack Router hydrate and navigate under `require-trusted-types-for 'script'` with no violation in Chromium (the runtime only reads `innerHTML`). Firefox and WebKit are covered by the CI e2e matrix, not yet observed in a real run.
+   - **CSP line length:** 545 characters with the four hashes, well under Cloudflare's 2,000. The step fails the build above 2,000.
+   - **Build time:** 137 pages (9 locales) build in about 1.1 s in the cloud container. Extrapolating to ~3,000 pages gives tens of seconds (Inferred; measure again in P1-32).

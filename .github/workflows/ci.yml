@@ -17,6 +17,7 @@ concurrency:
 env:
   CI: 'true'
   TURBO_TELEMETRY_DISABLED: '1'
+  ASTRO_TELEMETRY_DISABLED: '1'
   COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
 
 jobs:
@@ -114,25 +115,30 @@ jobs:
           HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: .github/scripts/check-commit-identity.sh "$BASE_SHA" "$HEAD_SHA"
 
+  build:
+    name: Build and size budget
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Setup
+        uses: ./.github/actions/setup
+      # astro build, then the CSP hash step (apps/web/scripts/postbuild.ts).
+      - name: Build
+        run: pnpm build
+      # Development.md §10 budgets (apps/web/scripts/lib/size.ts): no JS on public pages without an
+      # island, tool island <= 150 KiB gzip, app routes <= 350 KiB gzip, dist/_astro <= 6 MiB gzip
+      # (precache upper bound until P1-04), <= 2 preloaded fonts per page at <= 60 KiB each.
+      - name: Size budget
+        run: pnpm size
+
   # ---------------------------------------------------------------------------
   # TODO placeholders. Each is disabled until the task named in it enables it.
   # ---------------------------------------------------------------------------
-
-  # TODO(P1-01, Development.md §10): build and bundle-size budget. Enable once the Astro
-  # app exists and `pnpm size` is defined. Budgets: 0 KB JS to render public-page content,
-  # tool island <= 150 KB gzip, app routes <= 350 KB gzip, precache <= 6 MB, fonts <= 2
-  # preloaded WOFF2 per page at <= 60 KB each.
-  #
-  # build:
-  #   name: Build and size budget
-  #   runs-on: ubuntu-24.04
-  #   timeout-minutes: 20
-  #   steps:
-  #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  #       with: { persist-credentials: false }
-  #     - uses: ./.github/actions/setup
-  #     - run: pnpm build
-  #     - run: pnpm size
 
   # TODO(P0-06 follow-up, after the owner connects the repo to Cloudflare Pages): preview
   # deploy. Pages' Git integration already builds a preview for every branch without a token

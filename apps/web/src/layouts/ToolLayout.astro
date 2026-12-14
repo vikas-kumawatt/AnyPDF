@@ -1,0 +1,67 @@
+---
+/**
+ * Tool page template (design.md §4.2): breadcrumb, H1, lead, the tool island, then the static SEO
+ * content. Everything except the island is plain HTML, so it shows without JavaScript (ADR-0001 §3).
+ * TODO(P1-31): steps, FAQ and related tools come from the tool's content collection entry.
+ */
+import ToolApp from '../islands/ToolApp.tsx';
+import { type LocaleSegment } from '../site/locales.ts';
+import { t, toolLeadKey, toolNameKey } from '../site/messages.ts';
+import { TOOLS, type ToolEntry } from '../site/placeholder-content.ts';
+import { homePath, toolPath } from '../site/routes.ts';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  locale: LocaleSegment;
+  tool: ToolEntry;
+}
+
+const { locale, tool } = Astro.props;
+const name = t(locale, toolNameKey(tool.id));
+const related = TOOLS.filter((other) => other.id !== tool.id);
+---
+
+<BaseLayout locale={locale} title={name}>
+  <nav class="breadcrumb" aria-label={t(locale, 'nav.breadcrumb')}>
+    <ol>
+      <li><a href={homePath(locale)}>{t(locale, 'nav.home')}</a></li>
+      <li aria-current="page">{name}</li>
+    </ol>
+  </nav>
+  <h1>{name}</h1>
+  <p class="lead">{t(locale, toolLeadKey(tool.id))}</p>
+
+  <ToolApp
+    client:idle
+    toolId={tool.id}
+    locale={locale}
+    label={t(locale, 'toolApp.label')}
+    loadingText={t(locale, 'toolApp.loading')}
+    readyText={t(locale, 'toolApp.ready')}
+  />
+
+  <section>
+    <h2>{t(locale, 'tool.howItWorks')}</h2>
+    <ol>
+      <li>{t(locale, 'tool.step1')}</li>
+      <li>{t(locale, 'tool.step2')}</li>
+      <li>{t(locale, 'tool.step3')}</li>
+    </ol>
+  </section>
+  <section>
+    <h2>{t(locale, 'tool.faq')}</h2>
+    <p>{t(locale, 'tool.privacyNote')}</p>
+  </section>
+  <section>
+    <h2>{t(locale, 'tool.related')}</h2>
+    <ul>
+      {
+        related.map((other) => (
+          <li>
+            <a href={toolPath(locale, other.slug)}>{t(locale, toolNameKey(other.id))}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

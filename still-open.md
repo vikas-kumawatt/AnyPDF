@@ -1,6 +1,6 @@
 # Still open
 
-as_of: 2026-12-11 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
+as_of: 2026-12-14 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
 
 The planned backlog lives in [tasks.md](tasks.md). This file lists only what finished work left unfinished, found or deferred: follow-ups, unverified acceptance checks, open questions and owner actions. **When an item is done, delete it from this list** (see [CLAUDE.md](CLAUDE.md)). Each item names its source so it can be checked.
 
@@ -17,6 +17,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 
 - [ ] **See a real GitHub Actions run of `ci.yml` pass.** It has only been run locally. Source: P0-06 ("green pipeline on a PR").
 - [ ] **See a real run of the nightly benchmark workflow** (`.github/workflows/bench.yml`). Source: P0-07.
+- [ ] **Run the P1-01 site e2e (`e2e/site.spec.ts`) in Firefox and WebKit**, including the CSP and Trusted Types checks. Only Chromium was available locally. Source: P1-01.
 - [ ] **Run the engine checks in Firefox and Safari.** P0-03 rows 10 (thread fallback) and 13 (CSP and Trusted Types) are Chromium-only, because the cloud container has no Firefox or WebKit. Source: P0-03 §8.
 - [ ] **Measure on the PRD §6.1 reference laptop** (mid-range 2023, 8 GB). All P0-03 and P8-01 timings come from a 4-vCPU cloud container. Source: P0-03, P8-01.
 - [ ] **Measure the 500 MB memory case.** P0-03 only had a 100 MB file and extrapolated. Source: P0-03 §8.
@@ -43,7 +44,6 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 
 ## 5. Open questions from the ADRs (each assigned to a later ticket)
 
-- [ ] **Inline styles under `style-src 'self'`**: Astro's island style and React `style=""` attributes. ADR-0001 §6. Decide in P1-01.
 - [ ] **What "clear all data" does to the offline precache.** ADR-0004 §6.
 - [ ] **Arithmetic subset for form calculations** (field references, `+ - * /`). Decide in P6-05. ADR-0006 §6 question 2.
 - [ ] **Scope of the CI grep for font names** (source code only, not docs or the licences page). ADR-0007 §6. Decide in P1-28.
@@ -54,5 +54,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 ## 6. Small clean-ups
 
 - [ ] **Switch the brand generator to the token build** and delete `tools-cli/src/brand/brand-tokens.json`. Belongs to P1-26. Source: P0-09.
-- [ ] **CI size-budget step** (TODO in `ci.yml`). Enable in P1-01 once the app builds.
+- [ ] **Type-check `.astro` files.** `astro check` (`@astrojs/check` 0.9.12) failed in the cloud container because `@emnapi/core`, a dependency of its WASM compiler, was in the lockfile but never installed; `pnpm typecheck` runs `astro sync && tsc` instead, which checks `.ts`/`.tsx` only. ESLint and Prettier don't cover `.astro` files either (no plugins). Source: P1-01.
+- [ ] **Replace the P1-01 placeholders**: `apps/web/src/site/messages.ts` (P1-19), `locales.ts` and the locale list in `e2e/site.spec.ts` (P1-19), `styles/placeholder-tokens.css` (P1-26), `placeholder-content.ts` (P1-31), the root `/` page and `<head>` metadata (P1-29). Each is marked with its `TODO(P1-xx)`. Source: P1-01.
+- [ ] **robots.txt disallow for the app routes** (`/{locale}/workspace/` etc.). The pages already send `noindex` by meta tag and header. Belongs to P1-29. Source: P1-01.
 - [ ] **CI zero cross-origin request guard** (TODO in `ci.yml`). Lands with P1-05.

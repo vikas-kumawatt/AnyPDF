@@ -8,10 +8,10 @@ AnyPDF is a folder of static files. Cloudflare Pages serves it and sets the resp
 
 ## 1. Files
 
-| File | Now | After P1-01 (Astro app exists) |
+| File | Source (since P1-01) | In the build output |
 |---|---|---|
-| `_headers` | `deploy/cloudflare/_headers` | `apps/web/public/_headers` (Astro copies `public/` to the root of `dist/`) |
-| `_redirects` | `deploy/cloudflare/_redirects` (stub) | Generated from `packages/i18n/redirects.json` into `apps/web/dist/_redirects` (architecture §6.11) |
+| `_headers` | `apps/web/public/_headers` | Astro copies it to `apps/web/dist/_headers`; `apps/web/scripts/postbuild.ts` then adds the inline script and style hashes to the CSP. Edit the source, never `dist/` |
+| `_redirects` | `apps/web/public/_redirects` (stub) | Copied to `apps/web/dist/_redirects`. Later generated from `packages/i18n/redirects.json` (architecture §6.11, P1-29) |
 
 Cloudflare reads both files **only from the root of the build output directory**. A copy anywhere else does nothing.
 
@@ -31,8 +31,9 @@ Cloudflare reads both files **only from the root of the build output directory**
 
 | Variable | Value | Why |
 |---|---|---|
-| `NODE_VERSION` | `22.13.0` or later 22.x | `package.json` has `engines.node >= 22.13.0` and `.npmrc` has `engine-strict=true`, so an older Node fails the install. The build image also reads `.node-version` (`22`), but setting the exact version avoids getting an older 22.x |
+| `NODE_VERSION` | `22.23.4` or later 22.x | `package.json` has `engines.node >= 22.23.4` (required by Astro 7, P1-01) and `.npmrc` has `engine-strict=true`, so an older Node fails the install. The build image also reads `.node-version` (`22`), but setting the exact version avoids getting an older 22.x |
 | `PNPM_VERSION` | `10.28.0` | Must match `packageManager` in `package.json`. The build image detects pnpm from `pnpm-lock.yaml`, and this variable pins its version |
+| `ASTRO_TELEMETRY_DISABLED` | `1` | Stops the Astro CLI sending anonymous usage data during the build (CI sets the same; `turbo.json` passes it through) |
 
 No secrets are needed: the build makes no network calls apart from installing packages.
 
@@ -65,7 +66,7 @@ No secrets are needed: the build makes no network calls apart from installing pa
 | `/packs/:name/manifest.json` | `no-cache` | Pack manifests change in place |
 | `/*.wasm` | `Content-Type: application/wasm` | `WebAssembly.instantiateStreaming` requires this exact type |
 | `/sw.js`, `/manifest.webmanifest` | `no-cache` (`no-store` for the service worker) | Service-worker updates must not be held back by HTTP caching |
-| `/workspace/*`, `/settings/*` | `X-Robots-Tag: noindex` | App-only routes (PRD §6.7). Align with the real routes in P1-01 |
+| `/:locale/workspace/*`, `/:locale/viewer/*`, `/:locale/workflows/*`, `/:locale/settings/*` | `X-Robots-Tag: noindex` | App-only routes (PRD §6.7, design.md §3). The pages also carry `<meta name="robots" content="noindex">` |
 
 ### CSP
 
@@ -76,8 +77,9 @@ frame-ancestors 'none'; base-uri 'self'; form-action 'self'; require-trusted-typ
 ```
 
 What it means for the code:
-- **Inline scripts need hashes.** Astro emits small inline scripts (the island hydration runtime, and the locale redirect on `/`, architecture §6.11). P1-01 adds a post-build step that hashes every executable inline `<script>` in `dist/**/*.html` and writes the `'sha256-…'` sources into `script-src` in `dist/_headers`. Never use `'unsafe-inline'` or `'unsafe-eval'`. JSON-LD blocks don't execute and need no hash.
-- **No inline styles in the HTML.** Set `build.inlineStylesheets: 'never'` in the Astro config and don't render `style=""` attributes. Setting `element.style` from JS is not affected.
+- **Inline scripts and styles need hashes.** Astro emits small inline scripts (the island hydration runtime and one per `client:*` directive; later the locale redirect on `/`, architecture §6.11) and one inline `<style>` for `astro-island`. `apps/web/scripts/postbuild.ts` (run by `pnpm build`) hashes them and writes the `'sha256-…'` sources into `script-src` and `style-src` in `dist/_headers`. Never use `'unsafe-inline'` or `'unsafe-eval'`. JSON-LD blocks don't execute and need no hash.
+- **No `style=""` attributes in the HTML.** The post-build step fails the build if one appears (ADR-0001 §6). Bundled CSS is never inlined (`build.inlineStylesheets: 'never'`). Setting `element.style` from JS is not affected.
+- **Locally:** `pnpm build && pnpm preview` serves `apps/web/dist` on `http://127.0.0.1:4321/` with the headers from `dist/_headers` (`apps/web/scripts/serve.ts`, a small reader of the rules above). The e2e suite runs against it.
 - **No `fetch()` of `blob:` or `data:` URLs** (`connect-src 'self'`). Pass `File`, `ArrayBuffer` or streams to workers and engines. `blob:` is allowed for images (previews) and workers.
 - **Trusted Types.** `innerHTML` and similar sinks only accept `TrustedHTML`. Libraries that write HTML strings (check pdf.js text and annotation layers, and the Astro island runtime) need a named policy or a different API. Enforced in Chromium-based browsers. If a policy-name allow-list is wanted later, add a `trusted-types` directive.
 
@@ -89,7 +91,7 @@ Run these against the preview URL (`$URL`) after the first deploy, and again whe
    ```bash
    curl -sI "$URL/" | grep -iE 'cross-origin|content-security|permissions-policy|referrer|x-content-type|x-frame|cache-control|x-robots'
    ```
-   Expect COOP `same-origin`, COEP `require-corp`, the full CSP **exactly once** (a second CSP header means two rules matched and both policies apply), and `cache-control: no-cache`.
+   Expect COOP `same-origin`, COEP `require-corp`, the full CSP (with its `'sha256-…'` sources) **exactly once** (a second CSP header means two rules matched and both policies apply), and `cache-control: no-cache`.
 2. Hashed asset caching (take any file name from `dist/_astro/`):
    ```bash
    curl -sI "$URL/_astro/<file>.js" | grep -i cache-control
@@ -111,6 +113,11 @@ Run these against the preview URL (`$URL`) after the first deploy, and again whe
    ```
    Then check the console for CSP or Trusted Types violations while you open a tool, load a PDF and run it. Each violation is either fixed in code or recorded as a decision. Never fix it by loosening the CSP without a PRD change.
 6. Clickjacking check: embedding the page in an `<iframe>` on another origin must fail.
+7. App routes are noindexed and public pages are not (checks that `:locale` placeholders and the trailing `*` match `/{locale}/workspace/` on Pages, which is Inferred):
+   ```bash
+   curl -sI "$URL/en/workspace/" | grep -i x-robots-tag    # noindex (twice on pages.dev: the pages.dev rule adds one)
+   curl -sI "$URL/en/merge-pdf/" | grep -ic x-robots-tag   # 0 on the custom domain
+   ```
 
 P0-08's acceptance criterion (`crossOriginIsolated === true` on the preview deploy, phase.md) is met once step 5 passes on a real preview.
 

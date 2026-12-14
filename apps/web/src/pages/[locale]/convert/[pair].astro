@@ -1,0 +1,25 @@
+---
+/** Format landing page: /{locale}/convert/{from}-to-{to}/ (design.md §3). TODO(P1-31): content. */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { LOCALES, type LocaleSegment } from '../../../site/locales.ts';
+import { t } from '../../../site/messages.ts';
+import { FORMAT_PAIRS } from '../../../site/placeholder-content.ts';
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((l) =>
+    FORMAT_PAIRS.map((p) => ({
+      params: { locale: l.segment, pair: `${p.from}-to-${p.to}` },
+      props: { from: p.from, to: p.to },
+    })),
+  );
+}
+
+const { locale } = Astro.params as { locale: LocaleSegment };
+const { from, to } = Astro.props;
+const title = t(locale, 'convert.title', { from: from.toUpperCase(), to: to.toUpperCase() });
+---
+
+<BaseLayout locale={locale} title={title}>
+  <h1>{title}</h1>
+  <p class="lead">{t(locale, 'convert.lead')}</p>
+</BaseLayout>

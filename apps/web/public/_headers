@@ -1,8 +1,7 @@
-# AnyPDF: Cloudflare Pages response headers (P0-08, D-02)
+# AnyPDF: Cloudflare Pages response headers (P0-08, D-02; moved here in P1-01)
 #
-# Template location: deploy/cloudflare/_headers. apps/web does not exist yet. When P1-01 creates the
-# Astro app, move this file to apps/web/public/_headers so Astro copies it to the root of
-# apps/web/dist. Cloudflare reads it only from the root of the build output.
+# Astro copies apps/web/public/_headers to the root of apps/web/dist, the only place Cloudflare reads
+# it. The build then rewrites the copy in dist/ (scripts/postbuild.ts): edit this file, never dist/.
 #
 # Rules (see docs/deploy/cloudflare-pages.md):
 # - When several rules match a request, Cloudflare applies all of them. If two matching rules set the
@@ -12,12 +11,14 @@
 # - Keep the CSP on one line. Change it only together with PRD §6.3 and architecture §8.
 #
 # CSP notes:
-# - script-src has no hashes yet. Astro emits small inline scripts (the island hydration runtime, and
-#   the locale redirect on /). P1-01 adds a post-build step that hashes every executable inline
-#   <script> in dist/**/*.html and adds the 'sha256-…' sources to script-src here. Never add
+# - script-src and style-src list no hashes here. Astro emits small inline scripts (the island
+#   hydration runtime and one per client:* directive) and one inline <style> for <astro-island>.
+#   scripts/postbuild.ts hashes every executable inline <script> and every inline <style> in
+#   dist/**/*.html and adds the 'sha256-…' sources to the CSP in dist/_headers. Never add
 #   'unsafe-inline'. JSON-LD (<script type="application/ld+json">) does not execute and needs no hash.
-# - style-src 'self' means no inline <style> and no style="" attributes in the HTML. Set Astro's
-#   build.inlineStylesheets to 'never'. React setting element.style from JS is not affected.
+# - style="" attributes are not allowed (no 'unsafe-hashes'): the post-build step fails the build if
+#   one appears. Keep `style` props out of server-rendered React; setting element.style from JS after
+#   hydration is not affected. Bundled CSS is never inlined (build.inlineStylesheets: 'never').
 # - connect-src 'self' is deliberate: fetch() of blob: or data: URLs is blocked. Pass File,
 #   ArrayBuffer or ReadableStream to workers and engines instead of object URLs.
 # - require-trusted-types-for 'script': DOM sinks such as innerHTML only accept TrustedHTML. It is
@@ -69,12 +70,19 @@
   ! Cache-Control
   Cache-Control: no-cache
 
-# App-only routes are never indexed (PRD §6.7). robots.txt disallows them as well. Align these paths
-# with the real routes in P1-01.
-/workspace/*
+# App-only routes are never indexed (PRD §6.7): /{locale}/workspace/, /viewer/, /workflows/ and
+# /settings/ (design.md §3). The pages also carry <meta name="robots" content="noindex">.
+# TODO(P1-29): robots.txt disallows them as well.
+/:locale/workspace/*
   X-Robots-Tag: noindex
 
-/settings/*
+/:locale/viewer/*
+  X-Robots-Tag: noindex
+
+/:locale/workflows/*
+  X-Robots-Tag: noindex
+
+/:locale/settings/*
   X-Robots-Tag: noindex
 
 # Keep *.pages.dev URLs (production alias and previews) out of search indexes. The public site is

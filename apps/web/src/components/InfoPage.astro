@@ -1,0 +1,20 @@
+---
+/** A static information page (design.md §3). TODO(P1-31): content from the content collections. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { type LocaleSegment } from '../site/locales.ts';
+import { t } from '../site/messages.ts';
+import { type InfoPage } from '../site/routes.ts';
+
+interface Props {
+  locale: LocaleSegment;
+  page: InfoPage;
+}
+
+const { locale, page } = Astro.props;
+const title = t(locale, `page.${page}.title`);
+---
+
+<BaseLayout locale={locale} title={title}>
+  <h1>{title}</h1>
+  <p>{t(locale, 'page.placeholderBody')}</p>
+</BaseLayout>

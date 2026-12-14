@@ -1,0 +1,21 @@
+---
+/** Comparison page: /{locale}/compare/{slug}/ (design.md §3). Copy needs legal review (PRD §6.7). */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { LOCALES, type LocaleSegment } from '../../../site/locales.ts';
+import { t } from '../../../site/messages.ts';
+import { COMPARISONS } from '../../../site/placeholder-content.ts';
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((l) =>
+    COMPARISONS.map((c) => ({ params: { locale: l.segment, slug: c.slug } })),
+  );
+}
+
+const { locale, slug } = Astro.params as { locale: LocaleSegment; slug: string };
+const title = t(locale, 'compare.title', { slug });
+---
+
+<BaseLayout locale={locale} title={title}>
+  <h1>{title}</h1>
+  <p class="lead">{t(locale, 'compare.lead')}</p>
+</BaseLayout>

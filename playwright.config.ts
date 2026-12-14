@@ -12,6 +12,10 @@ const all = [
   { name: 'webkit', use: { ...devices['Desktop Safari'] } },
 ];
 
+/** e2e runs against the built site (apps/web/dist) served with its production _headers (P1-01). */
+const PORT = process.env['E2E_PORT'] ?? '4321';
+const baseURL = `http://127.0.0.1:${PORT}`;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -21,6 +25,18 @@ export default defineConfig({
   reporter: process.env['CI']
     ? [['github'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
     : 'list',
-  use: { trace: 'off' },
+  use: { trace: 'off', baseURL },
   projects: all.filter((p) => wanted.includes(p.name)),
+  webServer: {
+    // Builds the site, then serves dist/ like Cloudflare Pages (apps/web/scripts/serve.ts).
+    // Set E2E_SKIP_BUILD=1 to reuse an existing build.
+    command: process.env['E2E_SKIP_BUILD']
+      ? `pnpm --filter @anypdf/web preview ${PORT}`
+      : `pnpm build && pnpm --filter @anypdf/web preview ${PORT}`,
+    url: `${baseURL}/en/`,
+    reuseExistingServer: !process.env['CI'],
+    timeout: 240_000,
+    stdout: 'ignore',
+    stderr: 'pipe',
+  },
 });

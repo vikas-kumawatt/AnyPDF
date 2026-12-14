@@ -1,0 +1,40 @@
+---
+/**
+ * TODO(P1-29): PLACEHOLDER root page. P1-29 builds the real x-default language chooser and decides
+ * whether / redirects (ADR-0008 §3 point 4, §6 question 3). Until then / is a static list of locale
+ * links with no script, so it works without JavaScript and needs no CSP hash.
+ */
+import '../styles/base.css';
+import { DEFAULT_LOCALE, LOCALES } from '../site/locales.ts';
+import { t } from '../site/messages.ts';
+import { homePath } from '../site/routes.ts';
+---
+
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t(DEFAULT_LOCALE, 'root.title')}</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main id="main" class="site-main">
+      <h1>{t(DEFAULT_LOCALE, 'root.title')}</h1>
+      <nav aria-label={t(DEFAULT_LOCALE, 'root.chooseLanguage')}>
+        <ul>
+          {
+            LOCALES.map((l) => (
+              <li>
+                <a href={homePath(l.segment)} hreflang={l.lang} lang={l.lang}>
+                  {l.lang}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </main>
+  </body>
+</html>

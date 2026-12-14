@@ -1,0 +1,26 @@
+---
+import { type LocaleSegment } from '../site/locales.ts';
+import { t } from '../site/messages.ts';
+import { INFO_PAGES, infoPath } from '../site/routes.ts';
+
+interface Props {
+  locale: LocaleSegment;
+}
+
+const { locale } = Astro.props;
+// TODO(P1-29): footer site map by category (design.md §10).
+---
+
+<footer class="site-footer">
+  <nav aria-label={t(locale, 'nav.footer')}>
+    <ul>
+      {
+        INFO_PAGES.map((page) => (
+          <li>
+            <a href={infoPath(locale, page)}>{t(locale, `page.${page}.title`)}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</footer>

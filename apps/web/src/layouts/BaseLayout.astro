@@ -1,0 +1,42 @@
+---
+/**
+ * Shell for every page: <html lang dir>, head, header, main, footer (architecture §5).
+ * TODO(P1-29): the typed `seo` prop (description, canonical, hreflang, OG, JSON-LD) replaces `title`.
+ */
+import '../styles/base.css';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { getLocale, type LocaleSegment } from '../site/locales.ts';
+import { t } from '../site/messages.ts';
+
+interface Props {
+  locale: LocaleSegment;
+  title: string;
+  /** App-only pages are never indexed (PRD §6.7). */
+  noindex?: boolean;
+}
+
+const { locale, title, noindex = false } = Astro.props;
+const { lang, dir } = getLocale(locale);
+---
+
+<!doctype html>
+<html lang={lang} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t(locale, 'site.skipToContent')}</a>
+    <SiteHeader locale={locale} />
+    <main id="main" class="site-main">
+      <slot />
+    </main>
+    <SiteFooter locale={locale} />
+  </body>
+</html>
