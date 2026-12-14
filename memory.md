@@ -104,6 +104,23 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Do / Don't:** Map errors in `packages/engine-pdflib/src/errors.ts` and re-run its tests on any version bump (some are matched by message).
 - **Source:** Verified (probe of corpus files with 2.11.1; `src/engine.contract.test.ts`)
 
+### 2026-12-14 · qpdf adapter: how it runs and what qpdf 12.4.3 does with damaged files · `engine` `testing`
+- **Context:** P1-12 (`feat/P1-12-qpdf-adapter`), [packages/engine-qpdf](packages/engine-qpdf/README.md).
+- **Learning:**
+  1. Pass the Emscripten factory an `instantiateWasm` that instantiates one shared, pre-compiled `WebAssembly.Module`: a fresh instance per qpdf call then costs milliseconds (the whole 74-test suite runs in about 2 s). If instantiation fails, Emscripten never settles the factory promise, so race it with the failure. Set `thisProgram: 'qpdf'` or error lines start with the host script's name.
+  2. qpdf's messages for a non-PDF (HTML, ZIP, empty) are the same as for a truncated PDF ("unable to find trailer dictionary while recovering damaged file"), so `not-a-pdf` is decided from the bytes (no `%PDF-` and no `N G obj`), not from the message. Wrong and missing passwords are both "invalid password".
+  3. `--show-npages` reports the root `/Count` as written (10 for `page-count-wrong`); `--json` `pages` walks the tree (3). Use the JSON.
+  4. When the input has no trailer at all, qpdf's rewrite writes a trailer without `/Size` (the output needs reconstruction again). The adapter inserts `/Size` from the xref header. `--object-streams=generate` is worse (an xref stream without a proper `/Size`).
+  5. qpdf 12 refuses to write RC4 (`--allow-weak-crypto`) and an AES-256 file with a user password but an empty owner password (`--allow-insecure`). It still decrypts RC4 and 40-bit files.
+- **Do / Don't:** Use `--user-password=` / `--owner-password=` / `--bits=` (qpdf 11+) rather than positional `--encrypt u o 256`, so a password starting with `-` can't be read as an option. Never put qpdf's JSON in an error message: with an owner password it can contain the recovered user password (`recovereduserpassword`).
+- **Source:** Verified (`pnpm exec vitest run --project engine-qpdf` on the Docker build, sha256 `07b3c248…6983ba4`, 2026-12-14; repair table in the package README)
+
+### 2026-12-14 · Engine WASM tests skip without the binary; CI builds it · `testing` `ci`
+- **Context:** P1-12.
+- **Learning:** `wasm/dist/` is git-ignored and `pnpm wasm:fetch` has nothing published, so adapter tests that need a WASM engine can't run in the `quality` job. They skip with a message naming the build command; `ANYPDF_REQUIRE_WASM=1` makes a missing binary fail, and the CI job `engine-wasm` sets it after `pnpm wasm:build qpdf`. A test file whose only `describe` is behind an `if` fails with "No test suite found" when skipped: add an `it.skip` with the reason in the `else` branch.
+- **Do / Don't:** Follow the same pattern for the PDFium adapter (P1-10) and later engines: a `test/runtime.ts` that finds the dist folder, a visible skip, and a CI step that builds or fetches the engine before running with `ANYPDF_REQUIRE_WASM=1`.
+- **Source:** Verified (runs with and without `ANYPDF_QPDF_DIST=/nonexistent`, with and without `ANYPDF_REQUIRE_WASM=1`, 2026-12-14). The CI job itself has not run yet.
+
 ### 2026-12-14 · Astro 7 under the strict CSP: 3 inline scripts, 1 inline style, no style="" · `browser` `pwa` `decision`
 - **Context:** P1-01 (`feat/P1-01-astro-site-shell`), ADR-0001 §6 question 1.
 - **Learning:** Astro 7.5.1 with React 19 emits one inline `<style>` (`astro-island,astro-slot,astro-static-slot{display:contents}`) and one inline script for the island runtime plus one per `client:*` directive in use, only on pages with an island. React emits no `style=""` unless a `style` prop is used. With these hashed into `dist/_headers`, the island runtime and TanStack Router run under `require-trusted-types-for 'script'` with no violation in Chromium. A `<style>` element hash needs no `'unsafe-hashes'`.

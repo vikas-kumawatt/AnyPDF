@@ -140,6 +140,38 @@ jobs:
       - name: Size budget
         run: pnpm size
 
+  # Engine adapters on real WASM builds (P1-12). The binaries aren't committed and nothing is
+  # published for `pnpm wasm:fetch` yet, so this job builds them in Docker (about 2-3 minutes for
+  # qpdf). ANYPDF_REQUIRE_WASM=1 turns the "binary not found" skip into a failure, so the adapter
+  # tests can't pass here without running. Switch to `pnpm wasm:fetch qpdf` once it is published.
+  engine-wasm:
+    name: Engine adapters on WASM (qpdf)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Setup
+        uses: ./.github/actions/setup
+      # Docker Hub can answer 429 for the pinned emsdk image (memory.md, 2026-12-10): pull with retries.
+      - name: Pull the pinned emsdk image
+        run: |
+          image="$(node -p "const m=require('./wasm/manifest.json'); const t=m.toolchains[m.engines.qpdf.toolchain]; t.image + '@' + t.digest")"
+          for attempt in 1 2 3 4; do
+            docker pull "$image" && exit 0
+            sleep $((attempt * 15))
+          done
+          exit 1
+      - name: Build qpdf WASM
+        run: pnpm wasm:build qpdf
+      - name: qpdf adapter tests
+        env:
+          ANYPDF_REQUIRE_WASM: '1'
+        run: pnpm exec vitest run --project engine-qpdf
+
   # ---------------------------------------------------------------------------
   # TODO placeholders. Each is disabled until the task named in it enables it.
   # ---------------------------------------------------------------------------

@@ -22,6 +22,7 @@ What exists so far:
 - The engine interfaces, typed engine errors and the lazy engine registry (`packages/engine-api`), with a contract test suite every engine adapter will run.
 - The PDFium adapter `packages/engine-pdfium`: open (with passwords), page sizes and rotation, rendering of whole pages and regions, and text with character boxes. It passes the contract suite and renders the whole benchmark corpus without a crash; it is not wired into the app yet.
 - The pdf-lib engine adapter `packages/engine-pdflib` (P1-11): merges, selects, reorders and rotates pages, and keeps the inputs' bookmarks, links and form fields. Encrypted inputs come out decrypted, to be re-encrypted through qpdf (P1-12).
+- The qpdf adapter `packages/engine-qpdf` (P1-12): check, AES-256 encrypt and decrypt, linearise and repair through qpdf compiled to WASM. Its WASM tests need the engine built with `pnpm wasm:build qpdf` (Docker) and skip without it; CI builds it.
 - The storage package `packages/storage`: files in the browser's private file system (OPFS), metadata in IndexedDB, the persistent-storage request, a quota reading and a tested "Clear all data".
 
 ## Quick start
@@ -71,7 +72,7 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | Path | Contents |
 |---|---|
 | `apps/web/` | The Astro site and app: pages, layouts, islands, the app shell, build scripts, and `public/` (brand assets, `_headers` and `_redirects` for Cloudflare Pages) |
-| `packages/` | Shared packages (so far `core`; `tokens`, the design tokens; `engine-api`, the engine interfaces, registry and contract suite; `engine-pdfium`, the PDFium adapter; `engine-pdflib`, the pdf-lib assembler adapter; and `storage`, local file storage and clear-all) |
+| `packages/` | Shared packages (so far `core`; `tokens`, the design tokens; `engine-api`, the engine interfaces, registry and contract suite; `engine-pdfium`, the PDFium adapter; `engine-pdflib`, the pdf-lib assembler adapter; `engine-qpdf`, the qpdf adapter; and `storage`, local file storage and clear-all) |
 | `tools-cli/` | Build and repo tooling: licence gate, WASM pipeline, brand generator |
 | `wasm/` | WASM engine recipes and the sha256 manifest |
 | `bench/` | Benchmark corpus, ground truth and harness |
