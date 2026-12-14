@@ -1,0 +1,155 @@
+{
+  "$description": "Primitive tokens: raw values (design.md §2.3). Components never use these directly; they use semantic or component tokens. The UI is monochrome: every colour here is a neutral grey (ADR-0007).",
+  "color": {
+    "$type": "color",
+    "gray": {
+      "0": { "$value": "#FFFFFF" },
+      "50": { "$value": "#FAFAFA" },
+      "100": { "$value": "#F2F2F2" },
+      "200": { "$value": "#E5E5E5" },
+      "300": { "$value": "#D1D1D1" },
+      "400": { "$value": "#B3B3B3" },
+      "500": { "$value": "#8C8C8C" },
+      "600": { "$value": "#6B6B6B" },
+      "700": { "$value": "#4A4A4A" },
+      "800": { "$value": "#2E2E2E" },
+      "900": { "$value": "#1A1A1A" },
+      "950": { "$value": "#0F0F0F" },
+      "1000": { "$value": "#000000" }
+    },
+    "alpha": {
+      "$description": "Scrims and overlays.",
+      "black": {
+        "4": { "$value": "rgb(0 0 0 / 4%)" },
+        "8": { "$value": "rgb(0 0 0 / 8%)" },
+        "16": { "$value": "rgb(0 0 0 / 16%)" },
+        "48": { "$value": "rgb(0 0 0 / 48%)" },
+        "72": { "$value": "rgb(0 0 0 / 72%)" }
+      },
+      "white": {
+        "4": { "$value": "rgb(255 255 255 / 4%)" },
+        "8": { "$value": "rgb(255 255 255 / 8%)" },
+        "16": { "$value": "rgb(255 255 255 / 16%)" },
+        "48": { "$value": "rgb(255 255 255 / 48%)" },
+        "72": { "$value": "rgb(255 255 255 / 72%)" }
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "$description": "Self-hosted, never loaded from a third party (CSP). Font files, @font-face and size-adjusted fallbacks come with P1-27. Per-script fallbacks are locale overrides in src/locales.",
+      "serif": { "$value": ["Playfair Display", "Georgia", "serif"] },
+      "sans": { "$value": ["Instrument Sans", "ui-sans-serif", "system-ui", "sans-serif"] },
+      "mono": { "$value": ["JetBrains Mono", "ui-monospace", "monospace"] }
+    },
+    "size": {
+      "$type": "dimension",
+      "$description": "Type scale, ratio 1.25. 2xl and up are fluid (CSS clamp()).",
+      "xs": { "$value": "0.75rem" },
+      "sm": { "$value": "0.875rem" },
+      "md": { "$value": "1rem" },
+      "lg": { "$value": "1.125rem" },
+      "xl": { "$value": "1.25rem" },
+      "2xl": { "$value": "clamp(1.5rem, 1.2rem + 1vw, 1.875rem)" },
+      "3xl": { "$value": "clamp(1.875rem, 1.4rem + 1.6vw, 2.5rem)" },
+      "4xl": { "$value": "clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem)" },
+      "5xl": { "$value": "clamp(2.75rem, 1.8rem + 3.6vw, 4.5rem)" }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "medium": { "$value": 500 },
+      "semibold": { "$value": 600 },
+      "bold": { "$value": 700 },
+      "black": { "$value": 900 }
+    },
+    "line-height": {
+      "$type": "number",
+      "tight": { "$value": 1.1 },
+      "snug": { "$value": 1.25 },
+      "normal": { "$value": 1.5 },
+      "relaxed": { "$value": 1.7 }
+    },
+    "letter-spacing": {
+      "$type": "dimension",
+      "tight": { "$value": "-0.02em" },
+      "normal": { "$value": "0em" },
+      "wide": { "$value": "0.04em" },
+      "caps": { "$value": "0.08em" }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "$description": "4 px base.",
+    "0": { "$value": "0rem" },
+    "1": { "$value": "0.25rem" },
+    "2": { "$value": "0.5rem" },
+    "3": { "$value": "0.75rem" },
+    "4": { "$value": "1rem" },
+    "5": { "$value": "1.25rem" },
+    "6": { "$value": "1.5rem" },
+    "8": { "$value": "2rem" },
+    "10": { "$value": "2.5rem" },
+    "12": { "$value": "3rem" },
+    "16": { "$value": "4rem" },
+    "20": { "$value": "5rem" },
+    "24": { "$value": "6rem" }
+  },
+  "radius": {
+    "$type": "dimension",
+    "none": { "$value": "0rem" },
+    "sm": { "$value": "0.125rem" },
+    "md": { "$value": "0.375rem" },
+    "lg": { "$value": "0.5rem" },
+    "xl": { "$value": "0.75rem" },
+    "full": { "$value": "9999px" }
+  },
+  "border": {
+    "width": {
+      "$type": "dimension",
+      "hairline": { "$value": "1px" },
+      "thick": { "$value": "2px" }
+    }
+  },
+  "shadow": {
+    "$description": "CSS box-shadow values (a string, not the DTCG composite type). Black alpha only.",
+    "sm": { "$value": "0 1px 2px 0 {color.alpha.black.8}" },
+    "md": { "$value": "0 4px 12px -2px {color.alpha.black.16}" },
+    "lg": { "$value": "0 12px 32px -4px {color.alpha.black.16}" }
+  },
+  "duration": {
+    "$type": "duration",
+    "fast": { "$value": "120ms" },
+    "base": { "$value": "180ms" },
+    "slow": { "$value": "280ms" }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "standard": { "$value": [0.2, 0, 0, 1] },
+    "emphasized": { "$value": [0.3, 0, 0, 1] }
+  },
+  "z": {
+    "$type": "number",
+    "base": { "$value": 0 },
+    "sticky": { "$value": 100 },
+    "dropdown": { "$value": 200 },
+    "overlay": { "$value": 300 },
+    "modal": { "$value": 400 },
+    "toast": { "$value": 500 }
+  },
+  "breakpoint": {
+    "$type": "dimension",
+    "$description": "Layout widths (design.md §11). CSS custom properties can't be used in media queries, so the Tailwind theme receives these as literal values.",
+    "sm": { "$value": "640px" },
+    "md": { "$value": "1024px" },
+    "lg": { "$value": "1440px" }
+  },
+  "size": {
+    "target": {
+      "$type": "dimension",
+      "min": { "$value": "24px" },
+      "touch": { "$value": "44px" }
+    }
+  }
+}

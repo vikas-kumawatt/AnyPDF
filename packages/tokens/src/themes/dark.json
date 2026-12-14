@@ -1,0 +1,21 @@
+{
+  "$description": "Semantic colour roles for the dark theme (design.md §2.4). Same names as light.json, different primitives.",
+  "color": {
+    "$type": "color",
+    "bg": { "$value": "{color.gray.950}" },
+    "surface": { "$value": "{color.gray.900}" },
+    "surface-raised": { "$value": "{color.gray.800}" },
+    "surface-sunken": { "$value": "{color.gray.1000}" },
+    "border": { "$value": "{color.gray.800}" },
+    "border-strong": { "$value": "{color.gray.600}" },
+    "text": { "$value": "{color.gray.50}" },
+    "text-muted": { "$value": "{color.gray.400}" },
+    "text-subtle": { "$value": "{color.gray.500}" },
+    "text-inverse": { "$value": "{color.gray.950}" },
+    "action": { "$value": "{color.gray.0}" },
+    "action-hover": { "$value": "{color.gray.200}" },
+    "action-subtle": { "$value": "{color.gray.800}" },
+    "focus-ring": { "$value": "{color.gray.0}" },
+    "overlay-scrim": { "$value": "{color.alpha.black.72}" }
+  }
+}

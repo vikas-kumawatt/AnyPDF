@@ -1,6 +1,6 @@
 # Still open
 
-as_of: 2026-12-11 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
+as_of: 2026-12-14 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
 
 The planned backlog lives in [tasks.md](tasks.md). This file lists only what finished work left unfinished, found or deferred: follow-ups, unverified acceptance checks, open questions and owner actions. **When an item is done, delete it from this list** (see [CLAUDE.md](CLAUDE.md)). Each item names its source so it can be checked.
 
@@ -53,6 +53,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 
 ## 6. Small clean-ups
 
-- [ ] **Switch the brand generator to the token build** and delete `tools-cli/src/brand/brand-tokens.json`. Belongs to P1-26. Source: P0-09.
+- [ ] **Add the `/dev/tokens` page and wire the tokens into the app** once P1-01 lands: import `tokens.css` and `theme.css` after `tailwindcss` in the app's CSS entry, run `pnpm tokens:build` before `dev` and `build`, and render every token live on `/dev/tokens` (`noindex`). The fixture `packages/tokens/test/fixtures/app.html` shows the wiring. Source: P1-26.
+- [ ] **`output.*` tokens** for user-content defaults (annotation, watermark and text colours, output fonts; design.md §2.5–2.6) don't exist yet. Add them with the first tool that needs one; the P1-28 hue test must exempt them. Source: P1-26.
 - [ ] **CI size-budget step** (TODO in `ci.yml`). Enable in P1-01 once the app builds.
 - [ ] **CI zero cross-origin request guard** (TODO in `ci.yml`). Lands with P1-05.

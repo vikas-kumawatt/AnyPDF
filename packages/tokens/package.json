@@ -1,0 +1,22 @@
+{
+  "name": "@anypdf/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Design tokens (PLAT-12, ADR-0007): DTCG JSON sources built by Style Dictionary into CSS custom properties, a Tailwind v4 theme and typed constants.",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./build/tokens.ts",
+    "./tokens.css": "./build/tokens.css",
+    "./theme.css": "./build/theme.css",
+    "./tokens.json": "./build/tokens.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "style-dictionary": "5.8.0",
+    "tailwindcss": "4.3.5"
+  }
+}

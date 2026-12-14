@@ -1,0 +1,39 @@
+{
+  "$description": "Semantic colour roles for the light theme (design.md §2.4). The dark theme remaps the same names in dark.json.",
+  "color": {
+    "$type": "color",
+    "bg": { "$value": "{color.gray.0}", "$description": "App background." },
+    "surface": { "$value": "{color.gray.50}", "$description": "Cards and panels." },
+    "surface-raised": { "$value": "{color.gray.0}", "$description": "Popovers and modals." },
+    "surface-sunken": {
+      "$value": "{color.gray.100}",
+      "$description": "Inset areas, page-grid background."
+    },
+    "border": { "$value": "{color.gray.200}", "$description": "Dividers." },
+    "border-strong": {
+      "$value": "{color.gray.400}",
+      "$description": "Inputs, focusable outlines."
+    },
+    "text": { "$value": "{color.gray.950}", "$description": "Primary text." },
+    "text-muted": {
+      "$value": "{color.gray.700}",
+      "$description": "Secondary text (at least 4.5:1)."
+    },
+    "text-subtle": {
+      "$value": "{color.gray.600}",
+      "$description": "Captions on large text only (at least 3:1)."
+    },
+    "text-inverse": { "$value": "{color.gray.0}", "$description": "Text on color.action." },
+    "action": {
+      "$value": "{color.gray.1000}",
+      "$description": "Primary button and active states."
+    },
+    "action-hover": { "$value": "{color.gray.800}" },
+    "action-subtle": {
+      "$value": "{color.gray.100}",
+      "$description": "Secondary button, selected row."
+    },
+    "focus-ring": { "$value": "{color.gray.1000}" },
+    "overlay-scrim": { "$value": "{color.alpha.black.48}", "$description": "Modal scrim." }
+  }
+}

@@ -6,7 +6,7 @@ The goal is to match the tool range of the leading PDF websites and beat them on
 
 ## Status
 
-**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is next.** There is no usable app yet. Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
+**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is in progress.** There is no usable app yet. Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
 
 What exists so far:
 
@@ -17,6 +17,7 @@ What exists so far:
 - A reproducible WASM build pipeline for the engines.
 - A benchmark corpus of 207 synthetic files and a benchmark harness.
 - A placeholder monochrome brand (wordmark and app icons).
+- The design-token package `packages/tokens`: every colour, font, size and other visual value, built into CSS custom properties, a Tailwind v4 theme and TypeScript constants.
 
 ## Quick start
 
@@ -47,14 +48,15 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | `pnpm bench:fonts` | Download the pinned fonts the corpus generator needs |
 | `pnpm wasm:fetch` | Download the published WASM engines and verify their sha256 (nothing is published yet) |
 | `pnpm wasm:build` | Build the WASM engines from pinned sources in Docker ([wasm/README.md](wasm/README.md)) |
-| `pnpm run brand` | Regenerate the placeholder brand assets ([docs/brand/placeholder-brand.md](docs/brand/placeholder-brand.md)) |
+| `pnpm tokens:build` | Rebuild the design tokens into `packages/tokens/build/` ([packages/tokens/README.md](packages/tokens/README.md)); commit the result |
+| `pnpm run brand` | Regenerate the placeholder brand assets from the token build ([docs/brand/placeholder-brand.md](docs/brand/placeholder-brand.md)) |
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `apps/web/` | The web app (so far only the brand assets in `public/`) |
-| `packages/` | Shared packages (so far `core`) |
+| `packages/` | Shared packages (so far `core` and `tokens`, the design tokens) |
 | `tools-cli/` | Build and repo tooling: licence gate, WASM pipeline, brand generator |
 | `wasm/` | WASM engine recipes and the sha256 manifest |
 | `bench/` | Benchmark corpus, ground truth and harness |
