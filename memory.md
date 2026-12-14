@@ -43,6 +43,17 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-14 · Storage: clear-all, Trusted Types and Dexie across tabs · `pwa` `browser` `decision` `testing`
+- **Context:** P1-06 storage package (`packages/storage`, `e2e/storage.spec.ts`).
+- **Learning:**
+  1. Clear-all keeps the service-worker precache by default (public app code only) and removes it, with the service-worker registration, only under "also remove the offline app" (ADR-0004 §6). The precache is found by name prefix `anypdf-precache`.
+  2. Under the production CSP (`require-trusted-types-for 'script'`), `navigator.serviceWorker.register('/sw.js')` throws "requires 'TrustedScriptURL' assignment" in Chromium. `new Worker(url)` is the same kind of sink.
+  3. Deleting the IndexedDB database while another tab holds a Dexie connection is not blocked: Dexie closes on `versionchange` by default.
+  4. OPFS, Cache Storage and service workers need a secure context; `http://localhost` from a Node `http` server is enough for e2e. A Vite `build({ build: { write: false, lib } })` bundles a package for the page without adding a dev server.
+  5. The type-checked lint flags `globalThis.navigator?.storage` as an unnecessary optional chain although `navigator.storage` is missing in Node and insecure contexts. Read optional platform APIs through `packages/storage/src/env.ts`.
+- **Do / Don't:** Name OPFS entries by random id, never by the user's file name. Write bytes before the metadata record, and run `reconcile()` at start-up. Give every service-worker and worker URL a Trusted Types policy. Check clear-all with the raw browser APIs, not with the package's own report.
+- **Source:** Verified in Chromium 1243 (`e2e/storage.spec.ts`, 5 tests, repeated). Firefox and WebKit behaviour: Inferred (still-open.md §2)
+
 ### 2026-12-10 · qpdf rebuilt with -fwasm-exceptions; other C++ engines checked · `engine` `ci`
 - **Context:** P0-12 follow-up (`fix/P0-12-qpdf-wasm-exceptions`), from P0-03 §4.
 - **Learning:** `-fwasm-exceptions` goes in `build.args` in the manifest (qpdf: `cxx` exported into `CXXFLAGS` before CMake, plus `link`), so the input hash changes with it. Don't pass `-DCMAKE_CXX_FLAGS`: it replaces the env `CXXFLAGS` and drops `-ffile-prefix-map`. The Docker build is reproducible and gives the same `qpdf.wasm` as the P0-03 test build (sha256 `07b3c248…6983ba4`, +303 KB raw). HarfBuzz is built with `-fno-exceptions` and doesn't throw; jbig2enc has no `throw`; Tesseract 5.5.5 throws only for a malformed `-c` CLI argument and an invalid dropout layer (training network specs), so all three stay without it. In the cloud session the Docker daemon must be started (`dockerd`), and Docker Hub can return 429 for the pinned emsdk image: `docker pull` it with retries first.

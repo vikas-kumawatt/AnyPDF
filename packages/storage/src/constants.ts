@@ -1,0 +1,24 @@
+/**
+ * Names this package owns in the origin's storage. Everything AnyPDF keeps on the device lives
+ * under these names, so "clear all data" knows exactly what to remove (ADR-0004 §3).
+ */
+
+/** The Dexie (IndexedDB) database that holds metadata. */
+export const DB_NAME = 'anypdf';
+
+/**
+ * Databases to delete when `indexedDB.databases()` is missing (Firefox before 126, Inferred).
+ * Dexie keeps its own `__dbnames` list in browsers without `databases()`.
+ */
+export const KNOWN_DATABASES: readonly string[] = [DB_NAME, '__dbnames'];
+
+/** OPFS folder holding file bytes. Entries are named by random id, never by the user's file name. */
+export const OPFS_FILES_DIR = 'files';
+
+/**
+ * Cache Storage names starting with this prefix belong to the service-worker precache (the app
+ * shell and core engines: public, content-hashed code, no user data). P1-04 must give the Workbox
+ * precache this prefix, e.g. `setCacheNameDetails({ prefix: 'anypdf', precache: 'precache' })`.
+ * Clear-all keeps these unless the user also removes the offline app (ADR-0004 §6, question 1).
+ */
+export const PRECACHE_PREFIX = 'anypdf-precache';

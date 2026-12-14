@@ -1,0 +1,246 @@
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { fileURLToPath } from 'node:url';
+
+import { expect, test, type Page } from '@playwright/test';
+import { build, type Rolldown } from 'vite';
+
+/**
+ * P1-06 acceptance: "Clear all data" leaves OPFS, IndexedDB and caches empty (ADR-0004 §3.6).
+ * The storage package is bundled with Vite and served from localhost (a secure context, so OPFS,
+ * Cache Storage and service workers exist), under the production CSP and Trusted Types.
+ * Every byte written here is synthetic; no file name is logged.
+ */
+
+const CSP =
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; require-trusted-types-for 'script'";
+
+const HTML =
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>storage</title>' +
+  '<script type="module" src="/harness.js"></script></head><body></body></html>';
+
+// A do-nothing service worker, only so clear-all has a registration to remove.
+const SW = "self.addEventListener('install', () => self.skipWaiting());";
+
+let server: Server;
+let origin: string;
+
+test.beforeAll(async () => {
+  const output = (await build({
+    configFile: false,
+    logLevel: 'silent',
+    build: {
+      write: false,
+      minify: false,
+      lib: {
+        entry: fileURLToPath(new URL('./storage/harness.ts', import.meta.url)),
+        formats: ['es'],
+        fileName: 'harness',
+      },
+    },
+  })) as Rolldown.RolldownOutput[] | Rolldown.RolldownOutput;
+  const chunk = (Array.isArray(output) ? output : [output])
+    .flatMap((o) => o.output)
+    .find((o): o is Rolldown.OutputChunk => o.type === 'chunk');
+  if (!chunk) throw new Error('harness bundle missing');
+  const js = chunk.code;
+
+  server = createServer((req, res) => {
+    const headers = { 'Content-Security-Policy': CSP, 'Cache-Control': 'no-store' };
+    if (req.url === '/harness.js') {
+      res.writeHead(200, { ...headers, 'Content-Type': 'text/javascript' }).end(js);
+    } else if (req.url === '/sw.js') {
+      res.writeHead(200, { ...headers, 'Content-Type': 'text/javascript' }).end(SW);
+    } else if (req.url === '/' || req.url?.startsWith('/?')) {
+      res.writeHead(200, { ...headers, 'Content-Type': 'text/html' }).end(HTML);
+    } else {
+      res.writeHead(404).end();
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  origin = `http://localhost:${String((server.address() as AddressInfo).port)}`;
+});
+
+test.afterAll(async () => {
+  await new Promise((resolve) => server.close(resolve));
+});
+
+async function load(page: Page): Promise<void> {
+  await page.goto(`${origin}/`);
+  await page.waitForFunction(() => 'anypdfStorage' in window);
+}
+
+/** What is actually in each store, read with the raw browser APIs, not the package. */
+async function inventory(page: Page) {
+  return page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory();
+    const opfs: string[] = [];
+    for await (const name of root.keys()) opfs.push(name);
+    const databases = (await indexedDB.databases()).map((d) => d.name ?? '');
+    const cacheNames = await caches.keys();
+    const workers = (await navigator.serviceWorker.getRegistrations()).length;
+    return { opfs, databases, caches: cacheNames, workers, local: localStorage.length };
+  });
+}
+
+/** Puts something in every store the app uses, plus things the app didn't create. */
+async function populate(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const s = await window.anypdfStorage.openStorage();
+    const bytes = new Uint8Array(256 * 1024).map((_, i) => i % 251);
+    const file = await s.files.put({ name: 'synthetic.pdf', type: 'application/pdf', data: bytes });
+    await s.files.update(file.id, new Blob([bytes.slice(0, 1000)]), 'TEST-01');
+    await s.db.settings.put({ key: 'theme', value: 'dark' });
+    s.db.close();
+
+    // An OPFS entry outside our folder, and a database we didn't create.
+    const root = await navigator.storage.getDirectory();
+    await root.getDirectoryHandle('stray', { create: true });
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.open('stray-db', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('x');
+      req.onsuccess = () => {
+        req.result.close();
+        resolve();
+      };
+      req.onerror = () => {
+        reject(new Error('open failed'));
+      };
+    });
+
+    // A downloaded pack (P1-07) and the app precache (P1-04).
+    const pack = await caches.open('anypdf-packs-ocr-eng');
+    await pack.put('/packs/ocr-eng/eng.traineddata', new Response(new Uint8Array(64)));
+    const pre = await caches.open(`${window.anypdfStorage.PRECACHE_PREFIX}-v2-test`);
+    await pre.put('/index.html', new Response('<!doctype html>'));
+
+    localStorage.setItem('anypdf:test', '1');
+    // Under `require-trusted-types-for 'script'` register() needs a TrustedScriptURL (P1-04 too).
+    interface TrustedTypes {
+      createPolicy(
+        name: string,
+        rules: { createScriptURL: (url: string) => string },
+      ): { createScriptURL(url: string): string };
+    }
+    const tt = (window as { trustedTypes?: TrustedTypes }).trustedTypes;
+    const url = tt
+      ? tt.createPolicy('test-sw', { createScriptURL: (u) => u }).createScriptURL('/sw.js')
+      : '/sw.js';
+    await navigator.serviceWorker.register(url);
+    await navigator.serviceWorker.ready;
+  });
+}
+
+test.describe('storage package', () => {
+  test.beforeEach(async ({ page }) => {
+    await load(page);
+  });
+
+  test('keeps files in OPFS across a reload and reconciles orphans', async ({ page }) => {
+    const id = await page.evaluate(async () => {
+      const s = await window.anypdfStorage.openStorage();
+      if (s.blobs.kind !== 'opfs') throw new Error('expected OPFS');
+      const record = await s.files.put({ name: 'synthetic.pdf', data: new Uint8Array([1, 2, 3]) });
+      // Simulate a crash between the two stores: a blob without a record.
+      await s.blobs.write('orphan', new Uint8Array([9]));
+      s.db.close();
+      return record.id;
+    });
+
+    await page.reload();
+    await page.waitForFunction(() => 'anypdfStorage' in window);
+    const after = await page.evaluate(async (fileId) => {
+      const s = await window.anypdfStorage.openStorage(); // runs reconcile()
+      const file = await s.files.open(fileId);
+      const bytes = [...new Uint8Array(await file.arrayBuffer())];
+      const orphanLeft = await s.blobs.has('orphan');
+      await s.clearAll({ includeOfflineApp: true });
+      return { bytes, orphanLeft, persistent: s.files.persistent, name: file.name };
+    }, id);
+    expect(after).toEqual({
+      bytes: [1, 2, 3],
+      orphanLeft: false,
+      persistent: true,
+      name: 'synthetic.pdf',
+    });
+  });
+
+  test('clear all with the offline app leaves OPFS, IndexedDB and caches empty', async ({
+    page,
+  }) => {
+    await populate(page);
+    const before = await inventory(page);
+    expect(before.opfs.length).toBeGreaterThan(1);
+    expect(before.databases).toEqual(expect.arrayContaining(['anypdf', 'stray-db']));
+    expect(before.caches.length).toBe(2);
+    expect(before.workers).toBe(1);
+
+    const report = await page.evaluate(async () => {
+      const s = await window.anypdfStorage.openStorage();
+      return s.clearAll({ includeOfflineApp: true });
+    });
+    expect(report.complete).toBe(true);
+    expect(report.serviceWorkersUnregistered).toBe(1);
+
+    expect(await inventory(page)).toEqual({
+      opfs: [],
+      databases: [],
+      caches: [],
+      workers: 0,
+      local: 0,
+    });
+  });
+
+  test('clear all by default keeps only the offline app precache', async ({ page }) => {
+    await populate(page);
+    const report = await page.evaluate(() => window.anypdfStorage.clearAllData());
+    expect(report.complete).toBe(true);
+    expect(report.precacheKept).toEqual(['anypdf-precache-v2-test']);
+
+    const after = await inventory(page);
+    expect(after).toEqual({
+      opfs: [],
+      databases: [],
+      caches: ['anypdf-precache-v2-test'],
+      workers: 1,
+      local: 0,
+    });
+    // Clean up for the next test in this context.
+    await page.evaluate(() => window.anypdfStorage.clearAllData({ includeOfflineApp: true }));
+  });
+
+  test('another open tab does not block clearing the database', async ({ page, context }) => {
+    const other = await context.newPage();
+    await load(other);
+    await other.evaluate(async () => {
+      const s = await window.anypdfStorage.openStorage();
+      await s.files.put({ name: 'synthetic.pdf', data: new Uint8Array([1]) });
+      // Keep the connection open in this tab.
+      (window as unknown as { held: unknown }).held = s;
+    });
+
+    const report = await page.evaluate(() =>
+      window.anypdfStorage.clearAllData({ blockedTimeoutMs: 3_000 }),
+    );
+    expect(report.complete).toBe(true);
+    expect((await inventory(page)).databases).toEqual([]);
+    await other.close();
+  });
+
+  test('persistence and quota report sane values', async ({ page }) => {
+    const result = await page.evaluate(async () => {
+      const s = window.anypdfStorage;
+      const before = await s.getStorageEstimate();
+      const storage = await s.openStorage();
+      await storage.files.put({ name: 'synthetic.pdf', data: new Uint8Array(2 * 1024 * 1024) });
+      const after = await s.getStorageEstimate();
+      const persistence = await s.requestPersistence();
+      await storage.clearAll({ includeOfflineApp: true });
+      return { before, after, persistence };
+    });
+    expect(result.after.quota).toBeGreaterThan(0);
+    expect(result.after.usage).toBeGreaterThan(result.before.usage);
+    expect(['ok', 'low', 'critical']).toContain(result.after.level);
+    expect(['granted', 'denied']).toContain(result.persistence);
+  });
+});

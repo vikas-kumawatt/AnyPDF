@@ -1,6 +1,6 @@
 # Still open
 
-as_of: 2026-12-11 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
+as_of: 2026-12-14 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
 
 The planned backlog lives in [tasks.md](tasks.md). This file lists only what finished work left unfinished, found or deferred: follow-ups, unverified acceptance checks, open questions and owner actions. **When an item is done, delete it from this list** (see [CLAUDE.md](CLAUDE.md)). Each item names its source so it can be checked.
 
@@ -20,6 +20,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **Run the engine checks in Firefox and Safari.** P0-03 rows 10 (thread fallback) and 13 (CSP and Trusted Types) are Chromium-only, because the cloud container has no Firefox or WebKit. Source: P0-03 §8.
 - [ ] **Measure on the PRD §6.1 reference laptop** (mid-range 2023, 8 GB). All P0-03 and P8-01 timings come from a 4-vCPU cloud container. Source: P0-03, P8-01.
 - [ ] **Measure the 500 MB memory case.** P0-03 only had a 100 MB file and extrapolated. Source: P0-03 §8.
+- [ ] **Run `e2e/storage.spec.ts` in Firefox and WebKit, and check private browsing by hand.** P1-06 ran it in Chromium only. To check: OPFS writes from the main thread (Safari before 26 has no `createWritable`, **inferred**; the package then falls back to memory, see §3), `indexedDB.databases()` (missing before Firefox 126, **inferred**; clear-all then uses the known names), whether Firefox prompts on `persist()`, and that private modes fall back to memory with `files.persistent === false`. The CI e2e matrix runs the spec in all three browsers once Actions runs. Source: P1-06, ADR-0004 §5.
 
 ## 3. Engine follow-ups
 
@@ -33,6 +34,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **pdf-lib: handle what it drops** — outlines and the AcroForm field dictionary on merge, encryption on save. Source: P0-03 spike (b).
 - [ ] **OCR: add orientation detection (OSD) and layout analysis.** Rotated pages fail (CER 0.86–0.92) and two-column reading order scores 0.63. Source: P0-03 spike (e).
 - [ ] **DjVu: spike `djvu-rs`** (MIT) for fidelity and check it isn't derived from DjVuLibre (GPL). Belongs to P15-16. Source: P0-02.
+- [ ] **Storage: OPFS writes in Safari without `createWritable`.** On the main thread `openBlobStore()` falls back to memory there; a worker can write with a sync access handle (`OpfsBlobStore` already does). Route main-thread writes through a storage worker once P1-08 provides workers (the worker URL needs a Trusted Types policy). Source: P1-06.
 - [ ] **XPS/OXPS: no permissive parser found** (libgxps is LGPL). Needs a decision or our own parser for P15-17. Source: P0-02.
 
 ## 4. Benchmark corpus gaps
@@ -44,7 +46,6 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 ## 5. Open questions from the ADRs (each assigned to a later ticket)
 
 - [ ] **Inline styles under `style-src 'self'`**: Astro's island style and React `style=""` attributes. ADR-0001 §6. Decide in P1-01.
-- [ ] **What "clear all data" does to the offline precache.** ADR-0004 §6.
 - [ ] **Arithmetic subset for form calculations** (field references, `+ - * /`). Decide in P6-05. ADR-0006 §6 question 2.
 - [ ] **Scope of the CI grep for font names** (source code only, not docs or the licences page). ADR-0007 §6. Decide in P1-28.
 - [ ] **Slugs for non-Latin locales** (native script, transliteration or English). ADR-0008 §6 question 1.
@@ -56,3 +57,5 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **Switch the brand generator to the token build** and delete `tools-cli/src/brand/brand-tokens.json`. Belongs to P1-26. Source: P0-09.
 - [ ] **CI size-budget step** (TODO in `ci.yml`). Enable in P1-01 once the app builds.
 - [ ] **CI zero cross-origin request guard** (TODO in `ci.yml`). Lands with P1-05.
+- [ ] **P1-04: name the Workbox precache with the `anypdf-precache` prefix** (`PRECACHE_PREFIX` in `packages/storage`), or clear-all deletes it by default. Under the production CSP, `navigator.serviceWorker.register()` needs a `TrustedScriptURL`, so P1-04 also needs a Trusted Types policy for it. Call `requestPersistenceOnInstall()` at start-up. Source: P1-06 (verified in Chromium, `e2e/storage.spec.ts`).
+- [ ] **Tune the quota warning thresholds** (low below 1 GiB free or 80 % used, critical below 200 MiB or 95 %). First guesses, **inferred**. Source: P1-06, `packages/storage/src/quota.ts`.
