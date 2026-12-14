@@ -21,6 +21,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **Run the engine checks in Firefox and Safari.** P0-03 rows 10 (thread fallback) and 13 (CSP and Trusted Types) are Chromium-only, because the cloud container has no Firefox or WebKit. Source: P0-03 §8.
 - [ ] **Measure on the PRD §6.1 reference laptop** (mid-range 2023, 8 GB). All P0-03 and P8-01 timings come from a 4-vCPU cloud container. Source: P0-03, P8-01.
 - [ ] **Measure the 500 MB memory case.** P0-03 only had a 100 MB file and extrapolated. Source: P0-03 §8.
+- [ ] **Run `e2e/storage.spec.ts` in Firefox and WebKit, and check private browsing by hand.** P1-06 ran it in Chromium only. To check: OPFS writes from the main thread (Safari before 26 has no `createWritable`, **inferred**; the package then falls back to memory, see §3), `indexedDB.databases()` (missing before Firefox 126, **inferred**; clear-all then uses the known names), whether Firefox prompts on `persist()`, and that private modes fall back to memory with `files.persistent === false`. The CI e2e matrix runs the spec in all three browsers once Actions runs. Source: P1-06, ADR-0004 §5.
 
 ## 3. Engine follow-ups
 
@@ -35,6 +36,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **OCR: add orientation detection (OSD) and layout analysis.** Rotated pages fail (CER 0.86–0.92) and two-column reading order scores 0.63. Source: P0-03 spike (e).
 - [ ] **DjVu: spike `djvu-rs`** (MIT) for fidelity and check it isn't derived from DjVuLibre (GPL). Belongs to P15-16. Source: P0-02.
 - [ ] **Engine roles without a contract suite yet.** `ocr`, `converter` and `codec` in `packages/engine-api` are provisional shapes with no contract tests; `FormEngine`, `ContentEditor` and `Optimizer` from architecture §4.2 are not defined yet. Each needs its interface confirmed and a contract suite when its first adapter lands. The suite also runs in Node only (it reads the corpus with `node:fs`), so adapters are not contract-tested inside a browser worker. Source: P1-09.
+- [ ] **Storage: OPFS writes in Safari without `createWritable`.** On the main thread `openBlobStore()` falls back to memory there; a worker can write with a sync access handle (`OpfsBlobStore` already does). Route main-thread writes through a storage worker once P1-08 provides workers (the worker URL needs a Trusted Types policy). Source: P1-06.
 - [ ] **XPS/OXPS: no permissive parser found** (libgxps is LGPL). Needs a decision or our own parser for P15-17. Source: P0-02.
 
 ## 4. Benchmark corpus gaps
@@ -45,7 +47,6 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 
 ## 5. Open questions from the ADRs (each assigned to a later ticket)
 
-- [ ] **What "clear all data" does to the offline precache.** ADR-0004 §6.
 - [ ] **Arithmetic subset for form calculations** (field references, `+ - * /`). Decide in P6-05. ADR-0006 §6 question 2.
 - [ ] **Scope of the CI grep for font names** (source code only, not docs or the licences page). ADR-0007 §6. Decide in P1-28.
 - [ ] **Slugs for non-Latin locales** (native script, transliteration or English). ADR-0008 §6 question 1.
@@ -57,7 +58,8 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **Type-check `.astro` files.** `astro check` (`@astrojs/check` 0.9.12) failed in the cloud container because `@emnapi/core`, a dependency of its WASM compiler, was in the lockfile but never installed; `pnpm typecheck` runs `astro sync && tsc` instead, which checks `.ts`/`.tsx` only. ESLint and Prettier don't cover `.astro` files either (no plugins). Source: P1-01.
 - [ ] **Replace the P1-01 placeholders**: `apps/web/src/site/messages.ts` (P1-19), `locales.ts` and the locale list in `e2e/site.spec.ts` (P1-19), `styles/placeholder-tokens.css` (P1-26), `placeholder-content.ts` (P1-31), the root `/` page and `<head>` metadata (P1-29). Each is marked with its `TODO(P1-xx)`. Source: P1-01.
 - [ ] **robots.txt disallow for the app routes** (`/{locale}/workspace/` etc.). The pages already send `noindex` by meta tag and header. Belongs to P1-29. Source: P1-01.
-
 - [ ] **Add the `/dev/tokens` page and wire the tokens into the app** once P1-01 lands: import `tokens.css` and `theme.css` after `tailwindcss` in the app's CSS entry, run `pnpm tokens:build` before `dev` and `build`, and render every token live on `/dev/tokens` (`noindex`). The fixture `packages/tokens/test/fixtures/app.html` shows the wiring. Source: P1-26.
 - [ ] **`output.*` tokens** for user-content defaults (annotation, watermark and text colours, output fonts; design.md §2.5–2.6) don't exist yet. Add them with the first tool that needs one; the P1-28 hue test must exempt them. Source: P1-26.
 - [ ] **CI zero cross-origin request guard** (TODO in `ci.yml`). Lands with P1-05.
+- [ ] **P1-04: name the Workbox precache with the `anypdf-precache` prefix** (`PRECACHE_PREFIX` in `packages/storage`), or clear-all deletes it by default. Under the production CSP, `navigator.serviceWorker.register()` needs a `TrustedScriptURL`, so P1-04 also needs a Trusted Types policy for it. Call `requestPersistenceOnInstall()` at start-up. Source: P1-06 (verified in Chromium, `e2e/storage.spec.ts`).
+- [ ] **Tune the quota warning thresholds** (low below 1 GiB free or 80 % used, critical below 200 MiB or 95 %). First guesses, **inferred**. Source: P1-06, `packages/storage/src/quota.ts`.

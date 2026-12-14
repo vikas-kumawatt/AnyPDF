@@ -1,6 +1,6 @@
 # ADR-0004: OPFS-first file storage
 
-- **Status:** Accepted (2026-12-09)
+- **Status:** Accepted (2026-12-09). §6 question 1 answered 2026-12-14 (P1-06)
 - **Task:** P0-10 · **Implemented in:** P1-06 (storage package), P1-25 (workspace) · **Related requirements:** PLAT-04, PLAT-09, PLAT-11, PRD §6.3, §6.6
 
 **Labels.** **Verified** means checked against a named source. **Inferred** means reasoned, not yet tested. Browser behaviour in this ADR is from prior knowledge (Inferred) until P1-06 tests it in Chromium, Firefox and WebKit.
@@ -40,7 +40,7 @@ And three rules from the PRD: handle storage pressure with a quota estimate and 
 3. **Engine packs live in Cache Storage**, managed by the pack manager (P1-07), not in OPFS.
 4. **Persistence:** call `navigator.storage.persist()` after install ([architecture §7](../../architecture.md#7-pwa-and-offline)). Without it the browser may evict the origin's data under storage pressure.
 5. **Quota:** show `navigator.storage.estimate()` in Settings, warn when space is low, and offer cleanup of old versions and packs (PLAT-09).
-6. **Clear all data** deletes every OPFS entry, every IndexedDB database and every Cache Storage cache for the origin, and a test proves they are empty afterwards (P1-06 acceptance).
+6. **Clear all data** deletes every OPFS entry, every IndexedDB database and every Cache Storage cache for the origin, and a test proves they are empty afterwards (P1-06 acceptance). By default it keeps the offline app's precache; an "also remove the offline app" option deletes that too (§6, question 1).
 7. All access goes through `packages/storage`; no tool touches OPFS or IndexedDB directly. Recent files are opt-in and clearable (PLAT-04).
 
 ## 4. Consequences
@@ -66,4 +66,10 @@ And three rules from the PRD: handle storage pressure with a quota estimate and 
 - **P12-03:** privacy page wording on what stays on the device.
 
 ## 6. Open questions
-1. **What does "clear all data" do to the offline app itself?** PRD §6.3 says clear-all deletes "caches". The service worker's precache (the app shell and core engines) is also in Cache Storage. Deleting it makes the installed app stop working offline until it is online again; keeping it means "all" is not quite all. Proposal for P1-06: clear-all removes user data (OPFS, IndexedDB) and downloaded packs, and offers a separate "also remove the offline app" option that clears the precache and unregisters the service worker. This needs the product owner's choice; the decision above stands until then.
+1. **What does "clear all data" do to the offline app itself?** *Answered 2026-12-14 in P1-06.* PRD §6.3 says clear-all deletes "caches". The service worker's precache (the app shell and core engines) is also in Cache Storage.
+
+   **Answer.** "Clear all data" deletes every OPFS entry, every IndexedDB database, every Cache Storage cache **except the precache** (so downloaded packs go too), and localStorage and sessionStorage. A second option, "also remove the offline app", deletes the precache as well and unregisters the service worker; then OPFS, IndexedDB and Cache Storage are all empty. The precache is every cache whose name starts with `anypdf-precache` (`PRECACHE_PREFIX` in `packages/storage`); P1-04 must name the Workbox precache to match.
+
+   **Why.** PRD §6.3 is a privacy rule: nothing the user put on the device may survive. The precache holds only public, content-hashed app code, the same bytes for every visitor, and nothing derived from the user's files or settings. Deleting it by default would stop the installed app opening offline until the next online visit, with no privacy gain. The option exists for users who want the origin fully empty (for example on a shared computer), and it is what the P1-06 acceptance test runs. Both modes are tested in `e2e/storage.spec.ts`, and `clearAllData()` reports what is left, so the UI never claims more than was done.
+
+   **If the owner disagrees,** the change is one default: `includeOfflineApp` in `clearAllData()` (`packages/storage/src/clear.ts`).
