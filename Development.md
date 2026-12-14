@@ -66,12 +66,12 @@ Useful scripts:
 ### 4.1 Design tokens: how to style anything
 - **Where values live:** `packages/tokens/src/` (primitive → semantic → component, plus themes and locale overrides). See design.md §2.
 - **How to use them:**
-  - In markup: Tailwind utilities generated from tokens (`bg-surface`, `text-muted`, `font-heading`, `text-h1`, `p-4`, `rounded-md`).
+  - In markup: Tailwind utilities generated from tokens (`bg-surface`, `text-text-muted`, `font-heading`, `text-h1`, `p-4`, `rounded-md`). Colour utilities use the semantic role name after `color.` ([packages/tokens/README.md](packages/tokens/README.md)).
   - In CSS: `var(--color-text)`, `var(--font-heading)`, `var(--text-h1-size)`.
   - In TS, canvas or OG-image code: `cssVar('color.text')` or the constants in `@anypdf/tokens`.
 - **Components use semantic or component tokens, never primitives** (`color.text`, not `gray.950`).
 - **Need a value that doesn't exist?** Add a token in the right tier (in a PR labelled `design-tokens`). Don't write a literal.
-- **Changing a font, colour or size globally:** edit one token, run `pnpm tokens:build`, and check `/dev/tokens` and `/dev/ui`. Example: changing the heading font means editing `font.family.serif` and replacing the files in `packages/tokens/fonts/`.
+- **Changing a font, colour or size globally:** edit one token, run `pnpm tokens:build` (commit `packages/tokens/build/` with it), and check `/dev/tokens` and `/dev/ui`. Example: changing the heading font means editing `font.family.serif` and replacing the files in `packages/tokens/fonts/`.
 - **Enforced by:**
   | Guard | Blocks |
   |---|---|

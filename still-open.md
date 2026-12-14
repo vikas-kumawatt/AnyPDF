@@ -53,8 +53,10 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 
 ## 6. Small clean-ups
 
-- [ ] **Switch the brand generator to the token build** and delete `tools-cli/src/brand/brand-tokens.json`. Belongs to P1-26. Source: P0-09.
 - [ ] **Type-check `.astro` files.** `astro check` (`@astrojs/check` 0.9.12) failed in the cloud container because `@emnapi/core`, a dependency of its WASM compiler, was in the lockfile but never installed; `pnpm typecheck` runs `astro sync && tsc` instead, which checks `.ts`/`.tsx` only. ESLint and Prettier don't cover `.astro` files either (no plugins). Source: P1-01.
 - [ ] **Replace the P1-01 placeholders**: `apps/web/src/site/messages.ts` (P1-19), `locales.ts` and the locale list in `e2e/site.spec.ts` (P1-19), `styles/placeholder-tokens.css` (P1-26), `placeholder-content.ts` (P1-31), the root `/` page and `<head>` metadata (P1-29). Each is marked with its `TODO(P1-xx)`. Source: P1-01.
 - [ ] **robots.txt disallow for the app routes** (`/{locale}/workspace/` etc.). The pages already send `noindex` by meta tag and header. Belongs to P1-29. Source: P1-01.
+
+- [ ] **Add the `/dev/tokens` page and wire the tokens into the app** once P1-01 lands: import `tokens.css` and `theme.css` after `tailwindcss` in the app's CSS entry, run `pnpm tokens:build` before `dev` and `build`, and render every token live on `/dev/tokens` (`noindex`). The fixture `packages/tokens/test/fixtures/app.html` shows the wiring. Source: P1-26.
+- [ ] **`output.*` tokens** for user-content defaults (annotation, watermark and text colours, output fonts; design.md §2.5–2.6) don't exist yet. Add them with the first tool that needs one; the P1-28 hue test must exempt them. Source: P1-26.
 - [ ] **CI zero cross-origin request guard** (TODO in `ci.yml`). Lands with P1-05.

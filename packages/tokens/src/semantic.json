@@ -1,0 +1,113 @@
+{
+  "$description": "Semantic tokens: what components use (design.md §2.4). They refer to primitives. Colour roles live in themes/light.json and themes/dark.json; per-script font overrides in locales/*.json.",
+  "font": {
+    "$type": "fontFamily",
+    "heading": {
+      "$value": "{font.family.serif}",
+      "$description": "H1–H4, hero, tool, section and dialog titles."
+    },
+    "body": {
+      "$value": "{font.family.sans}",
+      "$description": "Body, UI controls, labels, buttons, tables, inputs."
+    },
+    "code": { "$value": "{font.family.mono}", "$description": "Ranges, code, diagnostics." }
+  },
+  "text": {
+    "$description": "Typography roles. Each compiles to one utility (.text-h1 …) that sets family, size, weight, line height and letter spacing together.",
+    "display": {
+      "family": { "$value": "{font.heading}" },
+      "size": { "$value": "{font.size.5xl}" },
+      "weight": { "$value": "{font.weight.bold}" },
+      "line-height": { "$value": "{font.line-height.tight}" },
+      "letter-spacing": { "$value": "{font.letter-spacing.tight}" }
+    },
+    "h1": {
+      "family": { "$value": "{font.heading}" },
+      "size": { "$value": "{font.size.4xl}" },
+      "weight": { "$value": "{font.weight.bold}" },
+      "line-height": { "$value": "{font.line-height.tight}" },
+      "letter-spacing": { "$value": "{font.letter-spacing.tight}" }
+    },
+    "h2": {
+      "family": { "$value": "{font.heading}" },
+      "size": { "$value": "{font.size.3xl}" },
+      "weight": { "$value": "{font.weight.semibold}" },
+      "line-height": { "$value": "{font.line-height.snug}" },
+      "letter-spacing": { "$value": "{font.letter-spacing.normal}" }
+    },
+    "h3": {
+      "family": { "$value": "{font.heading}" },
+      "size": { "$value": "{font.size.2xl}" },
+      "weight": { "$value": "{font.weight.semibold}" },
+      "line-height": { "$value": "{font.line-height.snug}" },
+      "letter-spacing": { "$value": "{font.letter-spacing.normal}" }
+    },
+    "h4": {
+      "family": { "$value": "{font.heading}" },
+      "size": { "$value": "{font.size.xl}" },
+      "weight": { "$value": "{font.weight.semibold}" },
+      "line-height": { "$value": "{font.line-height.snug}" },
+      "letter-spacing": { "$value": "{font.letter-spacing.normal}" }
+    },
+    "body": {
+      "family": { "$value": "{font.body}" },
+      "size": { "$value": "{font.size.md}" },
+      "weight": { "$value": "{font.weight.regular}" },
+      "line-height": { "$value": "{font.line-height.normal}" },
+      "letter-spacing": { "$value": "{font.letter-spacing.normal}" }
+    },
+    "body-sm": {
+      "family": { "$value": "{font.body}" },
+      "size": { "$value": "{font.size.sm}" },
+      "weight": { "$value": "{font.weight.regular}" },
+      "line-height": { "$value": "{font.line-height.normal}" },
+      "letter-spacing": { "$value": "{font.letter-spacing.normal}" }
+    },
+    "label": {
+      "family": { "$value": "{font.body}" },
+      "size": { "$value": "{font.size.sm}" },
+      "weight": { "$value": "{font.weight.medium}" },
+      "line-height": { "$value": "{font.line-height.snug}" },
+      "letter-spacing": { "$value": "{font.letter-spacing.normal}" }
+    },
+    "caption": {
+      "family": { "$value": "{font.body}" },
+      "size": { "$value": "{font.size.xs}" },
+      "weight": { "$value": "{font.weight.regular}" },
+      "line-height": { "$value": "{font.line-height.normal}" },
+      "letter-spacing": { "$value": "{font.letter-spacing.normal}" }
+    },
+    "overline": {
+      "family": { "$value": "{font.body}" },
+      "size": { "$value": "{font.size.xs}" },
+      "weight": { "$value": "{font.weight.semibold}" },
+      "line-height": { "$value": "{font.line-height.normal}" },
+      "letter-spacing": { "$value": "{font.letter-spacing.caps}" },
+      "transform": { "$value": "uppercase" }
+    },
+    "numeric": {
+      "$description": "Inherits the surrounding role and adds tabular figures (sizes, page counts).",
+      "variant": { "$value": "tabular-nums" }
+    }
+  },
+  "focus": {
+    "ring": {
+      "width": { "$value": "{border.width.thick}" },
+      "offset": { "$value": "{border.width.thick}", "$description": "Filled with color.bg." }
+    }
+  },
+  "link": {
+    "underline": {
+      "offset": { "$value": "0.15em" },
+      "thickness": { "$value": "{border.width.hairline}" },
+      "thickness-hover": { "$value": "{border.width.thick}" }
+    }
+  },
+  "pattern": {
+    "$description": "Fills for charts, diffs and redaction marks, so meaning never depends on hue (design.md §2.5). They draw in currentColor.",
+    "hatch": {
+      "$value": "repeating-linear-gradient(45deg, currentColor 0 1px, transparent 1px 6px)"
+    },
+    "dots": { "$value": "radial-gradient(currentColor 1px, transparent 1px) 0 0 / 6px 6px" }
+  }
+}

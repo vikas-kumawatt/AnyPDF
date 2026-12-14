@@ -38,13 +38,14 @@ packages/tokens/
 │  ├─ themes/light.json   # semantic colour mapping for light
 │  ├─ themes/dark.json    # semantic colour mapping for dark
 │  └─ locales/*.json      # per-script font-stack overrides (e.g. ar, he, hi, zh, ja, ko)
-└─ build/ (generated, never edited by hand)
+├─ scripts/build.mjs     # Style Dictionary build (pnpm tokens:build)
+└─ build/ (generated and committed, never edited by hand; a test fails if it is stale)
    ├─ tokens.css          # CSS custom properties (:root, [data-theme=dark], :lang(...))
-   ├─ theme.css           # Tailwind v4 @theme mapping → utilities like bg-surface, text-body, font-heading
-   ├─ tokens.ts           # typed constants + `cssVar('color.text')` helper for canvas/JS use
-   └─ tokens.d.ts
+   ├─ theme.css           # Tailwind v4 @theme mapping → utilities like bg-surface, text-text-muted, font-heading, text-h1
+   ├─ tokens.ts           # typed constants + `cssVar('color.text')` / `readToken()` for canvas/JS use
+   └─ tokens.json         # resolved values for Node tools (brand generator)
 ```
-- The format is W3C Design Tokens (DTCG) JSON, built with **Style Dictionary**. `pnpm tokens:build` runs automatically in `dev` and `build`.
+- The format is W3C Design Tokens (DTCG) JSON, built with **Style Dictionary**. `pnpm tokens:build` regenerates `build/` (P1-26; the app's `dev` and `build` should run it first once P1-01 exists). Package guide: [packages/tokens/README.md](packages/tokens/README.md).
 - **Components use semantic or component tokens, never primitives.** Lint enforces this. To restyle, change a primitive, or remap a semantic token.
 - JavaScript and canvas code (editor overlays, thumbnails, generated OG images) read values through `cssVar('…')` or `tokens.ts`, never literals.
 

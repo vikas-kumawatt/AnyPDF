@@ -6,7 +6,7 @@ The goal is to match the tool range of the leading PDF websites and beat them on
 
 ## Status
 
-**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is in progress.** There is no usable app yet: the site shell builds (P1-01), but tools, tokens, i18n and SEO metadata are still placeholders. Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
+**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is in progress.** There is no usable app yet: the site shell builds (P1-01), but tools, i18n and SEO metadata are still placeholders, and the app doesn't use the token package yet. Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
 
 What exists so far:
 
@@ -18,6 +18,7 @@ What exists so far:
 - A benchmark corpus of 207 synthetic files and a benchmark harness.
 - A placeholder monochrome brand (wordmark and app icons).
 - The site shell in `apps/web` (P1-01): Astro static output with React islands, every route in [design.md §3](design.md#3-information-architecture) for the nine v1.0 locales, a TanStack Router app shell for the app-only pages, CSP hashes written into `_headers` at build time, and a size-budget check in CI. Strings, styles and content are clearly marked placeholders until P1-19, P1-26 and P1-31.
+- The design-token package `packages/tokens`: every colour, font, size and other visual value, built into CSS custom properties, a Tailwind v4 theme and TypeScript constants.
 
 ## Quick start
 
@@ -58,14 +59,15 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | `pnpm bench:fonts` | Download the pinned fonts the corpus generator needs |
 | `pnpm wasm:fetch` | Download the published WASM engines and verify their sha256 (nothing is published yet) |
 | `pnpm wasm:build` | Build the WASM engines from pinned sources in Docker ([wasm/README.md](wasm/README.md)) |
-| `pnpm run brand` | Regenerate the placeholder brand assets ([docs/brand/placeholder-brand.md](docs/brand/placeholder-brand.md)) |
+| `pnpm tokens:build` | Rebuild the design tokens into `packages/tokens/build/` ([packages/tokens/README.md](packages/tokens/README.md)); commit the result |
+| `pnpm run brand` | Regenerate the placeholder brand assets from the token build ([docs/brand/placeholder-brand.md](docs/brand/placeholder-brand.md)) |
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `apps/web/` | The Astro site and app: pages, layouts, islands, the app shell, build scripts, and `public/` (brand assets, `_headers` and `_redirects` for Cloudflare Pages) |
-| `packages/` | Shared packages (so far `core`) |
+| `packages/` | Shared packages (so far `core` and `tokens`, the design tokens) |
 | `tools-cli/` | Build and repo tooling: licence gate, WASM pipeline, brand generator |
 | `wasm/` | WASM engine recipes and the sha256 manifest |
 | `bench/` | Benchmark corpus, ground truth and harness |

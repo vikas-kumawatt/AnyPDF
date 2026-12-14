@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { packIco, tokenValue } from './generate-brand.mjs';
+import { TOKENS_JSON, packIco, primaryFamily, tokenValue } from './generate-brand.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../../../apps/web/public');
-const tokens: unknown = JSON.parse(readFileSync(join(here, 'brand-tokens.json'), 'utf8'));
+const tokens: unknown = JSON.parse(readFileSync(TOKENS_JSON, 'utf8'));
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -16,11 +16,24 @@ function pngSize(data: Buffer) {
   return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) };
 }
 
-describe('tokenValue', () => {
-  it('resolves references and fails on unknown paths', () => {
+describe('tokenValue (token build)', () => {
+  it('reads resolved brand tokens and fails on unknown paths', () => {
     expect(tokenValue(tokens, 'brand.icon.tile')).toBe(tokenValue(tokens, 'color.gray.1000'));
-    expect(tokenValue(tokens, 'font.family.serif')).toBe('Playfair Display');
+    expect(tokenValue(tokens, 'brand.wordmark.weight')).toBe(
+      tokenValue(tokens, 'font.weight.bold'),
+    );
+    expect(primaryFamily(String(tokenValue(tokens, 'brand.wordmark.family')))).toBe(
+      'Playfair Display',
+    );
     expect(() => tokenValue(tokens, 'color.gray.123')).toThrow(/Unknown token/);
+  });
+});
+
+describe('primaryFamily', () => {
+  it('returns the first family of a stack without quotes', () => {
+    expect(primaryFamily("'Playfair Display', Georgia, serif")).toBe('Playfair Display');
+    expect(primaryFamily('"Instrument Sans", sans-serif')).toBe('Instrument Sans');
+    expect(primaryFamily('serif')).toBe('serif');
   });
 });
 

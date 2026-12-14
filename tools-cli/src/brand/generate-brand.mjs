@@ -8,8 +8,8 @@
 // The wordmark and icon glyph are Playfair Display converted to SVG outlines, so no font file
 // is shipped and the Reserved Font Name rule (OFL-1.1 §3, licence register F7) does not apply.
 // The font is read from the unmodified google/fonts file, pinned by commit and sha256 below.
-// Colours, font family and weights come from brand-tokens.json (a snapshot of design.md §2.2
-// until packages/tokens exists, P1-26). PNG and ICO files are rasterised with Playwright's
+// Colours, font family and weights are the `brand.*` component tokens, read from the token build
+// (packages/tokens/build/tokens.json, P1-26). PNG and ICO files are rasterised with Playwright's
 // Chromium, which is already a dev dependency.
 //
 // Documentation: docs/brand/placeholder-brand.md
@@ -39,30 +39,34 @@ const ICON_VIEWBOX = 512;
 /** @typedef {import('opentype.js').Font} Font */
 /** @typedef {{ height: number, cx: number, cy: number }} Fit */
 
+/** The token build's resolved values (light theme, default locale), keyed by token path. */
+export const TOKENS_JSON = join(repoRoot, 'packages/tokens/build/tokens.json');
+
+/** Brand content, not visual values: the name and the icon glyph. */
+export const BRAND = { name: 'AnyPDF', glyph: 'A' };
+
 /**
- * Resolves `{a.b.c}` references in a DTCG token tree and returns the value at `path`.
- * @param {unknown} tokens
+ * Returns a token's resolved value from the token build (`tokens.json`'s `tokens` map).
+ * @param {unknown} build
  * @param {string} path
  * @returns {string | number}
  */
-export function tokenValue(tokens, path) {
-  /** @type {unknown} */
-  let node = tokens;
-  for (const key of path.split('.')) {
-    node =
-      typeof node === 'object' && node !== null
-        ? /** @type {Record<string, unknown>} */ (node)[key]
-        : undefined;
-    if (node === undefined) throw new Error(`Unknown token: ${path}`);
-  }
-  const value = /** @type {{ $value?: unknown }} */ (node).$value;
-  if (typeof value === 'string' && /^\{[^}]+\}$/.test(value)) {
-    return tokenValue(tokens, value.slice(1, -1));
-  }
+export function tokenValue(build, path) {
+  const tokens = /** @type {{ tokens?: Record<string, unknown> }} */ (build).tokens ?? {};
+  const value = tokens[path];
+  if (value === undefined) throw new Error(`Unknown token: ${path}`);
   if (typeof value !== 'string' && typeof value !== 'number') {
-    throw new Error(`Token has no string or number $value: ${path}`);
+    throw new Error(`Token is not a string or number: ${path}`);
   }
   return value;
+}
+
+/**
+ * The first family of a CSS font stack: `'Playfair Display', Georgia, serif` → `Playfair Display`.
+ * @param {string} stack
+ */
+export function primaryFamily(stack) {
+  return (stack.split(',')[0] ?? '').trim().replace(/^(['"])(.*)\1$/, '$2');
 }
 
 /** @param {unknown} tokens @param {string} path */
@@ -131,7 +135,7 @@ function svg(viewBox, body, title) {
 
 /** @param {Font} font @param {unknown} tokens */
 function buildWordmark(font, tokens) {
-  const name = str(tokens, 'brand.name');
+  const name = BRAND.name;
   const weight = num(tokens, 'brand.wordmark.weight');
   const capHeight = 100;
   const pad = 8;
@@ -161,13 +165,13 @@ function buildWordmark(font, tokens) {
  * @param {{ safe?: boolean }} [options]
  */
 function buildIcon(font, tokens, variant, { safe = false } = {}) {
-  const name = str(tokens, 'brand.name');
+  const name = BRAND.name;
   const tile = str(tokens, 'brand.icon.tile');
   const ink = str(tokens, 'brand.icon.ink');
   const keyline = str(tokens, 'brand.icon.keyline');
   const s = ICON_VIEWBOX;
   const glyphHeight = s * (safe ? 0.46 : 0.58);
-  const { d } = outline(font, str(tokens, 'brand.icon.glyph'), num(tokens, 'brand.icon.weight'), {
+  const { d } = outline(font, BRAND.glyph, num(tokens, 'brand.icon.weight'), {
     height: glyphHeight,
     cx: s / 2,
     cy: s / 2,
@@ -281,8 +285,8 @@ async function main() {
     },
   });
   /** @type {unknown} */
-  const tokens = JSON.parse(readFileSync(join(here, 'brand-tokens.json'), 'utf8'));
-  const family = str(tokens, 'font.family.serif');
+  const tokens = JSON.parse(readFileSync(TOKENS_JSON, 'utf8'));
+  const family = primaryFamily(str(tokens, 'brand.wordmark.family'));
   const font = loadFont(resolve(values.font));
   const names = font.names.windows ?? font.names;
   const fontFamily = names['preferredFamily']?.['en'] ?? names['fontFamily']?.['en'];

@@ -1,0 +1,56 @@
+{
+  "$description": "Component tokens (design.md §2.2): per-component choices. Colours refer to semantic roles, so themes and locales flow through; sizes refer to the primitive scales. Add a token here rather than writing a literal in a component.",
+  "button": {
+    "bg": { "$value": "{color.action}" },
+    "bg-hover": { "$value": "{color.action-hover}" },
+    "text": { "$value": "{color.text-inverse}" },
+    "secondary-bg": { "$value": "{color.action-subtle}" },
+    "secondary-text": { "$value": "{color.text}" },
+    "radius": { "$value": "{radius.md}" },
+    "padding-block": { "$value": "{space.2}" },
+    "padding-inline": { "$value": "{space.4}" },
+    "min-height": { "$value": "{size.target.touch}" }
+  },
+  "input": {
+    "bg": { "$value": "{color.bg}" },
+    "text": { "$value": "{color.text}" },
+    "border": { "$value": "{color.border-strong}" },
+    "border-width": { "$value": "{border.width.hairline}" },
+    "radius": { "$value": "{radius.md}" },
+    "padding-block": { "$value": "{space.2}" },
+    "padding-inline": { "$value": "{space.3}" }
+  },
+  "card": {
+    "bg": { "$value": "{color.surface}" },
+    "border": { "$value": "{color.border}" },
+    "border-width": { "$value": "{border.width.hairline}" },
+    "radius": { "$value": "{radius.lg}" },
+    "padding": { "$value": "{space.6}" },
+    "shadow": { "$value": "{shadow.sm}" }
+  },
+  "dialog": {
+    "bg": { "$value": "{color.surface-raised}" },
+    "radius": { "$value": "{radius.xl}" },
+    "shadow": { "$value": "{shadow.lg}" },
+    "scrim": { "$value": "{color.overlay-scrim}" }
+  },
+  "brand": {
+    "$description": "Placeholder brand (P0-09, D-03), read by tools-cli/src/brand/generate-brand.mjs. Fixed colours, not theme roles: each asset is drawn for a known background. Weights are values on Playfair Display's wght axis (400–900).",
+    "wordmark": {
+      "family": { "$value": "{font.family.serif}" },
+      "weight": { "$value": "{font.weight.bold}" },
+      "on-light": { "$value": "{color.gray.1000}" },
+      "on-dark": { "$value": "{color.gray.0}" }
+    },
+    "icon": {
+      "weight": { "$value": "{font.weight.black}" },
+      "tile": { "$value": "{color.gray.1000}" },
+      "ink": { "$value": "{color.gray.0}" },
+      "keyline": { "$value": "{color.gray.500}" }
+    },
+    "preview": {
+      "light-bg": { "$value": "{color.gray.0}" },
+      "dark-bg": { "$value": "{color.gray.950}" }
+    }
+  }
+}
