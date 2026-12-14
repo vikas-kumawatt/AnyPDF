@@ -1,0 +1,20 @@
+---
+/**
+ * The placeholder wordmark (P0-09, D-03), inlined so its fill (currentColor) follows the theme's
+ * --color-text. An <img> can't: currentColor inside an image is always black. The SVG is the one
+ * `pnpm run brand` writes to public/brand/wordmark.svg; its own role, label and title are removed
+ * because the link names itself with the visually hidden text.
+ */
+import svg from '../../public/brand/wordmark.svg?raw';
+
+interface Props {
+  label: string;
+}
+
+const markup = svg
+  .replace(/\s(role|aria-label)="[^"]*"/g, '')
+  .replace(/<title>[\s\S]*?<\/title>/, '')
+  .replace('<svg ', '<svg class="wordmark" aria-hidden="true" focusable="false" ');
+---
+
+<Fragment set:html={markup} /><span class="visually-hidden">{Astro.props.label}</span>

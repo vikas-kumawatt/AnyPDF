@@ -220,14 +220,15 @@ test.describe('built app (apps/web)', () => {
       '[data-token-row="color.action"] .token-preview, [data-token-row="button.bg"] .token-preview',
       'data-token',
     );
+    // `section[…]`: since P1-02, <html> carries data-theme too, so an unscoped selector matches both.
     const light = await probe(
       page,
-      '[data-theme="light"] [data-theme-token] .token-preview',
+      'section[data-theme="light"] [data-theme-token] .token-preview',
       'data-token',
     );
     const dark = await probe(
       page,
-      '[data-theme="dark"] [data-theme-token] .token-preview',
+      'section[data-theme="dark"] [data-theme-token] .token-preview',
       'data-token',
     );
     const serifValue = await page

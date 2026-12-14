@@ -10,6 +10,11 @@ export const KiB = 1024;
 export const BUDGETS = {
   /** Public pages without an island: no JavaScript at all ("0 KB of JS to render content"). */
   publicPageJs: 0,
+  /**
+   * The one inline script a public page may carry: the theme boot script (P1-02), which sets
+   * data-theme before first paint. Content renders without it (e2e/theme.spec.ts, JavaScript off).
+   */
+  themeBootScriptGzip: 1 * KiB,
   /** Tool island, before engines load. */
   toolIslandGzip: 150 * KiB,
   /** App-only routes (TanStack Router shell). */

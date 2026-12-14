@@ -22,7 +22,7 @@ Style Dictionary 5 loads and resolves each token set (base = light + default loc
 
 | File | Contents |
 |---|---|
-| `tokens.css` | Custom properties on `:root`, then `[data-theme="dark"]` and `:lang(<lang>)` blocks. References stay `var()`. An override block repeats every token whose value changes, dependents included, so nested `lang` or `data-theme` elements work |
+| `tokens.css` | Custom properties on `:root` (light), then `[data-theme="light"]`, `[data-theme="dark"]` (each with `color-scheme` and the same set of tokens, so nested themes switch both ways), the dark block again under `@media (prefers-color-scheme: dark)` for `:root:not([data-theme])` (no JavaScript), and `:lang(<lang>)` blocks. References stay `var()`. An override block repeats every token whose value changes, dependents included, so nested `lang` or `data-theme` elements work |
 | `theme.css` | Tailwind v4: `@theme { --*: initial; }` removes the default theme, `@theme inline reference` maps utilities to the custom properties, and one `@utility text-<role>` per typography role |
 | `tokens.ts` | `tokens` (resolved values), `themes`, `locales`, `TokenName`, `cssVarName()`, `cssVar()`, `readToken()` |
 | `tokens.json` | The same resolved values for Node tools |
@@ -30,6 +30,10 @@ Style Dictionary 5 loads and resolves each token set (base = light + default loc
 Never edit `build/` by hand. `test/build.test.ts` fails when it is out of date with `src/`.
 
 `pnpm build` and `pnpm dev` run this build first: `apps/web` depends on `@anypdf/tokens`, and Turborepo's `^build` runs the package's `build` script before the app's. The package's own `turbo.json` declares `build/**` as its outputs, so the step is cached until `src/` or `scripts/` change.
+
+## Themes (P1-02)
+
+The app sets `<html data-theme="light|dark">` before first paint (`apps/web/src/site/theme.ts`). A theme is only a block of token values: add a theme by adding `src/themes/<name>.json` and a build entry, never by styling `[data-theme]` in components.
 
 ## Using tokens
 
@@ -42,12 +46,12 @@ Never edit `build/` by hand. `test/build.test.ts` fails when it is out of date w
 
 ## Tests
 
-- `test/build.test.ts` (Vitest): the committed build is current, references cascade, the dark and locale blocks are complete, and the Tailwind theme only generates token utilities.
+- `test/build.test.ts` (Vitest): the committed build is current, references cascade, the theme and locale blocks are complete, and the Tailwind theme only generates token utilities.
+- `test/contrast.test.ts` (Vitest, P1-02): WCAG 2.2 AA over the semantic pairs in `test/contrast.ts` in both themes (4.5:1 text, 3:1 large text, boundaries and focus), and every colour role is either checked or listed as exempt. `e2e/theme.spec.ts` runs the same pairs on the values the built app resolves.
 - `e2e/tokens.spec.ts` (Playwright, P1-26 acceptance): copies `src/`, changes `font.family.serif` in `primitive.json` or `color.action` in `themes/light.json`, rebuilds, and checks that every heading (in every locale) or every action surface changes, and nothing else: first on the fixture page `test/fixtures/app.html`, then in the real app, which `e2e/lib/build-app.ts` builds against the edited tokens (tool pages in `en` and `ar`, and `/dev/tokens/`).
 - `apps/web/src/site/dev-tokens.test.ts` (Vitest): `/dev/tokens/` lists every token once and its generated stylesheet uses only `var()`.
 
 ## Not here yet
 - Font files, `@font-face`, `fonts.css`, size-adjusted fallbacks: P1-27.
-- Lint and CI guards (token-only, contrast, hue): P1-28.
-- Theme switching and `prefers-color-scheme`: P1-02.
+- Lint and CI guards (token-only, hue): P1-28. The contrast test exists (P1-02).
 - `output.*` defaults for user-content colours and fonts (annotation colour, watermark font): with the tools that need them.

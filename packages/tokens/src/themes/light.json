@@ -11,8 +11,8 @@
     },
     "border": { "$value": "{color.gray.200}", "$description": "Dividers." },
     "border-strong": {
-      "$value": "{color.gray.400}",
-      "$description": "Inputs, focusable outlines."
+      "$value": "{color.gray.600}",
+      "$description": "Inputs, focusable outlines: a UI boundary, so at least 3:1 on every surface (WCAG 1.4.11)."
     },
     "text": { "$value": "{color.gray.950}", "$description": "Primary text." },
     "text-muted": {

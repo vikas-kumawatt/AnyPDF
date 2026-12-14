@@ -17,5 +17,11 @@
     "label": "Language",
     "switcher": "Choose a language",
     "current": "Current language: {name}"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
   }
 }

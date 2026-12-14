@@ -1,0 +1,32 @@
+---
+/**
+ * Theme switch (P1-02, PLAT-06): System, Light or Dark. A native <select>, so it is keyboard and
+ * screen-reader accessible as it stands. It has no script of its own: the inline theme boot script
+ * (src/site/theme.ts) wires every [data-theme-control], sets its value from the saved preference and
+ * applies a change at once. Hidden until that script has run (base.css), because without JavaScript it
+ * can't work; the page then follows the system setting.
+ * TODO(P1-03): restyle with the header/menu components. The full control lives in Settings (P1-18).
+ */
+import type { LocaleInfo } from '@anypdf/i18n';
+import { getT } from '../site/i18n.ts';
+import { THEME_PREFERENCES } from '../site/theme.ts';
+
+interface Props {
+  locale: LocaleInfo;
+}
+
+const t = getT(Astro.props.locale.code);
+---
+
+<div class="theme-switcher">
+  <label for="theme-switcher-select">{t('common.theme.label')}</label>
+  <select id="theme-switcher-select" data-theme-control>
+    {
+      THEME_PREFERENCES.map((pref) => (
+        <option value={pref} selected={pref === 'system'}>
+          {t(`common.theme.${pref}`)}
+        </option>
+      ))
+    }
+  </select>
+</div>

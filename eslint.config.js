@@ -99,6 +99,13 @@ export default defineConfig(
     extends: [astro.configs['flat/recommended'], tseslint.configs.disableTypeChecked],
   },
   {
+    // Inline <head> scripts (P1-02 theme boot): plain ES2019, inlined as text, outside any TS
+    // project. The core rules and the network ban still apply.
+    files: ['apps/web/src/site/theme-boot.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { sourceType: 'script', parserOptions: { projectService: false } },
+  },
+  {
     files: ['apps/*/src/**/*.{tsx,astro}', 'packages/ui/**/*.{tsx,astro}'],
     plugins: { i18next },
     rules: {

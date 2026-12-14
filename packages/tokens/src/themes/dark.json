@@ -7,7 +7,7 @@
     "surface-raised": { "$value": "{color.gray.800}" },
     "surface-sunken": { "$value": "{color.gray.1000}" },
     "border": { "$value": "{color.gray.800}" },
-    "border-strong": { "$value": "{color.gray.600}" },
+    "border-strong": { "$value": "{color.gray.500}" },
     "text": { "$value": "{color.gray.50}" },
     "text-muted": { "$value": "{color.gray.400}" },
     "text-subtle": { "$value": "{color.gray.500}" },

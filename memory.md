@@ -44,6 +44,24 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-14 · No-flash theme: one inline head script, delegated control, CSS fallback · `ux` `browser` `decision`
+- **Context:** P1-02 (`feat/P1-02-theming`).
+- **Learning:** Public pages may load no script file (`e2e/site.spec.ts`) and `pnpm size` failed on any inline script there too. The theme logic is one inline `<script>` at the top of `<head>` (`apps/web/src/site/theme-boot.js`, inlined with `?raw` by `theme.ts`, comments and indentation stripped). Same bytes on every page, so one CSP hash (4 in total now). `pnpm size` now allows exactly that script (compared byte for byte through `src/site/theme-script.ts`, ≤ 1 KiB gzip; 0.5 KiB today) and still fails any other inline script on a public page; Development.md §10 says so. It sets `data-theme` while the parser is still in `<head>`, wires every `[data-theme-control]` by a delegated `change` listener (no per-control script), syncs on `DOMContentLoaded`, `storage` and the media query. Without JS, `tokens.css` has `@media (prefers-color-scheme: dark) { :root:not([data-theme]) … }` and the switch is hidden until `data-theme-preference` exists.
+- **Do / Don't:** Don't add a module script for small chrome behaviour on public pages; extend the inline script or hydrate an island. Never style `[data-theme]` outside `packages/tokens`: a theme is only a token block.
+- **Source:** Verified (`e2e/theme.spec.ts`: a MutationObserver sees `data-theme` set with `document.body === null`; moving the script into `<body>` fails it; Chromium)
+
+### 2026-12-14 · A nested `data-theme="light"` needs its own block, not just `:root` · `ux` `decision`
+- **Context:** P1-02, `/dev/tokens/` side-by-side previews.
+- **Learning:** Light values lived only on `:root`, so under a dark page a `<section data-theme="light">` stayed dark. The build now writes `[data-theme="light"]` and `[data-theme="dark"]` with the same token set (every token that differs in any theme, dependents included, never font/locale tokens, so a nested theme doesn't reset `:lang()` fonts), each with `color-scheme`.
+- **Do / Don't:** Add a theme as `src/themes/<name>.json` and let the build compute blocks. `test/build.test.ts` checks the blocks declare the same names.
+- **Source:** Verified (`e2e/theme.spec.ts` `/dev/tokens/` test; `packages/tokens/test/build.test.ts`)
+
+### 2026-12-14 · `color.border-strong` was below WCAG 1.4.11; contrast pairs live in one list · `a11y` `ux` `testing`
+- **Context:** P1-02 contrast test.
+- **Learning:** Light `border-strong` gray.400 was 2.10:1 on white (1.87:1 on `surface-sunken`); dark gray.600 was 2.55:1 on `surface-raised`. Raised to gray.600 / gray.500 (≥ 4.0:1 everywhere). Every other pair already passed. Browsers respell computed custom-property colours (`#FFFFFF` → `#fff` in Chromium), so compare channels (`parseColour`), not strings.
+- **Do / Don't:** When adding a colour role, add it to `CONTRAST_PAIRS` or `EXEMPT_ROLES` in `packages/tokens/test/contrast.ts`; the coverage test fails otherwise. An `<img>` SVG's `currentColor` is always black: inline the SVG for anything that must follow the theme (the wordmark, `Wordmark.astro`).
+- **Source:** Verified (`packages/tokens/test/contrast.test.ts`; restoring gray.400 in the built CSS fails `e2e/theme.spec.ts`)
+
 ### 2026-12-14 · Tailwind layers: a stylesheet that loads first can lose to preflight · `ux` `browser`
 - **Context:** P1-26 follow-up, `/dev/tokens/` (`apps/web/src/styles/dev-tokens.css`).
 - **Learning:** Cascade layer order is fixed by the first `@layer` statement the browser sees. A page stylesheet with `@layer components { … }` that loads before Tailwind's bundle declares `components` before `base`, so preflight's `* { margin: 0; padding: 0; border: 0 solid }` beats every component rule, including those in `base.css`. Astro orders CSS by import order, which is easy to get wrong.

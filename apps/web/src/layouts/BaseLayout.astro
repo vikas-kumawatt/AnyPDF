@@ -10,6 +10,7 @@ import type { LocaleInfo } from '@anypdf/i18n';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { getT } from '../site/i18n.ts';
+import { THEME_BOOT_SCRIPT } from '../site/theme.ts';
 import type { RouteRef } from '../site/routes.ts';
 
 interface Props {
@@ -29,6 +30,8 @@ const t = getT(locale.code);
 <html lang={locale.code} dir={locale.dir}>
   <head>
     <meta charset="utf-8" />
+    {/* Sets data-theme before first paint (P1-02, src/site/theme.ts). Allowed by its CSP hash. */}
+    <script is:inline set:html={THEME_BOOT_SCRIPT} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {noindex && <meta name="robots" content="noindex" />}
