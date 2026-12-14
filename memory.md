@@ -39,6 +39,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 15. **WASM engines come from `pnpm wasm:build` / `pnpm wasm:fetch` only** ([wasm/README.md](wasm/README.md)): sources pinned by sha256 (git: commit + tree digest), emsdk image pinned by digest, outputs recorded by sha256 in `wasm/manifest.json`. Never drop a `.wasm` into the repo by hand.
 16. **PDFium is the engine for render, text and the viewer text layer; pdf.js is test-only** (ADR-0002). Open with the form-fill environment, register fallback fonts on demand, strip C0 controls from text. Build C++ engines with `-fwasm-exceptions`. Use it through `@anypdf/engine-pdfium`; run `pnpm wasm:build pdfium` before its tests.
 
+17. **Assemble pages through `@anypdf/engine-pdflib`, never pdf-lib's `copyPages` directly.** `copyPages` follows every reference, so links and fields drag unselected pages into the file, and it drops the outline and `/AcroForm`. pdf-lib output is always decrypted: re-encrypt through the `structure` role.
 ---
 
 ## Log
@@ -85,6 +86,23 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Learning:** `pnpm wasm:fetch` has nothing to download yet, but `pnpm wasm:build pdfium` is a vendored build: it downloads the pinned npm tarball, checks its sha256 and needs no Docker (about 1 s). The adapter's tests skip without `wasm/dist/pdfium/` locally and fail when `CI=true`.
 - **Do / Don't:** Run `pnpm wasm:build pdfium` once in a fresh clone before `pnpm check`. Keep the "PDFium WASM" step before "Unit tests" in `ci.yml` until the artifact is published, then switch it to `pnpm wasm:fetch pdfium`.
 - **Source:** Verified locally (`pnpm check` green with the build; skip path seen before it). That the CI step works on GitHub Actions is Inferred: no Actions run yet (still-open.md §2)
+
+### 2026-12-14 · pdf-lib `copyPages` drags in unselected pages through links and fields · `engine` `forms` `pdf-spec`
+- **Context:** P1-11 (`feat/P1-11-pdflib-adapter`).
+- **Learning:** pdf-lib's `PDFObjectCopier` copies every reference it meets. A link's `/Dest`, an annotation's `/P` or a field's `/Parent` → `/Kids` → widget → `/P` reaches pages outside the selection, which are copied as unreachable objects (with their content and annotations, and so on transitively). The widgets are copied but `/AcroForm` is not, so viewers see no fields; the outline and the name tree are not copied either, so named destinations dangle.
+- **Do / Don't:** `packages/engine-pdflib/src/copy.ts` maps references to unselected pages and to annotations on no selected page to `null`, resolves named destinations to explicit ones before copying, and rebuilds the outline and `/AcroForm`. The test `copies only the selected pages` counts page objects in the output; keep it.
+- **Source:** Verified (`packages/engine-pdflib/src/preservation.test.ts`; outlines and fields compared with `qpdf --json` 11.9.0)
+
+### 2026-12-14 · @cantoo/pdf-lib 2.11.1: passwords, encryption flag and error shapes · `engine` `pdf-spec`
+- **Context:** P1-11 loader.
+- **Learning:**
+  1. `PDFDocument.load` without `password` throws `EncryptedPDFError` even for an empty user password (owner-only files); pass `password: ''` to open those. A wrong password throws `Error('Password incorrect')`, a missing one `Error('NEEDS PASSWORD')`, an unknown handler `Error('unknown encryption method')`.
+  2. After decrypting, `doc.isEncrypted` is `false` and the trailer has no `/Encrypt`; `doc.context.isDecrypted` is the only sign the input was encrypted (it defaults to `true` on created documents).
+  3. Damage shows up as `TypeError`s, parser errors or a stack overflow on a cyclic page tree (`page-tree-cycle.pdf`); `bad-startxref.pdf` and `zero-pages.pdf` open.
+  4. `getRotation()` keeps negative angles (`-90`); normalise.
+  5. The fork's dependencies include `node-html-better-parser`, `culori` and `fflate` (its HTML/SVG drawing), all permissive; `pnpm run licenses` passes. Watch their bundle size when the app imports the adapter.
+- **Do / Don't:** Map errors in `packages/engine-pdflib/src/errors.ts` and re-run its tests on any version bump (some are matched by message).
+- **Source:** Verified (probe of corpus files with 2.11.1; `src/engine.contract.test.ts`)
 
 ### 2026-12-14 · Astro 7 under the strict CSP: 3 inline scripts, 1 inline style, no style="" · `browser` `pwa` `decision`
 - **Context:** P1-01 (`feat/P1-01-astro-site-shell`), ADR-0001 §6 question 1.

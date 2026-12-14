@@ -1,6 +1,6 @@
 # @anypdf/engine-api
 
-Engine capability interfaces, typed errors and the lazy `EngineRegistry` ([architecture §4.2](../../architecture.md#42-capability-interfaces-sketch), task P1-09). No engine code lives here: adapters are separate packages (`engine-pdfium` P1-10, `engine-pdflib` P1-11, `engine-qpdf` P1-12).
+Engine capability interfaces, typed errors and the lazy `EngineRegistry` ([architecture §4.2](../../architecture.md#42-capability-interfaces-sketch), task P1-09). No engine code lives here: adapters are separate packages (`engine-pdfium` P1-10, [`engine-pdflib`](../engine-pdflib/README.md) P1-11, `engine-qpdf` P1-12).
 
 ## What's here
 

@@ -12,7 +12,7 @@
  *
  * Each role exposes `capabilities`: what this engine can do, so tools and the registry can decide
  * without trying. Capability flags describe the engine honestly, including what it loses (for
- * example pdf-lib drops outlines on merge, P0-03 spike (b)).
+ * example pdf-lib writes encrypted inputs out decrypted, P0-03 spike (b)).
  *
  * Every method rejects only with an EngineError (see errors.ts).
  */
@@ -146,9 +146,12 @@ export interface AssemblyPart {
 }
 
 export interface AssemblerCapabilities {
-  /** The output keeps the inputs' bookmarks. pdf-lib: false (P0-03 spike (b)). */
+  /**
+   * The output keeps the inputs' bookmarks. Plain pdf-lib drops them (P0-03 spike (b)); the
+   * `engine-pdflib` adapter rebuilds them (P1-11).
+   */
   readonly preservesOutline: boolean;
-  /** The output keeps the AcroForm field dictionary, so fields stay fillable. pdf-lib: false. */
+  /** The output keeps the AcroForm field dictionary, so fields stay fillable. `engine-pdflib`: true (P1-11). */
   readonly preservesAcroForm: boolean;
   /** An encrypted input stays encrypted in the output. pdf-lib: false; re-encrypt through StructureOps. */
   readonly preservesEncryption: boolean;
