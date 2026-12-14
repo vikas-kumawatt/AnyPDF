@@ -1,0 +1,21 @@
+{
+  "site": {
+    "name": "AnyPDF",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "primary": "Main",
+    "home": "Home",
+    "workspace": "Workspace",
+    "viewer": "Viewer",
+    "workflows": "Workflows",
+    "settings": "Settings",
+    "footer": "Site",
+    "breadcrumb": "Breadcrumb"
+  },
+  "language": {
+    "label": "Language",
+    "switcher": "Choose a language",
+    "current": "Current language: {name}"
+  }
+}

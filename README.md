@@ -6,7 +6,7 @@ The goal is to match the tool range of the leading PDF websites and beat them on
 
 ## Status
 
-**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is in progress.** There is no usable app yet: the site shell builds (P1-01), but tools, i18n and SEO metadata are still placeholders, and the app doesn't use the token package yet. Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
+**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is in progress.** There is no usable app yet: the site shell builds (P1-01) with the i18n framework (P1-19), but tools, translations and SEO metadata are still placeholders (every locale shows English until P12-01), and the app doesn't use the token package yet. Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
 
 What exists so far:
 
@@ -17,9 +17,10 @@ What exists so far:
 - A reproducible WASM build pipeline for the engines.
 - A benchmark corpus of 207 synthetic files and a benchmark harness.
 - A placeholder monochrome brand (wordmark and app icons).
-- The site shell in `apps/web` (P1-01): Astro static output with React islands, every route in [design.md §3](design.md#3-information-architecture) for the nine v1.0 locales, a TanStack Router app shell for the app-only pages, CSP hashes written into `_headers` at build time, and a size-budget check in CI. Strings, styles and content are clearly marked placeholders until P1-19, P1-26 and P1-31.
+- The site shell in `apps/web` (P1-01): Astro static output with React islands, every route in [design.md §3](design.md#3-information-architecture) for the nine v1.0 locales, a TanStack Router app shell for the app-only pages, CSP hashes written into `_headers` at build time, and a size-budget check in CI. Styles and content are clearly marked placeholders until P1-26 and P1-31.
 - The design-token package `packages/tokens`: every colour, font, size and other visual value, built into CSS custom properties, a Tailwind v4 theme and TypeScript constants.
 - The engine interfaces, typed engine errors and the lazy engine registry (`packages/engine-api`), with a contract test suite every engine adapter will run.
+- The i18n package `packages/i18n` (P1-19): the locale list (`locales.json`), ICU message catalogues (English only so far; other locales fall back to it), localised tool slugs, i18next + ICU shared by Astro pages and React islands, `Intl` helpers, a language switcher that keeps the page, the pseudo-locales `en-XA` and `ar-XB`, `pnpm i18n:check`, and lint rules that fail literal strings and physical left/right CSS ([packages/i18n/README.md](packages/i18n/README.md)).
 - The storage package `packages/storage`: files in the browser's private file system (OPFS), metadata in IndexedDB, the persistent-storage request, a quota reading and a tested "Clear all data".
 
 ## Quick start
@@ -30,7 +31,7 @@ Requires Node.js ≥ 22.23.4 (Astro 7) and pnpm 10 through corepack. Docker is n
 corepack enable && pnpm install && pnpm check
 ```
 
-`pnpm check` runs lint, typecheck and unit tests. To build the site and serve it locally with its production headers on `http://127.0.0.1:4321/`:
+`pnpm check` runs lint, the i18n check, typecheck and unit tests. To build the site and serve it locally with its production headers on `http://127.0.0.1:4321/`:
 
 ```bash
 pnpm build && pnpm preview
@@ -48,13 +49,14 @@ CI runs e2e on Chromium, Firefox and WebKit.
 
 | Command | What it does |
 |---|---|
-| `pnpm check` | Lint, typecheck and unit tests |
+| `pnpm check` | Lint, i18n check, typecheck and unit tests |
+| `pnpm i18n:check` | Check `locales.json`, the message catalogues (ICU syntax, placeholders, plurals, missing keys) and the slug maps ([packages/i18n/README.md](packages/i18n/README.md)) |
 | `pnpm dev` | Astro dev server for `apps/web` |
 | `pnpm build` | Build the site into `apps/web/dist` and write the CSP hashes into `dist/_headers` |
 | `pnpm preview` | Serve `apps/web/dist` with the headers from `dist/_headers` |
 | `pnpm size` | Check the built site against the size budgets ([Development.md §10](Development.md#10-performance-practices)) |
 | `pnpm format` / `pnpm format:check` | Format with Prettier, or check formatting |
-| `pnpm test:e2e` | Playwright end-to-end tests against the built site (`E2E_SKIP_BUILD=1` reuses an existing build) |
+| `pnpm test:e2e` | Playwright end-to-end tests against the built site, built with the pseudo-locales (`E2E_SKIP_BUILD=1` reuses an existing build, which must have been built with `ANYPDF_PSEUDO_LOCALES=1`) |
 | `pnpm run licenses` | Licence gate against [tools-cli/licence-policy.json](tools-cli/licence-policy.json). Use `pnpm run`: plain `pnpm licenses` is pnpm's own report |
 | `pnpm bench` | Run the benchmark harness; writes JSON and HTML reports to `bench/results/` ([bench/README.md](bench/README.md)) |
 | `pnpm bench:corpus` | Rebuild the synthetic benchmark corpus (`--large` adds the on-demand large files) |
@@ -69,7 +71,7 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | Path | Contents |
 |---|---|
 | `apps/web/` | The Astro site and app: pages, layouts, islands, the app shell, build scripts, and `public/` (brand assets, `_headers` and `_redirects` for Cloudflare Pages) |
-| `packages/` | Shared packages (so far `core`; `tokens`, the design tokens; `engine-api`, the engine interfaces, registry and contract suite; and `storage`, local file storage and clear-all) |
+| `packages/` | Shared packages (so far `core`; `tokens`, the design tokens; `i18n`, locales, messages, slugs and `Intl` helpers; `engine-api`, the engine interfaces, registry and contract suite; and `storage`, local file storage and clear-all) |
 | `tools-cli/` | Build and repo tooling: licence gate, WASM pipeline, brand generator |
 | `wasm/` | WASM engine recipes and the sha256 manifest |
 | `bench/` | Benchmark corpus, ground truth and harness |

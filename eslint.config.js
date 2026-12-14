@@ -1,6 +1,8 @@
 // @ts-check
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
+import astro from 'eslint-plugin-astro';
+import i18next from 'eslint-plugin-i18next';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -18,6 +20,30 @@ const bannedNetworkGlobals = [
   'EventSource',
   'WebTransport',
 ].map((name) => ({ name, message: NETWORK_BAN_MESSAGE }));
+
+/**
+ * No literal user-visible strings in UI code (Development.md §4.2, PRD §6.5): JSX text must come
+ * from `t()`; so must user-visible attributes (VISIBLE_ATTRIBUTES below). Applies to .tsx and .astro files in the apps and in packages/ui.
+ */
+const NO_LITERAL_STRING = [
+  'error',
+  {
+    mode: 'jsx-text-only',
+    words: {
+      // Defaults (numbers, symbols, ALL-CAPS identifiers) plus the brand name, which is never translated.
+      exclude: ['[0-9!-/:-@[-`{-~·–—…]+', '[A-Z_-]+', 'AnyPDF'],
+    },
+    message: 'User-visible text must come from t() (Development.md §4.2)',
+  },
+];
+
+/** Attributes people see or hear. A literal with letters in one fails like literal JSX text. */
+const VISIBLE_ATTRIBUTES =
+  '/^(alt|title|placeholder|label|aria-label|aria-description|aria-placeholder|aria-roledescription|aria-valuetext)$/';
+
+/** Physical left/right Tailwind utilities in class names (Development.md §4.2: logical only). */
+const PHYSICAL_CLASS =
+  '/(^|\\s)-?(m[lr]|p[lr]|left|right|border-[lr]|rounded-[lr]|rounded-(tl|tr|bl|br)|text-left|text-right|float-left|float-right|scroll-m[lr]|scroll-p[lr])(-|\\s|$)/';
 
 export default defineConfig(
   {
@@ -63,6 +89,32 @@ export default defineConfig(
       'no-new-func': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
+    },
+  },
+  {
+    // Astro components: template and frontmatter. Type-aware rules need a TS program, which the
+    // Astro parser doesn't give typescript-eslint, so they are off here; `astro sync && tsc` and the
+    // build cover types.
+    files: ['**/*.astro'],
+    extends: [astro.configs['flat/recommended'], tseslint.configs.disableTypeChecked],
+  },
+  {
+    files: ['apps/*/src/**/*.{tsx,astro}', 'packages/ui/**/*.{tsx,astro}'],
+    plugins: { i18next },
+    rules: {
+      'i18next/no-literal-string': NO_LITERAL_STRING,
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: `JSXAttribute[name.name=${VISIBLE_ATTRIBUTES}] > Literal[value=/\\p{L}/u]`,
+          message: 'User-visible text must come from t() (Development.md §4.2)',
+        },
+        {
+          selector: `JSXAttribute[name.name=/^(className|class)$/] Literal[value=${PHYSICAL_CLASS}]`,
+          message:
+            'Use logical utilities (ms-*, me-*, ps-*, pe-*, start-*, end-*) (Development.md §4.2)',
+        },
+      ],
     },
   },
   {

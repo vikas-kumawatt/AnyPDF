@@ -22,7 +22,7 @@ env:
 
 jobs:
   quality:
-    name: Format, lint, typecheck, unit tests
+    name: Format, lint, i18n check, typecheck, unit tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -37,6 +37,8 @@ jobs:
         run: pnpm format:check
       - name: Lint
         run: pnpm lint
+      - name: i18n check
+        run: pnpm i18n:check
       - name: Typecheck
         run: pnpm typecheck
       - name: Unit tests

@@ -1,21 +1,24 @@
 ---
 /** Comparison page: /{locale}/compare/{slug}/ (design.md §3). Copy needs legal review (PRD §6.7). */
+import type { LocaleInfo } from '@anypdf/i18n';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { LOCALES, type LocaleSegment } from '../../../site/locales.ts';
-import { t } from '../../../site/messages.ts';
+import { getT } from '../../../site/i18n.ts';
+import { siteLocales } from '../../../site/locales.ts';
 import { COMPARISONS } from '../../../site/placeholder-content.ts';
 
 export function getStaticPaths() {
-  return LOCALES.flatMap((l) =>
-    COMPARISONS.map((c) => ({ params: { locale: l.segment, slug: c.slug } })),
+  return siteLocales().flatMap((locale) =>
+    COMPARISONS.map((c) => ({ params: { locale: locale.segment, slug: c.slug }, props: { locale } })),
   );
 }
 
-const { locale, slug } = Astro.params as { locale: LocaleSegment; slug: string };
-const title = t(locale, 'compare.title', { slug });
+const { slug } = Astro.params as { slug: string };
+const { locale } = Astro.props as { locale: LocaleInfo };
+const t = getT(locale.code);
+const title = t('pages.compare.title', { slug });
 ---
 
-<BaseLayout locale={locale} title={title}>
+<BaseLayout locale={locale} route={{ kind: 'compare', slug }} title={title}>
   <h1>{title}</h1>
-  <p class="lead">{t(locale, 'compare.lead')}</p>
+  <p class="lead">{t('pages.compare.lead')}</p>
 </BaseLayout>

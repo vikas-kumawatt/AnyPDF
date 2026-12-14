@@ -85,13 +85,13 @@ Useful scripts:
 - **Monochrome:** UI states are conveyed by icon, label, weight, border style and pattern, never by hue (design.md §2.5).
 
 ### 4.2 i18n rules
-- All user-visible text goes through `t('…')` (islands) or `getT(locale)` (Astro). ESLint `i18next/no-literal-string` is an error in components and pages.
-- Keys are namespaced (`tools.merge.title`, `common.actions.download`). Messages use ICU syntax for plurals, selects and numbers. Never concatenate translated strings.
+- All user-visible text goes through `getT(locale.code)` from `@anypdf/i18n/catalogues` (Astro) or `useT(i18n)` in islands, where the page passes `islandMessages(locale.code, [namespaces])` as the `i18n` prop. ESLint `i18next/no-literal-string` (JSX text) and a rule for user-visible attributes (`alt`, `title`, `aria-label`, `placeholder`…) are errors in `.tsx` and `.astro` files under `apps/*/src` and `packages/ui`. Details: [packages/i18n/README.md](packages/i18n/README.md).
+- Keys are `{namespace}.{path}` (`common.nav.home`, `tools.ORG-01.name`), typed from the English catalogue in `packages/i18n/locales/en/`. Messages use ICU syntax for plurals, selects and numbers. Never concatenate translated strings.
 - Use `Intl.NumberFormat`, `Intl.DateTimeFormat`, `Intl.PluralRules` and `Intl.ListFormat` through `@anypdf/i18n` helpers. File sizes use the `formatBytes(locale)` helper.
-- **Logical CSS only** (`ms-*`, `me-*`, `ps-*`, `start-*`). Physical left/right utilities and properties fail lint.
-- New strings: add the EN key and run `pnpm i18n:check`. Other locales are filled by Claude through the translation workflow (PRD §6.5): glossary, a separate review pass, back-translation of key strings, then automated checks. Missing keys in launch locales fail the build.
+- **Logical CSS only** (`ms-*`, `me-*`, `ps-*`, `start-*`). Physical left/right utilities fail ESLint; physical properties and `left`/`right` values fail Stylelint.
+- New strings: add the EN key and run `pnpm i18n:check`. Other locales are filled by Claude through the translation workflow (PRD §6.5): glossary, a separate review pass, back-translation of key strings, then automated checks. Missing keys fail `i18n:check` for locales marked `"translation": "complete"` in `locales.json`; `pending` locales fall back to English with a warning (all non-English v1.0 locales until P12-01).
 - SEO copy (titles, descriptions, FAQ) lives in content collections per locale, and is written for that language's search terms.
-- Test with the pseudo-locales `en-XA` (long text) and `ar-XB` (RTL) before opening a PR that touches UI.
+- Test with the pseudo-locales `en-XA` (long text) and `ar-XB` (RTL) before opening a PR that touches UI. Build them with `ANYPDF_PSEUDO_LOCALES=1 pnpm build` (the e2e build does this; production never does), then open `/en-xa/` and `/ar-xb/`. `e2e/i18n.spec.ts` checks every page in both for overflow.
 
 ### 4.3 SEO rules for public pages
 - Each indexable page uses `BaseLayout` with a typed `seo` prop: `title`, `description`, `canonical`, `alternates` (generated), `og`, `jsonLd[]`. You can't build a page without it.
@@ -212,7 +212,7 @@ Decided in [ADR-0003](docs/adr/0003-licence-and-engine-policy.md) (D-01, 2026-12
 
 | Job | What it runs | Reproduce locally |
 |---|---|---|
-| `quality` | `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` | The same four commands (`pnpm format:check && pnpm check`) |
+| `quality` | `pnpm format:check`, `pnpm lint`, `pnpm i18n:check`, `pnpm typecheck`, `pnpm test` | The same five commands (`pnpm format:check && pnpm check`) |
 | `e2e` (matrix: `chromium`, `firefox`, `webkit`) | `pnpm exec playwright install --with-deps <browser>`, then `PW_BROWSERS=<browser> pnpm test:e2e --trace off`. A manual re-run (attempt 2 or later) uses `--trace retain-on-failure` instead. On failure, `playwright-report/` and `test-results/` are uploaded as the artifact `playwright-report-<browser>-attempt-<n>` (kept 14 days) | `CI=true PW_BROWSERS=chromium pnpm test:e2e --trace off` (with `CI=true` you get the CI retries and the HTML report). Open a report with `pnpm exec playwright show-report` |
 | `licences` | `pnpm run --if-present licenses` (ADR-0003 §7). Passes without doing anything until P0-02 adds the script and policy file | `pnpm run --if-present licenses` |
 | `build` | `pnpm build` (Astro, then the CSP hash step), then `pnpm size` (§10 budgets) | `pnpm build && pnpm size` |

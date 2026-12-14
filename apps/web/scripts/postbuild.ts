@@ -5,14 +5,26 @@
  * 2. Fails the build on any style="" attribute: the CSP has no 'unsafe-hashes', so keep `style` props
  *    out of server-rendered markup (ADR-0001 §6 question 1).
  * 3. Fails if the CSP line exceeds Cloudflare's 2,000-character line limit.
+ * 4. Moves each localised 404 page from dist/{locale}/404/index.html to dist/{locale}/404.html, where
+ *    Cloudflare Pages looks for the nearest 404 page (P1-19).
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addSources, cspHash, findInline } from './lib/csp.ts';
 import { listFiles } from './lib/files.ts';
 
 const DIST = join(import.meta.dirname, '..', 'dist');
 const MAX_LINE = 2000;
+
+for (const file of listFiles(DIST).filter((f) => /^[^/]+\/404\/index\.html$/.test(f))) {
+  const dir = join(DIST, file.split('/')[0] ?? '');
+  renameSync(join(dir, '404', 'index.html'), join(dir, '404.html'));
+  rmSync(join(dir, '404'), { recursive: true });
+}
+if (!existsSync(join(DIST, '404.html'))) {
+  console.error('postbuild: dist/404.html is missing');
+  process.exit(1);
+}
 
 const scriptHashes = new Set<string>();
 const styleHashes = new Set<string>();

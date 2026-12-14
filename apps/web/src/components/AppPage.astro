@@ -1,20 +1,26 @@
 ---
 /** An app-only page: noindex, mounts the client app shell (ADR-0001 §3 point 3). */
+import type { LocaleInfo } from '@anypdf/i18n';
 import AppShell from '../app/AppShell.tsx';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { type LocaleSegment } from '../site/locales.ts';
-import { t } from '../site/messages.ts';
-import { type AppRoute } from '../site/routes.ts';
+import { getT, islandMessages } from '../site/i18n.ts';
+import type { AppRoute } from '../site/routes.ts';
 
 interface Props {
-  locale: LocaleSegment;
+  locale: LocaleInfo;
   route: AppRoute;
 }
 
 const { locale, route } = Astro.props;
+const t = getT(locale.code);
 ---
 
-<BaseLayout locale={locale} title={t(locale, `app.${route}.title`)} noindex>
-  <noscript><p>{t(locale, 'app.noscript')}</p></noscript>
-  <AppShell client:only="react" />
+<BaseLayout
+  locale={locale}
+  route={{ kind: 'app', route }}
+  title={t(`app.screens.${route}`)}
+  noindex
+>
+  <noscript><p>{t('app.noscript')}</p></noscript>
+  <AppShell client:only="react" i18n={islandMessages(locale.code, ['common', 'app'])} />
 </BaseLayout>

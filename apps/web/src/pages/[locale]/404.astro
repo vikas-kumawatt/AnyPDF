@@ -1,0 +1,21 @@
+---
+/**
+ * Localised "page not found" for /{locale}/… (written to dist/{locale}/404.html by
+ * scripts/postbuild.ts). Cloudflare Pages serves the nearest 404.html up the directory tree
+ * (Inferred from the Pages docs until a preview deploy; scripts/serve.ts does the same locally).
+ */
+import type { LocaleInfo } from '@anypdf/i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getT } from '../../site/i18n.ts';
+import { localeStaticPaths } from '../../site/locales.ts';
+import { homePath } from '../../site/routes.ts';
+
+export const getStaticPaths = localeStaticPaths;
+const { locale } = Astro.props as { locale: LocaleInfo };
+const t = getT(locale.code);
+---
+
+<BaseLayout locale={locale} route={{ kind: 'notFound' }} title={t('pages.notFound.title')} noindex>
+  <h1>{t('pages.notFound.title')}</h1>
+  <p><a href={homePath(locale.segment)}>{t('pages.notFound.body')}</a></p>
+</BaseLayout>

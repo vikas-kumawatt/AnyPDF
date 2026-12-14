@@ -1,29 +1,33 @@
 ---
-import { type LocaleSegment } from '../site/locales.ts';
-import { t } from '../site/messages.ts';
-import { APP_ROUTES, appPath, homePath } from '../site/routes.ts';
+import type { LocaleInfo } from '@anypdf/i18n';
+import { getT } from '../site/i18n.ts';
+import { APP_ROUTES, appPath, homePath, type RouteRef } from '../site/routes.ts';
+import LanguageSwitcher from './LanguageSwitcher.astro';
 
 interface Props {
-  locale: LocaleSegment;
+  locale: LocaleInfo;
+  route: RouteRef;
 }
 
-const { locale } = Astro.props;
-// TODO(P1-19): language switcher. TODO(P1-02): theme toggle. TODO(P1-03): header component.
+const { locale, route } = Astro.props;
+const t = getT(locale.code);
+// TODO(P1-02): theme toggle. TODO(P1-03): header component.
 ---
 
 <header class="site-header">
-  <a href={homePath(locale)}>
-    <img src="/brand/wordmark.svg" alt={t(locale, 'site.name')} width="160" height="40" />
+  <a href={homePath(locale.segment)}>
+    <img src="/brand/wordmark.svg" alt={t('common.site.name')} width="160" height="40" />
   </a>
-  <nav class="site-nav" aria-label={t(locale, 'nav.primary')}>
+  <nav class="site-nav" aria-label={t('common.nav.primary')}>
     <ul>
       {
-        APP_ROUTES.map((route) => (
+        APP_ROUTES.map((r) => (
           <li>
-            <a href={appPath(locale, route)}>{t(locale, `nav.${route}`)}</a>
+            <a href={appPath(locale.segment, r)}>{t(`common.nav.${r}`)}</a>
           </li>
         ))
       }
     </ul>
   </nav>
+  <LanguageSwitcher locale={locale} route={route} variant="header" />
 </header>

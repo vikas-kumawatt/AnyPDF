@@ -1,0 +1,16 @@
+{
+  "noscript": "This part of AnyPDF needs JavaScript.",
+  "placeholderBody": "Placeholder app screen.",
+  "screens": {
+    "workspace": "Workspace",
+    "viewer": "Viewer",
+    "workflows": "Workflows",
+    "settings": "Settings"
+  },
+  "toolApp": {
+    "label": "Tool",
+    "loading": "The tool loads in your browser.",
+    "ready": "Tool ready. Placeholder until the tool framework lands.",
+    "files": "{count, plural, =0 {No files added} one {# file added} other {# files added}}"
+  }
+}

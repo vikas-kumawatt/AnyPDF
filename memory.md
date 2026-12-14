@@ -31,7 +31,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 9. Avoid a Python-in-WASM runtime (Pyodide) for core paths if possible. Its size and cold start hurt the user experience.
 10. Redaction must remove the content underneath and be verified. Drawing a box is not redaction.
 11. **No hard-coded visual values.** Every colour, font, size and other visual value comes from `packages/tokens`. After editing its `src/`, run `pnpm tokens:build` and commit `build/`. The UI is monochrome, so meaning comes from icon, label, weight, border and pattern.
-12. **No hard-coded strings and no physical left/right CSS.** Everything goes through i18n and uses logical properties.
+12. **No hard-coded strings and no physical left/right CSS.** Everything goes through i18n (`getT` on Astro pages, `useT` + `islandMessages` props in islands; [packages/i18n/README.md](packages/i18n/README.md)) and uses logical properties. ESLint and Stylelint enforce both; run `pnpm i18n:check` after editing catalogues, slugs or `locales.json`.
 13. **Every public page is static HTML and SEO-complete.** App-only routes are `noindex`.
 14. **A `license` field is not a licence check.** Read every licence file in the tarball and the libraries inside each WASM ([licence register](docs/licences/engine-licence-register.md)). The gate is `pnpm run licenses`.
 15. **Benchmark files come only from generator specs** in `bench/src/corpus/sets/` (or public files with a recorded licence). They must rebuild identically and pass the personal-data scan. Large files are built on demand, not committed.
@@ -42,6 +42,35 @@ This file is the project's long-term memory. **Read it before starting a task. A
 ---
 
 ## Log
+
+### 2026-12-14 · i18n: one formatter, messages passed to islands as props · `i18n` `decision` `perf`
+- **Context:** P1-19 (`feat/P1-19-i18n`).
+- **Learning:** i18next + i18next-icu formats on both sides. Astro pages use `getT(code)` from `@anypdf/i18n/catalogues`, which bundles every catalogue with `import.meta.glob`; islands must never import that entry. Instead the page passes `islandMessages(code, [namespaces])` as a prop and the island builds a translator from it (`useT`), so hydrated text equals the static HTML and nothing is fetched. Missing keys are filled from English when the catalogue is built, so the translator has no fallback language. The shared runtime chunk (i18next, i18next-icu, intl-messageformat with its parser) is about 30 KiB gzip; the largest tool-island page is 97.5 KiB gzip against a 150 KiB budget.
+- **Do / Don't:** Send an island only the namespaces it uses. Never print a key on a miss: `t()` throws `MissingMessageError`. Keys are typed from `locales/en/*.json`; dynamic keys (tool IDs) go through `translator.has()`.
+- **Source:** Verified (`pnpm size`; chunk sizes in `apps/web/dist/_astro`, 2026-12-14)
+
+### 2026-12-14 · Lint traps: `*/` in comments, Astro files, type-aware lintText · `ci` `testing` `i18n`
+- **Context:** P1-19 lint rules.
+- **Learning:**
+  1. A JSDoc comment containing a glob like `apps/*/src` ends at `*/`, and `eslint.config.js` then fails to parse.
+  2. `eslint-plugin-astro` 3.2.3 lints `.astro` templates and `eslint-plugin-i18next`'s `no-literal-string` works on them (Astro text is JSXText). Type-aware rules don't work there (no TS program), so the config applies `tseslint.configs.disableTypeChecked` to `.astro`.
+  3. In `mode: 'jsx-only'` the i18next rule also flags component props (`page="about"`) and Astro directives, because without types it can't tell them from text. P1-19 uses `jsx-text-only` plus a `no-restricted-syntax` rule for named visible attributes (`alt`, `title`, `aria-label`, `placeholder`…).
+  4. `ESLint.lintText()` with a path the TS project doesn't know fails with "not found by the project service"; lint probe code under the path of an existing file instead.
+  5. The ICU printer's typings declare their own copy of the `TYPE` enum; cast once (`print()` in `packages/i18n/src/icu.ts`).
+- **Do / Don't:** Keep globs out of `/** */` comments. Test lint rules with `lintText` against a real file path.
+- **Source:** Verified (local runs, 2026-12-14; `packages/i18n/scripts/lint.test.ts`)
+
+### 2026-12-14 · hreflang takes BCP 47 script subtags; URLs use the lowercase code · `i18n` `decision`
+- **Context:** P1-19, ADR-0008 §6 question 2.
+- **Learning:** Google's hreflang docs accept ISO 639-1 language + optional ISO 3166-1 region, allow an ISO 15924 script (`zh-Hans`, `zh-Hant` are their examples), and treat the value as case-insensitive. AnyPDF keeps `code` = `hreflang` = BCP 47 (`pt-BR`, `zh-Hans`) and `segment` = `code` lowercased (`/pt-br/`); `i18n:check` enforces both. Non-Latin locales (AR, HI, ZH-Hans, JA) use English ASCII slugs, a reversible default (ADR-0008 §6 question 1).
+- **Do / Don't:** Never write a URL segment or hreflang by hand: take them from `locales.json`. Change a slug policy before P12-01 publishes, or plan one redirect per tool per locale.
+- **Source:** Verified (developers.google.com "Tell Google about localized versions of your page", read 2026-12-14)
+
+### 2026-12-14 · Pseudo-locale overflow test: prove it can fail · `i18n` `testing` `ux`
+- **Context:** P1-19 acceptance "pseudo-locales render without overflow".
+- **Learning:** The overflow check (`e2e/i18n.spec.ts`) passed even with `overflow-wrap: anywhere` removed, because the en-XA text has spaces and wraps anyway. Injecting `white-space: nowrap` on the lead made it fail ("page scrolls sideways: 391 > 360"), so the detector works; today's placeholder pages simply don't overflow. Pseudo-locales are built only with `ANYPDF_PSEUDO_LOCALES=1` (in `turbo.json` `env`, so the build cache keys on it).
+- **Do / Don't:** When a layout test passes first time, break the layout on purpose once to see it fail. `E2E_SKIP_BUILD=1` needs a build made with `ANYPDF_PSEUDO_LOCALES=1`.
+- **Source:** Verified (local Chromium runs, 2026-12-14)
 
 ### 2026-12-14 · Astro 7 under the strict CSP: 3 inline scripts, 1 inline style, no style="" · `browser` `pwa` `decision`
 - **Context:** P1-01 (`feat/P1-01-astro-site-shell`), ADR-0001 §6 question 1.

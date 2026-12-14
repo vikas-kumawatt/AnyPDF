@@ -1,9 +1,10 @@
 ---
+import type { LocaleInfo } from '@anypdf/i18n';
 import InfoPage from '../../components/InfoPage.astro';
-import { localeStaticPaths, type LocaleSegment } from '../../site/locales.ts';
+import { localeStaticPaths } from '../../site/locales.ts';
 
 export const getStaticPaths = localeStaticPaths;
-const { locale } = Astro.params as { locale: LocaleSegment };
+const { locale } = Astro.props as { locale: LocaleInfo };
 ---
 
 <InfoPage locale={locale} page="licenses" />

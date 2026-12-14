@@ -1,26 +1,30 @@
 ---
-import { type LocaleSegment } from '../site/locales.ts';
-import { t } from '../site/messages.ts';
-import { INFO_PAGES, infoPath } from '../site/routes.ts';
+import type { LocaleInfo } from '@anypdf/i18n';
+import { getT } from '../site/i18n.ts';
+import { INFO_PAGES, infoPath, type RouteRef } from '../site/routes.ts';
+import LanguageSwitcher from './LanguageSwitcher.astro';
 
 interface Props {
-  locale: LocaleSegment;
+  locale: LocaleInfo;
+  route: RouteRef;
 }
 
-const { locale } = Astro.props;
+const { locale, route } = Astro.props;
+const t = getT(locale.code);
 // TODO(P1-29): footer site map by category (design.md §10).
 ---
 
 <footer class="site-footer">
-  <nav aria-label={t(locale, 'nav.footer')}>
+  <nav aria-label={t('common.nav.footer')}>
     <ul>
       {
         INFO_PAGES.map((page) => (
           <li>
-            <a href={infoPath(locale, page)}>{t(locale, `page.${page}.title`)}</a>
+            <a href={infoPath(locale.segment, page)}>{t(`pages.info.${page}`)}</a>
           </li>
         ))
       }
     </ul>
   </nav>
+  <LanguageSwitcher locale={locale} route={route} variant="footer" />
 </footer>

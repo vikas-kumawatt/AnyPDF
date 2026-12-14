@@ -1,8 +1,10 @@
-import type { LocaleSegment } from './locales.ts';
+import { RESERVED_SEGMENTS as I18N_RESERVED } from '@anypdf/i18n/slugs';
 
 /**
  * URL builders for the routes in design.md §3. Every URL is locale-prefixed and ends in a slash
- * (ADR-0008 §3 point 1, astro.config.ts trailingSlash 'always').
+ * (ADR-0008 §3 point 1, astro.config.ts trailingSlash 'always'). `locale` is the URL segment
+ * (`LocaleInfo.segment`). Safe to import from islands: no catalogues or slug maps here; the
+ * locale-aware `pathFor()` is in `alternates.ts`.
  */
 
 /** App-only routes: noindex pages that mount the TanStack Router shell (ADR-0001 §3 point 3). */
@@ -13,22 +15,26 @@ export type AppRoute = (typeof APP_ROUTES)[number];
 export const INFO_PAGES = ['privacy', 'about', 'faq', 'benchmarks', 'licenses'] as const;
 export type InfoPage = (typeof INFO_PAGES)[number];
 
-/** First path segments under /{locale}/ that are not tool slugs. A tool slug must never use one. */
-export const RESERVED_SEGMENTS: readonly string[] = [
-  'convert',
-  'guides',
-  'compare',
-  ...APP_ROUTES,
-  ...INFO_PAGES,
-];
+/** First path segments under /{locale}/ that are not tool slugs; `i18n:check` rejects them as slugs. */
+export const RESERVED_SEGMENTS: readonly string[] = I18N_RESERVED;
 
-export const homePath = (locale: LocaleSegment): string => `/${locale}/`;
-export const toolPath = (locale: LocaleSegment, slug: string): string => `/${locale}/${slug}/`;
-export const convertPath = (locale: LocaleSegment, from: string, to: string): string =>
+/** A page, independent of locale: what the language switcher (and P1-29's hreflang) maps across locales. */
+export type RouteRef =
+  | { readonly kind: 'home' }
+  | { readonly kind: 'tool'; readonly toolId: string }
+  | { readonly kind: 'convert'; readonly from: string; readonly to: string }
+  | { readonly kind: 'guide'; readonly slug: string }
+  | { readonly kind: 'compare'; readonly slug: string }
+  | { readonly kind: 'app'; readonly route: AppRoute }
+  | { readonly kind: 'info'; readonly page: InfoPage }
+  | { readonly kind: 'notFound' };
+
+export const homePath = (locale: string): string => `/${locale}/`;
+export const toolPath = (locale: string, slug: string): string => `/${locale}/${slug}/`;
+export const convertPath = (locale: string, from: string, to: string): string =>
   `/${locale}/convert/${from}-to-${to}/`;
-export const guidePath = (locale: LocaleSegment, slug: string): string =>
-  `/${locale}/guides/${slug}/`;
-export const comparePath = (locale: LocaleSegment, slug: string): string =>
-  `/${locale}/compare/${slug}/`;
-export const appPath = (locale: LocaleSegment, route: AppRoute): string => `/${locale}/${route}/`;
-export const infoPath = (locale: LocaleSegment, page: InfoPage): string => `/${locale}/${page}/`;
+/** TODO(P1-31): guide and comparison slugs become per-locale with the content collections. */
+export const guidePath = (locale: string, slug: string): string => `/${locale}/guides/${slug}/`;
+export const comparePath = (locale: string, slug: string): string => `/${locale}/compare/${slug}/`;
+export const appPath = (locale: string, route: AppRoute): string => `/${locale}/${route}/`;
+export const infoPath = (locale: string, page: InfoPage): string => `/${locale}/${page}/`;

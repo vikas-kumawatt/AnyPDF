@@ -1,0 +1,29 @@
+{
+  "name": "@anypdf/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Locales, ICU message catalogues, localised slugs and Intl helpers shared by the Astro pages and the React islands (ADR-0008).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalogues": "./src/catalogues.ts",
+    "./slugs": "./src/slugs.ts",
+    "./locales.json": "./locales.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.23",
+    "i18next": "27.2.12",
+    "i18next-icu": "2.7.1",
+    "intl-messageformat": "12.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

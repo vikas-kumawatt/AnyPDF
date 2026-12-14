@@ -2,33 +2,35 @@
 /**
  * TODO(P1-29): PLACEHOLDER root page. P1-29 builds the real x-default language chooser and decides
  * whether / redirects (ADR-0008 §3 point 4, §6 question 3). Until then / is a static list of locale
- * links with no script, so it works without JavaScript and needs no CSP hash.
+ * links, each in its own language, with no script, so it works without JavaScript and needs no CSP hash.
  */
 import '../styles/base.css';
-import { DEFAULT_LOCALE, LOCALES } from '../site/locales.ts';
-import { t } from '../site/messages.ts';
+import { getT } from '../site/i18n.ts';
+import { DEFAULT_LOCALE, siteLocales } from '../site/locales.ts';
 import { homePath } from '../site/routes.ts';
+
+const t = getT(DEFAULT_LOCALE.code);
 ---
 
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang={DEFAULT_LOCALE.code} dir={DEFAULT_LOCALE.dir}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{t(DEFAULT_LOCALE, 'root.title')}</title>
+    <title>{t('pages.root.title')}</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <main id="main" class="site-main">
-      <h1>{t(DEFAULT_LOCALE, 'root.title')}</h1>
-      <nav aria-label={t(DEFAULT_LOCALE, 'root.chooseLanguage')}>
+      <h1>{t('pages.root.title')}</h1>
+      <nav aria-label={t('pages.root.chooseLanguage')}>
         <ul>
           {
-            LOCALES.map((l) => (
+            siteLocales().map((l) => (
               <li>
-                <a href={homePath(l.segment)} hreflang={l.lang} lang={l.lang}>
-                  {l.lang}
+                <a href={homePath(l.segment)} hreflang={l.hreflang} lang={l.code} dir={l.dir}>
+                  {l.name}
                 </a>
               </li>
             ))

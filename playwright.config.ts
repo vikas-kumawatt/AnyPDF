@@ -28,11 +28,12 @@ export default defineConfig({
   use: { trace: 'off', baseURL },
   projects: all.filter((p) => wanted.includes(p.name)),
   webServer: {
-    // Builds the site, then serves dist/ like Cloudflare Pages (apps/web/scripts/serve.ts).
-    // Set E2E_SKIP_BUILD=1 to reuse an existing build.
+    // Builds the site with the pseudo-locales en-XA and ar-XB (P1-19), then serves dist/ like
+    // Cloudflare Pages (apps/web/scripts/serve.ts). Set E2E_SKIP_BUILD=1 to reuse an existing build;
+    // it must have been built with ANYPDF_PSEUDO_LOCALES=1.
     command: process.env['E2E_SKIP_BUILD']
       ? `pnpm --filter @anypdf/web preview ${PORT}`
-      : `pnpm build && pnpm --filter @anypdf/web preview ${PORT}`,
+      : `ANYPDF_PSEUDO_LOCALES=1 pnpm build && pnpm --filter @anypdf/web preview ${PORT}`,
     url: `${baseURL}/en/`,
     reuseExistingServer: !process.env['CI'],
     timeout: 240_000,

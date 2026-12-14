@@ -12,12 +12,14 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **D-03: final brand, domain and logo.** The current wordmark and icon are placeholders. Source: P0-09, tasks.md decisions.
 - [ ] **D-04: monetisation model.** Not started. Source: tasks.md decisions.
 - [ ] **D-06: opt-in timestamp server for digital signatures.** Not started. Source: tasks.md decisions.
+- [ ] **Confirm or overturn English (ASCII) slugs for AR, HI, ZH-Hans and JA** before P12-01 publishes those locales. P1-19 chose them as a reversible default (reasons and options in [ADR-0008 §6 question 1](docs/adr/0008-locale-urls-slugs-and-translation.md#6-open-questions)); after launch, a switch to native-script or transliterated slugs costs one redirect per tool per locale (about 520 of Cloudflare's ~2,000). Use the P1-33 keyword briefs as evidence. Source: P1-19.
 
 ## 2. Unverified acceptance checks
 
 - [ ] **See a real GitHub Actions run of `ci.yml` pass.** It has only been run locally. Source: P0-06 ("green pipeline on a PR").
 - [ ] **See a real run of the nightly benchmark workflow** (`.github/workflows/bench.yml`). Source: P0-07.
-- [ ] **Run the P1-01 site e2e (`e2e/site.spec.ts`) in Firefox and WebKit**, including the CSP and Trusted Types checks. Only Chromium was available locally. Source: P1-01.
+- [ ] **Run the P1-01 site e2e (`e2e/site.spec.ts`) and the P1-19 i18n e2e (`e2e/i18n.spec.ts`) in Firefox and WebKit**, including the CSP and Trusted Types checks and the pseudo-locale overflow checks. Only Chromium was available locally. Source: P1-01, P1-19.
+- [ ] **Check localised 404 pages on Cloudflare Pages.** P1-19 writes `/{locale}/404.html` and assumes Pages serves the nearest `404.html` up the directory tree (from the Pages docs as remembered, **Inferred**); `apps/web/scripts/serve.ts` mimics that locally. On a preview deploy, `/es/no-such-page/` should return 404 with `lang="es"`. Source: P1-19.
 - [ ] **Run the engine checks in Firefox and Safari.** P0-03 rows 10 (thread fallback) and 13 (CSP and Trusted Types) are Chromium-only, because the cloud container has no Firefox or WebKit. Source: P0-03 §8.
 - [ ] **Measure on the PRD §6.1 reference laptop** (mid-range 2023, 8 GB). All P0-03 and P8-01 timings come from a 4-vCPU cloud container. Source: P0-03, P8-01.
 - [ ] **Measure the 500 MB memory case.** P0-03 only had a 100 MB file and extrapolated. Source: P0-03 §8.
@@ -49,18 +51,19 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 
 - [ ] **Arithmetic subset for form calculations** (field references, `+ - * /`). Decide in P6-05. ADR-0006 §6 question 2.
 - [ ] **Scope of the CI grep for font names** (source code only, not docs or the licences page). ADR-0007 §6. Decide in P1-28.
-- [ ] **Slugs for non-Latin locales** (native script, transliteration or English). ADR-0008 §6 question 1.
-- [ ] **Locale codes in URLs vs `hreflang`** (`/pt-br/` vs `pt-BR`). ADR-0008 §6 question 2. Confirm in P1-19.
 - [ ] **The root `/` redirect and crawlers** on a static host. ADR-0008 §6 question 3.
 
 ## 6. Small clean-ups
 
-- [ ] **Type-check `.astro` files.** `astro check` (`@astrojs/check` 0.9.12) failed in the cloud container because `@emnapi/core`, a dependency of its WASM compiler, was in the lockfile but never installed; `pnpm typecheck` runs `astro sync && tsc` instead, which checks `.ts`/`.tsx` only. ESLint and Prettier don't cover `.astro` files either (no plugins). Source: P1-01.
-- [ ] **Replace the P1-01 placeholders**: `apps/web/src/site/messages.ts` (P1-19), `locales.ts` and the locale list in `e2e/site.spec.ts` (P1-19), `styles/placeholder-tokens.css` (P1-26), `placeholder-content.ts` (P1-31), the root `/` page and `<head>` metadata (P1-29). Each is marked with its `TODO(P1-xx)`. Source: P1-01.
+- [ ] **Type-check `.astro` files.** `astro check` (`@astrojs/check` 0.9.12) failed in the cloud container because `@emnapi/core`, a dependency of its WASM compiler, was in the lockfile but never installed; `pnpm typecheck` runs `astro sync && tsc` instead, which checks `.ts`/`.tsx` only. Since P1-19, ESLint lints `.astro` files (`eslint-plugin-astro`, including the no-literal-string rule) but without type-aware rules; Prettier still skips them (no plugin). Source: P1-01, P1-19.
+- [ ] **Replace the P1-01 placeholders**: `styles/placeholder-tokens.css` (P1-26), `placeholder-content.ts` (P1-31), the root `/` page and `<head>` metadata (P1-29). Each is marked with its `TODO(P1-xx)`. Source: P1-01.
 - [ ] **robots.txt disallow for the app routes** (`/{locale}/workspace/` etc.). The pages already send `noindex` by meta tag and header. Belongs to P1-29. Source: P1-01.
 - [ ] **Add the `/dev/tokens` page and wire the tokens into the app** once P1-01 lands: import `tokens.css` and `theme.css` after `tailwindcss` in the app's CSS entry, run `pnpm tokens:build` before `dev` and `build`, and render every token live on `/dev/tokens` (`noindex`). The fixture `packages/tokens/test/fixtures/app.html` shows the wiring. Source: P1-26.
 - [ ] **Turborepo warns "no output files found for task @anypdf/tokens#build"**: the root `turbo.json` declares `dist/**` but the token build writes `packages/tokens/build/`. Add a package-level `turbo.json` with the right `outputs` so the build is cached. Harmless today (the build output is committed). Source: found on merge of P1-26, 2026-12-14.
 - [ ] **`output.*` tokens** for user-content defaults (annotation, watermark and text colours, output fonts; design.md §2.5–2.6) don't exist yet. Add them with the first tool that needs one; the P1-28 hue test must exempt them. Source: P1-26.
 - [ ] **CI zero cross-origin request guard** (TODO in `ci.yml`). Lands with P1-05.
 - [ ] **P1-04: name the Workbox precache with the `anypdf-precache` prefix** (`PRECACHE_PREFIX` in `packages/storage`), or clear-all deletes it by default. Under the production CSP, `navigator.serviceWorker.register()` needs a `TrustedScriptURL`, so P1-04 also needs a Trusted Types policy for it. Call `requestPersistenceOnInstall()` at start-up. Source: P1-06 (verified in Chromium, `e2e/storage.spec.ts`).
+- [ ] **Confirm the `es` and `de` slugs for Merge PDF** (`unir-pdf`, `pdf-zusammenfuegen`). P1-19 took them from ADR-0008's examples so the switcher could be tested across different slugs; P1-33's keyword briefs should confirm or change them (no redirect needed before launch). Source: P1-19.
+- [ ] **Language preference.** The switcher is plain links and saves nothing. Saving the choice for the root `/` redirect ("saved preference", ADR-0008 §3 point 4) belongs with Settings → Language (design.md §4.7, "Follow browser") and P1-29's root page; no `tasks.md` row names it yet. Source: P1-19.
+- [ ] **Direction-aware icons.** design.md §9 says arrows and chevrons flip in RTL; there are no icons yet. Add the flip (e.g. `:dir(rtl)` on a `directional` icon class) with the first icon set in P1-03. Source: P1-19.
 - [ ] **Tune the quota warning thresholds** (low below 1 GiB free or 80 % used, critical below 200 MiB or 95 %). First guesses, **inferred**. Source: P1-06, `packages/storage/src/quota.ts`.
