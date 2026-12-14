@@ -1,0 +1,19 @@
+---
+/** Guide: /{locale}/guides/{slug}/ (design.md §3). TODO(P1-31): GuideLayout and content. */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { LOCALES, type LocaleSegment } from '../../../site/locales.ts';
+import { t } from '../../../site/messages.ts';
+import { GUIDES } from '../../../site/placeholder-content.ts';
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((l) => GUIDES.map((g) => ({ params: { locale: l.segment, slug: g.slug } })));
+}
+
+const { locale, slug } = Astro.params as { locale: LocaleSegment; slug: string };
+const title = t(locale, 'guide.title', { slug });
+---
+
+<BaseLayout locale={locale} title={title}>
+  <h1>{title}</h1>
+  <p class="lead">{t(locale, 'guide.lead')}</p>
+</BaseLayout>

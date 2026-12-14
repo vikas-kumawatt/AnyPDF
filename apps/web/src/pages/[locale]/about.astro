@@ -1,0 +1,9 @@
+---
+import InfoPage from '../../components/InfoPage.astro';
+import { localeStaticPaths, type LocaleSegment } from '../../site/locales.ts';
+
+export const getStaticPaths = localeStaticPaths;
+const { locale } = Astro.params as { locale: LocaleSegment };
+---
+
+<InfoPage locale={locale} page="about" />

@@ -26,6 +26,7 @@ export default defineConfig(
       '**/dist/**',
       '**/coverage/**',
       '**/.turbo/**',
+      '**/.astro/**',
       'test-results/**',
       'playwright-report/**',
       // Checksummed benchmark inputs (some are source files on purpose) and local caches.
@@ -71,7 +72,13 @@ export default defineConfig(
   },
   {
     // Node-side config and build scripts are not product code.
-    files: ['*.config.{js,ts}', 'tools-cli/**/*.{js,ts}', 'bench/**/*.ts'],
+    files: [
+      '*.config.{js,ts}',
+      'tools-cli/**/*.{js,ts}',
+      'bench/**/*.ts',
+      'apps/*/*.config.ts',
+      'apps/web/scripts/**/*.ts',
+    ],
     languageOptions: { globals: { ...globals.node } },
   },
   {

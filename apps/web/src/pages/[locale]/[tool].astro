@@ -1,0 +1,16 @@
+---
+/** Tool page: /{locale}/{tool-slug}/ (design.md §3, §4.2). */
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { LOCALES, type LocaleSegment } from '../../site/locales.ts';
+import { TOOLS, getTool } from '../../site/placeholder-content.ts';
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((l) =>
+    TOOLS.map((tool) => ({ params: { locale: l.segment, tool: tool.slug } })),
+  );
+}
+
+const { locale, tool } = Astro.params as { locale: LocaleSegment; tool: string };
+---
+
+<ToolLayout locale={locale} tool={getTool(tool)} />

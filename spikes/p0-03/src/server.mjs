@@ -1,6 +1,6 @@
 // P0-03 spike: local static server for the browser measurements. Loopback only, test data only.
 // Serves the spike page, the vendored PDFium build, pdf.js and the benchmark corpus with the
-// production security headers from deploy/cloudflare/_headers, and accepts uploads of rendered
+// production security headers from apps/web/public/_headers, and accepts uploads of rendered
 // pixels into .cache/ so Node can score them.
 //
 //   mode "prod"  : COOP/COEP + production CSP (incl. require-trusted-types-for 'script')
@@ -21,7 +21,7 @@ const SPIKE = fileURLToPath(new URL('..', import.meta.url));
 const REPO = join(SPIKE, '..', '..');
 
 /** The production CSP, read from the deploy headers so the spike tests what ships. */
-export const PROD_CSP = readFileSync(join(REPO, 'deploy/cloudflare/_headers'), 'utf8')
+export const PROD_CSP = readFileSync(join(REPO, 'apps/web/public/_headers'), 'utf8')
   .split('\n')
   .find((l) => l.trim().startsWith('Content-Security-Policy:'))
   .split('Content-Security-Policy:')[1]

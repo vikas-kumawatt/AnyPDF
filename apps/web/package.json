@@ -1,0 +1,29 @@
+{
+  "name": "@anypdf/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The AnyPDF site and app: Astro static output with React islands (ADR-0001).",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/postbuild.ts",
+    "preview": "node scripts/serve.ts",
+    "size": "node scripts/size.ts",
+    "typecheck": "astro sync && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "1.171.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/react": "7.1.10",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "astro": "7.5.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

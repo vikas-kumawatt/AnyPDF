@@ -5,4 +5,6 @@
  */
 export default {
   extends: ['stylelint-config-standard'],
+  // Build output (minified, generated) is not ours to lint.
+  ignoreFiles: ['**/dist/**', '**/node_modules/**'],
 };

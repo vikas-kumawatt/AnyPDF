@@ -1,0 +1,20 @@
+---
+/** An app-only page: noindex, mounts the client app shell (ADR-0001 §3 point 3). */
+import AppShell from '../app/AppShell.tsx';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { type LocaleSegment } from '../site/locales.ts';
+import { t } from '../site/messages.ts';
+import { type AppRoute } from '../site/routes.ts';
+
+interface Props {
+  locale: LocaleSegment;
+  route: AppRoute;
+}
+
+const { locale, route } = Astro.props;
+---
+
+<BaseLayout locale={locale} title={t(locale, `app.${route}.title`)} noindex>
+  <noscript><p>{t(locale, 'app.noscript')}</p></noscript>
+  <AppShell client:only="react" />
+</BaseLayout>

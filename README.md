@@ -6,7 +6,7 @@ The goal is to match the tool range of the leading PDF websites and beat them on
 
 ## Status
 
-**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is next.** There is no usable app yet. Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
+**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is in progress.** There is no usable app yet: the site shell builds (P1-01), but tools, tokens, i18n and SEO metadata are still placeholders. Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
 
 What exists so far:
 
@@ -17,16 +17,23 @@ What exists so far:
 - A reproducible WASM build pipeline for the engines.
 - A benchmark corpus of 207 synthetic files and a benchmark harness.
 - A placeholder monochrome brand (wordmark and app icons).
+- The site shell in `apps/web` (P1-01): Astro static output with React islands, every route in [design.md §3](design.md#3-information-architecture) for the nine v1.0 locales, a TanStack Router app shell for the app-only pages, CSP hashes written into `_headers` at build time, and a size-budget check in CI. Strings, styles and content are clearly marked placeholders until P1-19, P1-26 and P1-31.
 
 ## Quick start
 
-Requires Node.js ≥ 22.13 and pnpm 10 through corepack. Docker is needed only to build the WASM engines. See [Development.md §2](Development.md#2-prerequisites) for every prerequisite.
+Requires Node.js ≥ 22.23.4 (Astro 7) and pnpm 10 through corepack. Docker is needed only to build the WASM engines. See [Development.md §2](Development.md#2-prerequisites) for every prerequisite.
 
 ```bash
 corepack enable && pnpm install && pnpm check
 ```
 
-`pnpm check` runs lint, typecheck and unit tests. To run the end-to-end tests with only Chromium installed:
+`pnpm check` runs lint, typecheck and unit tests. To build the site and serve it locally with its production headers on `http://127.0.0.1:4321/`:
+
+```bash
+pnpm build && pnpm preview
+```
+
+To run the end-to-end tests (they build the site and serve it first) with only Chromium installed:
 
 ```bash
 PW_BROWSERS=chromium pnpm test:e2e
@@ -39,8 +46,12 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | Command | What it does |
 |---|---|
 | `pnpm check` | Lint, typecheck and unit tests |
+| `pnpm dev` | Astro dev server for `apps/web` |
+| `pnpm build` | Build the site into `apps/web/dist` and write the CSP hashes into `dist/_headers` |
+| `pnpm preview` | Serve `apps/web/dist` with the headers from `dist/_headers` |
+| `pnpm size` | Check the built site against the size budgets ([Development.md §10](Development.md#10-performance-practices)) |
 | `pnpm format` / `pnpm format:check` | Format with Prettier, or check formatting |
-| `pnpm test:e2e` | Playwright end-to-end tests |
+| `pnpm test:e2e` | Playwright end-to-end tests against the built site (`E2E_SKIP_BUILD=1` reuses an existing build) |
 | `pnpm run licenses` | Licence gate against [tools-cli/licence-policy.json](tools-cli/licence-policy.json). Use `pnpm run`: plain `pnpm licenses` is pnpm's own report |
 | `pnpm bench` | Run the benchmark harness; writes JSON and HTML reports to `bench/results/` ([bench/README.md](bench/README.md)) |
 | `pnpm bench:corpus` | Rebuild the synthetic benchmark corpus (`--large` adds the on-demand large files) |
@@ -53,13 +64,12 @@ CI runs e2e on Chromium, Firefox and WebKit.
 
 | Path | Contents |
 |---|---|
-| `apps/web/` | The web app (so far only the brand assets in `public/`) |
+| `apps/web/` | The Astro site and app: pages, layouts, islands, the app shell, build scripts, and `public/` (brand assets, `_headers` and `_redirects` for Cloudflare Pages) |
 | `packages/` | Shared packages (so far `core`) |
 | `tools-cli/` | Build and repo tooling: licence gate, WASM pipeline, brand generator |
 | `wasm/` | WASM engine recipes and the sha256 manifest |
 | `bench/` | Benchmark corpus, ground truth and harness |
 | `spikes/` | Throwaway spike code and raw results, never imported by product code |
-| `deploy/cloudflare/` | `_headers` and `_redirects` for Cloudflare Pages |
 | `e2e/` | Playwright tests |
 | `docs/` | ADRs, spike reports, licence register, brand and deploy guides |
 

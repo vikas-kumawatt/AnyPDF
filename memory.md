@@ -43,6 +43,29 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-14 · Astro 7 under the strict CSP: 3 inline scripts, 1 inline style, no style="" · `browser` `pwa` `decision`
+- **Context:** P1-01 (`feat/P1-01-astro-site-shell`), ADR-0001 §6 question 1.
+- **Learning:** Astro 7.5.1 with React 19 emits one inline `<style>` (`astro-island,astro-slot,astro-static-slot{display:contents}`) and one inline script for the island runtime plus one per `client:*` directive in use, only on pages with an island. React emits no `style=""` unless a `style` prop is used. With these hashed into `dist/_headers`, the island runtime and TanStack Router run under `require-trusted-types-for 'script'` with no violation in Chromium. A `<style>` element hash needs no `'unsafe-hashes'`.
+- **Do / Don't:** `pnpm build` runs `apps/web/scripts/postbuild.ts`, which hashes inline scripts and styles and fails on `style=""`. Never pass a `style` prop to server-rendered React. Edit `apps/web/public/_headers`, never `dist/`. Adding a new `client:*` directive adds a hash; keep the CSP line under 2,000 characters (the step checks).
+- **Source:** Verified (grep of `apps/web/dist/**/*.html`; `e2e/site.spec.ts` under the production headers fails when a hash is removed)
+
+### 2026-12-14 · apps/web: build tools are devDependencies; the licence gate counts only shipped code · `licensing` `ci`
+- **Context:** P1-01.
+- **Learning:** With `astro` in `dependencies`, `pnpm run licenses` failed on sharp's libvips (LGPL-3.0) and lightningcss (MPL-2.0): build-time tools that are never served. The gate checks production dependencies as "shipped".
+- **Do / Don't:** In `apps/web`, `dependencies` holds only code bundled into the browser (React, TanStack Router); Astro and its integrations are `devDependencies`. The Astro island runtime and `@astrojs/react` client code still ship, and both are MIT. Set `ASTRO_TELEMETRY_DISABLED=1` in CI and on Pages (`turbo.json` passes it through strict env mode).
+- **Source:** Verified (`pnpm run licenses`: 5 failures before, 0 after; npm licence fields of astro 7.5.1 and @astrojs/react 7.1.10)
+
+### 2026-12-14 · P1-01 toolchain traps: Node 22.23.4, astro check, noscript, .gitkeep · `ci` `testing` `process`
+- **Context:** P1-01.
+- **Learning:**
+  1. Astro 7 needs Node ≥ 22.23.4; root `engines` and the Pages `NODE_VERSION` were raised.
+  2. `astro check` (`@astrojs/check` 0.9.12) crashed in the cloud container: `@emnapi/core` is in the lockfile but pnpm never installed it, even as a direct devDependency (cause not found). `pnpm typecheck` uses `astro sync && tsc` for now (still-open.md).
+  3. Playwright's `javaScriptEnabled: false` stops scripts but Chromium still parses `<noscript>` as raw text, so its content is never visible. Check its `textContent` instead.
+  4. A Vitest `projects` glob such as `apps/*` fails on a stray `apps/.gitkeep`.
+  5. Prettier and ESLint skip `.astro` files (no plugins installed).
+- **Do / Don't:** Run e2e with `PW_BROWSERS=chromium pnpm test:e2e`; Playwright builds and starts `pnpm preview`, and `E2E_SKIP_BUILD=1` reuses a build.
+- **Source:** Verified (local runs, 2026-12-14)
+
 ### 2026-12-10 · qpdf rebuilt with -fwasm-exceptions; other C++ engines checked · `engine` `ci`
 - **Context:** P0-12 follow-up (`fix/P0-12-qpdf-wasm-exceptions`), from P0-03 §4.
 - **Learning:** `-fwasm-exceptions` goes in `build.args` in the manifest (qpdf: `cxx` exported into `CXXFLAGS` before CMake, plus `link`), so the input hash changes with it. Don't pass `-DCMAKE_CXX_FLAGS`: it replaces the env `CXXFLAGS` and drops `-ffile-prefix-map`. The Docker build is reproducible and gives the same `qpdf.wasm` as the P0-03 test build (sha256 `07b3c248…6983ba4`, +303 KB raw). HarfBuzz is built with `-fno-exceptions` and doesn't throw; jbig2enc has no `throw`; Tesseract 5.5.5 throws only for a malformed `-c` CLI argument and an invalid dropout layer (training network specs), so all three stay without it. In the cloud session the Docker daemon must be started (`dockerd`), and Docker Hub can return 429 for the pinned emsdk image: `docker pull` it with retries first.
@@ -207,7 +230,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Context:** P0-10, writing ADR-0001.
 - **Learning:** `build.inlineStylesheets: 'never'` only covers bundled CSS. Astro appears to add a small inline `<style>` for `astro-island` (`display: contents`), and React islands rendered to static HTML emit `style="…"` for any `style` prop. A header CSP with `style-src 'self'` blocks both. CSSOM changes made from JS after hydration are not affected.
 - **Do / Don't:** In P1-01, grep `dist/**/*.html` for `<style` and ` style="`, and hash them (`'unsafe-hashes'` for attributes) or keep `style` props out of server-rendered islands. Never add `'unsafe-inline'`.
-- **Source:** Inferred (prior knowledge of Astro and CSP; no app built yet). Verify in P1-01 (ADR-0001 §6)
+- **Source:** Inferred at the time; **Verified in P1-01** (2026-12-14): exactly one inline `<style>`, no `style=""`, see the 2026-12-14 entry
 
 ### 2026-12-09 · pdf.js must run with eval and scripting off under our CSP · `engine` `browser` `forms`
 - **Context:** P0-10, writing ADR-0002 and ADR-0006.
@@ -259,7 +282,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Context:** P0-08 CSP (`script-src 'self'`, `style-src 'self'`, Trusted Types).
 - **Learning:** Astro inlines small scripts (the island hydration runtime, and our locale redirect on `/`) and can inline small stylesheets. With a header CSP that has no hashes, these are blocked. A `<meta>` CSP can't relax a header CSP, because the browser enforces both. `connect-src 'self'` also blocks `fetch(blobUrl)`.
 - **Do / Don't:** P1-01 adds a post-build step that hashes the inline `<script>`s into `script-src`, and sets `build.inlineStylesheets: 'never'`. Never add `'unsafe-inline'`. Pass files to workers as `File`/`ArrayBuffer`, not as object URLs. Check pdf.js and the Astro island runtime for Trusted Types violations in P1-01 and P0-03(a).
-- **Source:** Inferred (Astro and CSP behaviour from prior knowledge, no app exists yet). Verify when P1-01 builds the first page
+- **Source:** Inferred at the time; **Verified in P1-01** (2026-12-14) for the scripts and style Astro emits and for Trusted Types in Chromium. The `<meta>` CSP and `fetch(blobUrl)` points remain Inferred
 
 ### 2026-12-09 · Cloudflare docs and dashboard not reachable from Claude cloud sessions · `process`
 - **Context:** P0-08.
