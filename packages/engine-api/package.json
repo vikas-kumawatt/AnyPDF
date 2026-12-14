@@ -1,0 +1,16 @@
+{
+  "name": "@anypdf/engine-api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Engine capability interfaces, typed errors and the lazy EngineRegistry (architecture §4.2). The contract test suite and a fake engine live under ./contract and ./testing (test-only).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./contract": "./src/contract/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "license": "Apache-2.0"
+}

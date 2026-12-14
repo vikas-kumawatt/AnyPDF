@@ -115,6 +115,8 @@ export interface OcrEngine { recognize(img: RawImage, langs: string[], opts): Pr
 
 An `EngineRegistry` maps each capability to the engine that implements it, and loads the engine pack on demand. Tests run the same contract suite against every engine that implements a capability.
 
+The sketch above is superseded by the typed interfaces in [`packages/engine-api`](packages/engine-api/README.md) (P1-09): 0-based page indexes, view-space boxes, capability flags per role, `EngineError` codes, an `AbortSignal` on every operation, and the contract suite in `@anypdf/engine-api/contract`.
+
 ### 4.3 Memory model
 - Files live in **OPFS**. Workers read them through `FileSystemSyncAccessHandle` (in a worker) or `Blob.slice`, so large files are never copied into the JS heap more than once.
 - The PDFium WASM heap loads the file once. Pages are rendered one at a time and the bitmaps are freed right away (`ImageBitmap.close()`).

@@ -56,6 +56,8 @@ importers:
 
   packages/core: {}
 
+  packages/engine-api: {}
+
   tools-cli:
     devDependencies:
       opentype.js:
