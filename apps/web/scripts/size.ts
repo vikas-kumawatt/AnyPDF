@@ -8,6 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { listFiles } from './lib/files.ts';
 import { BUDGETS, KiB, hasIsland, jsClosure, pageJsEntries, preloadedFonts } from './lib/size.ts';
 import { findInline } from './lib/csp.ts';
+import { inlineBootScript } from '../src/site/theme-script.ts';
 
 const DIST = join(import.meta.dirname, '..', 'dist');
 const APP_PAGE = /^[^/]+\/(workspace|viewer|workflows|settings)\/index\.html$/;
@@ -25,7 +26,19 @@ const gz = (url: string): number => {
 };
 const kib = (n: number) => `${(n / KiB).toFixed(1)} KiB`;
 
+// The theme boot script (P1-02) is allowed on every page, byte for byte; any other inline script on a
+// public page fails the budget.
+const THEME_BOOT = inlineBootScript(
+  readFileSync(join(import.meta.dirname, '..', 'src', 'site', 'theme-boot.js'), 'utf8'),
+);
+
 const failures: string[] = [];
+const themeBootGzip = gzipSync(THEME_BOOT, { level: 9 }).length;
+if (themeBootGzip > BUDGETS.themeBootScriptGzip) {
+  failures.push(
+    `theme boot script ${kib(themeBootGzip)} > ${kib(BUDGETS.themeBootScriptGzip)} (src/site/theme-boot.js)`,
+  );
+}
 const worst = { tool: { page: '', bytes: 0 }, app: { page: '', bytes: 0 } };
 let publicNoJs = 0;
 
@@ -33,7 +46,7 @@ for (const page of files.filter((f) => f.endsWith('.html'))) {
   const html = read(page);
   const closure = jsClosure(pageJsEntries(html), (url) => read(url));
   const bytes = closure.reduce((sum, url) => sum + gz(url), 0);
-  const inlineScripts = findInline(html).scripts.length;
+  const inlineScripts = findInline(html).scripts.filter((s) => s !== THEME_BOOT).length;
 
   if (APP_PAGE.test(page)) {
     if (bytes > worst.app.bytes) worst.app = { page, bytes };
@@ -71,7 +84,9 @@ const precache = files.filter((f) => f.startsWith('_astro/')).reduce((sum, f) =>
 if (precache > BUDGETS.precacheGzip)
   failures.push(`precache (dist/_astro) ${kib(precache)} > ${kib(BUDGETS.precacheGzip)}`);
 
-console.log(`size: public pages with no JS: ${String(publicNoJs)}`);
+console.log(
+  `size: public pages with no JS: ${String(publicNoJs)} (theme boot script inline, ${kib(themeBootGzip)} gzip)`,
+);
 console.log(
   `size: largest tool-island page: ${kib(worst.tool.bytes)} gzip (${worst.tool.page || 'none'}), budget ${kib(BUDGETS.toolIslandGzip)}`,
 );

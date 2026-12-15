@@ -53,6 +53,26 @@ describe('token build', () => {
       expect(name).toMatch(/^(color|button|input|card|dialog)\./);
   });
 
+  it('light, dark and the system fallback declare the same tokens, so nested themes switch both ways', () => {
+    const css = files['tokens.css'] ?? '';
+    const light = block(css, '[data-theme="light"]');
+    const dark = block(css, '[data-theme="dark"]');
+    const system = block(
+      css.slice(css.indexOf('@media (prefers-color-scheme: dark)')),
+      ':root:not([data-theme])',
+    );
+    expect([...light.keys()].sort()).toEqual([...dark.keys()].sort());
+    expect(system).toEqual(dark);
+    const root = block(css, ':root');
+    for (const [name, value] of light) expect(root.get(name), name).toBe(value);
+    expect(css).toContain('[data-theme="light"] {\n  color-scheme: light;');
+    expect(css).toContain('[data-theme="dark"] {\n  color-scheme: dark;');
+    // Locale font overrides stay out of the theme blocks: a nested data-theme must not reset them.
+    expect([...light.keys()].some((n) => n.startsWith('--font') || n.startsWith('--text-h'))).toBe(
+      false,
+    );
+  });
+
   it('each locale overrides the heading and body fonts and everything that depends on them', () => {
     expect(Object.keys(locales).sort()).toEqual(['ar', 'he', 'hi', 'ja', 'ko', 'zh']);
     const ar = block(files['tokens.css'] ?? '', ':lang(ar)');

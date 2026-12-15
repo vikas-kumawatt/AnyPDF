@@ -2,8 +2,9 @@
 // @ts-check
 // Builds the design tokens (P1-26, PLAT-12, ADR-0007) from the DTCG JSON in src/ into build/:
 //
-//   tokens.css   CSS custom properties: :root (light theme, default locale), [data-theme="dark"] and
-//                one :lang() block per locale file
+//   tokens.css   CSS custom properties: :root (light theme, default locale), one block per theme
+//                ([data-theme="light"], [data-theme="dark"], and dark again under
+//                prefers-color-scheme for pages without data-theme), one :lang() block per locale file
 //   theme.css    the Tailwind v4 theme: default theme reset (--*: initial) and utilities mapped to the
 //                custom properties above, plus one utility per typography role (.text-h1 …)
 //   tokens.ts    typed resolved values, cssVar() and readToken() for JS, canvas and OG-image code
@@ -92,9 +93,49 @@ function overrideBlock(base, set) {
   });
 }
 
-/** @param {string} selector @param {Token[]} tokens */
-const cssBlock = (selector, tokens) =>
-  `${selector} {\n${tokens.map((t) => `  ${cssVarName(t.name)}: ${t.css};`).join('\n')}\n}\n`;
+/**
+ * @param {string} selector
+ * @param {Token[]} tokens
+ * @param {string[]} [extra] plain declarations written before the custom properties
+ * @param {string} [indent] for a block nested in a media query
+ */
+const cssBlock = (selector, tokens, extra = [], indent = '') =>
+  `${indent}${selector} {\n${[...extra, ...tokens.map((t) => `${cssVarName(t.name)}: ${t.css}`)]
+    .map((d) => `${indent}  ${d};`)
+    .join('\n')}\n${indent}}\n`;
+
+/**
+ * The theme blocks of tokens.css (P1-02, PLAT-06). The page sets `data-theme` on <html> (light or
+ * dark; "system" resolves to one of them before first paint). Every block declares the same tokens:
+ * all those whose value differs in any theme, so a nested `data-theme` section (the /dev/tokens/
+ * previews) also switches back to light inside a dark page. Without `data-theme` (JavaScript off) the
+ * prefers-color-scheme block follows the system setting. `color-scheme` makes form controls and
+ * scrollbars match.
+ * @param {Map<string, Token>} base the light theme
+ * @param {Record<string, Token[]>} themes the other themes, each the tokens that differ from base
+ */
+function themeBlocks(base, themes) {
+  const names = new Set(Object.values(themes).flatMap((tokens) => tokens.map((t) => t.name)));
+  /** @param {Token[]} tokens */
+  const complete = (tokens) => {
+    const byName = new Map(tokens.map((t) => [t.name, t]));
+    return [...names].map((name) => byName.get(name) ?? /** @type {Token} */ (base.get(name)));
+  };
+  /** @type {Record<string, Token[]>} */
+  const blocks = { light: complete([]) };
+  for (const [theme, tokens] of Object.entries(themes)) blocks[theme] = complete(tokens);
+  const css = Object.entries(blocks).map(
+    ([theme, tokens]) =>
+      `\n${cssBlock(`[data-theme="${theme}"]`, tokens, [`color-scheme: ${theme}`])}`,
+  );
+  const dark = blocks['dark'];
+  if (dark) {
+    css.push(
+      `\n@media (prefers-color-scheme: dark) {\n${cssBlock(':root:not([data-theme])', dark, ['color-scheme: dark'], '  ')}}\n`,
+    );
+  }
+  return css.join('');
+}
 
 /**
  * Tailwind v4 theme variables, mapped to our custom properties. `@theme inline reference` makes
@@ -254,10 +295,8 @@ export async function buildTokens({
 
   const tokensCss =
     `/* ${HEADER} */\n\n` +
-    cssBlock(':root', [...base.values()]) +
-    Object.entries(themes)
-      .map(([theme, tokens]) => `\n${cssBlock(`[data-theme="${theme}"]`, tokens)}`)
-      .join('') +
+    cssBlock(':root', [...base.values()], ['color-scheme: light']) +
+    themeBlocks(base, themes) +
     Object.entries(locales)
       .map(([locale, tokens]) => `\n${cssBlock(`:lang(${locale})`, tokens)}`)
       .join('');

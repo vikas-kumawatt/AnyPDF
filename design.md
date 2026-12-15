@@ -114,7 +114,7 @@ Each `text.*` role compiles to a utility (`.text-h1` and so on) that sets family
 | `color.surface-raised` | gray.0 | gray.800 | Popovers and modals |
 | `color.surface-sunken` | gray.100 | gray.1000 | Inset areas, page-grid background |
 | `color.border` | gray.200 | gray.800 | Dividers |
-| `color.border-strong` | gray.400 | gray.600 | Inputs, focusable outlines |
+| `color.border-strong` | gray.600 | gray.500 | Inputs, focusable outlines (≥ 3:1 on every surface, WCAG 1.4.11; P1-02 raised it from gray.400 / gray.600) |
 | `color.text` | gray.950 | gray.50 | Primary text |
 | `color.text-muted` | gray.700 | gray.400 | Secondary text (≥ 4.5:1) |
 | `color.text-subtle` | gray.600 | gray.500 | Captions on large text only (≥ 3:1) |
@@ -137,7 +137,8 @@ Each `text.*` role compiles to a utility (`.text-h1` and so on) that sets family
 - **Charts and diffs** (compare tool, benchmark pages, size bars): fills from the grey ramp plus **patterns** (solid, hatched, dotted) defined as SVG pattern tokens (`pattern.hatch`, `pattern.dots`). Insertions and deletions in text diffs use **underline vs strike-through** with grey background tints.
 - **Editor overlays on top of colourful page content**: use a **double stroke** (1 px `gray.0` + 1 px `gray.1000`) so they show on any background. Selection uses a dashed line. **Redaction marks** use a black hatched fill with a solid outline, and the applied redaction is solid `gray.1000` with a label.
 - **Exception, user content only**: rendered PDF pages, image previews, and the colour pickers in the editor (annotation colour, watermark colour, text colour) show real colours, because they are the user's document data and not the UI. The *defaults* for those pickers come from output-default tokens (`output.annotation.default`, …) in the tokens package, not literals.
-- Contrast: every text/background pair in both themes is checked in CI (≥ 4.5:1 for body text, ≥ 3:1 for large text and UI boundaries).
+- Contrast: every text/background pair in both themes is checked in CI (≥ 4.5:1 for body text, ≥ 3:1 for large text and UI boundaries). The pairs are listed in `packages/tokens/test/contrast.ts` (P1-02).
+- Themes (P1-02): System (default, follows `prefers-color-scheme`), Light, Dark. `<html data-theme>` selects a token block and nothing else; an inline script in `<head>` sets it before first paint and keeps the choice in `localStorage` (`anypdf.theme`). Without JavaScript the page follows the system setting through CSS alone.
 
 ### 2.6 Fonts: loading and coverage
 - **Playfair Display** (headings) and **Instrument Sans** (body) are both SIL Open Font License. They are self-hosted as **variable WOFF2** files (Playfair Display: weight axis plus italics. Instrument Sans: weight and width axes), subset per script with `unicode-range`. _Axes and subsets are Inferred. Check them in P1-27 against the font files we bundle._

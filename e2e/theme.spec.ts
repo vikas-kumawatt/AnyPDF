@@ -1,0 +1,278 @@
+import { expect, test, type Page } from '@playwright/test';
+import { cssVarName, themes, tokens, type TokenName } from '../packages/tokens/build/tokens.ts';
+import { failures, measurePairs, parseColour } from '../packages/tokens/test/contrast.ts';
+
+/**
+ * P1-02 acceptance (PLAT-06): light, dark and system themes. A theme switch changes only token
+ * mappings; the contrast test passes in both themes; the choice persists. Also: no flash of the wrong
+ * theme on load, the system setting is followed live, and pages work under the production CSP and
+ * without JavaScript. Runs against the built site with dist/_headers (playwright.config.ts).
+ */
+const STORAGE_KEY = 'anypdf.theme';
+const TOOL_PAGE = '/en/merge-pdf/';
+
+/** Browsers respell colours (#FFFFFF → #fff); compare channels. */
+function sameColour(a: string, b: string | number | undefined): void {
+  expect(parseColour(a)).toEqual(parseColour(String(b)));
+}
+
+/** Loads a page and waits until islands have hydrated, so the DOM is settled. */
+async function open(page: Page, url: string): Promise<void> {
+  await page.goto(url);
+  await page.waitForLoadState('networkidle');
+}
+
+const rootAttr = (page: Page, name: string) =>
+  page.evaluate((n) => document.documentElement.getAttribute(n), name);
+
+async function choose(page: Page, pref: 'system' | 'light' | 'dark'): Promise<void> {
+  await page.locator('[data-theme-control]').selectOption(pref);
+}
+
+/** CSP and Trusted Types violations, console errors and uncaught errors. */
+async function watchForProblems(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+  });
+  await page.exposeFunction('__reportViolation', (v: string) => problems.push(`csp: ${v}`));
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (e) => {
+      (window as unknown as { __reportViolation: (v: string) => void }).__reportViolation(
+        `${e.effectiveDirective} blocked ${e.blockedURI} (${e.sample})`,
+      );
+    });
+  });
+  return problems;
+}
+
+test.describe('theme state', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`system preference ${scheme}: data-theme is set while <head> is parsed, before any content`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.addInitScript(() => {
+        const w = window as unknown as { __firstTheme?: unknown };
+        new MutationObserver((records, observer) => {
+          for (const r of records) {
+            if (r.attributeName !== 'data-theme') continue;
+            w.__firstTheme = {
+              theme: document.documentElement.getAttribute('data-theme'),
+              body: document.querySelector('body') !== null,
+              readyState: document.readyState,
+            };
+            observer.disconnect();
+          }
+        }).observe(document, { attributes: true, subtree: true, attributeFilter: ['data-theme'] });
+      });
+      await page.goto('/en/');
+      const first = await page.evaluate(
+        () => (window as unknown as { __firstTheme?: unknown }).__firstTheme,
+      );
+      expect(first).toEqual({ theme: scheme, body: false, readyState: 'loading' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'system');
+      await expect(page.locator('[data-theme-control]')).toHaveValue('system');
+    });
+  }
+
+  test('the choice persists across reloads, pages and app routes, and only in localStorage', async ({
+    page,
+  }) => {
+    const problems = await watchForProblems(page);
+    const requests: string[] = [];
+    await page.emulateMedia({ colorScheme: 'light' });
+    await open(page, TOOL_PAGE);
+    page.on('request', (r) => requests.push(r.url()));
+
+    await choose(page, 'dark');
+    expect(await rootAttr(page, 'data-theme')).toBe('dark');
+    expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBe('dark');
+    expect(requests).toEqual([]); // choosing a theme fetches nothing
+
+    await page.reload();
+    expect(await rootAttr(page, 'data-theme')).toBe('dark');
+    await expect(page.locator('[data-theme-control]')).toHaveValue('dark');
+
+    for (const url of ['/en/privacy/', '/en/workspace/', '/de/']) {
+      await page.goto(url);
+      expect(await rootAttr(page, 'data-theme'), url).toBe('dark');
+    }
+
+    await choose(page, 'light');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    expect(await rootAttr(page, 'data-theme')).toBe('light'); // an explicit choice wins
+
+    await choose(page, 'system');
+    expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBeNull();
+    expect(await rootAttr(page, 'data-theme')).toBe('dark');
+    expect(problems).toEqual([]);
+  });
+
+  test('"system" follows the operating system setting live', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/en/');
+    expect(await rootAttr(page, 'data-theme')).toBe('light');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  });
+
+  test('a change in one tab reaches the other open tabs', async ({ context }) => {
+    const a = await context.newPage();
+    const b = await context.newPage();
+    for (const p of [a, b]) {
+      await p.emulateMedia({ colorScheme: 'light' });
+      await p.goto('/en/');
+    }
+    await choose(a, 'dark');
+    await expect(b.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(b.locator('[data-theme-control]')).toHaveValue('dark');
+  });
+
+  test('an invalid stored value falls back to system', async ({ page }) => {
+    await page.addInitScript((k) => {
+      localStorage.setItem(k, 'purple');
+    }, STORAGE_KEY);
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/en/');
+    expect(await rootAttr(page, 'data-theme')).toBe('dark');
+    await expect(page.locator('[data-theme-control]')).toHaveValue('system');
+  });
+
+  test('the switch is a labelled select in the header', async ({ page }) => {
+    await page.goto('/en/');
+    const select = page.getByRole('combobox', { name: 'Theme' });
+    await expect(select).toBeVisible();
+    await expect(select.locator('option')).toHaveText(['System', 'Light', 'Dark']);
+  });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  for (const [scheme, bg] of [
+    ['light', tokens['color.bg']],
+    ['dark', themes.dark['color.bg']],
+  ] as const) {
+    test(`follows the system setting (${scheme}) and hides the switch`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto('/en/');
+      expect(await rootAttr(page, 'data-theme')).toBeNull();
+      const value = await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim(),
+      );
+      sameColour(value, bg);
+      await expect(page.locator('.theme-switcher')).toBeHidden();
+    });
+  }
+});
+
+/** Every element's box and computed style, keyed by its position in the document. */
+async function snapshot(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('*')].map((el) => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const style: Record<string, string> = {};
+      for (let i = 0; i < s.length; i++) {
+        const name = s.item(i);
+        style[name] = s.getPropertyValue(name);
+      }
+      return { tag: el.tagName, box: [r.x, r.y, r.width, r.height], style };
+    }),
+  );
+}
+
+/** A computed value with every colour replaced, so two values that differ only in colour compare equal. */
+const withoutColours = (v: string) =>
+  v.replace(/(rgba?|oklch|oklab|lab|lch|color)\([^)]*\)|#[0-9a-f]{3,8}\b/gi, '<colour>');
+
+test.describe('a theme switch changes only token mappings', () => {
+  for (const url of ['/en/', TOOL_PAGE, '/en/settings/']) {
+    test(`${url}: same boxes; only colours, color-scheme and theme custom properties differ`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: 'light' });
+      await open(page, url);
+      await page.evaluate(() => document.fonts.ready);
+      const light = await snapshot(page);
+      await choose(page, 'dark');
+      const dark = await snapshot(page);
+      expect(dark.length).toBe(light.length);
+
+      const themeVars = new Set(Object.keys(themes.dark).map((n) => cssVarName(n as TokenName)));
+      const changedVars = new Set<string>();
+      const unexpected: string[] = [];
+      light.forEach((before, i) => {
+        const after = dark[i];
+        if (!after) return;
+        expect(after.box, `${before.tag} #${String(i)} box`).toEqual(before.box);
+        for (const [name, value] of Object.entries(before.style)) {
+          const next = after.style[name] ?? '';
+          if (next === value) continue;
+          if (name.startsWith('--')) changedVars.add(name);
+          else if (name === 'color-scheme') continue;
+          else if (withoutColours(next) !== withoutColours(value))
+            unexpected.push(`${before.tag} ${name}: ${value} → ${next}`);
+        }
+      });
+      expect(unexpected).toEqual([]);
+      // Every custom property that changed is a theme token, and on :root every theme token changed.
+      expect([...changedVars].filter((v) => !themeVars.has(v))).toEqual([]);
+      expect([...themeVars].filter((v) => !changedVars.has(v))).toEqual([]);
+    });
+  }
+});
+
+test.describe('WCAG 2.2 AA contrast in the built app', () => {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`${theme}: every semantic text and boundary pair passes`, async ({ page }) => {
+      await page.addInitScript(
+        ([k, v]) => {
+          localStorage.setItem(k, v);
+        },
+        [STORAGE_KEY, theme] as const,
+      );
+      await page.goto('/en/');
+      const roles = Object.keys(tokens)
+        .filter((n) => /^color\.(?!gray\.|alpha\.)/.test(n))
+        .map((n) => n.slice('color.'.length));
+      const resolved = await page.evaluate((names) => {
+        const s = getComputedStyle(document.documentElement);
+        return Object.fromEntries(
+          names.map((n) => {
+            // Custom properties resolve var() but keep the token's spelling; let the browser
+            // normalise the colour by painting it.
+            const probe = document.createElement('i');
+            probe.style.color = s.getPropertyValue(`--color-${n}`).trim();
+            document.body.append(probe);
+            const colour = getComputedStyle(probe).color;
+            probe.remove();
+            return [n, colour];
+          }),
+        );
+      }, roles);
+      const results = measurePairs((role) => resolved[role] ?? '');
+      expect(results.length).toBeGreaterThan(20);
+      expect(failures(results)).toEqual([]);
+    });
+  }
+});
+
+test('/dev/tokens/: a nested light section stays light inside a dark page', async ({ page }) => {
+  await page.addInitScript((k) => {
+    localStorage.setItem(k, 'dark');
+  }, STORAGE_KEY);
+  await page.goto('/dev/tokens/');
+  const bg = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).getPropertyValue('--color-bg').trim());
+  expect(await rootAttr(page, 'data-theme')).toBe('dark');
+  sameColour(await bg('section[data-theme="light"]'), tokens['color.bg']);
+  sameColour(await bg('section[data-theme="dark"]'), themes.dark['color.bg']);
+});

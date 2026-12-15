@@ -13,7 +13,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase | Total | Done | Progress |
 |---|---|---|---|
 | Phase 0: Foundations & decisions | 12 | 12 | 100% |
-| Phase 1: Platform core | 33 | 8 | 24% |
+| Phase 1: Platform core | 33 | 9 | 27% |
 | Phase 2: Organize tools | 22 | 0 | 0% |
 | Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
 | Phase 4: Images, extraction, compression v1, repair | 12 | 0 | 0% |
@@ -51,7 +51,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Status | ID | Task | Owner | Notes / PR |
 |---|---|---|---|---|
 | [x] | P1-01 | Astro site (static output) with React islands, locale-prefixed routing (`/{locale}/…`), layouts (BaseLayout, ToolLayout), client app shell with TanStack Router for app-only routes | Claude | Done 2026-12-14 on branch `feat/P1-01-astro-site-shell`: `apps/web` (Astro 7.5.1, React 19.3.1, TanStack Router 1.171.0), every design.md §3 route for the 9 v1.0 locales with sample placeholder content, `ToolApp` island (`client:idle`), app shell (`client:only`), build settings from ADR-0001 §3.4. `_headers`/`_redirects` moved to `apps/web/public/`; `scripts/postbuild.ts` hashes inline scripts and Astro's inline style into the CSP and fails on `style=""` (ADR-0001 §6 answered); noindex rules on `/:locale/{workspace,viewer,workflows,settings}/*`. CI `build` job with `pnpm size`. e2e (`e2e/site.spec.ts`) passes in Chromium: all routes render, public content with JS disabled, hydration with no CSP or Trusted Types violation. Strings (P1-19), tokens (P1-26), content (P1-31) and SEO metadata (P1-29) are marked placeholders |
-| [ ] | P1-02 | Light/dark/system theming driven entirely by the semantic token themes [PLAT-06] | | |
+| [x] | P1-02 | Light/dark/system theming driven entirely by the semantic token themes [PLAT-06] | Claude | Done 2026-12-14 on branch `feat/P1-02-theming`: System/Light/Dark `<select>` in the header (i18n `common.theme.*`), inline boot script in `<head>` (`apps/web/src/site/theme.ts`, one CSP hash) sets `data-theme` before first paint, persists in `localStorage` (`anypdf.theme`), follows `prefers-color-scheme` live and other tabs. Token build adds `[data-theme="light"]`, `color-scheme`, and a no-JS `prefers-color-scheme` block. Contrast test (`packages/tokens/test/contrast.test.ts`, WCAG 2.2 AA) found `color.border-strong` below 3:1, raised to gray.600 (light) / gray.500 (dark). Wordmark inlined so it follows `--color-text`. `e2e/theme.spec.ts` (15 tests, Chromium): no flash, persistence, token-only switch, contrast in the built app, no-JS fallback |
 | [ ] | P1-03 | UI component library v1 (design.md §5) with the `/dev/ui` catalogue, token-only styling, monochrome status patterns (icon + label + border style) | | |
 | [ ] | P1-04 | PWA: manifest (icons, file_handlers, share_target), Workbox service worker, precache, update toast, offline fallback [PLAT-01] | | |
 | [ ] | P1-05 | Security headers in dev and prod. Playwright "zero cross-origin requests" guard included in all e2e runs | | |

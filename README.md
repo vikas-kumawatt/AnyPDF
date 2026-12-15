@@ -6,7 +6,7 @@ The goal is to match the tool range of the leading PDF websites and beat them on
 
 ## Status
 
-**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is in progress.** There is no usable app yet: the site shell builds (P1-01) with the i18n framework (P1-19), but tools, translations and SEO metadata are still placeholders (every locale shows English until P12-01), and the app doesn't use the token package yet. Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
+**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is in progress.** There is no usable app yet: the site shell builds (P1-01) with the i18n framework (P1-19), but tools, translations and SEO metadata are still placeholders (every locale shows English until P12-01). Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
 
 What exists so far:
 
@@ -19,6 +19,7 @@ What exists so far:
 - A placeholder monochrome brand (wordmark and app icons).
 - The site shell in `apps/web` (P1-01): Astro static output with React islands, every route in [design.md §3](design.md#3-information-architecture) for the nine v1.0 locales, a TanStack Router app shell for the app-only pages, CSP hashes written into `_headers` at build time, and a size-budget check in CI. Content is a clearly marked placeholder until P1-31.
 - The design-token package `packages/tokens`: every colour, font, size and other visual value, built into CSS custom properties, a Tailwind v4 theme and TypeScript constants. `apps/web` takes all its styles from it through Tailwind v4, and `/dev/tokens/` (noindex) renders every token live.
+- Light, dark and system themes (P1-02): a theme switch in the header, applied before first paint and saved on the device only; a theme changes token values and nothing else, and a WCAG 2.2 AA contrast test covers both themes.
 - The engine interfaces, typed engine errors and the lazy engine registry (`packages/engine-api`), with a contract test suite every engine adapter will run.
 - The i18n package `packages/i18n` (P1-19): the locale list (`locales.json`), ICU message catalogues (English only so far; other locales fall back to it), localised tool slugs, i18next + ICU shared by Astro pages and React islands, `Intl` helpers, a language switcher that keeps the page, the pseudo-locales `en-XA` and `ar-XB`, `pnpm i18n:check`, and lint rules that fail literal strings and physical left/right CSS ([packages/i18n/README.md](packages/i18n/README.md)).
 - The PDFium adapter `packages/engine-pdfium`: open (with passwords), page sizes and rotation, rendering of whole pages and regions, and text with character boxes. It passes the contract suite and renders the whole benchmark corpus without a crash; it is not wired into the app yet.

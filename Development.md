@@ -180,7 +180,7 @@ Decided in [ADR-0003](docs/adr/0003-licence-and-engine-policy.md) (D-01, 2026-12
 - Transfer `ArrayBuffer`s; don't clone them. Free WASM memory explicitly (`close()`/`destroy()`), and close `ImageBitmap`s.
 - Virtualise any list with more than 100 items. Render thumbnails at low resolution first, then refine.
 - Use streaming ZIP (fflate) for large outputs. Write to OPFS instead of building large Blobs in memory.
-- Budgets (CI-enforced): **0 KB of JS required to render the content of public pages**. Tool island ≤ 150 KB gzip before engines load. App routes ≤ 350 KB gzip. Precache ≤ 6 MB. Fonts: ≤ 2 preloaded WOFF2 files per page, ≤ 60 KB each (Latin subset).
+- Budgets (CI-enforced): **0 KB of JS required to render the content of public pages** (the only script a public page carries is the inline theme boot script, ≤ 1 KiB gzip, which sets the theme before first paint; content renders without it, P1-02). Tool island ≤ 150 KB gzip before engines load. App routes ≤ 350 KB gzip. Precache ≤ 6 MB. Fonts: ≤ 2 preloaded WOFF2 files per page, ≤ 60 KB each (Latin subset).
 
 ## 11. Browser support and quirks
 - Run e2e on all three engines for every PR. Do a manual iOS Safari pass at every phase exit.
