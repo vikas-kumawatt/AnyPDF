@@ -44,10 +44,16 @@ export const infoPath = (locale: string, page: InfoPage): string => `/${locale}/
  * site but are noindex (meta tag and an X-Robots-Tag rule in public/_headers) and never in a sitemap.
  * `dev` must never be a locale segment (routes.test.ts checks).
  */
-export const DEV_PAGES = ['tokens'] as const;
+export const DEV_PAGES = ['tokens', 'ui'] as const;
 export type DevPage = (typeof DEV_PAGES)[number];
 export const DEV_PREFIX = '/dev/';
 export const devPath = (page: DevPage): string => `${DEV_PREFIX}${page}/`;
+/**
+ * The component catalogue in one locale (P1-03): `/dev/ui/` in English, `/dev/ui/{segment}/` in every
+ * other locale the build renders (the pseudo-locales `en-xa` and `ar-xb` included when they are built).
+ */
+export const devUiPath = (segment: string, source: string): string =>
+  segment === source ? devPath('ui') : `${devPath('ui')}${segment}/`;
 
 /**
  * Whether a URL path may be indexed and listed in a sitemap. App-only routes and developer pages may

@@ -1,0 +1,30 @@
+{
+  "name": "@anypdf/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AnyPDF component library v1 (design.md §5): React components styled only from design tokens, monochrome, RTL-ready, every string through i18n.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ui.css": "./src/ui.css"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@anypdf/i18n": "workspace:*",
+    "@anypdf/tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

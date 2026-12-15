@@ -1,0 +1,109 @@
+{
+  "status": {
+    "success": "Success:",
+    "warning": "Warning:",
+    "error": "Error:",
+    "info": "Info:",
+    "errorMessage": "Error: {message}"
+  },
+  "action": {
+    "close": "Close",
+    "dismiss": "Dismiss",
+    "remove": "Remove {name}",
+    "chooseFiles": "Choose files",
+    "notNow": "Not now"
+  },
+  "field": {
+    "optional": "optional",
+    "unit": "Unit: {unit}"
+  },
+  "combobox": {
+    "noResults": "No matches",
+    "results": "{count, plural, =0 {No matches} one {# match} other {# matches}}"
+  },
+  "dropZone": {
+    "title": "Drop files here",
+    "hint": "or choose them from your device. Files stay on this device.",
+    "active": "Release to add the files",
+    "accepts": "Accepts {types}"
+  },
+  "file": {
+    "pages": "{count, plural, one {# page} other {# pages}}"
+  },
+  "page": {
+    "label": "Page {number}",
+    "labelOf": "Page {number} of {count}",
+    "selected": "Selected",
+    "grid": "Pages",
+    "gridHelp": "Arrow keys move between pages. Space or Enter selects. Shift or Ctrl with a click selects more. Alt with an arrow key moves the page.",
+    "moved": "Page {from} moved to position {to}",
+    "selectedCount": "{count, plural, =0 {No pages selected} one {# page selected} other {# pages selected}}"
+  },
+  "range": {
+    "hint": "For example: 1-5, 8, 10-, odd, even, last",
+    "odd": "odd",
+    "even": "even",
+    "last": "last",
+    "summary": "{count, plural, =0 {No pages} one {# page} other {# pages}}: {pages}",
+    "errorInvalid": "“{part}” isn’t a page number or range.",
+    "errorOutOfRange": "Page {page} doesn’t exist. This file has {count, plural, one {# page} other {# pages}}.",
+    "errorEmpty": "Enter at least one page."
+  },
+  "size": {
+    "change": "{before} to {after}",
+    "smaller": "{percent} smaller",
+    "larger": "{percent} larger",
+    "same": "Same size"
+  },
+  "progress": {
+    "percent": "{percent} done",
+    "working": "Working…"
+  },
+  "palette": {
+    "label": "Command palette",
+    "placeholder": "Type a command or search",
+    "noResults": "No commands found"
+  },
+  "toast": {
+    "region": "Notifications"
+  },
+  "errorPanel": {
+    "what": "What happened",
+    "why": "Why",
+    "fix": "What you can do"
+  },
+  "pack": {
+    "title": "{name} is a separate download",
+    "body": "This needs the {name} pack ({size}). It downloads once from this site and then works offline. Your files never leave this device.",
+    "download": "Download {name} ({size})",
+    "downloading": "Downloading {name}",
+    "ready": "{name} is ready and works offline.",
+    "failed": "The {name} pack didn’t download. Check your connection and try again.",
+    "retry": "Try again"
+  },
+  "howTo": {
+    "step": "Step {number}"
+  },
+  "colorPicker": {
+    "hex": "Colour code"
+  },
+  "fontPicker": {
+    "preview": "Preview"
+  },
+  "position": {
+    "topStart": "Top start",
+    "top": "Top centre",
+    "topEnd": "Top end",
+    "middleStart": "Middle start",
+    "middle": "Centre",
+    "middleEnd": "Middle end",
+    "bottomStart": "Bottom start",
+    "bottom": "Bottom centre",
+    "bottomEnd": "Bottom end"
+  },
+  "beforeAfter": {
+    "before": "Before",
+    "after": "After",
+    "divider": "Divider position"
+  }
+}

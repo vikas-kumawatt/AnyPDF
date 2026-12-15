@@ -32,7 +32,97 @@
     "bg": { "$value": "{color.surface-raised}" },
     "radius": { "$value": "{radius.xl}" },
     "shadow": { "$value": "{shadow.lg}" },
-    "scrim": { "$value": "{color.overlay-scrim}" }
+    "scrim": { "$value": "{color.overlay-scrim}" },
+    "padding": { "$value": "{space.6}" },
+    "max-inline-size": { "$value": "{size.layout.dialog-max}" }
+  },
+  "drawer": {
+    "bg": { "$value": "{color.surface-raised}" },
+    "shadow": { "$value": "{shadow.lg}" },
+    "padding": { "$value": "{space.6}" },
+    "inline-size": { "$value": "{size.layout.drawer}" }
+  },
+  "popover": {
+    "bg": { "$value": "{color.surface-raised}" },
+    "border": { "$value": "{color.border-strong}" },
+    "radius": { "$value": "{radius.lg}" },
+    "shadow": { "$value": "{shadow.md}" },
+    "padding": { "$value": "{space.4}" },
+    "max-inline-size": { "$value": "{size.layout.popover-max}" }
+  },
+  "tooltip": {
+    "$description": "Inverted, like the primary button: a tooltip is the one small surface that reads as black on light and white on dark.",
+    "bg": { "$value": "{color.action}" },
+    "text": { "$value": "{color.text-inverse}" },
+    "radius": { "$value": "{radius.sm}" },
+    "padding-block": { "$value": "{space.1}" },
+    "padding-inline": { "$value": "{space.2}" },
+    "max-inline-size": { "$value": "{size.layout.tooltip-max}" }
+  },
+  "toast": {
+    "bg": { "$value": "{color.surface-raised}" },
+    "shadow": { "$value": "{shadow.md}" },
+    "max-inline-size": { "$value": "{size.layout.toast-max}" }
+  },
+  "status": {
+    "$description": "Status patterns (design.md §2.5). Success, warning, error and info never differ by colour: each has its own icon, a visible label, a border style and a label weight. Every status draws in color.text on color.surface.",
+    "border": { "$value": "{color.text}" },
+    "bg": { "$value": "{color.surface}" },
+    "success": {
+      "border-style": { "$value": "solid" },
+      "border-width": { "$value": "{border.width.hairline}" },
+      "label-weight": { "$value": "{font.weight.semibold}" }
+    },
+    "warning": {
+      "border-style": { "$value": "dashed" },
+      "border-width": { "$value": "{border.width.thick}" },
+      "label-weight": { "$value": "{font.weight.semibold}" }
+    },
+    "error": {
+      "border-style": { "$value": "solid" },
+      "border-width": { "$value": "{border.width.thick}" },
+      "label-weight": { "$value": "{font.weight.bold}" }
+    },
+    "info": {
+      "border-style": { "$value": "dotted" },
+      "border-width": { "$value": "{border.width.hairline}" },
+      "label-weight": { "$value": "{font.weight.medium}" }
+    }
+  },
+  "control": {
+    "$description": "Checkbox, radio, switch, slider and progress. Native controls take color.action as their accent, so they stay black on light and white on dark.",
+    "accent": { "$value": "{color.action}" },
+    "check-size": { "$value": "{size.control.check}" },
+    "track": { "$value": "{color.surface-sunken}" },
+    "track-border": { "$value": "{color.border-strong}" },
+    "track-size": { "$value": "{size.control.track}" },
+    "switch-inline-size": { "$value": "{size.control.switch-inline}" },
+    "switch-block-size": { "$value": "{size.control.switch-block}" },
+    "switch-knob-size": { "$value": "{size.control.switch-knob}" }
+  },
+  "icon": {
+    "size-sm": { "$value": "{size.icon.sm}" },
+    "size-md": { "$value": "{size.icon.md}" },
+    "size-lg": { "$value": "{size.icon.lg}" },
+    "stroke-width": { "$value": "{stroke.icon}" }
+  },
+  "dropzone": {
+    "border": { "$value": "{color.border-strong}" },
+    "border-active": { "$value": "{color.text}" },
+    "border-width": { "$value": "{border.width.thick}" },
+    "border-style": { "$value": "dashed" },
+    "border-style-active": { "$value": "solid" },
+    "min-block-size": { "$value": "{size.layout.panel-min}" }
+  },
+  "thumb": {
+    "inline-size": { "$value": "{size.layout.thumb}" },
+    "border": { "$value": "{color.border}" },
+    "border-selected": { "$value": "{color.text}" },
+    "bg": { "$value": "{color.surface-sunken}" }
+  },
+  "palette": {
+    "max-inline-size": { "$value": "{size.layout.palette-max}" },
+    "list-max-block-size": { "$value": "{size.layout.list-max}" }
   },
   "brand": {
     "$description": "Placeholder brand (P0-09, D-03), read by tools-cli/src/brand/generate-brand.mjs. Fixed colours, not theme roles: each asset is drawn for a known background. Weights are values on Playfair Display's wght axis (400–900).",

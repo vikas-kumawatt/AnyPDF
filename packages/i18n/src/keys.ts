@@ -2,13 +2,14 @@ import type app from '../locales/en/app.json';
 import type common from '../locales/en/common.json';
 import type pages from '../locales/en/pages.json';
 import type tools from '../locales/en/tools.json';
+import type ui from '../locales/en/ui.json';
 
 /**
  * Message keys, typed from the English catalogue (the source, ADR-0008). A key is
  * `{namespace}.{path}`, e.g. `common.nav.home` (Development.md §4.2). A key missing from the English
  * files is a type error at the call site.
  */
-export const NAMESPACES = ['common', 'pages', 'tools', 'app'] as const;
+export const NAMESPACES = ['common', 'pages', 'tools', 'app', 'ui'] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 
 export interface SourceCatalogue {
@@ -16,6 +17,7 @@ export interface SourceCatalogue {
   pages: typeof pages;
   tools: typeof tools;
   app: typeof app;
+  ui: typeof ui;
 }
 
 type Leaves<T, Prefix extends string> = {
