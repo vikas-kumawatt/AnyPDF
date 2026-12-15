@@ -91,9 +91,13 @@
   "families": [
     {
       "id": "playfair-display",
-      "family": "Playfair Display",
+      "family": "AnyPDF Display",
       "token": "font.family.serif",
-      "fallback": { "family": "AnyPDF Serif Fallback", "kind": "serif", "weights": [400, 700] },
+      "fallback": {
+        "family": "AnyPDF Serif Fallback",
+        "kind": "serif",
+        "weights": [400, 700]
+      },
       "licence": {
         "spdx": "OFL-1.1",
         "version": "1.203",
@@ -102,31 +106,44 @@
         "upstream": "https://github.com/clauseggers/Playfair-Display",
         "file": "playfairdisplay/OFL.txt",
         "fileSha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
-        "modified": false,
-        "modification": "None: served whole, WOFF2-compressed only (OFL FAQ 2.2.1), so the Reserved Font Name is kept."
+        "modified": true,
+        "modification": "Subset per script (latin, latin-ext), weight axis kept, and renamed \"AnyPDF Display\" in every name record that names the font (name IDs 1, 3, 4, 6, 16, 21, 25), because a subset may not keep the Reserved Font Name \"Playfair Display\" (OFL-1.1 §3, FAQ 2.6). Copyright, licence and URL records are kept."
       },
       "faces": [
         {
           "style": "normal",
           "source": "playfairdisplay/PlayfairDisplay[wght].ttf",
           "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
-          "mode": "whole",
-          "preload": ["all"]
+          "preload": ["latin"],
+          "subsets": ["latin", "latin-ext"]
         },
         {
           "style": "italic",
           "source": "playfairdisplay/PlayfairDisplay-Italic[wght].ttf",
           "sha256": "a5e26dc5e2e77fb2803a0bf02fd4f81ee136ec8dea863ccdb0c59a263b21378b",
-          "mode": "whole"
+          "subsets": ["latin", "latin-ext"]
         }
-      ]
+      ],
+      "rename": {
+        "$comment": "OFL-1.1 §3 and FAQ 2.6: a subset is a Modified Version and may not use the Reserved Font Name, so every name record that names the font is rewritten. The design is still Playfair Display; only the name changes.",
+        "from": "Playfair Display",
+        "fromPostScript": "PlayfairDisplay",
+        "to": "AnyPDF Display",
+        "toPostScript": "AnyPDFDisplay"
+      }
     },
     {
       "id": "instrument-sans",
       "family": "Instrument Sans",
       "token": "font.family.sans",
-      "pin": { "wdth": 100 },
-      "fallback": { "family": "AnyPDF Sans Fallback", "kind": "sans", "weights": [400, 700] },
+      "pin": {
+        "wdth": 100
+      },
+      "fallback": {
+        "family": "AnyPDF Sans Fallback",
+        "kind": "sans",
+        "weights": [400, 700]
+      },
       "licence": {
         "spdx": "OFL-1.1",
         "version": "1.000",
@@ -173,15 +190,16 @@
           "style": "normal",
           "source": "notonaskharabic/NotoNaskhArabic[wght].ttf",
           "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
-          "subsets": ["arabic"],
-          "preload": ["arabic"]
+          "subsets": ["arabic"]
         }
       ]
     },
     {
       "id": "noto-sans-arabic",
       "family": "Noto Sans Arabic",
-      "pin": { "wdth": 100 },
+      "pin": {
+        "wdth": 100
+      },
       "licence": {
         "spdx": "OFL-1.1",
         "version": "2.012",
@@ -198,15 +216,16 @@
           "style": "normal",
           "source": "notosansarabic/NotoSansArabic[wdth,wght].ttf",
           "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e",
-          "subsets": ["arabic"],
-          "preload": ["arabic"]
+          "subsets": ["arabic"]
         }
       ]
     },
     {
       "id": "noto-serif-devanagari",
       "family": "Noto Serif Devanagari",
-      "pin": { "wdth": 100 },
+      "pin": {
+        "wdth": 100
+      },
       "licence": {
         "spdx": "OFL-1.1",
         "version": "2.006",
@@ -223,15 +242,16 @@
           "style": "normal",
           "source": "notoserifdevanagari/NotoSerifDevanagari[wdth,wght].ttf",
           "sha256": "1191e07bfeb062d80e252eb85b0eafdfbda1e350707a2a60628668e8f677dbbb",
-          "subsets": ["devanagari"],
-          "preload": ["devanagari"]
+          "subsets": ["devanagari"]
         }
       ]
     },
     {
       "id": "noto-sans-devanagari",
       "family": "Noto Sans Devanagari",
-      "pin": { "wdth": 100 },
+      "pin": {
+        "wdth": 100
+      },
       "licence": {
         "spdx": "OFL-1.1",
         "version": "2.007",
@@ -248,8 +268,7 @@
           "style": "normal",
           "source": "notosansdevanagari/NotoSansDevanagari[wdth,wght].ttf",
           "sha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
-          "subsets": ["devanagari"],
-          "preload": ["devanagari"]
+          "subsets": ["devanagari"]
         }
       ]
     },

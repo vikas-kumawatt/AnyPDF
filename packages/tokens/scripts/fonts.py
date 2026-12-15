@@ -20,9 +20,11 @@ Commands (from the repo root, with the pinned tools: pip install -r packages/tok
                                                     print the metrics of local fallback fonts for the manifest
 
 Reserved Font Names (licence register F7, OFL FAQ 2.2 and 2.6, verified 2026-12-14): a family whose
-licence reserves a name is served whole ("mode": "whole"): WOFF2 compression only, which the FAQ
-does not count as modification. Subsetting or instancing it would be a Modified Version that may not
-keep the name, so the script refuses it. For whole files it checks that decompressing gives back
+licence reserves a name is either served whole ("mode": "whole"): WOFF2 compression only, which the
+FAQ does not count as modification; or subset and renamed ("rename" in the manifest): a subset is a
+Modified Version, which may not keep the name, so every name record that names the font is rewritten
+and the output is checked to contain no Reserved Font Name. Modifying a reserved face without a
+rename is refused. For whole files it checks that decompressing gives back
 every table byte for byte, except what the WOFF2 spec (W3C WOFF2 §5) requires an encoder to change:
 DSIG removed, head.flags bit 11 set (and head.checkSumAdjustment, which follows).
 
@@ -177,7 +179,20 @@ def to_woff2(font: TTFont) -> bytes:
     return buf.getvalue()
 
 
-def subset_woff2(data: bytes, cps: set[int]) -> tuple[bytes, list[int]]:
+def rename_font(font: TTFont, rename: dict) -> None:
+    """Rewrite the name records that name the font for a renamed Modified Version: FONT_NAME_IDS and the
+    font-specific records from 256 up (named-instance and axis names). Copyright (0) and trademark (7)
+    stay as they are (OFL §2)."""
+    for record in font["name"].names:
+        if not names_the_font(record.nameID):
+            continue
+        text = record.toUnicode()
+        new = text.replace(rename["from"], rename["to"]).replace(rename["fromPostScript"], rename["toPostScript"])
+        if new != text:
+            record.string = new
+
+
+def subset_woff2(data: bytes, cps: set[int], rename: dict | None = None) -> tuple[bytes, list[int]]:
     font = open_font(data)
     options = subset.Options()
     options.layout_features = ["*"]  # keep every OpenType feature (shaping, kerning, ligatures)
@@ -189,6 +204,8 @@ def subset_woff2(data: bytes, cps: set[int]) -> tuple[bytes, list[int]]:
     sub = subset.Subsetter(options)
     sub.populate(unicodes=cps)
     sub.subset(font)
+    if rename:
+        rename_font(font, rename)
     covered = sorted(font.getBestCmap().keys())
     return to_woff2(font), covered
 
@@ -274,12 +291,18 @@ def axes_of(font: TTFont) -> dict:
 FONT_NAME_IDS = (1, 3, 4, 6, 16, 21, 25)
 
 
+def names_the_font(name_id: int) -> bool:
+    """Records that name the font: the IDs above, and font-specific records (named-instance
+    PostScript names and axis names, ID 256 and up)."""
+    return name_id in FONT_NAME_IDS or name_id >= 256
+
+
 def check_rfn_rule(family: dict) -> None:
     """Licence register F7: a subset or instance is a Modified Version (OFL FAQ 2.6), which may not
     use a Reserved Font Name. Refuse to modify a face whose own name records contain one."""
     reserved = family["licence"].get("reservedFontNames", [])
-    if not reserved:
-        return
+    if not reserved or family.get("rename"):
+        return  # a renamed family is checked on its output files instead (check_renamed_output)
     for face in family["faces"]:
         if face.get("mode") == "whole" and not family.get("pin"):
             continue
@@ -290,6 +313,15 @@ def check_rfn_rule(family: dict) -> None:
                     f"{family['family']}: name ID {record.nameID} ({record}) contains a Reserved Font Name. "
                     "Serve the face whole and unpinned (OFL FAQ 2.2), or rename it in the name table and the manifest"
                 )
+
+
+def check_renamed_output(family: dict, woff: bytes, file_name: str) -> None:
+    """A renamed Modified Version must not carry a Reserved Font Name in any record that names it."""
+    reserved = family["licence"].get("reservedFontNames", [])
+    for record in open_font(woff)["name"].names:
+        text = record.toUnicode()
+        if names_the_font(record.nameID) and any(r in text or r.replace(" ", "") in text for r in reserved):
+            raise SystemExit(f"{file_name}: name ID {record.nameID} ({text}) still contains a Reserved Font Name")
 
 
 def build(manifest: dict, out_dir: Path) -> dict:
@@ -330,12 +362,14 @@ def build(manifest: dict, out_dir: Path) -> dict:
                         part = want[i * size : (i + 1) * size]
                         if not part:
                             continue
-                        woff, covered = subset_woff2(data, set(part))
+                        woff, covered = subset_woff2(data, set(part), family.get("rename"))
                         suffix = f"-{name}" + (f"-{i + 1}" if n > 1 else "")
                         # A subset can map extra code points it needs for shaping; serve only what we asked for.
                         chunks.append((name, suffix, woff, [c for c in covered if c in set(part)]))
             for name, suffix, woff, covered in chunks:
                 file_name = f"{fid}-{face['style']}{suffix}.woff2"
+                if family.get("rename"):
+                    check_renamed_output(family, woff, file_name)
                 (files_dir / file_name).write_bytes(woff)
                 result["files"].append(
                     {

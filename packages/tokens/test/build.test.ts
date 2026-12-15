@@ -41,7 +41,7 @@ describe('token build', () => {
     expect(root.get('--font-heading')).toBe('var(--font-family-serif)');
     expect(root.get('--button-bg')).toBe('var(--color-action)');
     expect(root.get('--font-family-serif')).toBe(
-      "'Playfair Display', 'AnyPDF Serif Fallback', Georgia, serif",
+      "'AnyPDF Display', 'AnyPDF Serif Fallback', Georgia, serif",
     );
   });
 

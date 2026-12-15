@@ -114,13 +114,11 @@ test.describe('fonts', () => {
         );
     };
     expect(await preloads('/en/')).toEqual([
-      expect.stringMatching(/^playfair-display-normal\./),
+      expect.stringMatching(/^playfair-display-normal-latin\./),
       expect.stringMatching(/^instrument-sans-normal-latin\./),
     ]);
-    expect(await preloads('/ar/')).toEqual([
-      expect.stringMatching(/^noto-naskh-arabic-normal-arabic\./),
-      expect.stringMatching(/^noto-sans-arabic-normal-arabic\./),
-    ]);
+    // Arabic and Devanagari fonts are over the 60 KiB preload budget: they load on demand.
+    expect(await preloads('/ar/')).toEqual([]);
     expect(await preloads('/zh-hans/')).toEqual([]);
     // Chromium warns when a preloaded resource goes unused.
     await page.waitForTimeout(3_500);
@@ -130,7 +128,7 @@ test.describe('fonts', () => {
   test('headings, body and each script render in the bundled fonts', async ({ page }) => {
     await page.goto('/en/');
     await page.evaluate(() => document.fonts.ready);
-    expect(await platformFonts(page, 'h1')).toEqual(['Playfair Display']);
+    expect(await platformFonts(page, 'h1')).toEqual(['AnyPDF Display']);
     expect(await platformFonts(page, 'main p')).toEqual(['Instrument Sans']);
     // The footer's language links carry lang=…, so the :lang() font tokens apply.
     const scripts: Record<string, string> = {

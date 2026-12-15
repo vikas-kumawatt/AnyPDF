@@ -3,7 +3,7 @@
   "families": [
     {
       "id": "playfair-display",
-      "family": "Playfair Display",
+      "family": "AnyPDF Display",
       "axes": {
         "wght": [
           400.0,
@@ -208,36 +208,68 @@
   ],
   "files": [
     {
-      "file": "playfair-display-normal.woff2",
-      "family": "Playfair Display",
+      "file": "playfair-display-normal-latin.woff2",
+      "family": "AnyPDF Display",
       "familyId": "playfair-display",
       "style": "normal",
       "weight": [
         400,
         900
       ],
-      "subset": "all",
-      "unicodeRange": "U+0000, U+000D, U+0020-007E, U+00A0-00B4, U+00B6-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01F4-01F5, U+01FE-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB-02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+0323, U+0326-0328, U+0335, U+0337-0338, U+0394, U+03A9, U+03BC, U+03C0, U+0400-045F, U+0462-0463, U+046A-046B, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B1, U+04BA-04BB, U+04C9-04CA, U+04D8-04D9, U+04E8-04E9, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2009, U+2010, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2032-2033, U+2039-203A, U+2044, U+2052, U+20AC, U+20B9, U+2105, U+2116, U+2122, U+212A-212B, U+2153-2154, U+2190-2194, U+2196-2199, U+2202, U+220F, U+2211-2212, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0-25A1, U+25CA, U+FB01-FB02",
-      "codePoints": 659,
+      "subset": "latin",
+      "unicodeRange": "U+0000, U+000D, U+0020-007E, U+00A0-00B4, U+00B6-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+2009, U+2010, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2032-2033, U+2039-203A, U+2044, U+2052, U+20AC, U+2122, U+2191, U+2193, U+2212",
+      "codePoints": 228,
       "preload": true,
-      "bytes": 106440,
-      "sha256": "4297e9ec39f1b8157623d048fb99eab03c90e482669599e8fc662ee178994c49"
+      "bytes": 52856,
+      "sha256": "ccdc4a221eff1ea9a2306cb6e20a41a43403389a2b93cad381f1598e52eedfc1"
     },
     {
-      "file": "playfair-display-italic.woff2",
-      "family": "Playfair Display",
+      "file": "playfair-display-normal-latin-ext.woff2",
+      "family": "AnyPDF Display",
+      "familyId": "playfair-display",
+      "style": "normal",
+      "weight": [
+        400,
+        900
+      ],
+      "subset": "latin-ext",
+      "unicodeRange": "U+0100-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01F4-01F5, U+01FE-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02C7, U+02DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+20B9",
+      "codePoints": 175,
+      "preload": false,
+      "bytes": 23752,
+      "sha256": "434a50d19b7c65dbbb0d88b6cb90218b931257305416d71a7ce1cecd93c4c1e1"
+    },
+    {
+      "file": "playfair-display-italic-latin.woff2",
+      "family": "AnyPDF Display",
       "familyId": "playfair-display",
       "style": "italic",
       "weight": [
         400,
         900
       ],
-      "subset": "all",
-      "unicodeRange": "U+0000, U+000D, U+0020-007E, U+00A0-00B4, U+00B6-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01F4-01F5, U+01FE-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02BB-02BC, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-030C, U+0323, U+0326-0328, U+0335, U+0337-0338, U+0394, U+03A9, U+03BC, U+03C0, U+0400-045F, U+0462-0463, U+046A-046B, U+0490-0493, U+0496-0497, U+049A-049B, U+04A2-04A3, U+04AE-04B1, U+04BA-04BB, U+04C9-04CA, U+04D8-04D9, U+04E8-04E9, U+1E80-1E85, U+1E9E, U+1EA0-1EF9, U+2009, U+2010, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2032-2033, U+2039-203A, U+2044, U+2052, U+20AC, U+20B9, U+2105, U+2116, U+2122, U+212A-212B, U+2153-2154, U+2190-2194, U+2196-2199, U+2202, U+220F, U+2211-2212, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25A0-25A1, U+25CA, U+FB01-FB02",
-      "codePoints": 659,
+      "subset": "latin",
+      "unicodeRange": "U+0000, U+000D, U+0020-007E, U+00A0-00B4, U+00B6-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+2009, U+2010, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2032-2033, U+2039-203A, U+2044, U+2052, U+20AC, U+2122, U+2191, U+2193, U+2212",
+      "codePoints": 228,
       "preload": false,
-      "bytes": 103728,
-      "sha256": "07dd1cb3a11ed07a7d706e25b64b1a1a46c0ab1bbd53f7e4b5dff9052fc6dd26"
+      "bytes": 52340,
+      "sha256": "7b5e432e44be0a8b5432441dd46c476cc83d7c0305b9923c7de3e8125d8bda97"
+    },
+    {
+      "file": "playfair-display-italic-latin-ext.woff2",
+      "family": "AnyPDF Display",
+      "familyId": "playfair-display",
+      "style": "italic",
+      "weight": [
+        400,
+        900
+      ],
+      "subset": "latin-ext",
+      "unicodeRange": "U+0100-0130, U+0132-0151, U+0154-017F, U+018F, U+0192, U+01A0-01A1, U+01AF-01B0, U+01B7, U+01CD-01CE, U+01D3-01D4, U+01E4-01E9, U+01EE-01EF, U+01F4-01F5, U+01FE-01FF, U+0218-021B, U+021E-021F, U+0237, U+0259, U+0292, U+02C7, U+02DD, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+20B9",
+      "codePoints": 175,
+      "preload": false,
+      "bytes": 26724,
+      "sha256": "b4d19c0a2c15938476a74ad6663828b6bf4d8c556888dcf73ece6868b34f71ed"
     },
     {
       "file": "instrument-sans-normal-latin.woff2",
@@ -315,7 +347,7 @@
       "subset": "arabic",
       "unicodeRange": "U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-2010, U+204F, U+25CC, U+2E41, U+FB50-FBC2, U+FBD3-FD8F, U+FD92-FDC7, U+FDCF, U+FDF0-FDFF, U+FE70-FE74, U+FE76-FEFC",
       "codePoints": 1219,
-      "preload": true,
+      "preload": false,
       "bytes": 88668,
       "sha256": "2c0d205e0d72008b52c47352022f60e3b975830a8dfaa299d6bb1d525af6629c"
     },
@@ -331,7 +363,7 @@
       "subset": "arabic",
       "unicodeRange": "U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-2011, U+204F, U+25CC, U+2E41, U+FB50-FBC2, U+FBD3-FD8F, U+FD92-FDC7, U+FDCF, U+FDF0-FDFF, U+FE70-FE74, U+FE76-FEFC",
       "codePoints": 1220,
-      "preload": true,
+      "preload": false,
       "bytes": 160012,
       "sha256": "10316970b3f758c3889875c7562ce544854b48989524f462d0d4b38c6b76e8b4"
     },
@@ -347,7 +379,7 @@
       "subset": "devanagari",
       "unicodeRange": "U+0900-097F, U+1CD0-1CF6, U+1CF8-1CF9, U+200C-200D, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF",
       "codePoints": 216,
-      "preload": true,
+      "preload": false,
       "bytes": 121320,
       "sha256": "360330ae8d19bd42287640b72f2f0cf2174aa1001c87d01af42c419b599a0abb"
     },
@@ -363,7 +395,7 @@
       "subset": "devanagari",
       "unicodeRange": "U+0900-097F, U+1CD0-1CF6, U+1CF8-1CF9, U+200C-200D, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF",
       "codePoints": 216,
-      "preload": true,
+      "preload": false,
       "bytes": 116028,
       "sha256": "4fc26fbf2139ba99f95430df32ed2a29e661919d245438582530a783b641fa40"
     },

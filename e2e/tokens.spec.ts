@@ -117,11 +117,11 @@ test.describe('fixture page', () => {
 
   test('the fixture is styled by the tokens', async ({ page }) => {
     const p = await render(page, 'original');
-    expect(p['h1']?.font).toContain('Playfair Display');
+    expect(p['h1']?.font).toContain('AnyPDF Display');
     expect(p['body']?.font).toContain('Instrument Sans');
     expect(p['button']?.bg).toBe('rgb(0, 0, 0)');
     expect(p['dark-button']?.bg).toBe('rgb(255, 255, 255)');
-    expect(p['ar-h2']?.font).toMatch(/^"?Noto Naskh Arabic"?, "?Playfair Display/);
+    expect(p['ar-h2']?.font).toMatch(/^"?Noto Naskh Arabic"?, "?AnyPDF Display/);
     expect(p['ar-body']?.font).toMatch(/^"?Noto Sans Arabic/);
   });
 
@@ -132,7 +132,7 @@ test.describe('fixture page', () => {
     const after = await render(page, 'serif');
     for (const probe of ['h1', 'h2', 'h3', 'ar-h2']) {
       expect(after[probe]?.font, probe).toContain('Test Serif');
-      expect(after[probe]?.font, probe).not.toContain('Playfair Display');
+      expect(after[probe]?.font, probe).not.toContain('AnyPDF Display');
     }
     // Body text and colours are untouched.
     for (const probe of ['body', 'button', 'ar-body']) expect(after[probe]).toEqual(before[probe]);
@@ -240,11 +240,11 @@ test.describe('built app (apps/web)', () => {
 
   test('the served app is styled by the committed tokens', async ({ page }) => {
     const s = await snapshot(page, 'original');
-    expect(s.h1.font).toContain('Playfair Display');
+    expect(s.h1.font).toContain('AnyPDF Display');
     expect(s.lead.font).toContain('Instrument Sans');
-    expect(s.arH1.font).toMatch(/^"?Noto Naskh Arabic"?, "?Playfair Display/);
+    expect(s.arH1.font).toMatch(/^"?Noto Naskh Arabic"?, "?AnyPDF Display/);
     expect(s.action['color.action']?.bg).toBe('rgb(0, 0, 0)');
-    expect(s.serifValue).toContain('Playfair Display');
+    expect(s.serifValue).toContain('AnyPDF Display');
     // Every token on /dev/tokens/ has a row and a live preview.
     const { tokens } = (await import(pathToFileURL(join(tokensDir, 'build/tokens.ts')).href)) as {
       tokens: Record<string, unknown>;
@@ -267,7 +267,7 @@ test.describe('built app (apps/web)', () => {
       ['role display', after.roles['display']],
     ] as const) {
       expect(p?.font, name).toContain('Test Serif');
-      expect(p?.font, name).not.toContain('Playfair Display');
+      expect(p?.font, name).not.toContain('AnyPDF Display');
     }
     expect(after.serifValue).toContain('Test Serif');
     // Body text and every colour are untouched.

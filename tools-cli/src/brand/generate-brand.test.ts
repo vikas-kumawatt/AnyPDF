@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { TOKENS_JSON, packIco, primaryFamily, tokenValue } from './generate-brand.mjs';
+import {
+  TOKENS_JSON,
+  packIco,
+  primaryFamily,
+  tokenValue,
+  upstreamFamily,
+} from './generate-brand.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../../../apps/web/public');
@@ -23,8 +29,10 @@ describe('tokenValue (token build)', () => {
       tokenValue(tokens, 'font.weight.bold'),
     );
     expect(primaryFamily(String(tokenValue(tokens, 'brand.wordmark.family')))).toBe(
-      'Playfair Display',
+      'AnyPDF Display',
     );
+    expect(upstreamFamily('AnyPDF Display')).toBe('Playfair Display');
+    expect(upstreamFamily('Instrument Sans')).toBe('Instrument Sans');
     expect(() => tokenValue(tokens, 'color.gray.123')).toThrow(/Unknown token/);
   });
 });

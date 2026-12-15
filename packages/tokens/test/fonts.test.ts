@@ -28,6 +28,7 @@ interface ManifestFamily {
     modified: boolean;
   };
   faces: { style: string; mode?: string; sha256: string; subsets?: string[] }[];
+  rename?: { from: string; to: string };
 }
 interface BuiltFile {
   file: string;
@@ -92,6 +93,23 @@ describe('font files', () => {
     }
   });
 
+  it('a modified family never carries a Reserved Font Name (OFL §3, licence register F7)', () => {
+    // Playfair Display is subset, so it is renamed (`rename`); Noto Sans SC reserves "Source", which
+    // its own name doesn't contain. fonts.py checks the built files' name tables (`pnpm fonts:check`).
+    expect(manifest.families.find((f) => f.id === 'playfair-display')?.rename?.to).toBe(
+      'AnyPDF Display',
+    );
+    for (const family of manifest.families) {
+      if (family.licence.reservedFontNames.length === 0 || !family.licence.modified) continue;
+      for (const rfn of family.licence.reservedFontNames) {
+        expect(family.family, family.id).not.toContain(rfn);
+        if (family.rename) expect(family.rename.to, family.id).not.toContain(rfn);
+      }
+      for (const f of built.files.filter((b) => b.familyId === family.id))
+        expect(f.family, f.file).toBe(family.family);
+    }
+  });
+
   it('modified families say so', () => {
     for (const family of manifest.families) {
       const modified = Boolean(family.pin) || family.faces.some((f) => f.mode !== 'whole');
@@ -119,11 +137,15 @@ describe('font tokens', () => {
     }
   });
 
-  it('preloads the Latin body subset and the heading font by default, script fonts per locale, no CJK', () => {
+  it('preloads only the Latin heading and body subsets, and nothing for other scripts', () => {
     expect(fontPreloads.default).toEqual([
-      'playfair-display-normal.woff2',
+      'playfair-display-normal-latin.woff2',
       'instrument-sans-normal-latin.woff2',
     ]);
+    // Arabic and Devanagari fonts are over the 60 KiB preload budget (Development.md §10), so they load
+    // on demand behind their size-adjusted fallbacks.
+    expect(fontPreloadsFor('ar')).toEqual([]);
+    expect(fontPreloadsFor('hi')).toEqual([]);
     expect(fontPreloadsFor('en')).toEqual(fontPreloads.default);
     expect(fontPreloadsFor('pt-BR')).toEqual(fontPreloads.default);
     expect(fontPreloadsFor('ar')).toEqual(fontPreloads.ar);
@@ -131,6 +153,14 @@ describe('font tokens', () => {
     expect(fontPreloadsFor('ja')).toEqual([]);
     for (const list of Object.values(fontPreloads))
       for (const file of list) expect(built.files.some((f) => f.file === file)).toBe(true);
+  });
+
+  it('keeps every preloaded file within the 60 KiB preload budget (Development.md §10)', () => {
+    for (const list of Object.values(fontPreloads))
+      for (const file of list) {
+        const entry = built.files.find((f) => f.file === file);
+        expect(entry?.bytes, file).toBeLessThanOrEqual(60 * 1024);
+      }
   });
 });
 

@@ -41,6 +41,7 @@ const ICON_VIEWBOX = 512;
 
 /** The token build's resolved values (light theme, default locale), keyed by token path. */
 export const TOKENS_JSON = join(repoRoot, 'packages/tokens/build/tokens.json');
+export const FONT_MANIFEST = join(repoRoot, 'packages/tokens/fonts/manifest.json');
 
 /** Brand content, not visual values: the name and the icon glyph. */
 export const BRAND = { name: 'AnyPDF', glyph: 'A' };
@@ -59,6 +60,23 @@ export function tokenValue(build, path) {
     throw new Error(`Token is not a string or number: ${path}`);
   }
   return value;
+}
+
+/**
+ * The upstream design name for a served family name. P1-27 serves Playfair Display subset and renamed
+ * "AnyPDF Display" (OFL Reserved Font Name; packages/tokens/fonts/manifest.json `rename`), but the brand
+ * is drawn from the unmodified upstream file, which keeps its own name.
+ * @param {string} family
+ * @returns {string}
+ */
+export function upstreamFamily(family) {
+  /** @type {unknown} */
+  const parsed = JSON.parse(readFileSync(FONT_MANIFEST, 'utf8'));
+  const manifest = /** @type {{ families: { rename?: { from: string, to: string } }[] }} */ (
+    parsed
+  );
+  const match = manifest.families.find((f) => f.rename?.to === family);
+  return match?.rename ? match.rename.from : family;
 }
 
 /**
@@ -286,7 +304,7 @@ async function main() {
   });
   /** @type {unknown} */
   const tokens = JSON.parse(readFileSync(TOKENS_JSON, 'utf8'));
-  const family = primaryFamily(str(tokens, 'brand.wordmark.family'));
+  const family = upstreamFamily(primaryFamily(str(tokens, 'brand.wordmark.family')));
   const font = loadFont(resolve(values.font));
   const names = font.names.windows ?? font.names;
   const fontFamily = names['preferredFamily']?.['en'] ?? names['fontFamily']?.['en'];

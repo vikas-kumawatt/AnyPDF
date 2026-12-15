@@ -40,7 +40,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 16. **PDFium is the engine for render, text and the viewer text layer; pdf.js is test-only** (ADR-0002). Open with the form-fill environment, register fallback fonts on demand, strip C0 controls from text. Build C++ engines with `-fwasm-exceptions`. Use it through `@anypdf/engine-pdfium`; run `pnpm wasm:build pdfium` before its tests.
 
 17. **Assemble pages through `@anypdf/engine-pdflib`, never pdf-lib's `copyPages` directly.** `copyPages` follows every reference, so links and fields drag unselected pages into the file, and it drops the outline and `/AcroForm`. pdf-lib output is always decrypted: re-encrypt through the `structure` role.
-18. **Fonts come only from `packages/tokens/fonts/manifest.json`** (`pnpm fonts:build`): pinned by sha256, never from a CDN. A family whose licence reserves its name (Playfair Display) is served whole; others may be subset. Each web font is followed by its size-adjusted fallback face in its `font.family.*` token.
+18. **Fonts come only from `packages/tokens/fonts/manifest.json`** (`pnpm fonts:build`): pinned by sha256, never from a CDN. A family whose licence reserves its name (Playfair Display) is either served whole or subset and renamed (`rename` in the manifest; Playfair Display ships as "AnyPDF Display"); others may be subset. Preloaded fonts: Latin only, ≤ 60 KiB each. Each web font is followed by its size-adjusted fallback face in its `font.family.*` token.
 ---
 
 ## Log
@@ -63,10 +63,16 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Do / Don't:** When adding a colour role, add it to `CONTRAST_PAIRS` or `EXEMPT_ROLES` in `packages/tokens/test/contrast.ts`; the coverage test fails otherwise. An `<img>` SVG's `currentColor` is always black: inline the SVG for anything that must follow the theme (the wordmark, `Wordmark.astro`).
 - **Source:** Verified (`packages/tokens/test/contrast.test.ts`; restoring gray.400 in the built CSS fails `e2e/theme.spec.ts`)
 
+### 2026-12-15 · Preload budget beats serving an RFN font whole: subset and rename it · `fonts` `licensing` `perf` `decision`
+- **Context:** merging P1-02, P1-27 and P1-03 into main. `pnpm size` failed on 206 pages: P1-27 preloaded Playfair Display whole (104 KiB) and the Arabic and Devanagari Noto fonts (88–160 KiB), but Development.md §10 allows at most 2 preloaded fonts of 60 KiB each. P1-27's branch never ran `pnpm size`, which isn't part of `pnpm check`.
+- **Learning:** A Latin subset of Playfair Display is 52 KiB, but a subset may not keep the Reserved Font Name (OFL-1.1 §3). Renaming it in the font is allowed, and the name records to rewrite include the named-instance PostScript names (IDs 263–268 here, "PlayfairDisplayRoman-…"), not only IDs 1–25. The copyright (0) and trademark (7) records must stay. With the renamed subset, font rendering in snapshots changes only where accented letters now come from the `latin-ext` file. Arabic and Devanagari can't be subset below 60 KiB without losing the script, so they aren't preloaded; their size-adjusted fallbacks cover the swap.
+- **Do / Don't:** Run `pnpm build && pnpm size` before pushing anything that touches fonts, the app or its dependencies. Owner decision 2026-12-15: Playfair Display ships as "AnyPDF Display" (manifest `rename`, token `font.family.serif`); don't switch it back to whole without changing the budget. When a renamed font is added, check every name record with fontTools, not only the family name.
+- **Source:** Verified (`pnpm fonts:check`, `pnpm size`, `e2e/fonts.spec.ts` and the font tests, 2026-12-15)
+
 ### 2026-12-14 · OFL Reserved Font Names on the web: WOFF2 whole is fine, subsetting is not · `fonts` `licensing` `decision`
 - **Context:** P1-27, licence register F7 (Playfair Display reserves its name; Noto Sans SC/JP reserve "Source").
 - **Learning:** OFL FAQ 2.2.1 lets a WOFF/WOFF2 version keep a reserved name if the font data is unchanged except for compression; FAQ 2.6 says subsetting (any glyph or feature removed) is a modification, which may not use the name. W3C WOFF2 §5 requires encoders to drop DSIG and set `head.flags` bit 11, and fontTools does exactly that; every other table round-trips byte for byte. A reserved name in the copyright or trademark notice (Noto Sans SC/JP's "Source") is not the font's name, so their subsets keep "Noto Sans SC/JP".
-- **Do / Don't:** Serve RFN families whole and unpinned (Playfair Display: 106 KB instead of a 53 KB Latin subset). `packages/tokens/scripts/fonts.py` refuses to modify a face whose name records (IDs 1, 3, 4, 6, 16, 21, 25) contain a reserved name. Never rename around it silently: renaming changes the CSS family the tokens use.
+- **Do / Don't:** Serve RFN families whole and unpinned, or subset them **and rename them** in every name record that names the font, updating the `font.family.*` token in the same change. Superseded for Playfair Display on 2026-12-15 (next entry). `packages/tokens/scripts/fonts.py` refuses to modify a reserved face without a `rename`.
 - **Source:** Verified (openfontlicense.org/ofl-faq/ and w3.org/TR/WOFF2/, read 2026-12-14; round trip checked in `fonts.py`)
 
 ### 2026-12-14 · Font swap CLS: fixed line heights make it tiny, so test with a broken fallback · `fonts` `perf` `testing`
