@@ -48,9 +48,9 @@ describe('token build', () => {
     expect(roles.length).toBeGreaterThan(10);
     for (const role of roles) expect(dark.has(cssVarName(role as keyof typeof tokens))).toBe(true);
     expect(dark.get('--button-bg')).toBe('var(--color-action)');
-    // Nothing but colours changes between themes.
-    for (const name of Object.keys(themes.dark))
-      expect(name).toMatch(/^(color|button|input|card|dialog)\./);
+    // Nothing but colours changes between themes: every dark override resolves to a colour.
+    for (const [name, value] of Object.entries(themes.dark))
+      expect(value, name).toMatch(/^(#[0-9a-f]{6}|rgb\(.+\))$/i);
   });
 
   it('each locale overrides the heading and body fonts and everything that depends on them', () => {

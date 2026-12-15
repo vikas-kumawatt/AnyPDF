@@ -153,9 +153,38 @@
     },
     "layout": {
       "$type": "dimension",
-      "$description": "Page layout sizes: the widest a page's content runs, and the least block size a working panel (tool area, drop zone) takes before it has content.",
+      "$description": "Page layout sizes: the widest a page's content runs, the least block size a working panel (tool area, drop zone) takes before it has content, the widest each overlay grows (tooltip, popover, toast, dialog, command palette), the drawer's inline size and a page thumbnail's inline size.",
       "content-max": { "$value": "72rem" },
-      "panel-min": { "$value": "12rem" }
+      "panel-min": { "$value": "12rem" },
+      "tooltip-max": { "$value": "16rem" },
+      "popover-max": { "$value": "20rem" },
+      "toast-max": { "$value": "24rem" },
+      "drawer": { "$value": "24rem" },
+      "dialog-max": { "$value": "32rem" },
+      "palette-max": { "$value": "36rem" },
+      "list-max": { "$value": "20rem" },
+      "thumb": { "$value": "8rem" }
+    },
+    "icon": {
+      "$type": "dimension",
+      "$description": "Icon boxes (packages/ui Icon).",
+      "sm": { "$value": "1rem" },
+      "md": { "$value": "1.25rem" },
+      "lg": { "$value": "2rem" }
+    },
+    "control": {
+      "$type": "dimension",
+      "$description": "Form-control parts (packages/ui): checkbox and radio box, switch track and knob, slider and progress track.",
+      "check": { "$value": "1.25rem" },
+      "switch-inline": { "$value": "2.75rem" },
+      "switch-block": { "$value": "1.5rem" },
+      "switch-knob": { "$value": "1rem" },
+      "track": { "$value": "0.5rem" }
     }
+  },
+  "stroke": {
+    "$type": "number",
+    "$description": "SVG stroke widths in viewBox units (icons are drawn on a 24-unit grid).",
+    "icon": { "$value": 2 }
   }
 }

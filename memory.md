@@ -44,6 +44,34 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-15 · Native `<progress>` ignores accent-color in Chromium; computed styles don't show it · `ux` `browser` `testing`
+- **Context:** P1-03, `/dev/ui/` snapshots.
+- **Learning:** With `accent-color: var(--control-accent)` Chromium still painted the `<progress>` value **green**, and the e2e hue check (which reads computed `color`, `background-color`, borders, `fill`, `stroke`, `accent-color`) passed, because the native fill isn't a computed style. Only looking at the screenshot showed it. Checkbox, radio and range do follow `accent-color`.
+- **Do / Don't:** Draw `<progress>` by hand (`appearance: none` plus `::-webkit-progress-bar`, `::-webkit-progress-value`, `::-moz-progress-bar`). Look at the snapshots themselves before committing baselines: a passing hue check doesn't cover native widget paint.
+- **Source:** Verified (`e2e/ui.spec.ts-snapshots/feedback-*.png` before and after, Chromium, 2026-12-15)
+
+### 2026-12-15 · Component library: provider for strings, `<dialog>` focus, toast live regions · `a11y` `i18n` `decision`
+- **Context:** P1-03 (`packages/ui`).
+- **Learning:**
+  1. Components take their own strings from a `UiProvider` (built from `islandMessages(code, ['ui', …])`), so `@anypdf/ui` imports no catalogue and has no English fallback; callers pass translated labels.
+  2. `showModal()` focuses the first focusable element, which is the header's close button, so a command palette opened with Ctrl+K swallowed the typing. `Dialog` now focuses a `[data-autofocus]` control after `showModal()`. A parent's effect runs after its child's, so a wrapper can rely on the dialog already being open.
+  3. axe rejects `role="alert"` on an `<ol>` (aria-allowed-role) and then its `<li>` children (listitem). Put the live role on a wrapping `<div>`.
+  4. In RTL, arrow keys must follow the visual direction: read `getComputedStyle(el).direction` and swap ArrowLeft and ArrowRight (Tabs, PageGrid).
+- **Do / Don't:** Wrap every island that uses `@anypdf/ui` in `<UiProvider>`. Mark a dialog's search box `data-autofocus`. Never put `role="alert"` or `role="status"` on a list.
+- **Source:** Verified (`e2e/ui.spec.ts`, Chromium, 2026-12-15)
+
+### 2026-12-15 · Status patterns: four statuses, four border styles · `ux` `a11y` `decision`
+- **Context:** P1-03, design.md §2.5.
+- **Learning:** design.md gives success "solid border" and info "hairline border", which can look the same. The `status.*` tokens make all four differ in border too: success solid hairline, warning dashed thick, error solid thick with a bold label, info **dotted** hairline. Each also has its own icon and a visible label ending in a colon ("Error:"), translated as one message so punctuation can follow the language.
+- **Do / Don't:** Use `StatusMessage` (or the `.ui-status[data-status]` pattern) for any status. Don't add a status that differs from another only by colour or shade.
+- **Source:** Verified (`e2e/ui.spec.ts` "statuses differ by icon, label and border")
+
+### 2026-12-15 · UI snapshots depend on the machine's fallback fonts until P1-27 · `testing` `ci` `fonts`
+- **Context:** P1-03 Chromium baselines in `e2e/ui.spec.ts-snapshots/`.
+- **Learning:** No font files ship yet, so the snapshots render in fallbacks: in the cloud container `Georgia` and `serif` resolve to DejaVu Serif and `system-ui`/`sans-serif` to Inter (`fc-match`). A GitHub runner may have other fonts and fail every snapshot. **Inferred**: no Actions run has been seen.
+- **Do / Don't:** If CI fails only on `ui.spec.ts` snapshots, regenerate the baselines there (or in the CI image) with `--update-snapshots`, and again once P1-27 bundles the fonts.
+- **Source:** Verified (container fonts, `fc-match`); Inferred (CI difference)
+
 ### 2026-12-14 · Tailwind layers: a stylesheet that loads first can lose to preflight · `ux` `browser`
 - **Context:** P1-26 follow-up, `/dev/tokens/` (`apps/web/src/styles/dev-tokens.css`).
 - **Learning:** Cascade layer order is fixed by the first `@layer` statement the browser sees. A page stylesheet with `@layer components { … }` that loads before Tailwind's bundle declares `components` before `base`, so preflight's `* { margin: 0; padding: 0; border: 0 solid }` beats every component rule, including those in `base.css`. Astro orders CSS by import order, which is easy to get wrong.

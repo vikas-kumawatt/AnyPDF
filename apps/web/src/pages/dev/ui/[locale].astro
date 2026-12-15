@@ -1,0 +1,13 @@
+---
+/** /dev/ui/{segment}/: the component catalogue in every other locale the build renders (P1-03). */
+import type { GetStaticPaths } from 'astro';
+import DevUiPage from '../../../components/DevUiPage.astro';
+import { DEFAULT_LOCALE, localeStaticPaths } from '../../../site/locales.ts';
+
+export const getStaticPaths = (() =>
+  localeStaticPaths().filter((p) => p.props.locale.code !== DEFAULT_LOCALE.code)) satisfies GetStaticPaths;
+
+const { locale } = Astro.props;
+---
+
+<DevUiPage locale={locale} />

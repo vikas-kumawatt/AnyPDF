@@ -10,6 +10,7 @@ import {
   appPath,
   convertPath,
   devPath,
+  devUiPath,
   isIndexable,
   toolPath,
 } from './routes.ts';
@@ -63,6 +64,9 @@ describe('routes', () => {
     expect(devPath('tokens')).toBe('/dev/tokens/');
     expect(isLocaleSegment('dev')).toBe(false);
     expect(isIndexable(devPath('tokens'))).toBe(false);
+    expect(devUiPath('en', 'en')).toBe('/dev/ui/');
+    expect(devUiPath('ar-xb', 'en')).toBe('/dev/ui/ar-xb/');
+    expect(isIndexable(devUiPath('de', 'en'))).toBe(false);
     expect(isIndexable(appPath('fr', 'workspace'))).toBe(false);
     expect(isIndexable(toolPath('fr', 'merge-pdf'))).toBe(true);
     expect(isIndexable('/')).toBe(true);

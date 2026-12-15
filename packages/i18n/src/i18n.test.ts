@@ -77,6 +77,7 @@ describe('translator (i18next + ICU)', () => {
       '../locales/en/pages.json': {},
       '../locales/en/tools.json': {},
       '../locales/en/app.json': {},
+      '../locales/en/ui.json': {},
       '../locales/es/common.json': { a: 'Á', stray: 'x' },
     });
     const es = buildLocaleCatalogue(files, 'es');

@@ -7,7 +7,7 @@ Locales, message catalogues, localised slugs and `Intl` helpers for AnyPDF (PLAT
 | Path | What it holds |
 |---|---|
 | `locales.json` | Every locale: `code` (BCP 47, `<html lang>`), `hreflang`, `segment` (URL prefix = `code` lowercased), `name` (own language), `dir`, `script`, `slugs` policy, `wave`, `translation` status. Field rules are in the file's `$comment`. |
-| `locales/{code}/{namespace}.json` | ICU messages. Namespaces: `common`, `pages`, `tools`, `app`. English (`en`) is the source; keys are typed from it. |
+| `locales/{code}/{namespace}.json` | ICU messages. Namespaces: `common`, `pages`, `tools`, `app`, `ui` (the component library, `packages/ui`). English (`en`) is the source; keys are typed from it. |
 | `slugs/{code}.json` | Tool ID → slug. `en.json` lists every tool; a `localised` locale overrides some or all; an `english` locale (AR, HI, ZH-Hans, JA) has no file. |
 | `src/index.ts` | Runtime for islands: `createTranslator`, `LOCALES`, `Intl` helpers (`formatNumber`, `formatBytes`, `formatDate`, `formatList`, `formatRelativeTime`, `pluralCategory`…). No catalogues. |
 | `src/catalogues.ts` | Build-time entry for Astro: `getT(code)`, `islandMessages(code, namespaces)`, `slugs`. Bundles every catalogue, so never import it from an island. |

@@ -1,0 +1,105 @@
+---
+/**
+ * /dev/ui/ (P1-03): the @anypdf/ui catalogue in one locale. Not a public page: noindex by meta tag and
+ * the /dev/* X-Robots-Tag rule in public/_headers, outside the sitemap (routes.ts isIndexable). Every
+ * string comes from the `ui` and `pages` catalogues, so the pseudo-locales (en-XA, ar-XB, built with
+ * ANYPDF_PSEUDO_LOCALES=1) show long and right-to-left text in every component.
+ * The FAQ, how-to and breadcrumb content goes both to the island and into the page's JSON-LD, so the
+ * structured data matches what is shown (design.md §10).
+ */
+import type { LocaleInfo } from '@anypdf/i18n';
+import {
+  breadcrumbJsonLd,
+  faqJsonLd,
+  howToJsonLd,
+  jsonLdScript,
+  type Crumb,
+  type FaqItem,
+  type HowToStep,
+  type LanguageLink,
+  type RelatedTool,
+} from '@anypdf/ui';
+import '@anypdf/ui/ui.css';
+import '../styles/dev-ui.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import UiCatalogue from '../islands/UiCatalogue.tsx';
+import { pathFor } from '../site/alternates.ts';
+import { getT, islandMessages } from '../site/i18n.ts';
+import { DEFAULT_LOCALE, siteLocales } from '../site/locales.ts';
+import { devUiPath } from '../site/routes.ts';
+
+interface Props {
+  locale: LocaleInfo;
+}
+
+const { locale } = Astro.props;
+const t = getT(locale.code);
+const title = t('pages.devUi.title');
+
+const languages: LanguageLink[] = siteLocales().map((l) => ({
+  code: l.code,
+  hreflang: l.hreflang,
+  dir: l.dir,
+  name: l.name,
+  href: devUiPath(l.segment, DEFAULT_LOCALE.segment),
+  current: l.code === locale.code,
+  segment: l.segment,
+}));
+
+const faq: FaqItem[] = [
+  { question: t('pages.devUi.demo.faq1q'), answer: t('pages.devUi.demo.faq1a') },
+  { question: t('pages.devUi.demo.faq2q'), answer: t('pages.devUi.demo.faq2a') },
+];
+const steps: HowToStep[] = [
+  { name: t('pages.devUi.demo.step1'), text: t('pages.devUi.demo.step1Text') },
+  { name: t('pages.devUi.demo.step2'), text: t('pages.devUi.demo.step2Text') },
+  { name: t('pages.devUi.demo.step3'), text: t('pages.devUi.demo.step3Text') },
+];
+const home = pathFor({ kind: 'home' }, locale);
+const merge = pathFor({ kind: 'tool', toolId: 'ORG-01' }, locale);
+const compress = pathFor({ kind: 'tool', toolId: 'OPT-01' }, locale);
+const crumbs: Crumb[] = [
+  { name: t('pages.devUi.demo.crumbHome'), href: home },
+  { name: t('pages.devUi.demo.crumbTool'), href: merge },
+];
+const related: RelatedTool[] = [
+  { href: merge, name: t('pages.devUi.demo.related1'), description: t('pages.devUi.demo.related1Text') },
+  { href: compress, name: t('pages.devUi.demo.related2'), description: t('pages.devUi.demo.related2Text') },
+  { href: home, name: t('pages.devUi.demo.related3'), description: t('pages.devUi.demo.related3Text'), icon: 'search' },
+];
+// JSON-LD needs absolute URLs; a placeholder origin until the domain is decided (D-03, P1-29).
+const origin = 'https://anypdf.invalid';
+const jsonLd = [
+  faqJsonLd(faq),
+  howToJsonLd(t('pages.devUi.demo.howHeading'), steps),
+  breadcrumbJsonLd(crumbs, origin),
+].map(jsonLdScript);
+---
+
+<BaseLayout locale={locale} title={title} noindex>
+  {jsonLd.map((data) => <script slot="head" type="application/ld+json" set:html={data} />)}
+  <h1>{title}</h1>
+  <p class="lead">{t('pages.devUi.lead')}</p>
+  <nav aria-label={t('pages.devUi.languages')} class="dev-ui-locales">
+    <ul>
+      {
+        languages.map((l) => (
+          <li>
+            <a href={l.href} lang={l.code} dir={l.dir} hreflang={l.hreflang} aria-current={l.current ? 'page' : undefined}>
+              {l.name}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <UiCatalogue
+    client:load
+    i18n={islandMessages(locale.code, ['ui', 'pages', 'common'])}
+    languages={languages}
+    faq={faq}
+    steps={steps}
+    crumbs={crumbs}
+    related={related}
+  />
+</BaseLayout>
