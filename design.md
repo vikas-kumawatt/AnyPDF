@@ -140,13 +140,13 @@ Each `text.*` role compiles to a utility (`.text-h1` and so on) that sets family
 - Contrast: every text/background pair in both themes is checked in CI (≥ 4.5:1 for body text, ≥ 3:1 for large text and UI boundaries).
 
 ### 2.6 Fonts: loading and coverage
-- **Playfair Display** (headings) and **Instrument Sans** (body) are both SIL Open Font License. They are self-hosted as **variable WOFF2** files (Playfair Display: weight axis plus italics. Instrument Sans: weight and width axes), subset per script with `unicode-range`. _Axes and subsets are Inferred. Check them in P1-27 against the font files we bundle._
-- Preload only the Latin subset of the body font and the hero heading weight. Everything else uses `font-display: swap` with **size-adjusted fallbacks** (`size-adjust`, `ascent-override`) so the switch from the fallback font causes no layout shift (CLS ≈ 0).
-- **Script coverage.** Neither font covers Arabic, Hebrew, Devanagari or CJK. Instrument Sans likely covers Latin only, and Playfair Display Latin and Cyrillic (Inferred). Fallbacks are defined **as tokens per script** in `tokens/src/locales/*.json`, which generate `:lang()` overrides. Examples:
+- **Playfair Display** (headings) and **Instrument Sans** (body) are both SIL Open Font License. They are self-hosted as **variable WOFF2** files (Playfair Display: weight axis plus italics. Instrument Sans: weight and width axes), subset per script with `unicode-range`. _Verified in P1-27 against the bundled files: Playfair Display has wght 400–900 and an italic file; Instrument Sans has wght 400–700 and wdth 75–100, and we serve it with width fixed at 100 (no token uses width). Playfair Display is served whole, not subset, because its licence reserves its name ([packages/tokens/README.md](packages/tokens/README.md#fonts))._
+- Preload only the Latin subset of the body font and the heading font (one variable file covers every heading weight); on Arabic and Devanagari pages, the script's heading and body fonts instead; nothing on CJK pages. Everything else uses `font-display: swap` with **size-adjusted fallbacks** (`size-adjust`, `ascent-override`) so the switch from the fallback font causes no layout shift (CLS ≈ 0).
+- **Script coverage.** Neither font covers Arabic, Hebrew, Devanagari or CJK. Instrument Sans covers Latin and Latin-ext only; Playfair Display covers Latin, Latin-ext, Cyrillic and Vietnamese, not Greek (Verified, licence register §4). Fallbacks are defined **as tokens per script** in `tokens/src/locales/*.json`, which generate `:lang()` overrides. Examples:
   - `ar`: heading `Noto Naskh Arabic`, body `Noto Sans Arabic`
   - `he`: `Noto Serif Hebrew` / `Noto Sans Hebrew`
   - `hi`: `Noto Serif Devanagari` / `Noto Sans Devanagari`
-  - `zh`, `ja`, `ko`: `Noto Serif SC/JP/KR` / `Noto Sans SC/JP/KR`, loaded as `unicode-range` slices
+  - `zh`, `ja`, `ko`: `Noto Serif SC/JP/KR` / `Noto Sans SC/JP/KR`, loaded as `unicode-range` slices. v1.0 ships SC and JP with the level-1 characters of GB 2312 and JIS X 0208; rarer characters fall back to system fonts
   - `ru`, `uk` (if added): Playfair Display covers the headings; the body uses a sans fallback with Cyrillic support
 - To change a font later, edit `font.family.serif` / `font.family.sans` (or one locale override), replace the font files in `packages/tokens/fonts/`, and rebuild. Nothing else changes.
 - **Fonts inside output PDFs** (page numbers, watermarks, headers) are document content, not UI. Users can pick any bundled font, and the defaults come from `output.font.*` tokens.

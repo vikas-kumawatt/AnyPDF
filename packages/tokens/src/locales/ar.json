@@ -1,5 +1,5 @@
 {
-  "$description": "Arabic (RTL). Neither Playfair Display nor Instrument Sans has Arabic glyphs. The script font comes first; the default stack after it covers any character the script font lacks. Font files arrive with P1-27.",
+  "$description": "Arabic (RTL). Neither Playfair Display nor Instrument Sans has Arabic glyphs. The script font comes first; the default stack after it covers any character the script font lacks. Its Noto fonts are self-hosted (fonts/manifest.json, P1-27).",
   "font": {
     "$type": "fontFamily",
     "heading": { "$value": "'Noto Naskh Arabic', {font.family.serif}" },

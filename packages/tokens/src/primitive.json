@@ -38,9 +38,17 @@
   "font": {
     "family": {
       "$type": "fontFamily",
-      "$description": "Self-hosted, never loaded from a third party (CSP). Font files, @font-face and size-adjusted fallbacks come with P1-27. Per-script fallbacks are locale overrides in src/locales.",
-      "serif": { "$value": ["Playfair Display", "Georgia", "serif"] },
-      "sans": { "$value": ["Instrument Sans", "ui-sans-serif", "system-ui", "sans-serif"] },
+      "$description": "Self-hosted, never loaded from a third party (CSP). Each web font is followed by its size-adjusted fallback face (fonts/manifest.json, build/fonts.css, P1-27). Per-script fallbacks are locale overrides in src/locales.",
+      "serif": { "$value": ["Playfair Display", "AnyPDF Serif Fallback", "Georgia", "serif"] },
+      "sans": {
+        "$value": [
+          "Instrument Sans",
+          "AnyPDF Sans Fallback",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif"
+        ]
+      },
       "mono": { "$value": ["JetBrains Mono", "ui-monospace", "monospace"] }
     },
     "size": {

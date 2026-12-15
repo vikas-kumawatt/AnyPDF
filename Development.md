@@ -22,6 +22,7 @@ as_of: 2026-12-09 · Related: [architecture.md](architecture.md), [phase.md](pha
 | Emscripten SDK | Pinned by Docker image digest in `toolchains` of [`wasm/manifest.json`](wasm/manifest.json) (7.0.4; 4.0.10 for LibreOffice). Only needed locally for `pnpm wasm:build --local`; the normal build runs in Docker |
 | Docker | For `pnpm wasm:build` (reproducible WASM builds, [wasm/README.md](wasm/README.md)) and the veraPDF/qpdf CLI in the benchmark. Not needed for `pnpm wasm:fetch` |
 | Java 17 | Only for running veraPDF in the benchmark |
+| Python 3 + fontTools | Only for `pnpm fonts:build` / `fonts:check` (regenerating the self-hosted font files): `pip install -r packages/tokens/fonts/requirements.txt` (fontTools 4.61.1, brotli 1.2.1, pinned so the output is byte-identical) |
 | Playwright browsers | `pnpm exec playwright install --with-deps` |
 
 ## 3. Getting started
@@ -37,7 +38,8 @@ Useful scripts:
 |---|---|
 | `pnpm dev` | Builds tokens, then starts the Astro dev server (HMR). Token JSON changes rebuild automatically |
 | `pnpm build` | `tokens:build` → `i18n:check` → `astro build` → `apps/web/dist` (all locales pre-rendered, sitemaps, OG images, pack manifests) |
-| `pnpm tokens:build` | Style Dictionary: `packages/tokens/src` → CSS variables, Tailwind theme, TS constants, `@font-face` |
+| `pnpm tokens:build` | Style Dictionary: `packages/tokens/src` → CSS variables, Tailwind theme, TS constants, `@font-face` (`fonts.css`, from the font manifest) |
+| `pnpm fonts:build` / `pnpm fonts:check` | Regenerate the self-hosted font files from `packages/tokens/fonts/manifest.json` (Python 3 + the pinned fontTools in `packages/tokens/fonts/requirements.txt`), then the tokens / rebuild them in a temporary folder and compare byte for byte ([packages/tokens/README.md](packages/tokens/README.md#fonts)) |
 | `pnpm i18n:check` | Missing or unused keys, ICU syntax, placeholder parity across locales, slug uniqueness |
 | `pnpm seo:check` | Offline crawl of `dist/`: titles and descriptions (unique, lengths), canonicals, hreflang reciprocity, JSON-LD validity, orphan pages, broken links, `noindex` on app routes |
 | `pnpm lhci` | Lighthouse CI on page templates (LTR, RTL, CJK) against the SEO and performance budgets |

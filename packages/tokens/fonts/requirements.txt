@@ -1,0 +1,3 @@
+# Pinned tools for packages/tokens/scripts/fonts.py (pnpm fonts:build). Output is byte-identical only with these versions.
+fonttools==4.61.1
+brotli==1.2.1

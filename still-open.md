@@ -1,6 +1,6 @@
 # Still open
 
-as_of: 2026-12-14 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
+as_of: 2026-12-15 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
 
 The planned backlog lives in [tasks.md](tasks.md). This file lists only what finished work left unfinished, found or deferred: follow-ups, unverified acceptance checks, open questions and owner actions. **When an item is done, delete it from this list** (see [CLAUDE.md](CLAUDE.md)). Each item names its source so it can be checked.
 
@@ -13,6 +13,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **D-04: monetisation model.** Not started. Source: tasks.md decisions.
 - [ ] **D-06: opt-in timestamp server for digital signatures.** Not started. Source: tasks.md decisions.
 - [ ] **Confirm or overturn English (ASCII) slugs for AR, HI, ZH-Hans and JA** before P12-01 publishes those locales. P1-19 chose them as a reversible default (reasons and options in [ADR-0008 §6 question 1](docs/adr/0008-locale-urls-slugs-and-translation.md#6-open-questions)); after launch, a switch to native-script or transliterated slugs costs one redirect per tool per locale (about 520 of Cloudflare's ~2,000). Use the P1-33 keyword briefs as evidence. Source: P1-19.
+- [ ] **CJK font coverage vs repository size.** P1-27 ships Noto Serif/Sans SC and JP with only the level-1 characters of GB 2312 (3,755 hanzi) and JIS X 0208 (2,965 kanji), plus kana and punctuation: 5.1 MiB of WOFF2 in git (1.1–1.5 MiB per family). Rarer characters fall back to system fonts. All of GB 2312 / JIS X 0208 would take about 19 MiB for the four families (measured with the same settings, 2026-12-14), about 14 MiB more; the full fonts more still (not measured). Confirm the trade-off before P12-01 translates zh-Hans and ja. Source: P1-27, [packages/tokens/README.md](packages/tokens/README.md#fonts).
 
 ## 2. Unverified acceptance checks
 
@@ -26,6 +27,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **Measure on the PRD §6.1 reference laptop** (mid-range 2023, 8 GB). All P0-03 and P8-01 timings come from a 4-vCPU cloud container. Source: P0-03, P8-01.
 - [ ] **Measure the 500 MB memory case.** P0-03 only had a 100 MB file and extrapolated. Source: P0-03 §8.
 - [ ] **Run `e2e/storage.spec.ts` in Firefox and WebKit, and check private browsing by hand.** P1-06 ran it in Chromium only. To check: OPFS writes from the main thread (Safari before 26 has no `createWritable`, **inferred**; the package then falls back to memory, see §3), `indexedDB.databases()` (missing before Firefox 126, **inferred**; clear-all then uses the known names), whether Firefox prompts on `persist()`, and that private modes fall back to memory with `files.persistent === false`. The CI e2e matrix runs the spec in all three browsers once Actions runs. Source: P1-06, ADR-0004 §5.
+- [ ] **Run the P1-27 font e2e (`e2e/fonts.spec.ts`) beyond Chromium.** It uses the Chrome DevTools Protocol, so it skips in Firefox and WebKit; CLS from the font swap there (and on real Windows and macOS, whose Arial and Times New Roman the fallback faces alias) is not measured. Also run `pnpm fonts:check` somewhere other than the cloud container to confirm the output is byte-identical with the pinned fontTools and brotli. Source: P1-27.
 
 ## 3. Engine follow-ups
 
@@ -79,3 +81,6 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **Language preference.** The switcher is plain links and saves nothing. Saving the choice for the root `/` redirect ("saved preference", ADR-0008 §3 point 4) belongs with Settings → Language (design.md §4.7, "Follow browser") and P1-29's root page; no `tasks.md` row names it yet. Source: P1-19.
 - [ ] **Direction-aware icons.** design.md §9 says arrows and chevrons flip in RTL; there are no icons yet. Add the flip (e.g. `:dir(rtl)` on a `directional` icon class) with the first icon set in P1-03. Source: P1-19.
 - [ ] **Tune the quota warning thresholds** (low below 1 GiB free or 80 % used, critical below 200 MiB or 95 %). First guesses, **inferred**. Source: P1-06, `packages/storage/src/quota.ts`.
+- [ ] **`pnpm fonts:check` is not in CI.** It needs Python with the pinned fontTools; the Vitest checks (`packages/tokens/test/fonts.test.ts`) cover the committed files' integrity but not that they rebuild from the manifest. Add a CI step (`pip install -r packages/tokens/fonts/requirements.txt && pnpm fonts:check`). Source: P1-27.
+- [ ] **CJK font slices are split by code point, not by frequency**, so a page with a few dozen hanzi downloads all 4 slices of each CJK family it uses (1.1–1.5 MiB per family). Frequency-ordered slices (with a frequency list under a permissive licence) would cut that once zh-Hans and ja have real translations. Source: P1-27.
+- [ ] **Noto fonts for `he` and `ko`** (v1.1 locales): their locale tokens name Noto Serif/Sans Hebrew and KR, but no files are bundled, so they render in system fonts. Add them to `packages/tokens/fonts/manifest.json` with the v1.1 locales (Noto Sans KR reserves "Source" in its notice only, like SC and JP: Inferred from the register, check its name records). Source: P1-27.

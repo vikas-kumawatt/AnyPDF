@@ -1,0 +1,349 @@
+{
+  "$comment": "Self-hosted UI fonts (P1-27, ADR-0007 §3 point 5, design.md §2.6). The source of truth for the files in fonts/files/, fonts/build.json and fonts/licences/ (`pnpm fonts:build`, packages/tokens/scripts/fonts.py) and for the @font-face rules in build/fonts.css (`pnpm tokens:build`). Every source is pinned by google/fonts commit and sha256. Licence fields follow ADR-0003 §7 (pack metadata) and feed the third-party licences page (P1-18).",
+  "source": {
+    "repo": "https://github.com/google/fonts",
+    "commit": "1179807583d55291a13604e30b6affd988d08bb4",
+    "baseUrl": "https://raw.githubusercontent.com/google/fonts/1179807583d55291a13604e30b6affd988d08bb4/ofl/"
+  },
+  "subsets": {
+    "latin": {
+      "ranges": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+    },
+    "latin-ext": {
+      "ranges": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF"
+    },
+    "arabic": {
+      "ranges": "U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200F, U+2010-2011, U+204F, U+25CC, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC"
+    },
+    "devanagari": {
+      "ranges": "U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF"
+    },
+    "cjk-sc": {
+      "$comment": "CJK punctuation, fullwidth forms and the 3,755 GB 2312 level-1 hanzi, in 4 unicode-range slices. Rarer hanzi fall back to system fonts (still-open.md).",
+      "ranges": "U+3000-303F, U+FF00-FFEF",
+      "charsets": ["gb2312-level1"],
+      "slices": 4
+    },
+    "cjk-ja": {
+      "$comment": "CJK punctuation, kana, fullwidth and halfwidth forms and the 2,965 JIS X 0208 level-1 kanji, in 4 unicode-range slices. Rarer kanji fall back to system fonts (still-open.md).",
+      "ranges": "U+3000-303F, U+3040-309F, U+30A0-30FF, U+31F0-31FF, U+FF00-FFEF",
+      "charsets": ["jisx0208-level1"],
+      "slices": 4
+    }
+  },
+  "fallbackFonts": {
+    "$comment": "Local fonts the size-adjusted fallback faces alias. Metrics measured with `fonts.py measure-fallback` on Liberation Sans and Serif 2.x, which are metric-compatible with Arial and Times New Roman (same advance widths and vertical metrics). avgWidth is the frequency-weighted advance in ems.",
+    "sans": {
+      "400": {
+        "local": ["Arial", "ArialMT", "Liberation Sans", "LiberationSans", "Arimo"],
+        "unitsPerEm": 2048,
+        "ascent": 1854,
+        "descent": -434,
+        "lineGap": 67,
+        "avgWidth": 0.44697
+      },
+      "700": {
+        "local": [
+          "Arial Bold",
+          "Arial-BoldMT",
+          "Liberation Sans Bold",
+          "LiberationSans-Bold",
+          "Arimo Bold"
+        ],
+        "unitsPerEm": 2048,
+        "ascent": 1854,
+        "descent": -434,
+        "lineGap": 67,
+        "avgWidth": 0.48403
+      }
+    },
+    "serif": {
+      "400": {
+        "local": [
+          "Times New Roman",
+          "TimesNewRomanPSMT",
+          "Liberation Serif",
+          "LiberationSerif",
+          "Tinos"
+        ],
+        "unitsPerEm": 2048,
+        "ascent": 1825,
+        "descent": -443,
+        "lineGap": 87,
+        "avgWidth": 0.40508
+      },
+      "700": {
+        "local": [
+          "Times New Roman Bold",
+          "TimesNewRomanPS-BoldMT",
+          "Liberation Serif Bold",
+          "LiberationSerif-Bold",
+          "Tinos Bold"
+        ],
+        "unitsPerEm": 2048,
+        "ascent": 1825,
+        "descent": -443,
+        "lineGap": 87,
+        "avgWidth": 0.43151
+      }
+    }
+  },
+  "families": [
+    {
+      "id": "playfair-display",
+      "family": "Playfair Display",
+      "token": "font.family.serif",
+      "fallback": { "family": "AnyPDF Serif Fallback", "kind": "serif", "weights": [400, 700] },
+      "licence": {
+        "spdx": "OFL-1.1",
+        "version": "1.203",
+        "copyright": "Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\"",
+        "reservedFontNames": ["Playfair Display"],
+        "upstream": "https://github.com/clauseggers/Playfair-Display",
+        "file": "playfairdisplay/OFL.txt",
+        "fileSha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
+        "modified": false,
+        "modification": "None: served whole, WOFF2-compressed only (OFL FAQ 2.2.1), so the Reserved Font Name is kept."
+      },
+      "faces": [
+        {
+          "style": "normal",
+          "source": "playfairdisplay/PlayfairDisplay[wght].ttf",
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+          "mode": "whole",
+          "preload": ["all"]
+        },
+        {
+          "style": "italic",
+          "source": "playfairdisplay/PlayfairDisplay-Italic[wght].ttf",
+          "sha256": "a5e26dc5e2e77fb2803a0bf02fd4f81ee136ec8dea863ccdb0c59a263b21378b",
+          "mode": "whole"
+        }
+      ]
+    },
+    {
+      "id": "instrument-sans",
+      "family": "Instrument Sans",
+      "token": "font.family.sans",
+      "pin": { "wdth": 100 },
+      "fallback": { "family": "AnyPDF Sans Fallback", "kind": "sans", "weights": [400, 700] },
+      "licence": {
+        "spdx": "OFL-1.1",
+        "version": "1.000",
+        "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)",
+        "reservedFontNames": [],
+        "upstream": "https://github.com/Instrument/instrument-sans",
+        "file": "instrumentsans/OFL.txt",
+        "fileSha256": "9e27a72ed30eb49a08678f6a5d6ed98ec7ba5368f541637ee0683ec9134ef966",
+        "modified": true,
+        "modification": "Subset per script (latin, latin-ext); width axis fixed at 100 (no token uses font-stretch), weight axis kept."
+      },
+      "faces": [
+        {
+          "style": "normal",
+          "source": "instrumentsans/InstrumentSans[wdth,wght].ttf",
+          "sha256": "b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1",
+          "subsets": ["latin", "latin-ext"],
+          "preload": ["latin"]
+        },
+        {
+          "style": "italic",
+          "source": "instrumentsans/InstrumentSans-Italic[wdth,wght].ttf",
+          "sha256": "a74203cc5066a3b2f8de1a7b0887ef897773c2319dc86c911f8e85350cde0d07",
+          "subsets": ["latin", "latin-ext"]
+        }
+      ]
+    },
+    {
+      "id": "noto-naskh-arabic",
+      "family": "Noto Naskh Arabic",
+      "licence": {
+        "spdx": "OFL-1.1",
+        "version": "2.021",
+        "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)",
+        "reservedFontNames": [],
+        "upstream": "https://github.com/notofonts/arabic",
+        "file": "notonaskharabic/OFL.txt",
+        "fileSha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af",
+        "modified": true,
+        "modification": "Subset to the Arabic script."
+      },
+      "faces": [
+        {
+          "style": "normal",
+          "source": "notonaskharabic/NotoNaskhArabic[wght].ttf",
+          "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
+          "subsets": ["arabic"],
+          "preload": ["arabic"]
+        }
+      ]
+    },
+    {
+      "id": "noto-sans-arabic",
+      "family": "Noto Sans Arabic",
+      "pin": { "wdth": 100 },
+      "licence": {
+        "spdx": "OFL-1.1",
+        "version": "2.012",
+        "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)",
+        "reservedFontNames": [],
+        "upstream": "https://github.com/notofonts/arabic",
+        "file": "notosansarabic/OFL.txt",
+        "fileSha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+        "modified": true,
+        "modification": "Subset to the Arabic script; width axis fixed at 100, weight axis kept."
+      },
+      "faces": [
+        {
+          "style": "normal",
+          "source": "notosansarabic/NotoSansArabic[wdth,wght].ttf",
+          "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e",
+          "subsets": ["arabic"],
+          "preload": ["arabic"]
+        }
+      ]
+    },
+    {
+      "id": "noto-serif-devanagari",
+      "family": "Noto Serif Devanagari",
+      "pin": { "wdth": 100 },
+      "licence": {
+        "spdx": "OFL-1.1",
+        "version": "2.006",
+        "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)",
+        "reservedFontNames": [],
+        "upstream": "https://github.com/notofonts/devanagari",
+        "file": "notoserifdevanagari/OFL.txt",
+        "fileSha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331",
+        "modified": true,
+        "modification": "Subset to the Devanagari script; width axis fixed at 100, weight axis kept."
+      },
+      "faces": [
+        {
+          "style": "normal",
+          "source": "notoserifdevanagari/NotoSerifDevanagari[wdth,wght].ttf",
+          "sha256": "1191e07bfeb062d80e252eb85b0eafdfbda1e350707a2a60628668e8f677dbbb",
+          "subsets": ["devanagari"],
+          "preload": ["devanagari"]
+        }
+      ]
+    },
+    {
+      "id": "noto-sans-devanagari",
+      "family": "Noto Sans Devanagari",
+      "pin": { "wdth": 100 },
+      "licence": {
+        "spdx": "OFL-1.1",
+        "version": "2.007",
+        "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/devanagari)",
+        "reservedFontNames": [],
+        "upstream": "https://github.com/notofonts/devanagari",
+        "file": "notosansdevanagari/OFL.txt",
+        "fileSha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331",
+        "modified": true,
+        "modification": "Subset to the Devanagari script; width axis fixed at 100, weight axis kept."
+      },
+      "faces": [
+        {
+          "style": "normal",
+          "source": "notosansdevanagari/NotoSansDevanagari[wdth,wght].ttf",
+          "sha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
+          "subsets": ["devanagari"],
+          "preload": ["devanagari"]
+        }
+      ]
+    },
+    {
+      "id": "noto-serif-sc",
+      "family": "Noto Serif SC",
+      "licence": {
+        "spdx": "OFL-1.1",
+        "version": "2.003",
+        "copyright": "(c) 2017-2024 Adobe (http://www.adobe.com/). (google/fonts OFL.txt: Copyright 2012 Google Inc. All Rights Reserved.)",
+        "reservedFontNames": [],
+        "upstream": "https://github.com/notofonts/noto-cjk",
+        "file": "notoserifsc/OFL.txt",
+        "fileSha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+        "modified": true,
+        "modification": "Subset to CJK punctuation, fullwidth forms and GB 2312 level-1 hanzi, in 4 slices."
+      },
+      "faces": [
+        {
+          "style": "normal",
+          "source": "notoserifsc/NotoSerifSC[wght].ttf",
+          "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+          "subsets": ["cjk-sc"]
+        }
+      ]
+    },
+    {
+      "id": "noto-sans-sc",
+      "family": "Noto Sans SC",
+      "licence": {
+        "spdx": "OFL-1.1",
+        "version": "2.004",
+        "copyright": "(c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.",
+        "reservedFontNames": ["Source"],
+        "upstream": "https://github.com/notofonts/noto-cjk",
+        "file": "notosanssc/OFL.txt",
+        "fileSha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+        "modified": true,
+        "modification": "Subset to CJK punctuation, fullwidth forms and GB 2312 level-1 hanzi, in 4 slices. The font's own names (Noto Sans SC) do not contain the Reserved Font Name 'Source', so the subset keeps them (licence register F7)."
+      },
+      "faces": [
+        {
+          "style": "normal",
+          "source": "notosanssc/NotoSansSC[wght].ttf",
+          "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+          "subsets": ["cjk-sc"]
+        }
+      ]
+    },
+    {
+      "id": "noto-serif-jp",
+      "family": "Noto Serif JP",
+      "licence": {
+        "spdx": "OFL-1.1",
+        "version": "2.003",
+        "copyright": "(c) 2017-2024 Adobe (http://www.adobe.com/). (google/fonts OFL.txt: Copyright 2012 Google Inc. All Rights Reserved.)",
+        "reservedFontNames": [],
+        "upstream": "https://github.com/notofonts/noto-cjk",
+        "file": "notoserifjp/OFL.txt",
+        "fileSha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+        "modified": true,
+        "modification": "Subset to CJK punctuation, kana, fullwidth forms and JIS X 0208 level-1 kanji, in 4 slices."
+      },
+      "faces": [
+        {
+          "style": "normal",
+          "source": "notoserifjp/NotoSerifJP[wght].ttf",
+          "sha256": "2fd527ba12b6a44ec30d796d633360da0aeba6c5d4af1304ce12bb4dc15a7dfc",
+          "subsets": ["cjk-ja"]
+        }
+      ]
+    },
+    {
+      "id": "noto-sans-jp",
+      "family": "Noto Sans JP",
+      "licence": {
+        "spdx": "OFL-1.1",
+        "version": "2.004",
+        "copyright": "(c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.",
+        "reservedFontNames": ["Source"],
+        "upstream": "https://github.com/notofonts/noto-cjk",
+        "file": "notosansjp/OFL.txt",
+        "fileSha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+        "modified": true,
+        "modification": "Subset to CJK punctuation, kana, fullwidth forms and JIS X 0208 level-1 kanji, in 4 slices. The font's own names (Noto Sans JP) do not contain the Reserved Font Name 'Source', so the subset keeps them (licence register F7)."
+      },
+      "faces": [
+        {
+          "style": "normal",
+          "source": "notosansjp/NotoSansJP[wght].ttf",
+          "sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f",
+          "subsets": ["cjk-ja"]
+        }
+      ]
+    }
+  ]
+}
