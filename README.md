@@ -20,6 +20,7 @@ What exists so far:
 - The site shell in `apps/web` (P1-01): Astro static output with React islands, every route in [design.md §3](design.md#3-information-architecture) for the nine v1.0 locales, a TanStack Router app shell for the app-only pages, CSP hashes written into `_headers` at build time, and a size-budget check in CI. Content is a clearly marked placeholder until P1-31.
 - The design-token package `packages/tokens`: every colour, font, size and other visual value, built into CSS custom properties, a Tailwind v4 theme and TypeScript constants. `apps/web` takes all its styles from it through Tailwind v4, and `/dev/tokens/` (noindex) renders every token live.
 - Light, dark and system themes (P1-02): a theme switch in the header, applied before first paint and saved on the device only; a theme changes token values and nothing else, and a WCAG 2.2 AA contrast test covers both themes.
+- Self-hosted fonts (P1-27): Playfair Display for headings and Instrument Sans for body text, plus Noto fonts for Arabic, Devanagari, Simplified Chinese and Japanese, as variable WOFF2 files pinned to google/fonts by sha256, with size-adjusted fallback faces so the font swap doesn't shift the layout ([packages/tokens/README.md](packages/tokens/README.md#fonts)). No font is loaded from a third party.
 - The engine interfaces, typed engine errors and the lazy engine registry (`packages/engine-api`), with a contract test suite every engine adapter will run.
 - The i18n package `packages/i18n` (P1-19): the locale list (`locales.json`), ICU message catalogues (English only so far; other locales fall back to it), localised tool slugs, i18next + ICU shared by Astro pages and React islands, `Intl` helpers, a language switcher that keeps the page, the pseudo-locales `en-XA` and `ar-XB`, `pnpm i18n:check`, and lint rules that fail literal strings and physical left/right CSS ([packages/i18n/README.md](packages/i18n/README.md)).
 - The PDFium adapter `packages/engine-pdfium`: open (with passwords), page sizes and rotation, rendering of whole pages and regions, and text with character boxes. It passes the contract suite and renders the whole benchmark corpus without a crash; it is not wired into the app yet.
@@ -29,7 +30,7 @@ What exists so far:
 
 ## Quick start
 
-Requires Node.js ≥ 22.23.4 (Astro 7) and pnpm 10 through corepack. Docker is needed only to build the WASM engines from source. See [Development.md §2](Development.md#2-prerequisites) for every prerequisite.
+Requires Node.js ≥ 22.23.4 (Astro 7) and pnpm 10 through corepack. Docker is needed only to build the WASM engines from source, and Python 3 with the pinned fontTools only to regenerate the font files (`pnpm fonts:build`). See [Development.md §2](Development.md#2-prerequisites) for every prerequisite.
 
 ```bash
 corepack enable && pnpm install && pnpm wasm:build pdfium && pnpm check
@@ -68,6 +69,8 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | `pnpm wasm:fetch` | Download the published WASM engines and verify their sha256 (nothing is published yet) |
 | `pnpm wasm:build` | Build the WASM engines from pinned sources in Docker ([wasm/README.md](wasm/README.md)) |
 | `pnpm tokens:build` | Rebuild the design tokens into `packages/tokens/build/` ([packages/tokens/README.md](packages/tokens/README.md)); commit the result |
+| `pnpm fonts:build` | Regenerate the self-hosted font files from `packages/tokens/fonts/manifest.json`, then the token build; needs Python 3 and `pip install -r packages/tokens/fonts/requirements.txt`. Commit the result |
+| `pnpm fonts:check` | Rebuild the font files in a temporary folder and fail if the committed ones differ |
 | `pnpm run brand` | Regenerate the placeholder brand assets from the token build ([docs/brand/placeholder-brand.md](docs/brand/placeholder-brand.md)) |
 
 ## Repository layout

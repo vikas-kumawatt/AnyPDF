@@ -61,7 +61,7 @@ The owner also chose an editorial, monochrome look: black, white and greys, with
 ## 5. Follow-ups
 - **P0-02:** OFL and Reserved Font Name check for the exact font files.
 - **P1-26:** token package and build; `/dev/tokens`.
-- **P1-27:** fonts, subsets, fallbacks, preload policy; verify axes and coverage.
+- **P1-27:** fonts, subsets, fallbacks, preload policy; verify axes and coverage. Done 2026-12-14 ([packages/tokens/README.md](../../packages/tokens/README.md#fonts)): Playfair Display is served whole because of its Reserved Font Name; Instrument Sans and the script Noto fonts are subset with width fixed at 100.
 - **P1-28:** every guard with a failing fixture.
 - **P1-02:** light, dark and system themes.
 - **P1-30:** OG images read fonts and colours from the token build.

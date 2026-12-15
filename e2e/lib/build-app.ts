@@ -33,7 +33,10 @@ await build({
     cacheDir: join(cacheDir, 'vite'),
     resolve: {
       alias: [
-        { find: /^@anypdf\/tokens\/(tokens|theme)\.css$/, replacement: `${tokensOut}/$1.css` },
+        {
+          find: /^@anypdf\/tokens\/(tokens|theme|fonts)\.css$/,
+          replacement: `${tokensOut}/$1.css`,
+        },
         { find: /^@anypdf\/tokens$/, replacement: `${tokensOut}/tokens.ts` },
       ],
     },

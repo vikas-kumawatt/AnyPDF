@@ -40,8 +40,8 @@
   --color-action-subtle: var(--color-gray-100);
   --color-focus-ring: var(--color-gray-1000);
   --color-overlay-scrim: var(--color-alpha-black-48);
-  --font-family-serif: 'Playfair Display', Georgia, serif;
-  --font-family-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-family-serif: 'Playfair Display', 'AnyPDF Serif Fallback', Georgia, serif;
+  --font-family-sans: 'Instrument Sans', 'AnyPDF Sans Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-family-mono: 'JetBrains Mono', ui-monospace, monospace;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;

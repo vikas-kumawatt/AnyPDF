@@ -28,6 +28,8 @@
     "bench:fonts": "node bench/src/corpus/fonts.ts",
     "brand": "node tools-cli/src/brand/generate-brand.mjs",
     "tokens:build": "node packages/tokens/scripts/build.mjs",
+    "fonts:build": "python3 packages/tokens/scripts/fonts.py build && node packages/tokens/scripts/build.mjs",
+    "fonts:check": "python3 packages/tokens/scripts/fonts.py check",
     "wasm:fetch": "node tools-cli/src/wasm/cli.mjs fetch",
     "wasm:build": "node tools-cli/src/wasm/cli.mjs build"
   },

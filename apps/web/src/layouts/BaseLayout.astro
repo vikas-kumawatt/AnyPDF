@@ -9,6 +9,7 @@ import '../styles/base.css';
 import type { LocaleInfo } from '@anypdf/i18n';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import { fontPreloadUrls } from '../site/fonts.ts';
 import { getT } from '../site/i18n.ts';
 import { THEME_BOOT_SCRIPT } from '../site/theme.ts';
 import type { RouteRef } from '../site/routes.ts';
@@ -24,6 +25,7 @@ interface Props {
 
 const { locale, route, title, noindex = false } = Astro.props;
 const t = getT(locale.code);
+const fontPreloads = fontPreloadUrls(locale.code);
 ---
 
 <!doctype html>
@@ -34,6 +36,10 @@ const t = getT(locale.code);
     <script is:inline set:html={THEME_BOOT_SCRIPT} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    {
+      /* Critical fonts only (P1-27): fetched early so the swap from the fallback face happens before first paint where possible. */
+    }
+    {fontPreloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

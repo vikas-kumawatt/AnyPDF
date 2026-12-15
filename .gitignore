@@ -28,3 +28,6 @@ wasm/release/
 
 # Astro generated types (P1-01)
 apps/web/.astro/
+
+# Python bytecode (packages/tokens/scripts/fonts.py)
+__pycache__/

@@ -40,6 +40,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 16. **PDFium is the engine for render, text and the viewer text layer; pdf.js is test-only** (ADR-0002). Open with the form-fill environment, register fallback fonts on demand, strip C0 controls from text. Build C++ engines with `-fwasm-exceptions`. Use it through `@anypdf/engine-pdfium`; run `pnpm wasm:build pdfium` before its tests.
 
 17. **Assemble pages through `@anypdf/engine-pdflib`, never pdf-lib's `copyPages` directly.** `copyPages` follows every reference, so links and fields drag unselected pages into the file, and it drops the outline and `/AcroForm`. pdf-lib output is always decrypted: re-encrypt through the `structure` role.
+18. **Fonts come only from `packages/tokens/fonts/manifest.json`** (`pnpm fonts:build`): pinned by sha256, never from a CDN. A family whose licence reserves its name (Playfair Display) is served whole; others may be subset. Each web font is followed by its size-adjusted fallback face in its `font.family.*` token.
 ---
 
 ## Log
@@ -61,6 +62,36 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Learning:** Light `border-strong` gray.400 was 2.10:1 on white (1.87:1 on `surface-sunken`); dark gray.600 was 2.55:1 on `surface-raised`. Raised to gray.600 / gray.500 (≥ 4.0:1 everywhere). Every other pair already passed. Browsers respell computed custom-property colours (`#FFFFFF` → `#fff` in Chromium), so compare channels (`parseColour`), not strings.
 - **Do / Don't:** When adding a colour role, add it to `CONTRAST_PAIRS` or `EXEMPT_ROLES` in `packages/tokens/test/contrast.ts`; the coverage test fails otherwise. An `<img>` SVG's `currentColor` is always black: inline the SVG for anything that must follow the theme (the wordmark, `Wordmark.astro`).
 - **Source:** Verified (`packages/tokens/test/contrast.test.ts`; restoring gray.400 in the built CSS fails `e2e/theme.spec.ts`)
+
+### 2026-12-14 · OFL Reserved Font Names on the web: WOFF2 whole is fine, subsetting is not · `fonts` `licensing` `decision`
+- **Context:** P1-27, licence register F7 (Playfair Display reserves its name; Noto Sans SC/JP reserve "Source").
+- **Learning:** OFL FAQ 2.2.1 lets a WOFF/WOFF2 version keep a reserved name if the font data is unchanged except for compression; FAQ 2.6 says subsetting (any glyph or feature removed) is a modification, which may not use the name. W3C WOFF2 §5 requires encoders to drop DSIG and set `head.flags` bit 11, and fontTools does exactly that; every other table round-trips byte for byte. A reserved name in the copyright or trademark notice (Noto Sans SC/JP's "Source") is not the font's name, so their subsets keep "Noto Sans SC/JP".
+- **Do / Don't:** Serve RFN families whole and unpinned (Playfair Display: 106 KB instead of a 53 KB Latin subset). `packages/tokens/scripts/fonts.py` refuses to modify a face whose name records (IDs 1, 3, 4, 6, 16, 21, 25) contain a reserved name. Never rename around it silently: renaming changes the CSS family the tokens use.
+- **Source:** Verified (openfontlicense.org/ofl-faq/ and w3.org/TR/WOFF2/, read 2026-12-14; round trip checked in `fonts.py`)
+
+### 2026-12-14 · Font swap CLS: fixed line heights make it tiny, so test with a broken fallback · `fonts` `perf` `testing`
+- **Context:** P1-27 acceptance "CLS from fonts ≈ 0", `e2e/fonts.spec.ts`.
+- **Learning:** Every text role sets a numeric line height, so a font swap can only shift the layout through re-wrapping. With the size-adjusted fallbacks, CLS with the fonts held back 1 s was 0.00001–0.00027 (five pages, 1280 and 360 px). Simply removing the fallback faces gave only 0.0007 at 1280 px, too close to tell apart; mis-sizing them (`size-adjust: 60%`) gave 0.0099 at 1280 px and 0.158 at 360 px. Hold the fonts back with `page.route` or the swap happens before first paint and nothing is measured.
+- **Do / Don't:** Keep the mis-sized control in the test. Measure at a phone width: a narrow column re-wraps more. Chromium's `CSS.getPlatformFontsForNode` reports name ID 1, which for the variable CJK fonts is "Noto Sans SC Thin": match on the prefix.
+- **Source:** Verified (Chromium, `PW_BROWSERS=chromium`, 2026-12-15)
+
+### 2026-12-14 · `lang` on an element changes the font tokens, not the inherited font-family · `fonts` `i18n` `ux`
+- **Context:** P1-27, the language switcher's Arabic name rendered in DejaVu Sans.
+- **Learning:** `:lang(ar)` sets `--font-body` on `<a lang="ar">`, but `font-family` is inherited as already computed on the parent (the Latin stack), so the Arabic text fell through to a system font. `base.css` now has `:where([lang]:not(html)) { font-family: var(--font-body) }` plus `:where(h1, …, h6) [lang] { font-family: var(--font-heading) }`. The `:where()` keeps the body rule at zero specificity: `[lang]:not(html)` (0,1,1) silently beat the heading rule, and Stylelint's `no-descending-specificity` caught it.
+- **Do / Don't:** Any component that sets `font-family` from a token on an element that can carry `lang` must read the custom property on that element, not rely on inheritance. Test a mixed-language element, not only a whole page in the locale.
+- **Source:** Verified (`e2e/fonts.spec.ts` "headings, body and each script render in the bundled fonts", Chromium)
+
+### 2026-12-14 · Font files through Vite: package CSS url() is rebased and hashed; preloads via `?url` globs · `fonts` `browser` `perf`
+- **Context:** P1-27, `packages/tokens/build/fonts.css` imported by `apps/web/src/styles/base.css`.
+- **Learning:** With `@tailwindcss/vite`, a relative `url('../fonts/files/x.woff2')` in a CSS file imported from a workspace package is resolved and emitted as `/_astro/x.<hash>.woff2`. An `import.meta.glob(…, { query: '?url', eager: true })` of the same files gives the same hashed URLs, so a `<link rel=preload>` and the `@font-face` hit one request (Chromium reported no unused preload). Vite inlines assets under 4096 bytes as `data:` URLs, which `font-src 'self'` would block; every font file is larger (a unit test checks).
+- **Do / Don't:** Generate fonts.css with a path relative to its output folder (`buildTokens({ fontsUrlBase })` pins it for the drift test). Fonts need `crossorigin` on the preload even when same-origin.
+- **Source:** Verified (`apps/web/dist/_astro`, `e2e/fonts.spec.ts`, 2026-12-15)
+
+### 2026-12-14 · Subsetting toolchain: fontTools, pinned, with no timestamp and the width axis fixed · `fonts` `process`
+- **Context:** P1-27, `packages/tokens/scripts/fonts.py`.
+- **Learning:** fontTools 4.61.1 + brotli 1.2.1 give byte-identical WOFF2 across runs if fonts are opened with `recalcTimestamp=False` (otherwise `head.modified` changes every build). Instancing and then subsetting the same `TTFont` object fails (lazy `gvar`, KeyError): save the instance to bytes and reopen. Fixing `wdth=100` halves the files (Instrument Sans 89 → 47 KB whole; Noto Sans Arabic 362 → 211 KB) and no token uses width. GB 2312 and JIS X 0208 level-1 sets come from Python's `gb2312` and `euc_jp` codecs, so no character-list file is needed. A full `fonts.py build` takes about 70 s, mostly the CJK subsets.
+- **Do / Don't:** Run `pnpm fonts:check` after changing the manifest or the tool versions. Keep `build.json` out of Prettier (`.prettierignore`): `fonts:check` compares it byte for byte.
+- **Source:** Verified (two builds compared by `fonts.py check`, 2026-12-14)
 
 ### 2026-12-14 · Tailwind layers: a stylesheet that loads first can lose to preflight · `ux` `browser`
 - **Context:** P1-26 follow-up, `/dev/tokens/` (`apps/web/src/styles/dev-tokens.css`).

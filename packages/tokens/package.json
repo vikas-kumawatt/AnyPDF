@@ -9,7 +9,8 @@
     ".": "./build/tokens.ts",
     "./tokens.css": "./build/tokens.css",
     "./theme.css": "./build/theme.css",
-    "./tokens.json": "./build/tokens.json"
+    "./tokens.json": "./build/tokens.json",
+    "./fonts.css": "./build/fonts.css"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

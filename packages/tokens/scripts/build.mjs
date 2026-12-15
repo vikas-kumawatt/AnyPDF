@@ -9,6 +9,9 @@
 //                custom properties above, plus one utility per typography role (.text-h1 …)
 //   tokens.ts    typed resolved values, cssVar() and readToken() for JS, canvas and OG-image code
 //   tokens.json  the same resolved values for Node tools (the brand generator)
+//   fonts.css    @font-face rules for the self-hosted fonts and their size-adjusted fallback faces,
+//                from fonts/manifest.json and fonts/build.json (P1-27; those come from
+//                `pnpm fonts:build`, scripts/fonts.py)
 //
 //   pnpm tokens:build     (or: node packages/tokens/scripts/build.mjs [--src dir] [--out dir])
 //
@@ -16,8 +19,8 @@
 // output itself, because one file holds several token sets (themes and locales) and an override
 // block must repeat every token that depends on what it overrides (see overrideBlock below).
 
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -208,6 +211,136 @@ function themeCss(base) {
   );
 }
 
+/**
+ * @typedef {{ file: string, family: string, familyId: string, style: string, weight: number[],
+ *   subset: string, unicodeRange: string, preload: boolean, bytes: number, sha256: string }} FontFile
+ * @typedef {{ unitsPerEm: number, ascent: number, descent: number, lineGap: number,
+ *   avgWidth: Record<string, number> }} Metrics
+ * @typedef {{ id: string, family: string, metrics: Metrics | null }} BuiltFamily
+ * @typedef {{ local: string[], unitsPerEm: number, ascent: number, descent: number, lineGap: number,
+ *   avgWidth: number }} FallbackFont
+ * @typedef {{ id: string, family: string, token?: string,
+ *   fallback?: { family: string, kind: string, weights: number[] } }} ManifestFamily
+ * @typedef {{ families: ManifestFamily[], fallbackFonts: Record<string, Record<string, FallbackFont>> }} Manifest
+ */
+
+/**
+ * @param {string} path
+ * @returns {unknown}
+ */
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+
+/** @param {number} n */
+const percent = (n) => `${(n * 100).toFixed(2)}%`;
+
+/** The first family of a CSS font stack: `'Noto Naskh Arabic', var(…)` → `Noto Naskh Arabic`. */
+/** @param {string | number | undefined} stack */
+export const firstFamily = (stack) =>
+  String(stack ?? '')
+    .split(',')[0]
+    ?.trim()
+    .replace(/^['"]|['"]$/g, '') ?? '';
+
+/**
+ * fonts.css: one @font-face per served file (font-display: swap, unicode-range from the subset's
+ * real coverage), then the size-adjusted fallback faces. A fallback face aliases a local font
+ * (Arial, Times New Roman or their metric clones) and scales it so its average advance width and
+ * vertical metrics match the web font: text keeps its line breaks and height when the web font
+ * arrives, so the swap causes no layout shift (design.md §2.6).
+ * @param {Manifest} manifest
+ * @param {{ families: BuiltFamily[], files: FontFile[] }} built
+ * @param {string} urlBase path from the CSS file to fonts/files
+ */
+function fontsCss(manifest, built, urlBase) {
+  const faces = built.files.map(
+    (f) =>
+      `@font-face {\n  font-family: '${f.family}';\n  font-style: ${f.style};\n` +
+      `  font-weight: ${f.weight[0] === f.weight[1] ? String(f.weight[0]) : f.weight.join(' ')};\n` +
+      `  font-display: swap;\n  src: url('${urlBase}/${f.file}') format('woff2');\n` +
+      `  unicode-range: ${f.unicodeRange};\n}\n`,
+  );
+  const fallbacks = [];
+  for (const family of manifest.families) {
+    if (!family.fallback) continue;
+    const metrics = built.families.find((b) => b.id === family.id)?.metrics;
+    if (!metrics)
+      throw new Error(`fonts/build.json has no metrics for ${family.id}: run \`pnpm fonts:build\``);
+    for (const weight of family.fallback.weights) {
+      const local = manifest.fallbackFonts[family.fallback.kind]?.[String(weight)];
+      const width = metrics.avgWidth[String(weight)];
+      if (!local || !width)
+        throw new Error(`No ${family.fallback.kind} ${String(weight)} fallback metrics`);
+      const sizeAdjust = width / local.avgWidth;
+      /** @param {number} units */
+      const over = (units) => percent(Math.abs(units) / metrics.unitsPerEm / sizeAdjust);
+      fallbacks.push(
+        `@font-face {\n  font-family: '${family.fallback.family}';\n  font-style: normal;\n` +
+          `  font-weight: ${String(weight)};\n` +
+          `  src: ${local.local.map((name) => `local('${name}')`).join(', ')};\n` +
+          `  size-adjust: ${percent(sizeAdjust)};\n  ascent-override: ${over(metrics.ascent)};\n` +
+          `  descent-override: ${over(metrics.descent)};\n  line-gap-override: ${over(metrics.lineGap)};\n}\n`,
+      );
+    }
+  }
+  return (
+    `/* ${HEADER} */\n` +
+    `/* Self-hosted fonts (fonts/manifest.json, P1-27). Font files: fonts/files, made by \`pnpm fonts:build\`. */\n\n` +
+    faces.join('\n') +
+    `\n/* Size-adjusted fallback faces: each follows its web font in the font.family.* stacks. */\n\n` +
+    fallbacks.join('\n')
+  );
+}
+
+/**
+ * Fonts to preload, per locale (design.md §2.6): only the faces flagged `preload` in the manifest
+ * whose family comes first in that locale's heading or body stack. Latin pages get the Latin body
+ * subset and the heading font; script locales get their script's fonts; CJK gets none (sliced).
+ * @param {{ files: FontFile[] }} built
+ * @param {Map<string, Token>} base
+ * @param {Record<string, Token[]>} locales
+ */
+function fontPreloads(built, base, locales) {
+  /** @param {(name: string) => string | number | undefined} get */
+  const pick = (get) => {
+    const families = ['font.heading', 'font.body'].map((name) => firstFamily(get(name)));
+    return built.files.filter((f) => f.preload && families.includes(f.family)).map((f) => f.file);
+  };
+  /** @type {Record<string, string[]>} */
+  const out = { default: pick((name) => resolveFamily(base, name)) };
+  for (const [locale, tokens] of Object.entries(locales)) {
+    const own = new Map(tokens.map((t) => [t.name, t]));
+    out[locale] = pick((name) => {
+      const token = own.get(name);
+      return token ? String(token.value) : resolveFamily(base, name);
+    });
+  }
+  return out;
+}
+
+/** @param {Map<string, Token>} set @param {string} name */
+const resolveFamily = (set, name) => set.get(name)?.value;
+
+/**
+ * Checks that each manifest family with a fallback face is followed by it in its token's stack,
+ * when the token still names the family (a test may swap the family out).
+ * @param {Manifest} manifest
+ * @param {Map<string, Token>} base
+ */
+function checkFallbackOrder(manifest, base) {
+  for (const family of manifest.families) {
+    if (!family.token || !family.fallback) continue;
+    const stack = String(base.get(family.token)?.value ?? '')
+      .split(',')
+      .map((f) => f.trim().replace(/^['"]|['"]$/g, ''));
+    const at = stack.indexOf(family.family);
+    if (at >= 0 && stack[at + 1] !== family.fallback.family) {
+      throw new Error(
+        `${family.token}: put '${family.fallback.family}' right after '${family.family}' (fonts/manifest.json)`,
+      );
+    }
+  }
+}
+
 /** @param {Map<string, Token>} set */
 const values = (set) => Object.fromEntries([...set.values()].map((t) => [t.name, t.value]));
 
@@ -228,8 +361,8 @@ function tokensJson(base, themes, locales) {
   return { tokens: values(base), themes: overrides(themes), locales: overrides(locales) };
 }
 
-/** @param {ReturnType<typeof tokensJson>} data */
-function tokensTs(data) {
+/** @param {ReturnType<typeof tokensJson>} data @param {Record<string, string[]>} preloads */
+function tokensTs(data, preloads) {
   /** @param {unknown} value */
   const json = (value) => JSON.stringify(value, null, 2);
   return `// ${HEADER}
@@ -245,6 +378,20 @@ export const themes = ${json(data.themes)} as const satisfies Record<string, Par
 
 /** Values that differ for each locale's script (only the tokens that change). Applied with :lang(). */
 export const locales = ${json(data.locales)} as const satisfies Record<string, Partial<Record<TokenName, string | number>>>;
+
+/**
+ * Font files to preload (fonts/files names), per locale key above or \`default\` (P1-27, design.md §2.6).
+ * Use fontPreloadsFor(lang) to pick the list for a page.
+ */
+export const fontPreloads = ${json(preloads)} as const satisfies Record<string, readonly string[]>;
+
+/** The font files to preload on a page in \`lang\` (BCP 47): the :lang() rule's matching, by prefix. */
+export function fontPreloadsFor(lang: string): readonly string[] {
+  const key = Object.keys(locales).find(
+    (l) => lang.toLowerCase() === l || lang.toLowerCase().startsWith(\`\${l}-\`),
+  ) as keyof typeof fontPreloads | undefined;
+  return fontPreloads[key ?? 'default'];
+}
 
 /** The CSS custom property for a token: \`cssVarName('color.text')\` → \`'--color-text'\`. */
 export function cssVarName(name: TokenName): string {
@@ -267,13 +414,17 @@ export function readToken(name: TokenName, element: Element = document.documentE
 }
 
 /**
- * Builds every output from the DTCG sources in `srcDir` into `outDir`.
- * @param {{ srcDir?: string, outDir?: string }} [options]
+ * Builds every output from the DTCG sources in `srcDir` into `outDir`. `fontsDir` holds the font
+ * manifest, build.json and files; fonts.css links the files by a path relative to `outDir`, or by
+ * `fontsUrlBase` when given.
+ * @param {{ srcDir?: string, outDir?: string, fontsDir?: string, fontsUrlBase?: string }} [options]
  * @returns {Promise<Record<string, string>>} the files written, by name
  */
 export async function buildTokens({
   srcDir = join(PACKAGE_DIR, 'src'),
   outDir = join(PACKAGE_DIR, 'build'),
+  fontsDir = join(PACKAGE_DIR, 'fonts'),
+  fontsUrlBase = relative(outDir, join(fontsDir, 'files')).split(sep).join('/'),
 } = {}) {
   const core = ['primitive.json', 'semantic.json', 'component.json'].map((f) => join(srcDir, f));
   const light = join(srcDir, 'themes/light.json');
@@ -301,13 +452,20 @@ export async function buildTokens({
       .map(([locale, tokens]) => `\n${cssBlock(`:lang(${locale})`, tokens)}`)
       .join('');
   const data = tokensJson(base, themes, locales);
+  const manifest = /** @type {Manifest} */ (readJson(join(fontsDir, 'manifest.json')));
+  const builtFonts = /** @type {{ families: BuiltFamily[], files: FontFile[] }} */ (
+    readJson(join(fontsDir, 'build.json'))
+  );
+  checkFallbackOrder(manifest, base);
+  const preloads = fontPreloads(builtFonts, base, locales);
 
   /** @type {Record<string, string>} */
   const files = {
     'tokens.css': tokensCss,
     'theme.css': themeCss(base),
-    'tokens.ts': tokensTs(data),
+    'tokens.ts': tokensTs(data, preloads),
     'tokens.json': `${JSON.stringify({ $comment: HEADER, ...data }, null, 2)}\n`,
+    'fonts.css': fontsCss(manifest, builtFonts, fontsUrlBase),
   };
   mkdirSync(outDir, { recursive: true });
   for (const [name, content] of Object.entries(files)) writeFileSync(join(outDir, name), content);

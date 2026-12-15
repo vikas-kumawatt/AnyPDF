@@ -13,7 +13,8 @@ let files: Record<string, string> = {};
 
 beforeAll(async () => {
   outDir = mkdtempSync(join(tmpdir(), 'anypdf-tokens-'));
-  files = await buildTokens({ outDir });
+  // fonts.css links the font files relative to the committed build/ folder.
+  files = await buildTokens({ outDir, fontsUrlBase: '../fonts/files' });
 });
 afterAll(() => {
   rmSync(outDir, { recursive: true, force: true });
@@ -28,7 +29,7 @@ function block(css: string, selector: string): Map<string, string> {
 }
 
 describe('token build', () => {
-  it.each(['tokens.css', 'theme.css', 'tokens.ts', 'tokens.json'])(
+  it.each(['tokens.css', 'theme.css', 'tokens.ts', 'tokens.json', 'fonts.css'])(
     'committed build/%s is up to date (run `pnpm tokens:build`)',
     (name) => {
       expect(readFileSync(join(buildDir, name), 'utf8')).toBe(files[name]);
@@ -39,7 +40,9 @@ describe('token build', () => {
     const root = block(files['tokens.css'] ?? '', ':root');
     expect(root.get('--font-heading')).toBe('var(--font-family-serif)');
     expect(root.get('--button-bg')).toBe('var(--color-action)');
-    expect(root.get('--font-family-serif')).toBe("'Playfair Display', Georgia, serif");
+    expect(root.get('--font-family-serif')).toBe(
+      "'Playfair Display', 'AnyPDF Serif Fallback', Georgia, serif",
+    );
   });
 
   it('dark theme remaps every semantic colour and repeats the component tokens that use them', () => {
@@ -79,7 +82,7 @@ describe('token build', () => {
     expect(ar.get('--font-heading')).toBe("'Noto Naskh Arabic', var(--font-family-serif)");
     expect(ar.get('--text-h1-family')).toBe('var(--font-heading)');
     expect(locales.ja['font.body']).toBe(
-      "'Noto Sans JP', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif",
+      "'Noto Sans JP', 'Instrument Sans', 'AnyPDF Sans Fallback', ui-sans-serif, system-ui, sans-serif",
     );
   });
 

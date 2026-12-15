@@ -3,12 +3,15 @@
  * - Tailwind v4 first, then the token build (packages/tokens/README.md): tokens.css defines every
  *   custom property (light on :root, [data-theme] theme blocks, :lang() font overrides); theme.css resets
  *   Tailwind's default theme so only token utilities exist (bg-surface, p-4, text-h1, …).
+ *   fonts.css (P1-27) holds the self-hosted @font-face rules and size-adjusted fallback faces; the
+ *   font files go through Vite, so they get content-hashed names under /_astro/.
  * - Every value below is a token: var(--…) only, no literal colour, size, font or duration.
  *   Need a value that doesn't exist? Add it to packages/tokens/src and run `pnpm tokens:build`.
  * - Logical properties only (design.md §9).
  */
 @import 'tailwindcss';
 @import '@anypdf/tokens/tokens.css';
+@import '@anypdf/tokens/fonts.css';
 @import '@anypdf/tokens/theme.css';
 
 @layer base {
@@ -64,6 +67,20 @@
 
   :where(h2, h3) {
     margin-block-start: var(--space-8);
+  }
+
+  /*
+   * An element in another language (the language switcher's names, quotes) must pick up its own
+   * script fonts: the :lang() tokens change the custom properties there, but font-family is inherited
+   * as already computed from the parent's stack unless it is declared again (P1-27). Zero
+   * specificity, so a heading or any element rule still sets its own family.
+   */
+  :where([lang]:not(html)) {
+    font-family: var(--font-body);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) [lang] {
+    font-family: var(--font-heading);
   }
 
   code,
