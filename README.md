@@ -57,12 +57,12 @@ CI runs e2e on Chromium, Firefox and WebKit.
 |---|---|
 | `pnpm check` | Lint, i18n check, typecheck and unit tests |
 | `pnpm i18n:check` | Check `locales.json`, the message catalogues (ICU syntax, placeholders, plurals, missing keys) and the slug maps ([packages/i18n/README.md](packages/i18n/README.md)) |
-| `pnpm dev` | Astro dev server for `apps/web` (Turborepo rebuilds the design tokens first) |
+| `pnpm dev` | Astro dev server for `apps/web` (Turborepo rebuilds the design tokens first). It sends the production security headers from `apps/web/public/_headers`, with two documented dev-only CSP changes for hot reload ([docs/deploy/cloudflare-pages.md](docs/deploy/cloudflare-pages.md#csp)) |
 | `pnpm build` | Rebuild the design tokens, build the site into `apps/web/dist` and write the CSP hashes into `dist/_headers` |
 | `pnpm preview` | Serve `apps/web/dist` with the headers from `dist/_headers` |
 | `pnpm size` | Check the built site against the size budgets ([Development.md §10](Development.md#10-performance-practices)) |
 | `pnpm format` / `pnpm format:check` | Format with Prettier, or check formatting |
-| `pnpm test:e2e` | Playwright end-to-end tests against the built site, built with the pseudo-locales (`E2E_SKIP_BUILD=1` reuses an existing build, which must have been built with `ANYPDF_PSEUDO_LOCALES=1`) |
+| `pnpm test:e2e` | Playwright end-to-end tests against the built site, built with the pseudo-locales (`E2E_SKIP_BUILD=1` reuses an existing build, which must have been built with `ANYPDF_PSEUDO_LOCALES=1`). Every test fails if the browser requests anything outside the app's origin (`e2e/fixtures.ts`) |
 | `pnpm run licenses` | Licence gate against [tools-cli/licence-policy.json](tools-cli/licence-policy.json). Use `pnpm run`: plain `pnpm licenses` is pnpm's own report |
 | `pnpm bench` | Run the benchmark harness; writes JSON and HTML reports to `bench/results/` ([bench/README.md](bench/README.md)) |
 | `pnpm bench:corpus` | Rebuild the synthetic benchmark corpus (`--large` adds the on-demand large files) |

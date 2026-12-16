@@ -2,7 +2,8 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { build, type Rolldown } from 'vite';
 
 /**
@@ -63,6 +64,13 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await new Promise((resolve) => server.close(resolve));
+});
+
+// The harness server is the app for these tests: the origin guard (e2e/fixtures.ts) allows only it.
+test.use({
+  allowedOrigins: async ({}, use) => {
+    await use([origin]);
+  },
 });
 
 async function load(page: Page): Promise<void> {

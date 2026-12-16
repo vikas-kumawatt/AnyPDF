@@ -1,6 +1,8 @@
+import { fileURLToPath } from 'node:url';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { securityHeadersDev } from './scripts/lib/dev-headers.ts';
 
 /**
  * AnyPDF site build (ADR-0001 §3).
@@ -9,6 +11,9 @@ import { defineConfig } from 'astro/config';
  *   URL ends in a slash (ADR-0008 §3 point 1).
  * - build.inlineStylesheets 'never': the CSP has style-src 'self' (no inline styles, ADR-0001 §6).
  * - scripts/postbuild.ts then hashes the inline scripts Astro emits into the CSP in dist/_headers.
+ * - The dev server sends the production security headers from public/_headers, with the dev-only CSP
+ *   relaxations listed in scripts/lib/dev-headers.ts (P1-05). The plugin is `apply: 'serve'`, so it
+ *   never runs in a build.
  * - Tailwind v4 through its Vite plugin: src/styles/base.css imports it, then the design tokens
  *   (@anypdf/tokens, P1-26), so every utility and every value comes from the token build.
  */
@@ -20,7 +25,12 @@ export default defineConfig({
     inlineStylesheets: 'never',
   },
   integrations: [react()],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [
+      tailwindcss(),
+      securityHeadersDev(fileURLToPath(new URL('./public/_headers', import.meta.url))),
+    ],
+  },
   devToolbar: { enabled: false },
   // Link prefetching is off: public pages ship no JavaScript (Development.md §10).
   prefetch: false,

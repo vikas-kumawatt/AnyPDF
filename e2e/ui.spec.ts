@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 /**
  * P1-03 acceptance: the @anypdf/ui catalogue at /dev/ui/ is axe clean, has light, dark, RTL and

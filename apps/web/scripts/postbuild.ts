@@ -4,13 +4,14 @@
  *    script-src and style-src in dist/_headers. 'unsafe-inline' is never added.
  * 2. Fails the build on any style="" attribute: the CSP has no 'unsafe-hashes', so keep `style` props
  *    out of server-rendered markup (ADR-0001 §6 question 1).
- * 3. Fails if the CSP line exceeds Cloudflare's 2,000-character line limit.
+ * 3. Fails if the CSP line exceeds Cloudflare's 2,000-character line limit, or if the CSP contains a
+ *    source PRD §6.3 rules out ('unsafe-inline', a scheme or wildcard…; assertProductionCsp, P1-05).
  * 4. Moves each localised 404 page from dist/{locale}/404/index.html to dist/{locale}/404.html, where
  *    Cloudflare Pages looks for the nearest 404 page (P1-19).
  */
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { addSources, cspHash, findInline } from './lib/csp.ts';
+import { addSources, assertProductionCsp, cspHash, findInline } from './lib/csp.ts';
 import { listFiles } from './lib/files.ts';
 
 const DIST = join(import.meta.dirname, '..', 'dist');
@@ -56,6 +57,12 @@ if (cspIndexes.length !== 1) {
   const value = line.slice(line.indexOf(':') + 1).trim();
   let csp = addSources(value, 'script-src', scriptHashes);
   csp = addSources(csp, 'style-src', styleHashes);
+  // The dev server's relaxations (scripts/lib/dev-headers.ts) or any other loosening never ship.
+  try {
+    assertProductionCsp(csp);
+  } catch (e) {
+    problems.push((e as Error).message);
+  }
   const updated = `${indent}Content-Security-Policy: ${csp}`;
   if (updated.length > MAX_LINE) {
     problems.push(

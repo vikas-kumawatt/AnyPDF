@@ -31,12 +31,12 @@ git clone <repo-url> anypdf && cd anypdf
 corepack enable
 pnpm install
 pnpm wasm:fetch          # prebuilt WASM engines from our GitHub releases, sha256-checked, into wasm/dist/
-pnpm dev                 # tokens:build, then Astro dev server on http://localhost:4321 with COOP/COEP headers
+pnpm dev                 # tokens:build, then Astro dev server on http://localhost:4321 with the production security headers
 ```
 Useful scripts:
 | Script | What it does |
 |---|---|
-| `pnpm dev` | Builds tokens, then starts the Astro dev server (HMR). Token JSON changes rebuild automatically |
+| `pnpm dev` | Builds tokens, then starts the Astro dev server (HMR). Token JSON changes rebuild automatically. Sends the headers in `apps/web/public/_headers`; the CSP differs only by the dev relaxations in `apps/web/scripts/lib/dev-headers.ts` (`style-src 'unsafe-inline'` for Vite's hot CSS, per-response script hashes), which can't reach a build |
 | `pnpm build` | `tokens:build` → `i18n:check` → `astro build` → `apps/web/dist` (all locales pre-rendered, sitemaps, OG images, pack manifests) |
 | `pnpm tokens:build` | Style Dictionary: `packages/tokens/src` → CSS variables, Tailwind theme, TS constants, `@font-face` (`fonts.css`, from the font manifest) |
 | `pnpm fonts:build` / `pnpm fonts:check` | Regenerate the self-hosted font files from `packages/tokens/fonts/manifest.json` (Python 3 + the pinned fontTools in `packages/tokens/fonts/requirements.txt`), then the tokens / rebuild them in a temporary folder and compare byte for byte ([packages/tokens/README.md](packages/tokens/README.md#fonts)) |
@@ -164,7 +164,7 @@ Decided in [ADR-0003](docs/adr/0003-licence-and-engine-policy.md) (D-01, 2026-12
 | Design tokens | Stylelint, ESLint, CI grep, contrast and hue tests | No literal visual values. Contrast in both themes. UI stays monochrome |
 | i18n | `i18n:check` + pseudo-locale visual tests | Missing keys, ICU errors, overflow, RTL mirroring |
 | SEO | `seo:check` (offline crawler) + Lighthouse CI + JSON-LD validation | Metadata, hreflang, sitemaps, structured data, CWV budgets |
-| Security | CSP test (Playwright listens to requests: **0 cross-origin requests** during the whole e2e suite) | Release blocker |
+| Security | Zero cross-origin requests guard: every e2e test imports `test` from `e2e/fixtures.ts` (ESLint enforces it), which records every request of the test's browser context (pages, workers, WebSockets, and service workers in Chromium) and fails the test on any origin outside `allowedOrigins` (default: the app's). `e2e/origin-guard.spec.ts` proves it fails. `postbuild.ts` refuses a CSP with `'unsafe-inline'`, schemes or wildcards; `e2e/dev-headers.spec.ts` checks the dev server's headers | Release blocker |
 
 ### Benchmark corpus rules
 - Public-domain or permissively licensed documents, or ones we generate ourselves. Each file has a provenance entry in `bench/corpus/manifest.json` (source, licence, purpose).
@@ -223,7 +223,6 @@ Decided in [ADR-0003](docs/adr/0003-licence-and-engine-policy.md) (D-01, 2026-12
 
 **Not yet in CI** (commented TODO blocks at the end of `ci.yml`):
 - Cloudflare Pages preview deploy: after the owner connects the repo to Pages. Pages' Git integration builds previews without any CI token (docs/deploy/cloudflare-pages.md §3); a CI deploy would need a `CLOUDFLARE_API_TOKEN` in the Actions secret store.
-- Zero cross-origin request guard: P1-05, as a Playwright fixture inside the e2e job.
 
 **Nightly benchmark** (P0-07): `.github/workflows/bench.yml` runs daily at 03:17 UTC and on manual dispatch. It fetches the corpus fonts, rebuilds the corpus without Chromium (large files included), fails if any committed corpus file or the manifest changed (`git diff --exit-code -- bench/corpus`), runs `pnpm bench`, and uploads `bench/results/` as the artifact `bench-results-<run id>` (kept 30 days). Reproduce locally with `pnpm bench:fonts && pnpm bench:corpus --large --no-browser && git diff --stat -- bench/corpus && pnpm bench`.
 
