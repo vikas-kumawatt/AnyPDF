@@ -29,6 +29,7 @@ test.beforeAll(async () => {
   const output = (await build({
     configFile: false,
     logLevel: 'silent',
+    worker: { format: 'es' },
     build: {
       write: false,
       minify: false,
@@ -39,16 +40,18 @@ test.beforeAll(async () => {
       },
     },
   })) as Rolldown.RolldownOutput[] | Rolldown.RolldownOutput;
-  const chunk = (Array.isArray(output) ? output : [output])
-    .flatMap((o) => o.output)
-    .find((o): o is Rolldown.OutputChunk => o.type === 'chunk');
-  if (!chunk) throw new Error('harness bundle missing');
-  const js = chunk.code;
+  // The harness and the storage worker bundle (`?worker&url`), by served path.
+  const scripts = new Map<string, string | Uint8Array>();
+  for (const out of (Array.isArray(output) ? output : [output]).flatMap((o) => o.output)) {
+    scripts.set(`/${out.fileName}`, out.type === 'chunk' ? out.code : out.source);
+  }
+  if (!scripts.has('/harness.js')) throw new Error('harness bundle missing');
 
   server = createServer((req, res) => {
     const headers = { 'Content-Security-Policy': CSP, 'Cache-Control': 'no-store' };
-    if (req.url === '/harness.js') {
-      res.writeHead(200, { ...headers, 'Content-Type': 'text/javascript' }).end(js);
+    const script = scripts.get(req.url ?? '');
+    if (script !== undefined) {
+      res.writeHead(200, { ...headers, 'Content-Type': 'text/javascript' }).end(script);
     } else if (req.url === '/sw.js') {
       res.writeHead(200, { ...headers, 'Content-Type': 'text/javascript' }).end(SW);
     } else if (req.url === '/' || req.url?.startsWith('/?')) {
@@ -242,5 +245,61 @@ test.describe('storage package', () => {
     expect(result.after.usage).toBeGreaterThan(result.before.usage);
     expect(['ok', 'low', 'critical']).toContain(result.after.level);
     expect(['granted', 'denied']).toContain(result.persistence);
+  });
+
+  test('without createWritable (Safari before 26), writes go through the storage worker', async ({
+    page,
+  }) => {
+    // Remove the main-thread write API before any script runs, as in Safari before 26 (Inferred).
+    // Workers keep theirs, and createSyncAccessHandle exists only in workers anyway.
+    await page.addInitScript(() => {
+      delete (FileSystemFileHandle.prototype as { createWritable?: unknown }).createWritable;
+    });
+    await load(page);
+    const result = await page.evaluate(async () => {
+      const s = window.anypdfStorage;
+      const canWriteHere = s.OpfsBlobStore.canWrite();
+      const withoutWorker = (await s.openBlobStore()).kind;
+      const storage = await s.openStorage({ blobWorker: s.blobWorker });
+      const bytes = new Uint8Array(3 * 1024 * 1024).map((_, i) => i % 253);
+      const fromBytes = await storage.files.put({ name: 'synthetic.pdf', data: bytes });
+      const fromStream = await storage.files.put({
+        name: 'synthetic-2.pdf',
+        data: new Blob([bytes.slice(0, 4096)]).stream(),
+      });
+      const back = new Uint8Array(await (await storage.files.open(fromBytes.id)).arrayBuffer());
+      const same = back.length === bytes.length && back.every((v, i) => v === bytes[i]);
+      const streamed = (await storage.files.open(fromStream.id)).size;
+      storage.db.close();
+      return {
+        canWriteHere,
+        withoutWorker,
+        kind: storage.blobs.kind,
+        persistent: storage.files.persistent,
+        same,
+        streamed,
+        id: fromBytes.id,
+      };
+    });
+    expect(result).toMatchObject({
+      canWriteHere: false,
+      withoutWorker: 'memory',
+      kind: 'opfs',
+      persistent: true,
+      same: true,
+      streamed: 4096,
+    });
+
+    // The file is really in OPFS: it survives a reload.
+    await load(page);
+    const size = await page.evaluate(async (id) => {
+      const storage = await window.anypdfStorage.openStorage({
+        blobWorker: window.anypdfStorage.blobWorker,
+      });
+      const file = await storage.files.open(id);
+      await storage.clearAll({ includeOfflineApp: true });
+      return file.size;
+    }, result.id);
+    expect(size).toBe(3 * 1024 * 1024);
   });
 });

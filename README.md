@@ -27,7 +27,8 @@ What exists so far:
 - The PDFium adapter `packages/engine-pdfium`: open (with passwords), page sizes and rotation, rendering of whole pages and regions, and text with character boxes. It passes the contract suite and renders the whole benchmark corpus without a crash; it is not wired into the app yet.
 - The pdf-lib engine adapter `packages/engine-pdflib` (P1-11): merges, selects, reorders and rotates pages, and keeps the inputs' bookmarks, links and form fields. Encrypted inputs come out decrypted, to be re-encrypted through qpdf (P1-12).
 - The qpdf adapter `packages/engine-qpdf` (P1-12): check, AES-256 encrypt and decrypt, linearise and repair through qpdf compiled to WASM. Its WASM tests need the engine built with `pnpm wasm:build qpdf` (Docker) and skip without it; CI builds it.
-- The storage package `packages/storage`: files in the browser's private file system (OPFS), metadata in IndexedDB, the persistent-storage request, a quota reading and a tested "Clear all data".
+- The storage package `packages/storage`: files in the browser's private file system (OPFS), metadata in IndexedDB, the persistent-storage request, a quota reading and a tested "Clear all data". Where the page itself can't write those files (Safari before 26), writes go through a small storage worker.
+- The job system `packages/jobs` (P1-08): a pool of workers per engine, a priority queue (interactive before batch), progress events, cancellation (a cancelled job stops within 500 ms; a worker stuck in WASM is terminated and replaced) and an error classifier, with workers created under the Trusted Types policy ([packages/jobs/README.md](packages/jobs/README.md)). The site build serves the PDFium engine under `/engines/` with content-hashed names; no page uses the job system yet.
 
 ## Quick start
 
@@ -37,7 +38,7 @@ Requires Node.js ≥ 22.23.4 (Astro 7) and pnpm 10 through corepack. Docker is n
 corepack enable && pnpm install && pnpm wasm:build pdfium && pnpm check
 ```
 
-`pnpm check` runs lint, the i18n check, typecheck and unit tests. `pnpm wasm:build pdfium` downloads the pinned PDFium WASM (a vendored npm tarball, sha256-checked, no Docker) into `wasm/dist/`; without it the PDFium adapter's tests are skipped locally and fail in CI. To build the site and serve it locally with its production headers on `http://127.0.0.1:4321/`:
+`pnpm check` runs lint, the i18n check, typecheck and unit tests. `pnpm wasm:build pdfium` downloads the pinned PDFium WASM (a vendored npm tarball, sha256-checked, no Docker) into `wasm/dist/`; without it the PDFium adapter's tests are skipped locally and fail in CI. `pnpm build` runs it too (cached after the first download), because the site serves PDFium under `/engines/`. To build the site and serve it locally with its production headers on `http://127.0.0.1:4321/`:
 
 ```bash
 pnpm build && pnpm preview
@@ -58,7 +59,7 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | `pnpm check` | Lint, i18n check, typecheck and unit tests |
 | `pnpm i18n:check` | Check `locales.json`, the message catalogues (ICU syntax, placeholders, plurals, missing keys) and the slug maps ([packages/i18n/README.md](packages/i18n/README.md)) |
 | `pnpm dev` | Astro dev server for `apps/web` (Turborepo rebuilds the design tokens first) |
-| `pnpm build` | Rebuild the design tokens, build the site into `apps/web/dist` and write the CSP hashes into `dist/_headers` |
+| `pnpm build` | Fetch the PDFium WASM if needed, rebuild the design tokens, build the site into `apps/web/dist` (with the engines under `dist/engines/`) and write the CSP hashes into `dist/_headers` |
 | `pnpm preview` | Serve `apps/web/dist` with the headers from `dist/_headers` |
 | `pnpm size` | Check the built site against the size budgets ([Development.md §10](Development.md#10-performance-practices)) |
 | `pnpm format` / `pnpm format:check` | Format with Prettier, or check formatting |
@@ -79,7 +80,7 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | Path | Contents |
 |---|---|
 | `apps/web/` | The Astro site and app: pages, layouts, islands, the app shell, build scripts, and `public/` (brand assets, `_headers` and `_redirects` for Cloudflare Pages) |
-| `packages/` | Shared packages (so far `core`; `tokens`, the design tokens; `ui`, the component library; `i18n`, locales, messages, slugs and `Intl` helpers; `engine-api`, the engine interfaces, registry and contract suite; `engine-pdfium`, the PDFium adapter; `engine-pdflib`, the pdf-lib assembler adapter; `engine-qpdf`, the qpdf adapter; and `storage`, local file storage and clear-all) |
+| `packages/` | Shared packages (so far `core`; `tokens`, the design tokens; `ui`, the component library; `i18n`, locales, messages, slugs and `Intl` helpers; `engine-api`, the engine interfaces, registry and contract suite; `engine-pdfium`, the PDFium adapter; `engine-pdflib`, the pdf-lib assembler adapter; `engine-qpdf`, the qpdf adapter; `jobs`, the job system and engine workers; and `storage`, local file storage and clear-all) |
 | `tools-cli/` | Build and repo tooling: licence gate, WASM pipeline, brand generator |
 | `wasm/` | WASM engine recipes and the sha256 manifest |
 | `bench/` | Benchmark corpus, ground truth and harness |

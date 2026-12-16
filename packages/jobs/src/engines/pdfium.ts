@@ -1,0 +1,152 @@
+/**
+ * PDFium jobs (ADR-0002 §3 point 4: a pool of single-threaded PDFium workers). Each worker holds one
+ * PDFium instance and keeps the documents it opened, by the caller's key, so rendering page after
+ * page of one file doesn't load it again. Pass `affinity: ref.key` with each job to send it to a
+ * worker that has the file open.
+ *
+ * Documents are passed as a {@link DocumentRef} with every job, so any worker of the pool can
+ * serve any job. Pass the source as a `Blob`/`File` (an OPFS file): it crosses to the worker without
+ * a copy, and the worker reads it into its WASM heap once.
+ */
+import {
+  EngineError,
+  type Loader,
+  type PageInfo,
+  type PageText,
+  type PdfHandle,
+  type PdfSource,
+  type RawImage,
+  type Renderer,
+  type RenderOptions,
+  type TextExtractor,
+} from '@anypdf/engine-api';
+import type { PdfiumEngine, PdfiumModule, PdfiumModuleFactory } from '@anypdf/engine-pdfium';
+import type { JobContext } from '../types';
+
+/** What the PDFium pool's `init()` returns: where the worker loads the engine from. */
+export interface PdfiumWorkerConfig {
+  /** Same-origin URL of the `embedpdf.browser.js` glue (content-hashed, under `/engines/`). */
+  readonly glueUrl: string;
+  /** Same-origin URL of `embedpdf.wasm`. */
+  readonly wasmUrl: string;
+  /** Documents each worker keeps open; the least recently used is closed beyond it. Default 4. */
+  readonly maxOpenDocuments?: number;
+  /** Largest render in pixels (engine-pdfium `maxPixels`). */
+  readonly maxPixels?: number;
+}
+
+/** A document as jobs see it. */
+export interface DocumentRef {
+  /**
+   * Identifies this exact content (for example the storage file id plus version). A worker reuses
+   * the document it opened under the same key, so never reuse a key for different bytes.
+   */
+  readonly key: string;
+  readonly source: PdfSource;
+  readonly password?: string;
+}
+
+export interface OpenedDocument {
+  readonly pageCount: number;
+  readonly encrypted: boolean;
+  readonly pages: readonly PageInfo[];
+}
+
+/** Render options that can cross the worker boundary (the signal and callback are the job's). */
+export type RenderJobOptions = Omit<RenderOptions, 'signal' | 'onProgress'>;
+
+interface Cached {
+  readonly handle: PdfHandle;
+  readonly password: string | undefined;
+}
+
+/** Loads the glue from `config.glueUrl` (a same-origin module) and instantiates PDFium. */
+export async function instantiatePdfium(config: PdfiumWorkerConfig): Promise<PdfiumModule> {
+  // A runtime URL from the build (virtual:anypdf/engines), not a bundled module.
+  const glue = (await import(/* @vite-ignore */ config.glueUrl)) as {
+    default: PdfiumModuleFactory;
+  };
+  const wasmUrl = config.wasmUrl;
+  return glue.default({ locateFile: () => wasmUrl });
+}
+
+/** The PDFium handlers over one engine instance. */
+export function createPdfiumHandlers(engine: PdfiumEngine, maxOpenDocuments = 4) {
+  const roles = engine.roles;
+  if (roles.loader === undefined || roles.renderer === undefined || roles.text === undefined) {
+    throw new EngineError('engine-unavailable', 'The PDFium engine lacks a role.');
+  }
+  const loader: Loader = roles.loader;
+  const renderer: Renderer = roles.renderer;
+  const text: TextExtractor = roles.text;
+  /** Insertion order is use order: the first entry is the least recently used. */
+  const open = new Map<string, Cached>();
+
+  async function document(ctx: JobContext, ref: DocumentRef): Promise<PdfHandle> {
+    const cached = open.get(ref.key);
+    if (cached !== undefined && cached.password === ref.password) {
+      open.delete(ref.key);
+      open.set(ref.key, cached);
+      return cached.handle;
+    }
+    if (cached !== undefined) await forget(ref.key);
+    ctx.progress({ stage: 'open' });
+    const handle = await loader.open(ref.source, {
+      signal: ctx.signal,
+      ...(ref.password === undefined ? {} : { password: ref.password }),
+    });
+    open.set(ref.key, { handle, password: ref.password });
+    while (open.size > maxOpenDocuments) {
+      const oldest = open.keys().next().value;
+      if (oldest === undefined) break;
+      await forget(oldest);
+    }
+    return handle;
+  }
+
+  async function forget(key: string): Promise<boolean> {
+    const cached = open.get(key);
+    if (cached === undefined) return false;
+    open.delete(key);
+    await loader.close(cached.handle);
+    return true;
+  }
+
+  return {
+    /** Opens the document (or reuses it) and returns its page count and page sizes. */
+    async open(ctx: JobContext, ref: DocumentRef): Promise<OpenedDocument> {
+      const handle = await document(ctx, ref);
+      const pages = await loader.pageInfos(handle, { signal: ctx.signal });
+      return { pageCount: handle.pageCount, encrypted: handle.encrypted, pages };
+    },
+
+    /** Renders one page. The pixels are transferred to the caller, not copied. */
+    async render(
+      ctx: JobContext,
+      ref: DocumentRef,
+      pageIndex: number,
+      options: RenderJobOptions,
+    ): Promise<RawImage> {
+      const handle = await document(ctx, ref);
+      ctx.progress({ stage: 'render', page: 0, total: 1 });
+      const image = await renderer.renderPage(handle, pageIndex, {
+        ...options,
+        signal: ctx.signal,
+      });
+      return ctx.transfer(image, [image.data.buffer]);
+    },
+
+    /** Text runs of one page, with boxes in view space. */
+    async text(ctx: JobContext, ref: DocumentRef, pageIndex: number): Promise<PageText> {
+      const handle = await document(ctx, ref);
+      return text.pageText(handle, pageIndex, { signal: ctx.signal });
+    },
+
+    /** Closes the document in this worker, if open. Broadcast it to reach every worker. */
+    close(_ctx: JobContext, key: string): Promise<boolean> {
+      return forget(key);
+    },
+  };
+}
+
+export type PdfiumHandlers = ReturnType<typeof createPdfiumHandlers>;

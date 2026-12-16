@@ -65,6 +65,12 @@ importers:
       '@anypdf/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@anypdf/jobs':
+        specifier: workspace:*
+        version: link:../../packages/jobs
+      '@anypdf/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       '@anypdf/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
@@ -171,8 +177,26 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1))
 
+  packages/jobs:
+    dependencies:
+      '@anypdf/engine-api':
+        specifier: workspace:*
+        version: link:../engine-api
+      '@anypdf/engine-pdfium':
+        specifier: workspace:*
+        version: link:../engine-pdfium
+      '@anypdf/engine-qpdf':
+        specifier: workspace:*
+        version: link:../engine-qpdf
+      comlink:
+        specifier: 4.4.2
+        version: 4.4.2
+
   packages/storage:
     dependencies:
+      comlink:
+        specifier: 4.4.2
+        version: 4.4.2
       dexie:
         specifier: 4.4.7
         version: 4.4.7
@@ -1523,6 +1547,9 @@ packages:
 
   colorjs.io@0.5.2:
     resolution: {integrity: sha512-twmVoizEW7ylZSN32OgKdXRmo1qg+wT5/6C3xu5b9QsWzSFAhHLn2xd8ro0diCsKfCj1RdaTP/nrcW+vAoQPIw==}
+
+  comlink@4.4.2:
+    resolution: {integrity: sha512-OxGdvBmJuNKSCMO4NTl1L47VRp6xn2wG4F/2hYzB6tiCb709otOxtEYCSvK80PtjODfXXZu8ds+Nw5kVCjqd2g==}
 
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
@@ -4263,6 +4290,8 @@ snapshots:
   colord@2.14.1: {}
 
   colorjs.io@0.5.2: {}
+
+  comlink@4.4.2: {}
 
   comma-separated-tokens@2.0.3: {}
 

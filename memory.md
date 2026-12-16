@@ -45,6 +45,25 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-16 · Job system: cancel by terminating, results in an envelope, workers through one TT policy · `engine` `browser` `perf` `decision`
+- **Context:** P1-08 (`feat/P1-08-job-system`), [packages/jobs](packages/jobs/README.md).
+- **Learning:**
+  1. Comlink transfers thrown errors as name + message only, so the `EngineError` code is lost; handlers return `{ ok, value | error.toJSON() }` instead.
+  2. A Comlink-proxied progress callback runs on its own MessageChannel, so its last events can arrive after the result. The worker awaits progress in flight before returning.
+  3. An abort message can't reach a worker that is inside one synchronous WASM call. Cancel rejects the job at once, aborts the worker's signal, and terminates and respawns the worker after `graceMs` (qpdf: 0). A 48 MB qpdf encrypt cancelled in about 1 ms; the next job ran on a fresh worker 20–30 ms later (Chromium).
+  4. `new Worker(new URL(…, import.meta.url))` is rewritten by Vite and bypasses Trusted Types. Use `import url from './x.worker.ts?worker&url'` with `createModuleWorker(url)` and set `vite.worker.format: 'es'` (the workers `import()` the engine glue by URL).
+  5. Engines go to `dist/engines/` from an Astro integration (`astro:build:done`) and a virtual module gives their hashed URLs, so they never enter `dist/_astro` or the precache bound.
+  6. Long-task assertions: do the test's own heavy checks (scanning pixels) in a separate task (`await setTimeout 0`), or the 50 ms task is the test's, not the job system's. Running several heavy pages in parallel also starves the main thread, so `e2e/jobs.spec.ts` is serial.
+  7. In e2e servers built on `headersFor()` (lower-case keys), override `content-type` in lower case; mixed case sends both values, and `WebAssembly.compileStreaming` then rejects the MIME type.
+- **Do / Don't:** Create every worker with `createModuleWorker` (`@anypdf/jobs`). Never put user-visible text in progress events (`stage` is an id). Pass files to jobs as `Blob`/`File`, not bytes. An engine call that can't check its signal needs a pool with `graceMs: 0`.
+- **Source:** Verified (`packages/jobs/src/*.test.ts`, `e2e/jobs.spec.ts`, Chromium, 2026-12-16)
+
+### 2026-12-16 · OPFS in a worker: prefer the sync access handle · `browser` `memory`
+- **Context:** P1-08, the storage worker for Safari without `createWritable` (P1-06 follow-up).
+- **Learning:** `OpfsBlobStore.write` now uses `createSyncAccessHandle` when present (dedicated workers only) and `createWritable` otherwise, so the storage worker takes Safari's path in every browser and Chromium's e2e covers it (with `createWritable` deleted from the page's prototype by an init script). Unlike `createWritable`, a failed sync-handle write leaves a partial file; keys are fresh per version, so `reconcile()` removes it as an orphan. Safari itself is **not tested** (no WebKit here).
+- **Do / Don't:** Open app storage with `openAppStorage()` (`apps/web/src/jobs/storage.ts`), which passes the storage worker.
+- **Source:** Verified (`e2e/storage.spec.ts`, Chromium); Inferred (Safari behaviour)
+
 ### 2026-12-14 · No-flash theme: one inline head script, delegated control, CSS fallback · `ux` `browser` `decision`
 - **Context:** P1-02 (`feat/P1-02-theming`).
 - **Learning:** Public pages may load no script file (`e2e/site.spec.ts`) and `pnpm size` failed on any inline script there too. The theme logic is one inline `<script>` at the top of `<head>` (`apps/web/src/site/theme-boot.js`, inlined with `?raw` by `theme.ts`, comments and indentation stripped). Same bytes on every page, so one CSP hash (4 in total now). `pnpm size` now allows exactly that script (compared byte for byte through `src/site/theme-script.ts`, ≤ 1 KiB gzip; 0.5 KiB today) and still fails any other inline script on a public page; Development.md §10 says so. It sets `data-theme` while the parser is still in `<head>`, wires every `[data-theme-control]` by a delegated `change` listener (no per-control script), syncs on `DOMContentLoaded`, `storage` and the media query. Without JS, `tokens.css` has `@media (prefers-color-scheme: dark) { :root:not([data-theme]) … }` and the switch is hidden until `data-theme-preference` exists.

@@ -7,13 +7,15 @@
   "license": "Apache-2.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/postbuild.ts",
+    "build": "node ../../tools-cli/src/wasm/cli.mjs build pdfium && astro build && node scripts/postbuild.ts",
     "preview": "node scripts/serve.ts",
     "size": "node scripts/size.ts",
     "typecheck": "astro sync && tsc -p tsconfig.json"
   },
   "dependencies": {
     "@anypdf/i18n": "workspace:*",
+    "@anypdf/jobs": "workspace:*",
+    "@anypdf/storage": "workspace:*",
     "@anypdf/tokens": "workspace:*",
     "@anypdf/ui": "workspace:*",
     "@tanstack/react-router": "1.171.0",

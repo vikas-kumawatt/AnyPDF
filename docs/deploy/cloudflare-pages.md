@@ -23,7 +23,7 @@ Cloudflare reads both files **only from the root of the build output directory**
 | Production branch | `main` | |
 | Framework preset | None | The build is driven by Turborepo, not a preset |
 | Root directory | `/` (repository root) | pnpm workspace and lockfile live at the root |
-| Build command | `pnpm build` | Runs `turbo run build`: `tokens:build` → `i18n:check` → `astro build` (architecture §10) |
+| Build command | `pnpm build` | Runs `turbo run build`: `wasm:build pdfium` (downloads the pinned PDFium npm tarball from registry.npmjs.org and checks its sha256; cached after the first build) → `tokens:build` → `i18n:check` → `astro build`, which copies the engine into `dist/engines/pdfium/` with content-hashed names (architecture §7, P1-08) |
 | Build output directory | `apps/web/dist` | |
 | Build system version | v3 (latest) | Needed for Node 22 and current pnpm |
 
