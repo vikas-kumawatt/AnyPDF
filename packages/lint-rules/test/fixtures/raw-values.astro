@@ -1,0 +1,9 @@
+---
+// Breaks the token rules in an Astro template on purpose (test/eslint.test.ts).
+const color = '#123456'; // expect: anypdf/no-raw-design-values
+---
+
+<div class="mr-4" data-c={color}></div>
+<!-- expect-line: anypdf/no-physical-css -->
+<div class="z-10 text-[13px]"></div>
+<!-- expect-line: anypdf/no-raw-design-values tailwindcss/no-arbitrary-value -->

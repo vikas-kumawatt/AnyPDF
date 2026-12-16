@@ -271,6 +271,10 @@
   --thumb-bg: var(--color-surface-sunken);
   --palette-max-inline-size: var(--size-layout-palette-max);
   --palette-list-max-block-size: var(--size-layout-list-max);
+  --font-picker-preview-size: var(--font-size-xl);
+  --prose-line-height: var(--font-line-height-relaxed);
+  --prose-quote-size: var(--font-size-lg);
+  --catalogue-preview-line-height: var(--font-line-height-tight);
   --brand-wordmark-family: var(--font-family-serif);
   --brand-wordmark-weight: var(--font-weight-bold);
   --brand-wordmark-on-light: var(--color-gray-1000);

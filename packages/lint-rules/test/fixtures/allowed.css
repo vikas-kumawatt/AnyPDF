@@ -1,0 +1,37 @@
+/*
+ * Token use and the structural literals packages/ui/README.md allows (test/stylelint.test.ts): no
+ * token rule may fail here.
+ */
+.allowed {
+  --local-gap: var(--space-2);
+
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--local-gap);
+  inline-size: 100%;
+  margin: 0;
+  padding: var(--space-4) 0;
+  border: 0 solid;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  color: currentcolor;
+  background: transparent;
+  background-image: linear-gradient(45deg, currentcolor, transparent);
+  transform: rotate(180deg) scaleX(-1);
+  inset-block-start: calc(-1 * var(--size-layout-content-max));
+  inset-inline-start: 50%;
+  font: inherit;
+  font-family: var(--font-body);
+  font-size: var(--text-h1-size);
+  z-index: var(--z-modal);
+  transition: opacity var(--duration-fast) var(--easing-standard);
+  box-shadow: var(--card-shadow);
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+}
+
+/* Structural sizes are not design values (base.css .visually-hidden). */
+.visually-hidden-like {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}

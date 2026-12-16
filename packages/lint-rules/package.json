@@ -1,0 +1,28 @@
+{
+  "name": "@anypdf/lint-rules",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Design-token enforcement (P1-28, ADR-0007 §3 point 6): the ESLint and Stylelint `anypdf/*` rules and the CI grep guard for font names and colour literals.",
+  "license": "Apache-2.0",
+  "exports": {
+    "./eslint": "./src/eslint.ts",
+    "./stylelint": "./src/stylelint.ts",
+    "./guard": "./src/guard.ts",
+    "./shared": "./src/shared.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@anypdf/tokens": "workspace:*",
+    "postcss-value-parser": "4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "eslint": "10.16.0",
+    "stylelint": "18.2.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

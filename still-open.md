@@ -1,6 +1,6 @@
 # Still open
 
-as_of: 2026-12-15 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
+as_of: 2026-12-16 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
 
 The planned backlog lives in [tasks.md](tasks.md). This file lists only what finished work left unfinished, found or deferred: follow-ups, unverified acceptance checks, open questions and owner actions. **When an item is done, delete it from this list** (see [CLAUDE.md](CLAUDE.md)). Each item names its source so it can be checked.
 
@@ -67,7 +67,6 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 ## 5. Open questions from the ADRs (each assigned to a later ticket)
 
 - [ ] **Arithmetic subset for form calculations** (field references, `+ - * /`). Decide in P6-05. ADR-0006 §6 question 2.
-- [ ] **Scope of the CI grep for font names** (source code only, not docs or the licences page). ADR-0007 §6. Decide in P1-28.
 - [ ] **The root `/` redirect and crawlers** on a static host. ADR-0008 §6 question 3.
 
 ## 6. Small clean-ups
@@ -76,11 +75,11 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **Type-check `.astro` files.** `astro check` (`@astrojs/check` 0.9.12) failed in the cloud container because `@emnapi/core`, a dependency of its WASM compiler, was in the lockfile but never installed; `pnpm typecheck` runs `astro sync && tsc` instead, which checks `.ts`/`.tsx` only. Since P1-19, ESLint lints `.astro` files (`eslint-plugin-astro`, including the no-literal-string rule) but without type-aware rules; Prettier still skips them (no plugin). Source: P1-01, P1-19.
 - [ ] **Replace the P1-01 placeholders**: `placeholder-content.ts` (P1-31), the root `/` page and `<head>` metadata (P1-29). Each is marked with its `TODO(P1-xx)`. Source: P1-01.
 - [ ] **robots.txt disallow for the app routes** (`/{locale}/workspace/` etc.) and `/dev/`. The pages already send `noindex` by meta tag and header. The sitemap and robots.txt generators should filter with `isIndexable()` in `apps/web/src/site/routes.ts`, which excludes both. Belongs to P1-29. Source: P1-01, P1-26 follow-up.
-- [ ] **Tailwind's preflight still holds literal values**: a system font stack and `line-height: 1.5` on `html`, `hr { border-top-width: 1px }` and similar resets. `apps/web/src/styles/base.css` overrides the `html`/`body` font and line height with tokens, so nothing visible comes from them today. P1-28's token-only lint must exempt Tailwind's layer, or the app should swap preflight for a token-based reset. Source: P1-26 follow-up (verified in the built `apps/web/dist/_astro/*.css`).
-- [ ] **`output.*` tokens** for user-content defaults (annotation, watermark and text colours, output fonts; design.md §2.5–2.6) don't exist yet. Add them with the first tool that needs one; the P1-28 hue test must exempt them. Source: P1-26.
+- [ ] **`output.*` tokens** for user-content defaults (annotation, watermark and text colours, output fonts; design.md §2.5–2.6) don't exist yet. Add them with the first tool that needs one. The hue test already exempts every `output.*` token (`USER_CONTENT_TOKEN` in `packages/lint-rules/src/shared.ts`, P1-28); give them their own `/dev/tokens/` group and check the contrast test's coverage rule still passes (it only covers `color.*`). Source: P1-26, P1-28.
 - [ ] **Use `@anypdf/ui` in the site.** The header and footer still use the P1-19 `LanguageSwitcher.astro` (`TODO(P1-03)`) and plain breadcrumb markup, and `ToolApp` is a placeholder. Switch them to the library's `LanguageSwitcher` and `Breadcrumbs` (rendered statically, keeping `data-locale-link` for the app shell) and import `@anypdf/ui/ui.css` where they are used; check the size budget for public pages. Source: P1-03.
 - [ ] **`pnpm size` counts `/dev/ui/` pages as tool-island pages** (112 KiB gzip of the 150 KiB budget, the largest). Exclude `/dev/` from the tool-page budget so a catalogue change can't fail it. Source: P1-03.
-- [ ] **P1-28 must cover `packages/ui`:** run the token-only, no-raw-values and logical-property lints on `packages/ui/src/ui.css` and `*.tsx`, allowing the structural literals listed in packages/ui/README.md (`0`, `1fr`, `100%`, `repeat(3, …)`, `rotate(180deg)`, `scaleX(-1)`). P1-03 checked them by hand. Source: P1-03.
+- [ ] **The licences page must not write font names into its source** (P1-18). The token grep guard (`pnpm lint:tokens`) fails on any font name in `apps/*/src` or `packages/*/src` outside `packages/tokens`; the page should read the names and licence blocks from `packages/tokens/fonts/manifest.json` at build time (ADR-0007 §6 question 1). Source: P1-28.
+- [ ] **The e2e hue check covers `/dev/ui/` only.** `e2e/ui.spec.ts` reads computed colours of the component catalogue; site pages (header, footer, tool pages) are covered only by the token-level hue test and the lint. Extend the computed-style check to a few site pages once they have real content (P1-29/P1-31), skipping user content (rendered pages, image previews). Source: P1-28.
 - [ ] **CI zero cross-origin request guard** (TODO in `ci.yml`). Lands with P1-05.
 - [ ] **P1-04: name the Workbox precache with the `anypdf-precache` prefix** (`PRECACHE_PREFIX` in `packages/storage`), or clear-all deletes it by default. Under the production CSP, `navigator.serviceWorker.register()` needs a `TrustedScriptURL`, so P1-04 also needs a Trusted Types policy for it. Call `requestPersistenceOnInstall()` at start-up. Source: P1-06 (verified in Chromium, `e2e/storage.spec.ts`).
 - [ ] **Confirm the `es` and `de` slugs for Merge PDF** (`unir-pdf`, `pdf-zusammenfuegen`). P1-19 took them from ADR-0008's examples so the switcher could be tested across different slugs; P1-33's keyword briefs should confirm or change them (no redirect needed before launch). Source: P1-19.

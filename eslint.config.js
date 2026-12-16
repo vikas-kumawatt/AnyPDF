@@ -1,8 +1,10 @@
 // @ts-check
+import anypdf from '@anypdf/lint-rules/eslint';
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import astro from 'eslint-plugin-astro';
 import i18next from 'eslint-plugin-i18next';
+import tailwindcss from 'eslint-plugin-tailwindcss';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -41,10 +43,6 @@ const NO_LITERAL_STRING = [
 const VISIBLE_ATTRIBUTES =
   '/^(alt|title|placeholder|label|aria-label|aria-description|aria-placeholder|aria-roledescription|aria-valuetext)$/';
 
-/** Physical left/right Tailwind utilities in class names (Development.md §4.2: logical only). */
-const PHYSICAL_CLASS =
-  '/(^|\\s)-?(m[lr]|p[lr]|left|right|border-[lr]|rounded-[lr]|rounded-(tl|tr|bl|br)|text-left|text-right|float-left|float-right|scroll-m[lr]|scroll-p[lr])(-|\\s|$)/';
-
 export default defineConfig(
   {
     ignores: [
@@ -62,6 +60,8 @@ export default defineConfig(
       'wasm/release/**',
       // Throwaway engine-spike code (P0-03): measurement scripts, never imported by product packages.
       'spikes/**',
+      // Code that breaks the token rules on purpose; packages/lint-rules/test lints it.
+      'packages/lint-rules/test/fixtures/**',
     ],
   },
   js.configs.recommended,
@@ -116,12 +116,28 @@ export default defineConfig(
           selector: `JSXAttribute[name.name=${VISIBLE_ATTRIBUTES}] > Literal[value=/\\p{L}/u]`,
           message: 'User-visible text must come from t() (Development.md §4.2)',
         },
-        {
-          selector: `JSXAttribute[name.name=/^(className|class)$/] Literal[value=${PHYSICAL_CLASS}]`,
-          message:
-            'Use logical utilities (ms-*, me-*, ps-*, pe-*, start-*, end-*) (Development.md §4.2)',
-        },
       ],
+    },
+  },
+  {
+    // Design tokens only (P1-28, design.md §2.1, ADR-0007 §3 point 6): shipped UI and site code.
+    // What each rule blocks and its failing fixture: packages/lint-rules/README.md. The token package
+    // is where the values live; tests compare token values; lint-rules describes them in messages.
+    files: ['apps/*/src/**/*.{ts,tsx,astro}', 'packages/*/src/**/*.{ts,tsx}'],
+    ignores: ['packages/tokens/**', 'packages/lint-rules/**', '**/*.test.{ts,tsx}'],
+    plugins: { anypdf, tailwindcss },
+    settings: {
+      tailwindcss: {
+        cssConfigPath: 'apps/web/src/styles/base.css',
+        attributes: ['class', 'className', 'class:list'],
+      },
+    },
+    rules: {
+      'anypdf/no-raw-design-values': 'error',
+      'anypdf/token-only': 'error',
+      'anypdf/no-physical-css': 'error',
+      // text-[14px], bg-[#000], font-['X']: only token utilities exist (theme reset, P1-26).
+      'tailwindcss/no-arbitrary-value': 'error',
     },
   },
   {

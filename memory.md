@@ -30,7 +30,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 8. ZIP outputs must handle duplicate file names without overwriting.
 9. Avoid a Python-in-WASM runtime (Pyodide) for core paths if possible. Its size and cold start hurt the user experience.
 10. Redaction must remove the content underneath and be verified. Drawing a box is not redaction.
-11. **No hard-coded visual values.** Every colour, font, size and other visual value comes from `packages/tokens`. After editing its `src/`, run `pnpm tokens:build` and commit `build/`. The UI is monochrome, so meaning comes from icon, label, weight, border and pattern.
+11. **No hard-coded visual values.** Every colour, font, size and other visual value comes from `packages/tokens`. After editing its `src/`, run `pnpm tokens:build` and commit `build/`. The UI is monochrome, so meaning comes from icon, label, weight, border and pattern. `pnpm lint` enforces it (P1-28, [packages/lint-rules](packages/lint-rules/README.md)): no colour or type primitives in components, no font names or colour literals outside `packages/tokens`; fix a failure with a token, never by widening a rule.
 12. **No hard-coded strings and no physical left/right CSS.** Everything goes through i18n (`getT` on Astro pages, `useT` + `islandMessages` props in islands; [packages/i18n/README.md](packages/i18n/README.md)) and uses logical properties. ESLint and Stylelint enforce both; run `pnpm i18n:check` after editing catalogues, slugs or `locales.json`.
 13. **Every public page is static HTML and SEO-complete.** App-only routes are `noindex`.
 14. **A `license` field is not a licence check.** Read every licence file in the tarball and the libraries inside each WASM ([licence register](docs/licences/engine-licence-register.md)). The gate is `pnpm run licenses`.
@@ -44,6 +44,30 @@ This file is the project's long-term memory. **Read it before starting a task. A
 ---
 
 ## Log
+
+### 2026-12-16 · Token lint: what it bans, and the primitives it lets through · `ux` `ci` `decision`
+- **Context:** P1-28 (`feat/P1-28-token-enforcement`), [packages/lint-rules](packages/lint-rules/README.md).
+- **Learning:** ADR-0007 says "never primitives", but the space, radius, border-width, weight, duration, easing, z-index and size scales are the documented utility scales (`p-4`, `rounded-md`), used ~300 times. The lint bans only colour primitives (grey ramp, alpha) and type primitives (`--font-family/size/line-height/letter-spacing-*`). It found 4 such uses (`ui.css` FontPicker and Prose, `dev-tokens.css`), fixed with component tokens of the same value. Structural literals stay allowed: `0`, `%`, `fr`, angles, keywords, unitless numbers inside `calc()`, and any value outside the design properties (`inline-size: 1px`, `flex: 1`).
+- **Do / Don't:** Need a font size or line height in a component? Use a `text.*` role or add a component token. A local custom property is fine if the same file declares it; one set from elsewhere needs an `allow` entry in `stylelint.config.js`. Never widen a rule to pass real code.
+- **Source:** Verified (`pnpm lint`; fixtures in `packages/lint-rules/test/`; a literal injected into `ui.css` and `Button.tsx` failed all three guards)
+
+### 2026-12-16 · `stylelint-declaration-strict-value` lets functions through · `ci` `testing`
+- **Context:** P1-28, choosing how to split work between the plugin and `anypdf/token-only`.
+- **Learning:** With its defaults (1.13.0) `color: rgb(255 0 0)`, `font-weight: var(--x, 700)` and `border-radius: var(--a) 6px` all pass: any function or a value containing `var()` counts as "strict". It does catch bare words in lists (`font-family: 'Inter', sans-serif`, `box-shadow: 0 1px 2px …`). So `anypdf/token-only` walks every value with postcss-value-parser (functions, fallbacks, `calc()`, shorthands, custom property values) and skips only a single bare word in a strict property, which the plugin reports.
+- **Do / Don't:** Don't rely on the plugin alone for any property. When adding a property to `STRICT_PROPERTIES`, add a fixture line for it.
+- **Source:** Verified (probe and `packages/lint-rules/test/stylelint.test.ts`, 2026-12-16)
+
+### 2026-12-16 · Lint fixtures: keep them out of Prettier, Vitest discovery and the repo lint · `testing` `ci`
+- **Context:** P1-28 fixtures with `expect:` comments naming the rules each line must fail.
+- **Learning:** `prettier --write` re-wrapped two fixture lines (a long `font-family` and a JSX line), moving the `expect:` comments off their lines, so the tests failed only after formatting. A fixture named `*.test.ts` (to prove the grep guard skips tests) was picked up by Vitest. ESLint with `eslint-plugin-tailwindcss` loads the Tailwind design system, which pushed the first `lintText()` in `packages/i18n/scripts/lint.test.ts` past Vitest's 5 s default when the whole suite runs.
+- **Do / Don't:** Fixture folders go in `.prettierignore`, Vitest `exclude`, ESLint `ignores` and Stylelint `ignoreFiles`. Tests that run the repo's ESLint config need `testTimeout: 60_000`. Lint fixtures by `lintText(code, { filePath: <real file> })` / `stylelint.lint({ code, codeFilename })` so the real configs and globs apply.
+- **Source:** Verified (`pnpm check`, 2026-12-16)
+
+### 2026-12-16 · The grep guard names no font itself; scope is shipped source only · `fonts` `ci` `decision`
+- **Context:** P1-28, ADR-0007 §6 question 1.
+- **Learning:** A grep for `Playfair` written into the guard's own source fails the guard. The terms are read from the token package instead: the first word of each design family's name and upstream (reserved) name, so "Playfair" is still caught although the heading font is served as "AnyPDF Display", plus every family in the token stacks and the fallback aliases. Scope: `apps/*/src`, `packages/*/src` minus `packages/tokens`, tests, fixtures and Markdown. `tools-cli` is out of scope (the brand generator must fetch the upstream font by name), and so are the generated brand SVGs in `apps/web/public/`.
+- **Do / Don't:** P1-18's licences page must read font names from `packages/tokens/fonts/manifest.json` at build time. Run `pnpm lint:tokens` after adding any file under `src/`.
+- **Source:** Verified (`packages/lint-rules/test/guard.test.ts`, `pnpm lint:tokens`)
 
 ### 2026-12-14 · No-flash theme: one inline head script, delegated control, CSS fallback · `ux` `browser` `decision`
 - **Context:** P1-02 (`feat/P1-02-theming`).

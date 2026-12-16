@@ -124,6 +124,18 @@
     "max-inline-size": { "$value": "{size.layout.palette-max}" },
     "list-max-block-size": { "$value": "{size.layout.list-max}" }
   },
+  "font-picker": {
+    "preview-size": { "$value": "{font.size.xl}" }
+  },
+  "prose": {
+    "$description": "Long-form text (the Prose component): a looser line height than body text, and pull quotes one step up the type scale.",
+    "line-height": { "$value": "{font.line-height.relaxed}" },
+    "quote-size": { "$value": "{font.size.lg}" }
+  },
+  "catalogue": {
+    "$description": "The /dev/tokens/ and /dev/ui/ catalogue pages (noindex).",
+    "preview-line-height": { "$value": "{font.line-height.tight}" }
+  },
   "brand": {
     "$description": "Placeholder brand (P0-09, D-03), read by tools-cli/src/brand/generate-brand.mjs. Fixed colours, not theme roles: each asset is drawn for a known background. Weights are values on Playfair Display's wght axis (400–900).",
     "wordmark": {

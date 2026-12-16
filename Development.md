@@ -74,16 +74,19 @@ Useful scripts:
 - **Components use semantic or component tokens, never primitives** (`color.text`, not `gray.950`).
 - **Need a value that doesn't exist?** Add a token in the right tier (in a PR labelled `design-tokens`). Don't write a literal.
 - **Changing a font, colour or size globally:** edit one token, run `pnpm tokens:build` (commit `packages/tokens/build/` with it), and check `/dev/tokens` and `/dev/ui`. Example: changing the heading font means editing `font.family.serif` and replacing the files in `packages/tokens/fonts/`.
-- **Enforced by:**
+- **Enforced by** (P1-28; each guard has a failing fixture, [packages/lint-rules/README.md](packages/lint-rules/README.md)):
   | Guard | Blocks |
   |---|---|
-  | Stylelint `declaration-strict-value` + `anypdf/token-only` | Literal colours, font families, font sizes and weights, line heights, spacing, radius, shadows, transitions and z-index in CSS |
-  | ESLint `anypdf/no-raw-design-values` | Hex, rgb, hsl and oklch literals, px/rem strings in `style`, and known font-family names in TS/TSX |
+  | Stylelint `scale-unlimited/declaration-strict-value` + `anypdf/token-only` | Literal colours, font families, font sizes and weights, line heights, letter spacing, spacing, radius, border widths, shadows, durations, easings and z-index in CSS (shorthands, lists, `var()` fallbacks and `calc()` included); `var()` of anything that isn't a token; the colour and type primitives (`--color-gray-*`, `--font-size-*`…) |
+  | ESLint `anypdf/no-raw-design-values` | Hex, rgb, hsl, oklch and other colour literals, px/rem strings in `style` and `el.style`, known font-family names, and raw-number utilities (`z-10`, `duration-150`) in TS/TSX/Astro |
+  | ESLint `anypdf/token-only` | `var(--x)` strings naming no token or a primitive, `cssVar('color.gray.500')` |
+  | ESLint `anypdf/no-physical-css` | Physical left/right utilities and physical properties set from script |
   | ESLint `tailwindcss/no-arbitrary-value` | `text-[14px]`, `bg-[#000]`, `font-['X']` |
   | Tailwind config | Default palette, fonts and sizes reset (`--*: initial`), so only token utilities exist |
-  | CI grep | `Playfair`, `Instrument` or colour literals anywhere outside `packages/tokens/` |
+  | CI grep (`pnpm lint:tokens`, part of `pnpm lint`) | `Playfair`, `Instrument`, any font name the tokens define, or colour literals in shipped source (`apps/*/src`, `packages/*/src`) outside `packages/tokens/` (scope: ADR-0007 §6 question 1) |
   | CI contrast test | Every semantic text/background pair in light and dark (≥ 4.5:1 body, ≥ 3:1 large/UI) |
   | CI hue check | Every UI colour token resolves to a neutral grey (chroma ≈ 0). User-content tokens (`output.*`) are exempt |
+- **Primitives:** colour primitives (grey ramp, alpha) and type primitives (family, size, line height, letter spacing) are lint errors outside `packages/tokens`; the spacing, radius, border-width, weight, duration, easing, z-index and size scales are the utility scales and may be used directly. Structural literals (`0`, `100%`, `1fr`, angles, `repeat(3, …)`, sizes outside the design properties) are allowed.
 - **Monochrome:** UI states are conveyed by icon, label, weight, border style and pattern, never by hue (design.md §2.5).
 
 ### 4.2 i18n rules

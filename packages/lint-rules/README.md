@@ -1,0 +1,40 @@
+# @anypdf/lint-rules
+
+Design-token enforcement (P1-28, [ADR-0007 §3 point 6](../../docs/adr/0007-design-tokens-monochrome-fonts.md), [design.md §2.1](../../design.md#21-the-rule), [Development.md §4.1](../../Development.md#41-design-tokens-how-to-style-anything)): no literal colour, font, size, weight, line height, spacing, radius, border width, shadow, duration, easing or z-index outside `packages/tokens`, a monochrome UI, and logical CSS only. Every guard has a failing fixture in `test/fixtures/`, linted with the repository's own configs.
+
+`pnpm lint` runs all the lint guards (`lint:js`, `lint:css`, `lint:tokens`); `pnpm test` runs the fixture tests and the hue and contrast tests. CI runs both in the `quality` job.
+
+## The guards
+
+| Guard | Where | Blocks | Failing fixture |
+|---|---|---|---|
+| Stylelint `scale-unlimited/declaration-strict-value` ([stylelint-declaration-strict-value](https://github.com/AndyOGo/stylelint-declaration-strict-value) 1.13.0, MIT) | CSS | Anything but `var()`, a function or a keyword (`inherit`, `currentcolor`, `transparent`, `none`, `normal`, `auto`, `0`…) in the single-value properties of `STRICT_PROPERTIES`: colours, `fill`, `stroke`, `font-family/size/weight`, `line-height`, `letter-spacing`, `z-index`, shadows, transition and animation durations and easings | `test/fixtures/raw-values.css` |
+| Stylelint `anypdf/token-only` (`src/stylelint.ts`) | CSS | `var(--x)` naming no token (unless declared in the same file or allowed in options); colour and type **primitives** (`--color-gray-*`, `--color-alpha-*`, `--font-family-*`, `--font-size-*`, `--font-line-height-*`, `--font-letter-spacing-*`); colour literals in any declaration (hex, named, `rgb()`, `color-mix()`…); literal lengths, times, bare numbers and easing keywords or functions in the design properties, including shorthands, lists, `var()` fallbacks, `calc()` and custom property values (`border: 1px solid`, `margin: 0 12px`, `transition: opacity 0.2s ease`, `calc(100% - 3px)`, `--gap: 12px`); literal font families | `raw-values.css` |
+| Stylelint `property-disallowed-list` + `declaration-property-value-disallowed-list` (P1-19, patterns now in `src/shared.ts`) | CSS | Physical `*-left`/`*-right` properties and `left`/`right` values | `raw-values.css` |
+| ESLint `anypdf/no-raw-design-values` (`src/eslint.ts`) | TS, TSX, Astro | Colour literals in strings (hex, `rgb()`, `hsl()`, `oklch()`, `color-mix()`…); any known font name (read from the token build and font manifest, so the list follows the tokens); px/rem values in a `style` attribute, `el.style.*`, `style.cssText` or `style.setProperty()`; Tailwind utilities that still compile to a raw number after the theme reset (`z-10`, `duration-150`, `delay-75`) | `test/fixtures/raw-values.tsx`, `raw-values.astro` |
+| ESLint `anypdf/token-only` | TS, TSX, Astro | `var(--x)` in a string that names no token or a primitive; `cssVar()`, `cssVarName()`, `readToken()` of a colour or type primitive (`cssVar('color.gray.500')`) | `raw-values.tsx` |
+| ESLint `anypdf/no-physical-css` (replaces P1-19's `no-restricted-syntax` selector) | TS, TSX, Astro | Physical left/right utilities in `class`/`className`/`class:list` (`ml-2`, `text-right`); physical properties set from script (`el.style.marginLeft`, `setProperty('padding-right', …)`, `style={{ paddingLeft }}`) | `raw-values.tsx`, `raw-values.astro` |
+| ESLint `tailwindcss/no-arbitrary-value` ([eslint-plugin-tailwindcss](https://github.com/francoismassart/eslint-plugin-tailwindcss) 4.4.0, MIT, Tailwind v4 support; reads the design system from `apps/web/src/styles/base.css`) | TSX, Astro | Arbitrary values: `text-[14px]`, `bg-[#000]`, `p-[3px]`, `font-['X']` | `raw-values.tsx`, `raw-values.astro` |
+| Tailwind theme reset (`@theme { --*: initial; }`, P1-26) | `packages/tokens/build/theme.css` | Tailwind's palette, sizes and fonts: `bg-red-500`, `text-sm`, `font-serif` generate nothing | `packages/tokens/test/build.test.ts` |
+| CI grep guard `pnpm lint:tokens` (`src/guard.ts`) | Every file type in shipped source | Font names (the first word of each design family's name and upstream name, and every family the token build names) and colour literals (hex, colour functions) outside `packages/tokens/` | `test/fixtures/guard/` (`test/guard.test.ts`) |
+| Contrast test (P1-02) | `packages/tokens/test/contrast.test.ts` | A semantic text or boundary pair below WCAG 2.2 AA in light or dark | the pre-P1-02 `border-strong` (gray.400) fails, in the same file |
+| Hue (monochrome) test (`src/hue.ts`, `test/hue.test.ts`) | The token build, every theme and locale | A UI colour token with a hue (channel spread over 1/255, or chroma over 0.002) in any format, inside shadows and gradients too. `output.*` (user content, `USER_CONTENT_TOKEN`) is exempt | coloured tokens in `test/hue.test.ts`; the e2e computed-style check is in `e2e/ui.spec.ts` |
+
+### Where the ESLint rules apply
+
+`apps/*/src/**/*.{ts,tsx,astro}` and `packages/*/src/**/*.{ts,tsx}`, except `packages/tokens` (where the values live), this package (its messages describe the values) and `*.test.*` files (tests compare token values).
+
+### Decisions
+
+- **Which primitives are banned.** ADR-0007 says components use semantic or component tokens, never primitives. In practice the spacing, radius, border-width, weight, duration, easing, z-index and size scales are the documented utility scales (`p-4`, `rounded-md`, `font-bold`, `z-modal`), so they stay allowed. Colour primitives (the grey ramp and alpha scrims) and type primitives (family, size, line height, letter spacing) are banned: colour comes from roles so themes work, and type comes from the `text.*` roles, `font.heading/body/code` or a component token.
+- **Structural literals** are allowed because they are not design values: `0`, percentages, `fr`, angles, keywords, unitless multipliers in `calc()`/`min()`/`max()`/`clamp()`, and any value in properties that aren't design properties (sizes such as `inline-size: 1px` for visually-hidden text, `grid-template-columns: repeat(3, …)`, `transform: rotate(180deg) scaleX(-1)`, `flex: 1`). This is the list in [packages/ui/README.md](../ui/README.md#rules-for-this-package).
+- **Local custom properties.** `var(--ui-split)` passes because `ui.css` declares `--ui-split`; `/dev/tokens/` reads `--preview`, which a generated stylesheet sets, so `stylelint.config.js` allows it for `dev-tokens.css` only. A literal in a custom property declaration (`--gap: 12px`) still fails; percentages pass.
+- **Tailwind's preflight** is exempt: it is third-party code in `node_modules`, never linted. Its literals that can draw UI are overridden with tokens in `apps/web/src/styles/base.css` (`html`/`body` font and line height, the mono font, `hr` border width and colour, the file-picker button margin, the `optgroup` indent). Its relative sizes (`small` 80 %, `sub`/`sup` 75 %) and resets to `0`, `inherit` or `transparent` stay.
+- **Grep guard scope** (ADR-0007 §6 question 1): shipped source only, `apps/<app>/src/` and `packages/<package>/src/`, every file type. Not scanned: `packages/tokens/`, tests and fixtures, Markdown, generated output (`dist/`, the brand assets `pnpm run brand` writes into `apps/web/public/` from the tokens), and tools outside `src/` (`tools-cli`, `bench`, `e2e`, `scripts`). The licences page (P1-18) must read font names from `packages/tokens/fonts/manifest.json` at build time, not write them into its source.
+- **Named colours in JS strings** are not flagged (`'red'`, `'white'` are common words); in CSS they are.
+
+## Adding a rule or changing one
+
+1. Add the case to a fixture: a line in `test/fixtures/raw-values.*` with `expect: <rule-id>` (CSS and TS comments) or an `expect-line:` comment on the next line (templates); an allowed form goes into `allowed.*`.
+2. Run `pnpm exec vitest run --project lint-rules`. The tests compare every failing line with the expectations, so a rule that misses or over-reports fails.
+3. Run `pnpm lint` on the repository. If real code fails, fix it with a token (add one in `packages/tokens/src` if needed), not by widening the rule.

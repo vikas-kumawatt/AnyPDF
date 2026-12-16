@@ -53,6 +53,20 @@ describe.each(['light', 'dark'] as const)('%s theme contrast (WCAG 2.2 AA)', (th
   });
 });
 
+describe('contrast test failing fixture (P1-28)', () => {
+  it('fails a pair below its minimum: the pre-P1-02 border-strong (gray.400)', () => {
+    const light = colourIn('light');
+    const before = (role: string): string =>
+      role === 'border-strong' ? tokens['color.gray.400'] : light(role);
+    expect(failures(measurePairs(before))).toEqual([
+      'border-strong on bg: 2.10:1, needs 3:1',
+      'border-strong on surface: 2.01:1, needs 3:1',
+      'border-strong on surface-raised: 2.10:1, needs 3:1',
+      'border-strong on surface-sunken: 1.87:1, needs 3:1',
+    ]);
+  });
+});
+
 describe('contrast coverage', () => {
   it('every semantic colour role is checked or explicitly exempt', () => {
     const covered = new Set<string>([

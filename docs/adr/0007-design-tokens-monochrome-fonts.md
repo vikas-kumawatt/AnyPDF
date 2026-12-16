@@ -39,7 +39,7 @@ The owner also chose an editorial, monochrome look: black, white and greys, with
    - Stylelint `declaration-strict-value` + `anypdf/token-only` in CSS;
    - ESLint `anypdf/no-raw-design-values` (colour literals, px/rem strings in `style`, known font names) and `tailwindcss/no-arbitrary-value` in TS/TSX;
    - Tailwind default theme reset, so only token utilities exist;
-   - CI grep: `Playfair`, `Instrument` and colour literals only inside `packages/tokens/`;
+   - CI grep: `Playfair`, `Instrument` and colour literals only inside `packages/tokens/` (scope: §6 question 1);
    - CI contrast test over every semantic text/background pair in both themes (≥ 4.5:1 body, ≥ 3:1 large text and UI);
    - CI hue test: every UI colour token resolves to a neutral grey (chroma ≈ 0); `output.*` tokens exempt.
 
@@ -62,10 +62,11 @@ The owner also chose an editorial, monochrome look: black, white and greys, with
 - **P0-02:** OFL and Reserved Font Name check for the exact font files.
 - **P1-26:** token package and build; `/dev/tokens`.
 - **P1-27:** fonts, subsets, fallbacks, preload policy; verify axes and coverage. Done 2026-12-14 ([packages/tokens/README.md](../../packages/tokens/README.md#fonts)): Playfair Display was first served whole because of its Reserved Font Name; on 2026-12-15 it was subset and renamed "AnyPDF Display" to fit the 60 KiB preload budget (OFL-1.1 §3 allows a renamed Modified Version); Instrument Sans and the script Noto fonts are subset with width fixed at 100.
-- **P1-28:** every guard with a failing fixture.
+- **P1-28:** every guard with a failing fixture. Done 2026-12-16 ([packages/lint-rules/README.md](../../packages/lint-rules/README.md)): Stylelint `declaration-strict-value` + `anypdf/token-only`, ESLint `anypdf/no-raw-design-values`, `anypdf/token-only`, `anypdf/no-physical-css` and `tailwindcss/no-arbitrary-value`, the grep guard `pnpm lint:tokens`, and the hue test over the token build (`output.*` exempt). Point 2 is enforced for colour and type primitives; the spacing, radius, border-width, weight, duration, easing, z-index and size scales stay usable directly, as the documented utility scales. Tailwind's preflight is exempt from the lint and its visible literals are overridden with tokens in `apps/web/src/styles/base.css`.
 - **P1-02:** light, dark and system themes.
 - **P1-30:** OG images read fonts and colours from the token build.
 - **P12-13:** monochrome design QA in light, dark, RTL and CJK, with greyscale and colour-blindness simulation.
 
 ## 6. Open questions
-1. **Scope of the CI grep for font names.** The grep fails on `Playfair` or `Instrument` outside `packages/tokens/`. But the third-party licences page and `/third-party-licenses.txt` (ADR-0003 §7) must name both fonts, and docs (this ADR, design.md) name them too. P1-28 should scope the grep to source code (`apps/*/src`, `packages/*/src` except tokens) and exclude generated licence data, rather than the whole repository or `dist/`. This refines the guard; it doesn't change the decision.
+1. **Scope of the CI grep for font names.** _Answered in P1-28 (2026-12-16)._ The grep fails on `Playfair` or `Instrument` outside `packages/tokens/`. But the third-party licences page and `/third-party-licenses.txt` (ADR-0003 §7) must name both fonts, and docs (this ADR, design.md) name them too.
+   **Answer:** the guard (`pnpm lint:tokens`, `packages/lint-rules/src/guard.ts`) scans **shipped source only**: every file under `apps/<app>/src/` and `packages/<package>/src/`, any type (TS, TSX, Astro, CSS, JSON, SVG). It does not scan `packages/tokens/` (including the font manifest and licence texts), tests and test fixtures, Markdown and `docs/`, generated output (`dist/`, the brand assets that `pnpm run brand` writes into `apps/web/public/` from the tokens) or tools outside `src/` (`tools-cli/`, which needs the upstream font name to fetch the brand font, `bench/`, `e2e/`, `scripts/`). The terms are the first word of each design family's name and upstream name (`Playfair`, `Instrument`; the heading font is served as "AnyPDF Display" since 2026-12-15, and its reserved upstream name is still caught) plus every family the token build names (the renamed face, the fallback faces, the Noto script fonts, the local fonts the fallbacks alias), read from the token package so the guard itself names no font. The licences page (P1-18) must read font names from `packages/tokens/fonts/manifest.json` at build time rather than write them into its source. This refines the guard; it doesn't change the decision.
