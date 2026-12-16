@@ -12,6 +12,7 @@ import {
   devPath,
   devUiPath,
   isIndexable,
+  OFFLINE_SEGMENT,
   toolPath,
 } from './routes.ts';
 
@@ -49,7 +50,7 @@ describe('routes', () => {
   });
 
   it('reserves every non-tool first segment, and no tool slug uses one', () => {
-    for (const s of [...APP_ROUTES, ...INFO_PAGES, 'convert', 'guides', 'compare'])
+    for (const s of [...APP_ROUTES, ...INFO_PAGES, 'convert', 'guides', 'compare', OFFLINE_SEGMENT])
       expect(RESERVED_SEGMENTS).toContain(s);
     for (const l of LOCALES)
       for (const tool of TOOLS)
@@ -68,6 +69,7 @@ describe('routes', () => {
     expect(devUiPath('ar-xb', 'en')).toBe('/dev/ui/ar-xb/');
     expect(isIndexable(devUiPath('de', 'en'))).toBe(false);
     expect(isIndexable(appPath('fr', 'workspace'))).toBe(false);
+    expect(isIndexable('/fr/offline/')).toBe(false);
     expect(isIndexable(toolPath('fr', 'merge-pdf'))).toBe(true);
     expect(isIndexable('/')).toBe(true);
   });

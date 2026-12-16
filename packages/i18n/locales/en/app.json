@@ -12,5 +12,10 @@
     "loading": "The tool loads in your browser.",
     "ready": "Tool ready. Placeholder until the tool framework lands.",
     "files": "{count, plural, =0 {No files added} one {# file added} other {# files added}}"
+  },
+  "update": {
+    "available": "A new version of AnyPDF is ready.",
+    "reload": "Reload",
+    "waiting": "Reloads when the current task finishes."
   }
 }

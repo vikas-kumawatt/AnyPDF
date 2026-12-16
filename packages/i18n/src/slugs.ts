@@ -28,6 +28,8 @@ export const RESERVED_SEGMENTS: readonly string[] = [
   'licenses',
   // Localised 404 pages are served from /{locale}/404.html.
   '404',
+  // The offline fallback page the service worker serves (P1-04).
+  'offline',
 ];
 
 /** Lowercase ASCII words joined by single hyphens (ADR-0008 §3 point 1). */

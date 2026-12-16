@@ -41,9 +41,34 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 17. **Assemble pages through `@anypdf/engine-pdflib`, never pdf-lib's `copyPages` directly.** `copyPages` follows every reference, so links and fields drag unselected pages into the file, and it drops the outline and `/AcroForm`. pdf-lib output is always decrypted: re-encrypt through the `structure` role.
 18. **Fonts come only from `packages/tokens/fonts/manifest.json`** (`pnpm fonts:build`): pinned by sha256, never from a CDN. A family whose licence reserves its name (Playfair Display) is either served whole or subset and renamed (`rename` in the manifest; Playfair Display ships as "AnyPDF Display"); others may be subset. Preloaded fonts: Latin only, ≤ 60 KiB each. Each web font is followed by its size-adjusted fallback face in its `font.family.*` token.
+19. **The service worker precaches only what `apps/web/scripts/lib/precache.ts` lists** (shell pages, JS/CSS, Latin fonts, icons; ADR-0009), and `pnpm size` measures that list. Script fonts and pages are cached on first use. The precache name starts with `anypdf-precache` so clear-all keeps it; registration goes through the Trusted Types policy `anypdf-sw`.
 ---
 
 ## Log
+
+### 2026-12-16 · Precache the shell and Latin fonts; cache script fonts and pages on first use · `pwa` `fonts` `perf` `decision`
+- **Context:** P1-04 (`feat/P1-04-pwa`, [ADR-0009](docs/adr/0009-service-worker-and-precache.md)).
+- **Learning:** 5.9 of the 6.0 MiB in `dist/_astro` were font files, mostly CJK. The precache list is now one function, `apps/web/scripts/lib/precache.ts`: `/`, each locale's home, app routes and offline page, the JS/CSS of every non-`/dev/` page (dynamic imports followed), the `-latin`/`-latin-ext` font slices, root icons and the manifest. 81 URLs, 880 KiB gzip. Other fonts go to `anypdf-fonts` when a page first uses them, visited pages to `anypdf-pages` (network first). On the first visit nothing is controlled yet, so the registration script sends the worker the page URL and the fonts it loaded (`CACHE_URLS`) and the worker caches them through the same strategies.
+- **Do / Don't:** Don't add files to the precache by hand or by folder: change `precacheEntries()` and its test, and `pnpm size` follows. Name runtime caches outside `anypdf-precache` so clear-all deletes them; only the precache survives it.
+- **Source:** Verified (`apps/web/scripts/lib/precache.test.ts`, `pnpm size`, `e2e/pwa.spec.ts` "works with the network off", Chromium)
+
+### 2026-12-16 · Building the service worker ourselves with Vite, and Workbox types under strict TS · `pwa` `ci`
+- **Context:** P1-04.
+- **Learning:** No `@vite-pwa/astro` or `workbox-build`: postbuild runs Vite's `build()` in lib mode (`formats: ['iife']`, `write: false`) on `src/sw/sw.ts` and writes `dist/sw.js`, with `define` for `self.__WB_MANIFEST`, `self.__ANYPDF_SW__` and `process.env.NODE_ENV` (drops Workbox's dev logging). Vite 8's types are `Rolldown.RolldownOutput`/`OutputChunk` (`Rollup.*` is deprecated and fails lint). Workbox 7.4.1's `ExpirationPlugin` isn't assignable to `WorkboxPlugin` under `exactOptionalPropertyTypes`; `sw.ts` narrows it with one cast. Workbox's default precache name is `workbox-precache-v2-<scope>`; `setCacheNameDetails({ prefix: 'anypdf', precache: 'precache' })` gives `anypdf-precache-<scope>`, which `PRECACHE_PREFIX` matches.
+- **Do / Don't:** Keep the worker one classic script (no `importScripts`, which Trusted Types would also gate). After changing `sw.ts`, run `pnpm build` and `e2e/pwa.spec.ts`; unit tests don't load it.
+- **Source:** Verified (`pnpm check`, `pnpm build`, `e2e/pwa.spec.ts`, 2026-12-16)
+
+### 2026-12-16 · Service worker on public pages: inline registration, Trusted Types policy, no update toast · `pwa` `browser` `decision`
+- **Context:** P1-04.
+- **Learning:** Public pages may load no script file, and the first page a visitor opens is often public, so registration is a second inline `<head>` script (`src/site/pwa-boot.js`, 0.5 KiB gzip, one more CSP hash), allowed byte for byte by `pnpm size`. Under `require-trusted-types-for 'script'` it passes `/sw.js` through the policy `anypdf-sw`, which accepts only that URL; no violation in Chromium. The update toast lives in a `PwaUpdate` island on pages that already hydrate (app routes, tool pages); on public pages a new worker activates when every tab is closed. Playwright's `page.on('request')` doesn't report the worker's own fetches, so the "public pages load no script" test still holds.
+- **Do / Don't:** Don't import modules on public pages for PWA behaviour; extend `pwa-boot.js` and keep its literals in step with `src/pwa/config.ts` (`pwa.test.ts` checks).
+- **Source:** Verified (`e2e/pwa.spec.ts` "a public page with no script file registers the worker under the production CSP", `e2e/site.spec.ts`, Chromium)
+
+### 2026-12-16 · Testing a PWA offline and across versions in Playwright · `pwa` `testing`
+- **Context:** P1-04, `e2e/pwa.spec.ts`.
+- **Learning:** Each test copies `dist/` to a temp folder and serves it with `scripts/serve.ts <port> <dir>` (new optional argument) in a child process: killing it is a real "network off" (connection refused, for the page and the worker alike), and appending a byte to the copy's `sw.js` publishes a new version without touching the shared preview. 127.0.0.1 is a secure context, so workers register. Chromium's installability is read with CDP `Page.getInstallabilityErrors` and `Page.getAppManifest`. A `fetch()` POST to the share target follows the 303 but the precached response keeps its own URL, so test it with a real form submission and `waitForURL`. Lighthouse 12 removed the PWA category; `npx lighthouse@11.7.1` with `CHROME_PATH=/opt/pw-browsers/chromium` and `--chrome-flags="--headless=new --no-sandbox"` still runs it (score was 0.88 until `<meta name="theme-color">` was added).
+- **Do / Don't:** Don't rely on `context.setOffline()` for service-worker tests (Inferred: it may not cover the worker's fetches); stop the server instead.
+- **Source:** Verified (`e2e/pwa.spec.ts`, 6 tests, Chromium; Lighthouse run 2026-12-16)
 
 ### 2026-12-14 · No-flash theme: one inline head script, delegated control, CSS fallback · `ux` `browser` `decision`
 - **Context:** P1-02 (`feat/P1-02-theming`).

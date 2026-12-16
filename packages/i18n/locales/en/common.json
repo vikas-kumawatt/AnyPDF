@@ -23,5 +23,10 @@
     "system": "System",
     "light": "Light",
     "dark": "Dark"
+  },
+  "pwa": {
+    "name": "AnyPDF",
+    "shortName": "AnyPDF",
+    "description": "Edit, convert and organise PDF files on your device. Files never leave it."
   }
 }

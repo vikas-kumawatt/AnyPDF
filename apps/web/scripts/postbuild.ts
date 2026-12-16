@@ -7,11 +7,15 @@
  * 3. Fails if the CSP line exceeds Cloudflare's 2,000-character line limit.
  * 4. Moves each localised 404 page from dist/{locale}/404/index.html to dist/{locale}/404.html, where
  *    Cloudflare Pages looks for the nearest 404 page (P1-19).
+ * 5. Builds the service worker, dist/sw.js, with the precache list of scripts/lib/precache.ts (P1-04).
  */
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addSources, cspHash, findInline } from './lib/csp.ts';
 import { listFiles } from './lib/files.ts';
+import { precacheEntries } from './lib/precache.ts';
+import { buildServiceWorker } from './lib/sw-build.ts';
+import { launchPath, MANIFEST_URL, offlinePath } from '../src/pwa/config.ts';
 
 const DIST = join(import.meta.dirname, '..', 'dist');
 const MAX_LINE = 2000;
@@ -71,6 +75,31 @@ if (problems.length > 0) {
 }
 
 writeFileSync(headersPath, lines.join('\n'));
+
+// The default locale's URL segment: its code in lowercase (locales.json, ADR-0008 §6 question 2).
+const { sourceLocale } = JSON.parse(
+  readFileSync(
+    join(import.meta.dirname, '..', '..', '..', 'packages', 'i18n', 'locales.json'),
+    'utf8',
+  ),
+) as { sourceLocale: string };
+const defaultSegment = sourceLocale.toLowerCase();
+const precache = precacheEntries(listFiles(DIST), (f) => readFileSync(join(DIST, f)));
+for (const url of ['/', MANIFEST_URL, offlinePath(defaultSegment)]) {
+  if (!precache.some((e) => e.url === url)) {
+    console.error(`postbuild: ${url} is missing from the precache`);
+    process.exit(1);
+  }
+}
+const sw = await buildServiceWorker({
+  entry: join(import.meta.dirname, '..', 'src', 'sw', 'sw.ts'),
+  precache,
+  defaultSegment,
+  shareRedirect: launchPath(defaultSegment, 'share'),
+});
+writeFileSync(join(DIST, 'sw.js'), sw);
+
+console.log(`postbuild: sw.js with ${String(precache.length)} precached URLs`);
 console.log(
   `postbuild: ${String(htmlFiles.length)} HTML files; ${String(scriptHashes.size)} inline script hash(es) and ${String(styleHashes.size)} inline style hash(es) written to dist/_headers`,
 );

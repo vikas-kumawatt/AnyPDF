@@ -15,11 +15,13 @@ export const BUDGETS = {
    * data-theme before first paint. Content renders without it (e2e/theme.spec.ts, JavaScript off).
    */
   themeBootScriptGzip: 1 * KiB,
+  /** The other one: the service worker registration (P1-04, src/site/pwa-boot.js). */
+  pwaBootScriptGzip: 1 * KiB,
   /** Tool island, before engines load. */
   toolIslandGzip: 150 * KiB,
   /** App-only routes (TanStack Router shell). */
   appRouteGzip: 350 * KiB,
-  /** Precache. Until P1-04 defines the precache list, all of dist/_astro is counted (an upper bound). */
+  /** The offline copy: the service worker's precache list (scripts/lib/precache.ts) plus sw.js. */
   precacheGzip: 6 * 1024 * KiB,
   preloadedFontsPerPage: 2,
   preloadedFontBytes: 60 * KiB,

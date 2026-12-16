@@ -85,6 +85,10 @@
 /:locale/settings/*
   X-Robots-Tag: noindex
 
+# The offline fallback page (P1-04): precached by the service worker, never indexed.
+/:locale/offline/*
+  X-Robots-Tag: noindex
+
 # Developer pages (/dev/tokens/ and its stylesheet, P1-26) ship with the site but are never indexed.
 # The pages also carry <meta name="robots" content="noindex">; sitemaps leave them out (routes.ts isIndexable).
 /dev/*

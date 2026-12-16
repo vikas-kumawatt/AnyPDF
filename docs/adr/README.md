@@ -14,6 +14,7 @@ An ADR records one significant decision: the context, the options we weighed, wh
 | [0006](0006-never-execute-pdf-javascript.md) | Never executing PDF JavaScript | Accepted | 2026-12-09 |
 | [0007](0007-design-tokens-monochrome-fonts.md) | Design tokens as the single source of visual values; monochrome UI; Playfair Display + Instrument Sans | Accepted | 2026-12-09 |
 | [0008](0008-locale-urls-slugs-and-translation.md) | Locale-prefixed URLs with localised slugs; v1.0 locales; translation workflow | Accepted | 2026-12-09 |
+| [0009](0009-service-worker-and-precache.md) | Service worker, precache scope and update flow | Accepted | 2026-12-16 |
 
 ## How to write an ADR
 
