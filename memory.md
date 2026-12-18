@@ -227,6 +227,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Do / Don't:** When adding a colour role, add it to `CONTRAST_PAIRS` or `EXEMPT_ROLES` in `packages/tokens/test/contrast.ts`; the coverage test fails otherwise. An `<img>` SVG's `currentColor` is always black: inline the SVG for anything that must follow the theme (the wordmark, `Wordmark.astro`).
 - **Source:** Verified (`packages/tokens/test/contrast.test.ts`; restoring gray.400 in the built CSS fails `e2e/theme.spec.ts`)
 
+### 2026-12-18 · CI was red for four days and nobody looked: check Actions, not only local runs · `ci` `process`
+- **Context:** CI on main failed every run from 2026-12-14 to 2026-12-18 (last pass 2026-12-11) while sessions and merges reported "all checks pass" from local Chromium runs. Fixed by four branches (lint on a fresh checkout, Chromium snapshots in the pinned Playwright image, WebKit, Firefox), merged on 2026-12-18.
+- **Learning:** Local runs in the cloud container only cover Chromium, and only with generated folders (`apps/web/.astro/`) that a fresh checkout doesn't have. Lint failing first also hid the typecheck and unit-test steps on GitHub for four days. Two parallel fixes also changed the same helper (`OriginGuard` became `await OriginGuard.attach(...)`), which only the merged lint caught.
+- **Do / Don't:** After pushing to main, watch the CI run (`gh run watch <id> --repo vikas-kumawatt/AnyPDF`) and report its result, not the local one. Before saying a branch is green, check its Actions run (`gh run list --branch <branch>`). Run 50391142679 is the first fully green main run (all 8 jobs; 1 flaky WebKit pack test passed on retry).
+- **Source:** Verified (GitHub Actions runs 50266711619 and 50391142679, 2026-12-18)
+
 ### 2026-12-18 · Six parallel tickets: what only showed up once they were merged together · `process` `testing` `ci`
 - **Context:** merging P1-08, P1-28, P1-05, P1-04, P1-07 and P1-29 into main. Each branch passed its own checks; the combination didn't, in seven places.
 - **Learning:**
