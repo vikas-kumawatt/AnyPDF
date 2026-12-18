@@ -30,10 +30,11 @@ async function open(page: Page, url: string): Promise<void> {
  * the page then reports `prefers-color-scheme: light`. Seen in Firefox 155 with Playwright 1.63
  * (memory.md, 2026-12-18); a real browser takes the setting from the system, so the app is not
  * affected. Emulating once the page is on the site's origin carries over to later navigations, so a
- * fresh page first opens a small same-origin file. Harmless in Chromium and WebKit.
+ * fresh page first opens a small page of the site. An HTML page, not a text file: WebKit shows a
+ * text file with an inline style, which the site's CSP reports as a violation.
  */
 async function emulateScheme(page: Page, colorScheme: 'light' | 'dark'): Promise<void> {
-  if (page.url() === 'about:blank') await page.goto('/robots.txt');
+  if (page.url() === 'about:blank') await page.goto('/404.html');
   await page.emulateMedia({ colorScheme });
 }
 
