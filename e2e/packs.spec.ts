@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
+import { isAllowed } from './lib/origin-guard.ts';
 
 /**
  * P1-07 acceptance: "a test pack installs, works offline and uninstalls". Runs against the built site
@@ -66,7 +67,9 @@ test.describe('pack manager', () => {
         `${origin}${PACK}${version}/LICENSE.txt`,
       ]),
     );
-    expect(requests.every((u) => u.startsWith(origin))).toBe(true);
+    // WebKit also reports `blob:http://127.0.0.1:…/…` requests here; a blob URL carries its creator's
+    // origin, so compare origins rather than URL prefixes.
+    expect(requests.filter((u) => !isAllowed(u, [origin]))).toEqual([]);
     await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
     await expect(dialog).toBeHidden();
     await expect(page.locator('[data-pack-status="installed"]')).toContainText(version);
@@ -179,6 +182,11 @@ test.describe('pack manager', () => {
       await page.evaluate((t) => {
         document.documentElement.dataset['theme'] = t;
       }, theme);
+      // Buttons fade their background (120 ms in WebKit, measured) while the text colour flips at
+      // once; axe must read the settled colours, not a frame mid-fade (WebKit caught one).
+      await page.evaluate(() =>
+        Promise.allSettled(document.getAnimations().map((a) => a.finished)),
+      );
       const { violations } = await new AxeBuilder({ page })
         .withTags(AXE_TAGS)
         .include('dialog')
