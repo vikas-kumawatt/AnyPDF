@@ -138,7 +138,8 @@ anypdf/
 │     ├─ src/app/               # client app shell for noindex app pages (TanStack Router)
 │     ├─ src/features/          # viewer, editor, organize-grid, workflow, settings
 │     ├─ src/tools/             # one folder per tool: manifest.ts, Options.tsx (optional custom UI), run.ts
-│     ├─ src/sw/                # service worker (Workbox injectManifest)
+│     ├─ src/sw/                # service worker (Workbox modules, bundled by scripts/postbuild.ts, ADR-0009)
+│     ├─ src/pwa/               # PWA settings, update notice logic (ADR-0009)
 │     └─ public/                # icons, manifest, _headers
 ├─ packages/
 │  ├─ engine-api/               # capability interfaces + shared types
@@ -273,13 +274,15 @@ export interface ToolManifest<O> {
 
 | Concern | Approach |
 |---|---|
-| Manifest | `name: AnyPDF`, `display: standalone`, icons including maskable, `file_handlers` (application/pdf, images, office types), `share_target` (POST multipart, handled in the service worker), `launch_handler: focus-existing` |
-| Precache | App shell and the core engines (PDFium, pdf-lib, qpdf), roughly ≤ 6 MB compressed. P1-08 serves PDFium from `dist/engines/` (outside `dist/_astro`, so outside the current precache bound); whether the service worker precaches it is P1-04's call |
+| Manifest | `/manifest.webmanifest` (P1-04, built from the catalogue and tokens): `name: AnyPDF`, `display: standalone`, icons including maskable and monochrome, `file_handlers` (application/pdf, images, office types), `share_target` (POST multipart, handled in the service worker), `launch_handler: focus-existing`. The handlers open the files from P1-16 |
+| Service worker | `dist/sw.js`, built from `apps/web/src/sw/sw.ts` with Workbox modules. Registered after `load` by an inline script on every page through the Trusted Types policy `anypdf-sw` ([ADR-0009](docs/adr/0009-service-worker-and-precache.md)) |
+| Precache | The shell, the same for every locale ([ADR-0009 §3](docs/adr/0009-service-worker-and-precache.md#3-decision)): `/`, each locale's home, app routes and offline page; the JS and CSS of every non-`/dev/` page; the **Latin** font slices; icons and the manifest. Cache name `anypdf-precache-…` (clear-all keeps it). The list is `apps/web/scripts/lib/precache.ts`, which `pnpm size` measures against ≤ 6 MB. The core engines (PDFium, pdf-lib, qpdf) join it once the site serves them: P1-08 serves PDFium under `/engines/pdfium/`, not yet in the list (still-open.md). 0.88 MiB gzip at P1-04 |
+| Runtime cache | Pages: network first (`anypdf-pages`). Arabic, Devanagari and CJK font slices: cached on first use (`anypdf-fonts`). Both are deleted by clear-all. A failed, uncached navigation gets the precached `/{locale}/offline/` page |
 | Lazy packs | Office, OCR languages (per language), OpenCV, codecs, AI models. Each pack has a manifest (`packs/<name>/manifest.json` with version, files, sizes, sha256 and licence). Downloaded on demand, integrity checked, stored in Cache Storage. Managed under Settings → Offline packs. Cloudflare Pages serves files of at most 25 MiB, so any larger pack file is split into chunks under that limit, each with its own sha256 in the manifest, and joined by the loader, which then checks the whole file's sha256 |
-| Updates | The service worker detects a new version, shows an "Update available, reload" toast, and never reloads while a job is running |
+| Updates | A new worker waits. Pages with islands show an "A new version of AnyPDF is ready" toast with **Reload**, which activates it once no job is running (`beginJob()` in `src/pwa/update.ts`). Public pages, which load no script file, get it when every tab is closed |
 | Headers | COOP `same-origin`, COEP `require-corp` (needed for SharedArrayBuffer threads), and the strict CSP. Host: Cloudflare Pages (D-02). Source: `apps/web/public/_headers` (moved from `deploy/cloudflare/` in P1-01); the build writes the CSP hashes into `apps/web/dist/_headers`. Guide: [docs/deploy/cloudflare-pages.md](docs/deploy/cloudflare-pages.md) |
 | HTTP caching | HTML, `/sw.js`, `/manifest.webmanifest` and `packs/*/manifest.json`: `no-cache`. `/_astro/*`, `/engines/*` (core WASM and glue) and `/packs/*`: `max-age=31536000, immutable`, so every file in those folders must have a content-hashed or versioned name. `.wasm` is served as `application/wasm` |
-| Storage | Call `navigator.storage.persist()` after install. Show quota estimates and warn when space is low |
+| Storage | Call `navigator.storage.persist()` after install (`requestPersistenceOnInstall()` at start-up, and once more on the installed app's first start). Show quota estimates and warn when space is low |
 
 ## 8. Security architecture
 - **CSP** as in PRD §6.3. No `unsafe-eval`, only `wasm-unsafe-eval`. Trusted Types are enabled. Inline scripts emitted by Astro (island runtime, locale redirect on `/`) are allowed by hash: a post-build step (`apps/web/scripts/postbuild.ts`, P1-01) hashes every executable inline `<script>` in `dist/**/*.html` into `script-src` and Astro's one inline `<style>` (for `astro-island`) into `style-src` in `dist/_headers`. Bundled CSS is never inlined (`build.inlineStylesheets: 'never'`), and `style=""` attributes fail the build (ADR-0001 §6). `connect-src 'self'` also blocks `fetch()` of `blob:` URLs, so files reach workers as `File`/`ArrayBuffer`/streams.
@@ -307,3 +310,4 @@ Recorded in `docs/adr/NNNN-title.md`; index and how-to in [docs/adr/README.md](d
 - [ADR-0006](docs/adr/0006-never-execute-pdf-javascript.md) Never executing PDF JavaScript. Accepted
 - [ADR-0007](docs/adr/0007-design-tokens-monochrome-fonts.md) Design tokens as the single source of visual values; monochrome UI; Playfair Display + Instrument Sans. Accepted
 - [ADR-0008](docs/adr/0008-locale-urls-slugs-and-translation.md) Locale-prefixed URLs with localised slugs; translation workflow. Accepted
+- [ADR-0009](docs/adr/0009-service-worker-and-precache.md) Service worker, precache scope (shell + Latin fonts; script fonts and pages on first use) and update flow. Accepted

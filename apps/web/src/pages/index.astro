@@ -8,6 +8,8 @@ import '../styles/base.css';
 import { getT } from '../site/i18n.ts';
 import { DEFAULT_LOCALE, siteLocales } from '../site/locales.ts';
 import { homePath } from '../site/routes.ts';
+import { MANIFEST_URL } from '../pwa/config.ts';
+import { THEME_COLORS } from '../pwa/theme-color.ts';
 
 const t = getT(DEFAULT_LOCALE.code);
 ---
@@ -20,6 +22,8 @@ const t = getT(DEFAULT_LOCALE.code);
     <title>{t('pages.root.title')}</title>
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href={MANIFEST_URL} />
+    {THEME_COLORS.map((c) => <meta name="theme-color" content={c.color} media={c.media} />)}
   </head>
   <body>
     <main id="main" class="site-main">

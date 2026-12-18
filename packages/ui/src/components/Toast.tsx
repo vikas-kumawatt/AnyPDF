@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { useUi } from '../i18n.tsx';
 import { Icon } from '../icons.tsx';
-import { IconButton } from './Button.tsx';
+import { Button, IconButton } from './Button.tsx';
 import { STATUS_ICON, type Status } from './Status.tsx';
 
 export interface ToastOptions {
@@ -18,6 +18,8 @@ export interface ToastOptions {
   message: string;
   /** Milliseconds before it hides by itself. Errors stay until dismissed (default for errors: 0 = never). */
   timeout?: number;
+  /** One button next to the message ("Reload"). Give a toast with an action `timeout: 0`. */
+  action?: { label: string; onClick: () => void };
 }
 
 interface ToastItem extends ToastOptions {
@@ -90,6 +92,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <strong className="ui-status-label">{t(`ui.status.${item.status}`)}</strong>{' '}
           {item.message}
         </p>
+        {item.action && (
+          <Button variant="primary" onClick={item.action.onClick}>
+            {item.action.label}
+          </Button>
+        )}
         <IconButton
           icon="close"
           label={t('ui.action.dismiss')}

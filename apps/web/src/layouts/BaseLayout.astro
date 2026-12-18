@@ -12,6 +12,9 @@ import SiteHeader from '../components/SiteHeader.astro';
 import { fontPreloadUrls } from '../site/fonts.ts';
 import { getT } from '../site/i18n.ts';
 import { THEME_BOOT_SCRIPT } from '../site/theme.ts';
+import { PWA_BOOT_SCRIPT } from '../site/pwa.ts';
+import { MANIFEST_URL } from '../pwa/config.ts';
+import { THEME_COLORS } from '../pwa/theme-color.ts';
 import type { RouteRef } from '../site/routes.ts';
 
 interface Props {
@@ -44,6 +47,10 @@ const fontPreloads = fontPreloadUrls(locale.code);
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href={MANIFEST_URL} />
+    {THEME_COLORS.map((c) => <meta name="theme-color" content={c.color} media={c.media} />)}
+    {/* Registers the service worker after load (P1-04, src/site/pwa.ts). Allowed by its CSP hash. */}
+    <script is:inline set:html={PWA_BOOT_SCRIPT} />
     <slot name="head" />
   </head>
   <body>

@@ -1,4 +1,5 @@
 import { RESERVED_SEGMENTS as I18N_RESERVED } from '@anypdf/i18n/slugs';
+import { OFFLINE_ROUTE } from '../pwa/config.ts';
 
 /**
  * URL builders for the routes in design.md §3. Every URL is locale-prefixed and ends in a slash
@@ -55,12 +56,15 @@ export const devPath = (page: DevPage): string => `${DEV_PREFIX}${page}/`;
 export const devUiPath = (segment: string, source: string): string =>
   segment === source ? devPath('ui') : `${devPath('ui')}${segment}/`;
 
+/** The offline fallback page the service worker serves (P1-04): noindex, like app routes. */
+export const OFFLINE_SEGMENT = OFFLINE_ROUTE;
+
 /**
- * Whether a URL path may be indexed and listed in a sitemap. App-only routes and developer pages may
- * not (PRD §6.7). The sitemap and robots.txt generators (P1-29) must filter on this.
+ * Whether a URL path may be indexed and listed in a sitemap. App-only routes, the offline page and
+ * developer pages may not (PRD §6.7). The sitemap and robots.txt generators (P1-29) must filter on this.
  */
 export function isIndexable(path: string): boolean {
   if (path.startsWith(DEV_PREFIX)) return false;
   const [, , first] = path.split('/');
-  return !(APP_ROUTES as readonly string[]).includes(first ?? '');
+  return first !== OFFLINE_SEGMENT && !(APP_ROUTES as readonly string[]).includes(first ?? '');
 }

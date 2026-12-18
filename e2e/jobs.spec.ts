@@ -123,6 +123,14 @@ function longTasksSince(page: Page, since: number) {
   return page.evaluate((t) => window.anypdfJobs.longTasks.filter((l) => l.start >= t), since);
 }
 
+// The harness is served from its own local server (beforeAll above), so the origin guard (P1-05) must
+// allow that origin instead of the site's. beforeAll runs before the per-test guard is set up.
+test.use({
+  allowedOrigins: async ({}, use) => {
+    await use([origin]);
+  },
+});
+
 test.describe('job system', () => {
   // One page at a time: these tests time the main thread, and three PDFium workers per page already
   // fill a 4-core machine. Parallel pages starve each other's main thread and show long tasks that

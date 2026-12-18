@@ -6,6 +6,8 @@
  */
 import type { LocaleInfo } from '@anypdf/i18n';
 import { slugs } from '@anypdf/i18n/catalogues';
+import '@anypdf/ui/ui.css';
+import PwaUpdate from '../islands/PwaUpdate.tsx';
 import ToolApp from '../islands/ToolApp.tsx';
 import { getT, islandMessages, toolText } from '../site/i18n.ts';
 import { TOOLS } from '../site/placeholder-content.ts';
@@ -34,6 +36,8 @@ const related = TOOLS.filter((other) => other.id !== toolId);
   <p class="lead">{toolText(locale, toolId, 'lead')}</p>
 
   <ToolApp client:idle toolId={toolId} i18n={islandMessages(locale.code, ['app'])} />
+  {/* The "new version" notice (P1-04). */}
+  <PwaUpdate client:idle i18n={islandMessages(locale.code, ['ui', 'app'])} />
 
   <section>
     <h2>{t('tools.page.howItWorks')}</h2>

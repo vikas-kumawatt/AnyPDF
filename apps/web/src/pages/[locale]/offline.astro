@@ -1,0 +1,27 @@
+---
+/**
+ * Offline fallback (P1-04, ADR-0009): the service worker serves this precached page, in the locale of
+ * the URL, for a navigation that fails with no network and no cached copy. noindex; never in a sitemap.
+ */
+import type { LocaleInfo } from '@anypdf/i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getT } from '../../site/i18n.ts';
+import { localeStaticPaths } from '../../site/locales.ts';
+import { appPath, homePath } from '../../site/routes.ts';
+
+export const getStaticPaths = localeStaticPaths;
+const { locale } = Astro.props as { locale: LocaleInfo };
+const t = getT(locale.code);
+---
+
+<BaseLayout locale={locale} route={{ kind: 'notFound' }} title={t('pages.offline.title')} noindex>
+  <section data-offline-page>
+    <h1>{t('pages.offline.title')}</h1>
+    <p class="lead">{t('pages.offline.lead')}</p>
+    <p>{t('pages.offline.body')}</p>
+    <ul>
+      <li><a href={appPath(locale.segment, 'workspace')}>{t('pages.offline.workspace')}</a></li>
+      <li><a href={homePath(locale.segment)}>{t('pages.offline.home')}</a></li>
+    </ul>
+  </section>
+</BaseLayout>

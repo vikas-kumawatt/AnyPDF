@@ -2,14 +2,16 @@
  * Serves apps/web/dist like Cloudflare Pages does, for e2e tests and local checks: index.html for
  * directory URLs, a 308 to the slash form for directory URLs without one, the nearest 404.html up the tree for misses, and the
  * response headers from dist/_headers (scripts/lib/headers.ts). Dev-only; never deployed.
- * Usage: pnpm preview [port], or node scripts/serve.ts [port]   (default 4321, binds 127.0.0.1)
+ * Usage: pnpm preview [port], or node scripts/serve.ts [port] [dir]   (default 4321 and apps/web/dist,
+ * binds 127.0.0.1). e2e/pwa.spec.ts serves a copy of dist from another directory, so it can stop the
+ * server (network off) and change sw.js (a new version) without touching the shared preview.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { headersFor, parseHeaders } from './lib/headers.ts';
 
-const DIST = join(import.meta.dirname, '..', 'dist');
+const DIST = process.argv[3] ?? join(import.meta.dirname, '..', 'dist');
 const PORT = Number(process.argv[2] ?? process.env['PORT'] ?? 4321);
 
 const TYPES: Record<string, string> = {

@@ -20,7 +20,12 @@
     "@anypdf/ui": "workspace:*",
     "@tanstack/react-router": "1.171.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "workbox-core": "7.4.1",
+    "workbox-expiration": "7.4.1",
+    "workbox-precaching": "7.4.1",
+    "workbox-routing": "7.4.1",
+    "workbox-strategies": "7.4.1"
   },
   "devDependencies": {
     "@astrojs/react": "7.1.10",
@@ -31,6 +36,7 @@
     "astro": "7.5.1",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
+    "vite": "8.4.2",
     "vitest": "5.1.2"
   }
 }
