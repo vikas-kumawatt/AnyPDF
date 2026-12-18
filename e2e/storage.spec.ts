@@ -1,9 +1,13 @@
+import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures.ts';
+import { expect, test as guarded } from './fixtures.ts';
+import { OriginGuard } from './lib/origin-guard.ts';
 import { build, type Rolldown } from 'vite';
 
 /**
@@ -11,7 +15,35 @@ import { build, type Rolldown } from 'vite';
  * The storage package is bundled with Vite and served from localhost (a secure context, so OPFS,
  * Cache Storage and service workers exist), under the production CSP and Trusted Types.
  * Every byte written here is synthetic; no file name is logged.
+ *
+ * WebKit has OPFS only in a persistent session: in Playwright's default (ephemeral) context,
+ * `navigator.storage.getDirectory()` rejects with `UnknownError`, in the page and in workers
+ * (WebKit 26.6, 2026-12-18). So in WebKit the OPFS tests run in a persistent context, and the last
+ * test checks the memory fallback in an ephemeral one (elsewhere with `getDirectory` made to reject).
  */
+
+/**
+ * In WebKit, `context` (and so `page`) is a persistent context with its own profile folder and its
+ * own origin guard (e2e/fixtures.ts guards only the default context). Elsewhere it is the default.
+ */
+const test = guarded.extend({
+  context: async ({ context, browserName, playwright, allowedOrigins }, use) => {
+    if (browserName !== 'webkit') {
+      await use(context);
+      return;
+    }
+    const profile = await mkdtemp(join(tmpdir(), 'anypdf-webkit-'));
+    const persistent = await playwright.webkit.launchPersistentContext(profile);
+    const guard = new OriginGuard(persistent, allowedOrigins);
+    try {
+      await use(persistent);
+    } finally {
+      await persistent.close();
+      await rm(profile, { recursive: true, force: true });
+    }
+    expect(guard.violations, guard.report()).toEqual([]);
+  },
+});
 
 const CSP =
   "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; require-trusted-types-for 'script'";
@@ -309,5 +341,55 @@ test.describe('storage package', () => {
       return file.size;
     }, result.id);
     expect(size).toBe(3 * 1024 * 1024);
+  });
+
+  test('where OPFS has no root (WebKit ephemeral sessions), files fall back to memory', async ({
+    browser,
+    browserName,
+    allowedOrigins,
+  }) => {
+    // A fresh default context: ephemeral in every browser. Only WebKit lacks OPFS there, so the
+    // others are given a getDirectory() that rejects the way WebKit's does.
+    const ephemeral = await browser.newContext();
+    const guard = new OriginGuard(ephemeral, allowedOrigins);
+    const page = await ephemeral.newPage();
+    if (browserName !== 'webkit') {
+      await page.addInitScript(() => {
+        StorageManager.prototype.getDirectory = () =>
+          Promise.reject(new DOMException('transient', 'UnknownError'));
+      });
+    }
+    await load(page);
+    const result = await page.evaluate(async () => {
+      const s = window.anypdfStorage;
+      const opfsRoot = await navigator.storage.getDirectory().then(
+        () => true,
+        () => false,
+      );
+      const storage = await s.openStorage({ blobWorker: s.blobWorker });
+      const record = await storage.files.put({
+        name: 'synthetic.pdf',
+        data: new Uint8Array([4, 5, 6]),
+      });
+      const bytes = [...new Uint8Array(await (await storage.files.open(record.id)).arrayBuffer())];
+      const report = await storage.clearAll({ includeOfflineApp: true });
+      return {
+        opfsRoot,
+        kind: storage.blobs.kind,
+        persistent: storage.files.persistent,
+        bytes,
+        complete: report.complete,
+      };
+    });
+    await ephemeral.close();
+    expect(guard.violations, guard.report()).toEqual([]);
+    // If a later WebKit gets OPFS in ephemeral sessions, this fails: drop the persistent context above.
+    expect(result).toEqual({
+      opfsRoot: false,
+      kind: 'memory',
+      persistent: false,
+      bytes: [4, 5, 6],
+      complete: true,
+    });
   });
 });

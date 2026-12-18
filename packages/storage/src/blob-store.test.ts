@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MemoryBlobStore, openBlobStore } from './blob-store';
 import { exposeBlobWriter, workerBlobWriter } from './blob-writer';
@@ -42,6 +42,39 @@ describe('openBlobStore', () => {
     });
     expect(store.kind).toBe('memory');
     expect(created).toBe(0);
+  });
+
+  describe('where getDirectory() rejects (WebKit ephemeral sessions)', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('falls back to memory instead of throwing, with or without the storage worker', async () => {
+      // WebKit 26.6 rejects with UnknownError in Playwright's default (ephemeral) context, although
+      // getDirectory and createWritable exist (e2e/storage.spec.ts).
+      const getDirectory = vi.fn(() =>
+        Promise.reject(new DOMException('transient', 'UnknownError')),
+      );
+      vi.stubGlobal('navigator', { storage: { getDirectory } });
+      vi.stubGlobal('FileSystemFileHandle', { prototype: { createWritable: () => undefined } });
+      expect((await openBlobStore()).kind).toBe('memory');
+
+      vi.stubGlobal('FileSystemFileHandle', { prototype: {} });
+      let terminated = 0;
+      const store = await openBlobStore({
+        worker: () => ({
+          postMessage: () => undefined,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+          terminate: () => {
+            terminated++;
+          },
+        }),
+      });
+      expect(store.kind).toBe('memory');
+      expect(terminated).toBe(1);
+      expect(getDirectory).toHaveBeenCalledTimes(2);
+    });
   });
 });
 
