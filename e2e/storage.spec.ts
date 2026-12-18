@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
+import { OriginGuard } from './lib/origin-guard.ts';
 import { build, type Rolldown } from 'vite';
 
 /**
@@ -245,7 +246,7 @@ test.describe('storage package', () => {
       const storage = await s.openStorage();
       await storage.files.put({ name: 'synthetic.pdf', data: new Uint8Array(2 * 1024 * 1024) });
       const after = await s.getStorageEstimate();
-      const persistence = await s.requestPersistence();
+      const persistence = await s.getPersistence();
       await storage.clearAll({ includeOfflineApp: true });
       return { before, after, persistence };
     });
@@ -310,4 +311,49 @@ test.describe('storage package', () => {
     }, result.id);
     expect(size).toBe(3 * 1024 * 1024);
   });
+});
+
+/**
+ * Asking for persistence (`requestPersistence`, ADR-0004 §3.4). Chromium and WebKit decide without
+ * asking. Firefox asks the person: in Playwright's Firefox, with nobody to answer, `persist()` stays
+ * pending for good (Firefox 155, 2026-12-18; that a real Firefox shows a prompt there is Inferred).
+ * Firefox's own test preferences answer the prompt, so in Firefox both answers are checked, each in
+ * a browser launched with them. The app must never await this on a path that blocks the UI.
+ */
+test.describe('asking for persistence', () => {
+  test('Chromium and WebKit decide without asking', async ({ page, browserName }) => {
+    test.skip(browserName === 'firefox', 'Firefox asks: see the tests below');
+    await load(page);
+    const state = await page.evaluate(() => window.anypdfStorage.requestPersistence());
+    expect(['granted', 'denied']).toContain(state);
+    expect(await page.evaluate(() => window.anypdfStorage.getPersistence())).toBe(state);
+  });
+
+  for (const allow of [true, false]) {
+    test(`Firefox: a prompt answered "${allow ? 'allow' : 'block'}" is reported`, async ({
+      browserName,
+      playwright,
+    }) => {
+      test.skip(browserName !== 'firefox', 'only Firefox asks');
+      const browser = await playwright.firefox.launch({
+        firefoxUserPrefs: {
+          'dom.storageManager.prompt.testing': true,
+          'dom.storageManager.prompt.testing.allow': allow,
+        },
+      });
+      try {
+        const context = await browser.newContext();
+        const guard = await OriginGuard.attach(context, [origin]);
+        const page = await context.newPage();
+        await load(page);
+        const state = await page.evaluate(() => window.anypdfStorage.requestPersistence());
+        expect(state).toBe(allow ? 'granted' : 'denied');
+        expect(await page.evaluate(() => window.anypdfStorage.getPersistence())).toBe(state);
+        await context.close();
+        expect(guard.violations, guard.report()).toEqual([]);
+      } finally {
+        await browser.close();
+      }
+    });
+  }
 });

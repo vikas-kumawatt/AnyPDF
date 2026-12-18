@@ -11,8 +11,10 @@ export async function getPersistence(): Promise<PersistenceState> {
 
 /**
  * Asks the browser to keep the origin's data under storage pressure (ADR-0004 §3.4).
- * Chromium decides silently (installed apps are usually granted); Firefox may show a prompt
- * (Inferred), so call this after install or from a user action, never on first page load.
+ * Chromium decides silently (installed apps are usually granted). Firefox asks the person, and the
+ * promise waits for the answer: it never settles if they ignore the prompt (Playwright's Firefox 155,
+ * memory.md 2026-12-18). Call it after install or from a user action, never on first page load, and
+ * never await it on a path that blocks the UI.
  * When it is denied, the UI must say files may be removed by the browser.
  */
 export async function requestPersistence(): Promise<PersistenceState> {

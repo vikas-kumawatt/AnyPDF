@@ -26,9 +26,9 @@ export const test = base.extend<GuardOptions>({
   ],
 
   // Wrapping `context` puts the guard on every test that opens a page, without each spec asking for
-  // it. A context made by hand with `browser.newContext()` is not covered: attach an OriginGuard to it.
+  // it. A context made by hand with `browser.newContext()` is not covered: attach one with `OriginGuard.attach()`.
   context: async ({ context, allowedOrigins }, use, testInfo) => {
-    const guard = new OriginGuard(context, allowedOrigins);
+    const guard = await OriginGuard.attach(context, allowedOrigins);
     await use(context);
     if (guard.violations.length > 0) {
       await testInfo.attach('cross-origin-requests', {

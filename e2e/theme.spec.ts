@@ -23,6 +23,20 @@ async function open(page: Page, url: string): Promise<void> {
   await page.waitForLoadState('networkidle');
 }
 
+/**
+ * Emulates the system colour scheme so that it holds for the next page load. Playwright's Firefox
+ * drops `colorScheme` emulation (`emulateMedia` and the context option alike) when a page navigates
+ * from about:blank into a cross-origin-isolated document, as every AnyPDF page is (COOP + COEP):
+ * the page then reports `prefers-color-scheme: light`. Seen in Firefox 155 with Playwright 1.63
+ * (memory.md, 2026-12-18); a real browser takes the setting from the system, so the app is not
+ * affected. Emulating once the page is on the site's origin carries over to later navigations, so a
+ * fresh page first opens a small same-origin file. Harmless in Chromium and WebKit.
+ */
+async function emulateScheme(page: Page, colorScheme: 'light' | 'dark'): Promise<void> {
+  if (page.url() === 'about:blank') await page.goto('/robots.txt');
+  await page.emulateMedia({ colorScheme });
+}
+
 const rootAttr = (page: Page, name: string) =>
   page.evaluate((n) => document.documentElement.getAttribute(n), name);
 
@@ -53,7 +67,7 @@ test.describe('theme state', () => {
     test(`system preference ${scheme}: data-theme is set while <head> is parsed, before any content`, async ({
       page,
     }) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      await emulateScheme(page, scheme);
       await page.addInitScript(() => {
         const w = window as unknown as { __firstTheme?: unknown };
         new MutationObserver((records, observer) => {
@@ -83,7 +97,7 @@ test.describe('theme state', () => {
   }) => {
     const problems = await watchForProblems(page);
     const requests: string[] = [];
-    await page.emulateMedia({ colorScheme: 'light' });
+    await emulateScheme(page, 'light');
     await open(page, TOOL_PAGE);
     page.on('request', (r) => requests.push(r.url()));
 
@@ -112,7 +126,7 @@ test.describe('theme state', () => {
   });
 
   test('"system" follows the operating system setting live', async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'light' });
+    await emulateScheme(page, 'light');
     await page.goto('/en/');
     expect(await rootAttr(page, 'data-theme')).toBe('light');
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -125,7 +139,7 @@ test.describe('theme state', () => {
     const a = await context.newPage();
     const b = await context.newPage();
     for (const p of [a, b]) {
-      await p.emulateMedia({ colorScheme: 'light' });
+      await emulateScheme(p, 'light');
       await p.goto('/en/');
     }
     await choose(a, 'dark');
@@ -137,7 +151,7 @@ test.describe('theme state', () => {
     await page.addInitScript((k) => {
       localStorage.setItem(k, 'purple');
     }, STORAGE_KEY);
-    await page.emulateMedia({ colorScheme: 'dark' });
+    await emulateScheme(page, 'dark');
     await page.goto('/en/');
     expect(await rootAttr(page, 'data-theme')).toBe('dark');
     await expect(page.locator('[data-theme-control]')).toHaveValue('system');
@@ -159,7 +173,7 @@ test.describe('without JavaScript', () => {
     ['dark', themes.dark['color.bg']],
   ] as const) {
     test(`follows the system setting (${scheme}) and hides the switch`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
+      await emulateScheme(page, scheme);
       await page.goto('/en/');
       expect(await rootAttr(page, 'data-theme')).toBeNull();
       const value = await page.evaluate(() =>
@@ -196,7 +210,7 @@ test.describe('a theme switch changes only token mappings', () => {
     test(`${url}: same boxes; only colours, color-scheme and theme custom properties differ`, async ({
       page,
     }) => {
-      await page.emulateMedia({ colorScheme: 'light' });
+      await emulateScheme(page, 'light');
       await open(page, url);
       await page.evaluate(() => document.fonts.ready);
       const light = await snapshot(page);
