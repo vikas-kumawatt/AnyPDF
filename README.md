@@ -21,6 +21,7 @@ What exists so far:
 - The design-token package `packages/tokens`: every colour, font, size and other visual value, built into CSS custom properties, a Tailwind v4 theme and TypeScript constants. `apps/web` takes all its styles from it through Tailwind v4, and `/dev/tokens/` (noindex) renders every token live.
 - Light, dark and system themes (P1-02): a theme switch in the header, applied before first paint and saved on the device only; a theme changes token values and nothing else, and a WCAG 2.2 AA contrast test covers both themes.
 - Self-hosted fonts (P1-27): Playfair Display for headings (subset and served under the name "AnyPDF Display", as its licence requires for a modified font) and Instrument Sans for body text, plus Noto fonts for Arabic, Devanagari, Simplified Chinese and Japanese, as variable WOFF2 files pinned to google/fonts by sha256, with size-adjusted fallback faces so the font swap doesn't shift the layout ([packages/tokens/README.md](packages/tokens/README.md#fonts)). No font is loaded from a third party.
+- Design-token enforcement (P1-28, `packages/lint-rules`): ESLint and Stylelint rules and a CI grep guard reject literal colours, fonts, sizes and other visual values outside `packages/tokens`, plus a contrast test and a monochrome (hue) test over every theme; each guard has a failing fixture.
 - The component library `packages/ui` (P1-03): the design.md §5 components in React, styled only from tokens, monochrome (statuses differ by icon, label and border style), right-to-left ready and fully translatable. `/dev/ui/` (noindex) shows each one in every locale, and Playwright checks it with axe and light, dark, RTL and pseudo-locale snapshots ([packages/ui/README.md](packages/ui/README.md)). The site's pages don't use the components yet.
 - The engine interfaces, typed engine errors and the lazy engine registry (`packages/engine-api`), with a contract test suite every engine adapter will run.
 - The i18n package `packages/i18n` (P1-19): the locale list (`locales.json`), ICU message catalogues (English only so far; other locales fall back to it), localised tool slugs, i18next + ICU shared by Astro pages and React islands, `Intl` helpers, a language switcher that keeps the page, the pseudo-locales `en-XA` and `ar-XB`, `pnpm i18n:check`, and lint rules that fail literal strings and physical left/right CSS ([packages/i18n/README.md](packages/i18n/README.md)).
@@ -56,7 +57,8 @@ CI runs e2e on Chromium, Firefox and WebKit.
 
 | Command | What it does |
 |---|---|
-| `pnpm check` | Lint, i18n check, typecheck and unit tests |
+| `pnpm check` | Lint (ESLint, Stylelint and the token grep guard), i18n check, typecheck and unit tests |
+| `pnpm lint:tokens` | The CI grep guard: no font names or colour literals in shipped source outside `packages/tokens` ([packages/lint-rules/README.md](packages/lint-rules/README.md)) |
 | `pnpm i18n:check` | Check `locales.json`, the message catalogues (ICU syntax, placeholders, plurals, missing keys) and the slug maps ([packages/i18n/README.md](packages/i18n/README.md)) |
 | `pnpm dev` | Astro dev server for `apps/web` (Turborepo rebuilds the design tokens first) |
 | `pnpm build` | Fetch the PDFium WASM if needed, rebuild the design tokens, build the site into `apps/web/dist` (with the engines under `dist/engines/`) and write the CSP hashes into `dist/_headers` |
@@ -80,7 +82,7 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | Path | Contents |
 |---|---|
 | `apps/web/` | The Astro site and app: pages, layouts, islands, the app shell, build scripts, and `public/` (brand assets, `_headers` and `_redirects` for Cloudflare Pages) |
-| `packages/` | Shared packages (so far `core`; `tokens`, the design tokens; `ui`, the component library; `i18n`, locales, messages, slugs and `Intl` helpers; `engine-api`, the engine interfaces, registry and contract suite; `engine-pdfium`, the PDFium adapter; `engine-pdflib`, the pdf-lib assembler adapter; `engine-qpdf`, the qpdf adapter; `jobs`, the job system and engine workers; and `storage`, local file storage and clear-all) |
+| `packages/` | Shared packages (so far `core`; `tokens`, the design tokens; `lint-rules`, the token lint rules and grep guard; `ui`, the component library; `i18n`, locales, messages, slugs and `Intl` helpers; `engine-api`, the engine interfaces, registry and contract suite; `engine-pdfium`, the PDFium adapter; `engine-pdflib`, the pdf-lib assembler adapter; `engine-qpdf`, the qpdf adapter; `jobs`, the job system and engine workers; and `storage`, local file storage and clear-all) |
 | `tools-cli/` | Build and repo tooling: licence gate, WASM pipeline, brand generator |
 | `wasm/` | WASM engine recipes and the sha256 manifest |
 | `bench/` | Benchmark corpus, ground truth and harness |

@@ -90,6 +90,25 @@
     font-family: var(--font-code);
   }
 
+  /*
+   * Tailwind's preflight is exempt from the token lint (it's in node_modules), so every literal of
+   * it that can draw UI is overridden here with a token (P1-28; packages/lint-rules/README.md):
+   * html font and line height above, the mono font just above, and these three. Its relative sizes
+   * (small 80%, sub/sup 75%) and resets to 0, inherit or transparent stay.
+   */
+  hr {
+    border-block-start-width: var(--border-width-hairline);
+    color: var(--color-border);
+  }
+
+  ::file-selector-button {
+    margin-inline-end: var(--space-1);
+  }
+
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: var(--space-5);
+  }
+
   a {
     color: inherit;
     text-decoration-line: underline;

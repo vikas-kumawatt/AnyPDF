@@ -26,7 +26,8 @@ Enforced by (details in Development.md §4.1):
 - **Stylelint** (`stylelint-declaration-strict-value` and a custom rule): in CSS, values for `color`, `background*`, `border*`, `fill`, `stroke`, `font*`, `line-height`, `letter-spacing`, `margin*`, `padding*`, `gap`, `border-radius`, `box-shadow`, `transition*`, `z-index` must be `var(--…)` or a keyword (`inherit`, `currentColor`, `0`, `auto`).
 - **Tailwind v4**: the default theme is turned off (`@theme { --*: initial; }`), and only token-generated utilities exist. Arbitrary values (`text-[14px]`, `bg-[#000]`, `font-['…']`) are banned by an ESLint rule.
 - **ESLint** custom rule `anypdf/no-raw-design-values`: in TS/TSX, rejects hex, `rgb()`, `hsl()` and `oklch()` literals, `px`/`rem` strings in style props, and any string matching a known font family.
-- **CI grep guard**: the strings `Playfair`, `Instrument` and colour literals may appear **only** in `packages/tokens/`. Anywhere else fails the build.
+- **CI grep guard**: the strings `Playfair`, `Instrument` and colour literals may appear **only** in `packages/tokens/`. Anywhere else in shipped source (`apps/*/src`, `packages/*/src`) fails the build; docs, tests and tools are out of scope ([ADR-0007 §6](docs/adr/0007-design-tokens-monochrome-fonts.md#6-open-questions)).
+- **Hue test**: every UI colour token, in every theme and locale, resolves to a neutral grey; `output.*` tokens (user content) are exempt. All guards and their failing fixtures: [packages/lint-rules/README.md](packages/lint-rules/README.md).
 
 ### 2.2 Three tiers
 ```

@@ -57,7 +57,7 @@ Selected and active states use weight, fill versus outline, a thick underline or
 ## Rules for this package
 
 - Token-only: `var(--…)` from component or semantic tokens, never the grey ramp or a literal colour, size, font, weight, radius, shadow, duration or z-index. Structural literals are allowed: `0`, `1fr`, `100%`, `auto`, keywords, `repeat(3, …)`, `rotate(180deg)`, `scaleX(-1)`. Need a value? Add a token in `packages/tokens/src/component.json`.
-- Logical properties only. The token lint (P1-28) isn't in place yet, so P1-03 checked this by hand; the e2e suite also checks that no rendered colour has a hue.
+- Logical properties only. Since P1-28 the token lint enforces both rules on `ui.css` and every `.tsx` here (Stylelint `anypdf/token-only` and `declaration-strict-value`, ESLint `anypdf/no-raw-design-values`, `anypdf/token-only`, `anypdf/no-physical-css`, [packages/lint-rules](../lint-rules/README.md)), allowing exactly the structural literals above; the e2e suite also checks that no rendered colour has a hue. Typography comes from `text.*` roles or component tokens (`font-picker.preview-size`, `prose.*`), never the raw `font.size.*` or `font.line-height.*` scales.
 - Every visible string through i18n. ESLint's `no-literal-string` rules cover `packages/ui`.
 
 ## Tests

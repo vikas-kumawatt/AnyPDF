@@ -85,7 +85,8 @@ pnpm fonts:check    # rebuild in a temporary folder and fail if anything committ
 ## Tests
 
 - `test/build.test.ts` (Vitest): the committed build is current, references cascade, the theme and locale blocks are complete, and the Tailwind theme only generates token utilities.
-- `test/contrast.test.ts` (Vitest, P1-02): WCAG 2.2 AA over the semantic pairs in `test/contrast.ts` in both themes (4.5:1 text, 3:1 large text, boundaries and focus), and every colour role is either checked or listed as exempt. `e2e/theme.spec.ts` runs the same pairs on the values the built app resolves.
+- `test/contrast.test.ts` (Vitest, P1-02): WCAG 2.2 AA over the semantic pairs in `test/contrast.ts` in both themes (4.5:1 text, 3:1 large text, boundaries and focus), and every colour role is either checked or listed as exempt. Its failing fixture (P1-28) puts back the pre-P1-02 `border-strong` and expects the four failures.
+- The lint guards, the grep guard and the hue test (every UI colour token neutral in every theme and locale, `output.*` exempt) live in [packages/lint-rules](../lint-rules/README.md) (P1-28). `e2e/theme.spec.ts` runs the same pairs on the values the built app resolves.
 - `e2e/tokens.spec.ts` (Playwright, P1-26 acceptance): copies `src/`, changes `font.family.serif` in `primitive.json` or `color.action` in `themes/light.json`, rebuilds, and checks that every heading (in every locale) or every action surface changes, and nothing else: first on the fixture page `test/fixtures/app.html`, then in the real app, which `e2e/lib/build-app.ts` builds against the edited tokens (tool pages in `en` and `ar`, and `/dev/tokens/`).
 - `test/fonts.test.ts` (Vitest): `build.json` matches the committed files (sha256, size, WOFF2 signature), no file is small enough for Vite to inline as a `data:` URL, every family's licence text is committed and matches, RFN families are whole and unmodified, each fallback face follows its family, the v1.0 script locales start with a bundled Noto family, the preload lists, and the Latin faces cover every character of the English catalogue.
 - `e2e/fonts.spec.ts` (Playwright, Chromium, P1-27 acceptance): no request leaves the site and every font loads (`en`, `ar`, `hi`, `ja`, a tool page); only the critical faces are preloaded and Chromium reports none unused; headings, body and the language switcher's Arabic, Devanagari, Chinese and Japanese names render in the bundled fonts (CDP `getPlatformFontsForNode`); CLS from the font swap, with the font files held back 1 s, stays below 0.005 on five pages at 1280 and 360 px (measured 0.00001–0.00027), and a control run with mis-sized fallbacks exceeds it (0.0099 and 0.158).
@@ -93,5 +94,4 @@ pnpm fonts:check    # rebuild in a temporary folder and fail if anything committ
 
 ## Not here yet
 - Noto fonts for the v1.1 locales `he` and `ko` (their locale tokens exist; the fonts come from the system until then).
-- Lint and CI guards (token-only, hue): P1-28. The contrast test exists (P1-02).
 - `output.*` defaults for user-content colours and fonts (annotation colour, watermark font): with the tools that need them.

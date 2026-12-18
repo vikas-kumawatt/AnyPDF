@@ -117,7 +117,7 @@
 
   .token-preview[data-kind='font-size'] {
     font-size: var(--preview);
-    line-height: var(--font-line-height-tight);
+    line-height: var(--catalogue-preview-line-height);
   }
 
   .token-preview[data-kind='font-weight'] {

@@ -1,0 +1,50 @@
+/*
+ * Breaks the Stylelint token rules on purpose (test/stylelint.test.ts). Each line marked "expect:"
+ * must fail with every rule it names; no other line may fail a token rule.
+ */
+.raw-colour {
+  color: #f00; /* expect: scale-unlimited/declaration-strict-value */
+  background-color: rgb(255 0 0); /* expect: anypdf/token-only */
+  border: var(--border-width-hairline) solid red; /* expect: anypdf/token-only */
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%); /* expect: anypdf/token-only scale-unlimited/declaration-strict-value */
+  outline-color: color-mix(in oklab, currentcolor 50%, transparent); /* expect: anypdf/token-only */
+  background-image: linear-gradient(45deg, #000, transparent); /* expect: anypdf/token-only */
+}
+
+.raw-type {
+  font-family: 'Inter', sans-serif; /* expect: anypdf/token-only scale-unlimited/declaration-strict-value */
+  font-size: 14px; /* expect: scale-unlimited/declaration-strict-value */
+  font-weight: bold; /* expect: scale-unlimited/declaration-strict-value */
+  line-height: 1.5; /* expect: scale-unlimited/declaration-strict-value */
+  letter-spacing: 0.02em; /* expect: scale-unlimited/declaration-strict-value */
+  font: 600 1rem/1.4 serif; /* expect: anypdf/token-only */
+}
+
+.raw-space {
+  margin: 0 12px; /* expect: anypdf/token-only */
+  padding-block: 4px; /* expect: anypdf/token-only */
+  gap: 1rem; /* expect: anypdf/token-only */
+  inset-block-start: calc(100% - 3px); /* expect: anypdf/token-only */
+  border-radius: 6px; /* expect: anypdf/token-only */
+  margin-block: var(--space-4, 16px); /* expect: anypdf/token-only */
+  text-underline-offset: 0.15em; /* expect: anypdf/token-only */
+}
+
+.raw-motion {
+  transition: opacity 0.2s ease; /* expect: anypdf/token-only */
+  transition-duration: 150ms; /* expect: scale-unlimited/declaration-strict-value */
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1); /* expect: anypdf/token-only */
+  z-index: 10; /* expect: scale-unlimited/declaration-strict-value */
+}
+
+.raw-tokens {
+  color: var(--color-gray-500); /* expect: anypdf/token-only */
+  font-size: var(--font-size-lg); /* expect: anypdf/token-only */
+  padding: var(--spacing-4); /* expect: anypdf/token-only */
+  --local-gap: 12px; /* expect: anypdf/token-only */
+}
+
+.physical {
+  margin-left: var(--space-2); /* expect: property-disallowed-list */
+  text-align: left; /* expect: declaration-property-value-disallowed-list */
+}

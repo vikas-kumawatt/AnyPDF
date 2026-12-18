@@ -1046,7 +1046,7 @@
 
   .ui-font-preview p {
     margin: 0;
-    font-size: var(--font-size-xl);
+    font-size: var(--font-picker-preview-size);
   }
 
   .ui-position-grid {
@@ -1374,7 +1374,7 @@
 
   .ui-prose {
     max-inline-size: var(--size-layout-content-max);
-    line-height: var(--font-line-height-relaxed);
+    line-height: var(--prose-line-height);
   }
 
   .ui-prose :where(p, ul, ol, blockquote, pre, table) {
@@ -1401,7 +1401,7 @@
     padding-inline-start: var(--space-4);
     border-inline-start: var(--border-width-thick) solid var(--color-text);
     font-family: var(--font-heading);
-    font-size: var(--font-size-lg);
+    font-size: var(--prose-quote-size);
   }
 
   .ui-prose code {
