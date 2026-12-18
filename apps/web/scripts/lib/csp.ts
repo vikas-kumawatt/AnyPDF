@@ -73,3 +73,36 @@ export function addSources(csp: string, directive: string, sources: Iterable<str
   parts[index] = merged.join(' ');
   return parts.filter((p) => p !== '').join('; ');
 }
+
+/**
+ * Sources a production CSP must never contain (PRD §6.3, ADR-0001 §4). The dev server relaxes
+ * style-src with 'unsafe-inline' (scripts/lib/dev-headers.ts); this check keeps that, or any other
+ * loosening, out of dist/_headers. Schemes and wildcards would let requests leave the origin.
+ */
+export const FORBIDDEN_SOURCES = [
+  "'unsafe-inline'",
+  "'unsafe-eval'",
+  "'unsafe-hashes'",
+  "'strict-dynamic'",
+  '*',
+  'http:',
+  'https:',
+  'ws:',
+  'wss:',
+] as const;
+
+/** Throws if a CSP meant for production contains a forbidden source or lacks Trusted Types. */
+export function assertProductionCsp(csp: string): void {
+  const problems: string[] = [];
+  for (const part of csp.split(';')) {
+    const [name = '', ...sources] = part.trim().split(/\s+/);
+    for (const source of sources) {
+      if ((FORBIDDEN_SOURCES as readonly string[]).includes(source) || source.startsWith('*.'))
+        problems.push(`${name} ${source}`);
+    }
+  }
+  if (!/(^|;)\s*require-trusted-types-for 'script'\s*(;|$)/.test(csp))
+    problems.push("require-trusted-types-for 'script' is missing");
+  if (problems.length > 0)
+    throw new Error(`Production CSP is weaker than PRD §6.3 allows: ${problems.join(', ')}`);
+}

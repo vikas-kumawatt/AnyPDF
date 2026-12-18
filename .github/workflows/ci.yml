@@ -68,6 +68,8 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: pnpm exec playwright install --with-deps "$BROWSER"
+      # Every spec runs under the zero cross-origin requests guard (e2e/fixtures.ts, P1-05): a test
+      # fails if the browser requests anything outside the app's origin.
       - name: Run e2e
         env:
           PW_BROWSERS: ${{ matrix.browser }}
@@ -194,7 +196,3 @@ jobs:
   #     - run: pnpm exec wrangler pages deploy apps/web/dist --project-name=<project> --branch="$GITHUB_REF_NAME"
   #       env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}' }
   #     - run: echo "Then run the header checks in docs/deploy/cloudflare-pages.md §5"
-
-  # TODO(P1-05): zero cross-origin request guard. Lands as a Playwright fixture that fails a
-  # test on any request leaving the origin, so it runs inside the e2e job above; no new job is
-  # needed. Remove this note once the fixture is in place and e2e covers the built app.

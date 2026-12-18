@@ -158,6 +158,34 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.node } },
   },
   {
+    // Every e2e spec uses e2e/fixtures.ts, whose `test` carries the zero cross-origin requests guard
+    // (P1-05). Types may still come from Playwright.
+    files: ['e2e/**/*.ts'],
+    ignores: ['e2e/fixtures.ts', 'e2e/lib/**'],
+    rules: {
+      // Playwright fixtures must destructure their first argument, even when they use none.
+      'no-empty-pattern': ['error', { allowObjectPatternsAsParameters: true }],
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              message:
+                "Import test and expect from './fixtures.ts' so the origin guard runs (P1-05).",
+              allowTypeImports: true,
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The guard's own proof makes off-origin requests on purpose, from the browser, to a local server.
+    files: ['e2e/origin-guard.spec.ts'],
+    rules: { 'no-restricted-globals': 'off' },
+  },
+  {
     // Dev-only font fetcher for the benchmark corpus (pinned commit, sha256-checked). Never shipped.
     files: ['bench/src/corpus/fonts.ts'],
     rules: { 'no-restricted-globals': 'off' },

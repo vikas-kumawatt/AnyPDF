@@ -1,7 +1,9 @@
+import { fileURLToPath } from 'node:url';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { enginesIntegration } from './scripts/lib/engines.ts';
+import { securityHeadersDev } from './scripts/lib/dev-headers.ts';
 
 /**
  * AnyPDF site build (ADR-0001 §3).
@@ -13,6 +15,9 @@ import { enginesIntegration } from './scripts/lib/engines.ts';
  * - Core engines (PDFium) are served under /engines/ with content-hashed names, outside dist/_astro
  *   (scripts/lib/engines.ts, architecture §7). Workers are ES modules: they load the engine glue
  *   with a dynamic import() at run time.
+ * - The dev server sends the production security headers from public/_headers, with the dev-only CSP
+ *   relaxations listed in scripts/lib/dev-headers.ts (P1-05). The plugin is `apply: 'serve'`, so it
+ *   never runs in a build.
  * - Tailwind v4 through its Vite plugin: src/styles/base.css imports it, then the design tokens
  *   (@anypdf/tokens, P1-26), so every utility and every value comes from the token build.
  */
@@ -24,7 +29,13 @@ export default defineConfig({
     inlineStylesheets: 'never',
   },
   integrations: [react(), enginesIntegration()],
-  vite: { plugins: [tailwindcss()], worker: { format: 'es' } },
+  vite: {
+    plugins: [
+      tailwindcss(),
+      securityHeadersDev(fileURLToPath(new URL('./public/_headers', import.meta.url))),
+    ],
+    worker: { format: 'es' },
+  },
   devToolbar: { enabled: false },
   // Link prefetching is off: public pages ship no JavaScript (Development.md §10).
   prefetch: false,

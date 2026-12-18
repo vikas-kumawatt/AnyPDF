@@ -1,0 +1,85 @@
+import type { BrowserContext, Page, Request, WebSocket } from '@playwright/test';
+
+/**
+ * The zero cross-origin requests guard (P1-05, PRD §6.3, Development.md §7 "Security"). AnyPDF never
+ * sends anything off the machine, so during an e2e test every request the browser makes must go to
+ * the app's own origin. `e2e/fixtures.ts` attaches a guard to every test's browser context and fails
+ * the test if anything else was requested.
+ *
+ * What it sees (Playwright 1.63):
+ * - every request a page makes, and requests from its dedicated and shared workers, through the
+ *   context's `request` event; popups and pages opened later are in the same context;
+ * - requests made by service workers, in Chromium (`request.serviceWorker()`); Firefox and WebKit
+ *   don't report them to Playwright;
+ * - WebSocket connections, through each page's `websocket` event.
+ * Requests that the CSP blocks never start, so they fire no event: the CSP is the first line, this
+ * guard the second. Requests answered by `page.route()` are still recorded: a test that serves a
+ * fake origin through a route must list it in `allowedOrigins`.
+ */
+
+/** URL schemes that never touch the network. */
+const LOCAL_SCHEMES = new Set(['data:', 'about:', 'javascript:']);
+
+/** The origin a URL would contact, or null if it contacts none. `blob:` URLs carry their creator's origin. */
+export function originOf(url: string): string | null {
+  const parsed = new URL(url);
+  if (LOCAL_SCHEMES.has(parsed.protocol)) return null;
+  if (parsed.protocol === 'blob:') return originOf(parsed.pathname);
+  if (parsed.protocol === 'ws:' || parsed.protocol === 'wss:') {
+    // A WebSocket to the page's own host and port is same-origin traffic (CSP 'self' matches it).
+    parsed.protocol = parsed.protocol === 'ws:' ? 'http:' : 'https:';
+  }
+  // Opaque origins ("null") are reported as the full URL so the message says where it went.
+  return parsed.origin === 'null' ? url : parsed.origin;
+}
+
+/** True if a request to `url` stays on one of `allowed` (origins such as http://127.0.0.1:4321). */
+export function isAllowed(url: string, allowed: readonly string[]): boolean {
+  const origin = originOf(url);
+  return origin === null || allowed.includes(origin);
+}
+
+export interface Violation {
+  url: string;
+  /** Who made it: a resource type (document, fetch, image…), "websocket", or "service worker …". */
+  kind: string;
+}
+
+/** Records every off-origin request in one browser context. */
+export class OriginGuard {
+  readonly violations: Violation[] = [];
+  private readonly allowed: readonly string[];
+
+  constructor(context: BrowserContext, allowedOrigins: readonly string[]) {
+    if (allowedOrigins.length === 0) throw new Error('origin guard: no allowed origin given');
+    this.allowed = allowedOrigins.map((o) => new URL(o).origin);
+    context.on('request', (r) => {
+      this.check(r.url(), kindOf(r));
+    });
+    for (const page of context.pages()) this.watchPage(page);
+    context.on('page', (page) => {
+      this.watchPage(page);
+    });
+  }
+
+  private watchPage(page: Page): void {
+    page.on('websocket', (ws: WebSocket) => {
+      this.check(ws.url(), 'websocket');
+    });
+  }
+
+  private check(url: string, kind: string): void {
+    if (!isAllowed(url, this.allowed)) this.violations.push({ url, kind });
+  }
+
+  /** A readable report for a failed test. */
+  report(): string {
+    const lines = this.violations.map((v) => `  ${v.kind}: ${v.url}`);
+    return `Requests left the app's origin (allowed: ${this.allowed.join(', ')}):\n${lines.join('\n')}`;
+  }
+}
+
+function kindOf(r: Request): string {
+  const worker = r.serviceWorker();
+  return worker ? `service worker ${worker.url()} (${r.resourceType()})` : r.resourceType();
+}

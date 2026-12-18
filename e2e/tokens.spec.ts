@@ -11,7 +11,8 @@ import {
 import { tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 import { compileTailwind } from '../packages/tokens/test/compile-tailwind';
 
@@ -157,6 +158,13 @@ test.describe('built app (apps/web)', () => {
   test.describe.configure({ mode: 'serial', timeout: 180_000 });
 
   const VARIANT_ORIGIN = 'http://tokens-variant.test';
+  // Variant builds are served from disk through page.route() on this made-up origin, so the origin
+  // guard (e2e/fixtures.ts) allows it next to the app.
+  test.use({
+    allowedOrigins: async ({ baseURL }, use) => {
+      await use([new URL(baseURL ?? '').origin, VARIANT_ORIGIN]);
+    },
+  });
   const TYPES: Record<string, string> = {
     '.html': 'text/html; charset=utf-8',
     '.css': 'text/css; charset=utf-8',

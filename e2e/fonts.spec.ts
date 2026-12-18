@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 
 /**
  * P1-27 acceptance: self-hosted fonts (packages/tokens/fonts, ADR-0007 §3 point 5).

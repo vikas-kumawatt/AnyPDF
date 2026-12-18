@@ -88,6 +88,25 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Do / Don't:** P1-18's licences page must read font names from `packages/tokens/fonts/manifest.json` at build time. Run `pnpm lint:tokens` after adding any file under `src/`.
 - **Source:** Verified (`packages/lint-rules/test/guard.test.ts`, `pnpm lint:tokens`)
 
+### 2026-12-16 · Origin guard: wrap `context`, `test.fail()` proves it, and what Playwright can't see · `testing` `browser` `ci` `decision`
+- **Context:** P1-05 (`e2e/fixtures.ts`, `e2e/lib/origin-guard.ts`, `e2e/origin-guard.spec.ts`).
+- **Learning:**
+  1. Overriding the built-in `context` fixture in `test.extend` puts the guard on every test that uses `page` or `context`; an assertion after `await use(context)` fails the test, and a test marked `test.fail()` counts that teardown failure as the expected one. With the assertion removed, the four `test.fail()` cases report "Expected to fail, but passed", so the proof can fail.
+  2. `context.on('request')` sees page requests, dedicated-worker requests and, in Chromium, service-worker requests (`request.serviceWorker()`); WebSockets need `page.on('websocket')`. Requests answered by `page.route()` still fire `request`. Requests blocked by the CSP never start and fire nothing, so the proof pages are served without a CSP.
+  3. An option fixture can't be overridden with a function that depends on a fixture added in a later `extend` through `test.use()` ("has unknown parameter"); put the override in that same `extend` call. `test.use({ allowedOrigins: async ({}, use) => … })` reading a variable set in `beforeAll` works, since `beforeAll` runs before test fixtures.
+  4. Playwright fixtures must destructure their first argument; ESLint's `no-empty-pattern` needs `allowObjectPatternsAsParameters` for `e2e/**`.
+- **Do / Don't:** Import `test`/`expect` from `e2e/fixtures.ts` (ESLint enforces it). A spec that serves its own origin sets `allowedOrigins` to it; never add a third-party origin. A context made with `browser.newContext()` needs its own `OriginGuard`.
+- **Source:** Verified in Chromium (`PW_BROWSERS=chromium pnpm test:e2e`, full suite green under the guard; guard-removed run fails the four proof tests). Firefox and WebKit: Inferred (still-open.md §2)
+
+### 2026-12-16 · `astro dev` under the production CSP: only style-src needs relaxing · `browser` `pwa` `decision` `testing`
+- **Context:** P1-05 (`apps/web/scripts/lib/dev-headers.ts`, `e2e/dev-headers.spec.ts`).
+- **Learning:**
+  1. Astro 7.5 dev pages carry inline scripts (theme boot, island runtime, directives) and Vite injects CSS as `<style>` elements it rewrites on hot updates. Hashing each HTML response's inline scripts into `script-src` is enough for scripts; styles need `style-src 'self' 'unsafe-inline'` (without it Chromium reports `style-src-elem blocked inline` on every page). Trusted Types, COOP/COEP and `connect-src 'self'` stay on: islands, TanStack Router and Vite's same-origin HMR WebSocket all work in Chromium.
+  2. A Connect middleware in a Vite plugin (`apply: 'serve'`, `enforce: 'pre'`) can buffer HTML by deferring `writeHead` and wrapping `write`/`end`; Astro streams pages with `writeHead` + `write` + `end`.
+  3. The `astro dev` command may detach into a background daemon ("Stop: astro dev stop"); tests start the server through Astro's `dev()` API in a child process with `cwd: apps/web` (`e2e/lib/dev-server.ts`). Run that spec serially, or each worker starts a server on the same port.
+- **Do / Don't:** Change dev-only CSP behaviour only through `DEV_CSP_RELAXATIONS` and its tests. `postbuild.ts` (`assertProductionCsp`) fails a build whose CSP has `'unsafe-inline'`, `'unsafe-eval'`, `'unsafe-hashes'`, a scheme or wildcard, or no Trusted Types.
+- **Source:** Verified in Chromium (`e2e/dev-headers.spec.ts`; removing the style-src relaxation makes it fail). Firefox/Safari HMR socket under `connect-src 'self'`: Inferred
+
 ### 2026-12-14 · No-flash theme: one inline head script, delegated control, CSS fallback · `ux` `browser` `decision`
 - **Context:** P1-02 (`feat/P1-02-theming`).
 - **Learning:** Public pages may load no script file (`e2e/site.spec.ts`) and `pnpm size` failed on any inline script there too. The theme logic is one inline `<script>` at the top of `<head>` (`apps/web/src/site/theme-boot.js`, inlined with `?raw` by `theme.ts`, comments and indentation stripped). Same bytes on every page, so one CSP hash (4 in total now). `pnpm size` now allows exactly that script (compared byte for byte through `src/site/theme-script.ts`, ≤ 1 KiB gzip; 0.5 KiB today) and still fails any other inline script on a public page; Development.md §10 says so. It sets `data-theme` while the parser is still in `<head>`, wires every `[data-theme-control]` by a delegated `change` listener (no per-control script), syncs on `DOMContentLoaded`, `storage` and the media query. Without JS, `tokens.css` has `@media (prefers-color-scheme: dark) { :root:not([data-theme]) … }` and the switch is hidden until `data-theme-preference` exists.

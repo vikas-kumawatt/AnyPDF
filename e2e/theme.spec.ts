@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { cssVarName, themes, tokens, type TokenName } from '../packages/tokens/build/tokens.ts';
 import { failures, measurePairs, parseColour } from '../packages/tokens/test/contrast.ts';
 

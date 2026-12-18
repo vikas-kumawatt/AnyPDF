@@ -3,7 +3,8 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
 import { build, type Rolldown } from 'vite';
 
 import { enginesVitePlugin, servedEngineFiles } from '../apps/web/scripts/lib/engines.ts';
