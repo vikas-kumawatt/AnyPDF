@@ -34,7 +34,7 @@ const test = guarded.extend({
     }
     const profile = await mkdtemp(join(tmpdir(), 'anypdf-webkit-'));
     const persistent = await playwright.webkit.launchPersistentContext(profile);
-    const guard = new OriginGuard(persistent, allowedOrigins);
+    const guard = await OriginGuard.attach(persistent, allowedOrigins);
     try {
       await use(persistent);
     } finally {
@@ -351,7 +351,7 @@ test.describe('storage package', () => {
     // A fresh default context: ephemeral in every browser. Only WebKit lacks OPFS there, so the
     // others are given a getDirectory() that rejects the way WebKit's does.
     const ephemeral = await browser.newContext();
-    const guard = new OriginGuard(ephemeral, allowedOrigins);
+    const guard = await OriginGuard.attach(ephemeral, allowedOrigins);
     const page = await ephemeral.newPage();
     if (browserName !== 'webkit') {
       await page.addInitScript(() => {
