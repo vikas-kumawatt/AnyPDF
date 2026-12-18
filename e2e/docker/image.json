@@ -1,0 +1,4 @@
+{
+  "$comment": "The Playwright image that runs the e2e suite in CI (E2E (chromium)) and in `pnpm test:e2e:docker`, so screenshot baselines are made and checked with the same fonts and rendering. The tag must match the @playwright/test version in package.json; tools-cli/src/e2e-image.test.ts checks that and that ci.yml uses the same reference. Update both together.",
+  "image": "mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27"
+}
