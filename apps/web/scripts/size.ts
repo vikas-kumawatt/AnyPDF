@@ -32,7 +32,19 @@ const THEME_BOOT = inlineBootScript(
   readFileSync(join(import.meta.dirname, '..', 'src', 'site', 'theme-boot.js'), 'utf8'),
 );
 
+// The root language chooser's script (P1-29) is allowed on /index.html only, byte for byte, with the
+// same size budget.
+const ROOT_BOOT = inlineBootScript(
+  readFileSync(join(import.meta.dirname, '..', 'src', 'site', 'root-boot.js'), 'utf8'),
+);
+
 const failures: string[] = [];
+const rootBootGzip = gzipSync(ROOT_BOOT, { level: 9 }).length;
+if (rootBootGzip > BUDGETS.themeBootScriptGzip) {
+  failures.push(
+    `root boot script ${kib(rootBootGzip)} > ${kib(BUDGETS.themeBootScriptGzip)} (src/site/root-boot.js)`,
+  );
+}
 const themeBootGzip = gzipSync(THEME_BOOT, { level: 9 }).length;
 if (themeBootGzip > BUDGETS.themeBootScriptGzip) {
   failures.push(
@@ -46,7 +58,8 @@ for (const page of files.filter((f) => f.endsWith('.html'))) {
   const html = read(page);
   const closure = jsClosure(pageJsEntries(html), (url) => read(url));
   const bytes = closure.reduce((sum, url) => sum + gz(url), 0);
-  const inlineScripts = findInline(html).scripts.filter((s) => s !== THEME_BOOT).length;
+  const allowed = page === 'index.html' ? [THEME_BOOT, ROOT_BOOT] : [THEME_BOOT];
+  const inlineScripts = findInline(html).scripts.filter((s) => !allowed.includes(s)).length;
 
   if (APP_PAGE.test(page)) {
     if (bytes > worst.app.bytes) worst.app = { page, bytes };
@@ -85,7 +98,7 @@ if (precache > BUDGETS.precacheGzip)
   failures.push(`precache (dist/_astro) ${kib(precache)} > ${kib(BUDGETS.precacheGzip)}`);
 
 console.log(
-  `size: public pages with no JS: ${String(publicNoJs)} (theme boot script inline, ${kib(themeBootGzip)} gzip)`,
+  `size: public pages with no JS: ${String(publicNoJs)} (theme boot script inline, ${kib(themeBootGzip)} gzip; root chooser script ${kib(rootBootGzip)} gzip on / only)`,
 );
 console.log(
   `size: largest tool-island page: ${kib(worst.tool.bytes)} gzip (${worst.tool.page || 'none'}), budget ${kib(BUDGETS.toolIslandGzip)}`,

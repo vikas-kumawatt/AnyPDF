@@ -154,7 +154,7 @@ Each `text.*` role compiles to a utility (`.text-h1` and so on) that sets family
 
 ## 3. Information architecture
 
-All public URLs are **locale-prefixed**: `/{locale}/…` (e.g. `/en/`, `/es/`, `/ar/`). `/` redirects to the best match from the saved preference or `navigator.languages`. Search engines get static pages for every locale (§10).
+All public URLs are **locale-prefixed**: `/{locale}/…` (e.g. `/en/`, `/es/`, `/ar/`). `/` is a language chooser: it sends people to their saved language, and otherwise suggests the best match from `navigator.languages` without redirecting ([ADR-0008 §6 question 3](docs/adr/0008-locale-urls-slugs-and-translation.md#6-open-questions)). Search engines get static pages for every locale (§10).
 
 ```
 /{locale}/                         Home: categories, search, favourites, recently used, drop zone

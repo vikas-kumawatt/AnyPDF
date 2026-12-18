@@ -18,8 +18,7 @@ const t = getT(locale.code);
 <BaseLayout
   locale={locale}
   route={{ kind: 'app', route }}
-  title={t(`app.screens.${route}`)}
-  noindex
+  seo={{ title: t(`app.screens.${route}`), noindex: true }}
 >
   <noscript><p>{t('app.noscript')}</p></noscript>
   <AppShell client:only="react" i18n={islandMessages(locale.code, ['common', 'app'])} />

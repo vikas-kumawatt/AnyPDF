@@ -11,7 +11,8 @@ interface Props {
 
 const { locale, route } = Astro.props;
 const t = getT(locale.code);
-// TODO(P1-29): footer site map by category (design.md §10).
+// TODO(P1-31): footer site map by category (design.md §10), once tool categories come from the
+// content collections and tool registry. Left out of P1-29 (still-open.md §6).
 ---
 
 <footer class="site-footer">

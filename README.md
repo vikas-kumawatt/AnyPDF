@@ -6,7 +6,7 @@ The goal is to match the tool range of the leading PDF websites and beat them on
 
 ## Status
 
-**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is in progress.** There is no usable app yet: the site shell builds (P1-01) with the i18n framework (P1-19), but tools, translations and SEO metadata are still placeholders (every locale shows English until P12-01). Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
+**Phase 0 (Foundations & decisions) is complete. Phase 1 (Platform core) is in progress.** There is no usable app yet: the site shell builds (P1-01) with the i18n framework (P1-19), with SEO metadata generated for every page (P1-29), but tools, page content and translations are still placeholders (every locale shows English until P12-01), and the production domain is not chosen yet (D-03), so absolute URLs use the placeholder `https://anypdf.invalid`. Progress is tracked in [tasks.md](tasks.md), and loose ends from finished work are in [still-open.md](still-open.md).
 
 What exists so far:
 
@@ -27,6 +27,7 @@ What exists so far:
 - The PDFium adapter `packages/engine-pdfium`: open (with passwords), page sizes and rotation, rendering of whole pages and regions, and text with character boxes. It passes the contract suite and renders the whole benchmark corpus without a crash; it is not wired into the app yet.
 - The pdf-lib engine adapter `packages/engine-pdflib` (P1-11): merges, selects, reorders and rotates pages, and keeps the inputs' bookmarks, links and form fields. Encrypted inputs come out decrypted, to be re-encrypted through qpdf (P1-12).
 - The qpdf adapter `packages/engine-qpdf` (P1-12): check, AES-256 encrypt and decrypt, linearise and repair through qpdf compiled to WASM. Its WASM tests need the engine built with `pnpm wasm:build qpdf` (Docker) and skip without it; CI builds it.
+- The SEO foundation (P1-29): every page's `<head>` comes from a typed `seo` prop, with the canonical URL and the hreflang cluster across all locales generated from the route, Open Graph tags and JSON-LD (WebApplication, BreadcrumbList, HowTo, FAQPage, Organization, WebSite). The build writes one sitemap per locale plus an index, `robots.txt`, `llms.txt` and `_redirects` (from `packages/i18n/redirects.json`), and fails if a canonical is wrong, an hreflang cluster isn't reciprocal or a JSON-LD block is invalid. `/` is a crawlable language chooser that sends people to the language they last picked.
 - The storage package `packages/storage`: files in the browser's private file system (OPFS), metadata in IndexedDB, the persistent-storage request, a quota reading and a tested "Clear all data".
 
 ## Quick start
@@ -58,7 +59,7 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | `pnpm check` | Lint, i18n check, typecheck and unit tests |
 | `pnpm i18n:check` | Check `locales.json`, the message catalogues (ICU syntax, placeholders, plurals, missing keys) and the slug maps ([packages/i18n/README.md](packages/i18n/README.md)) |
 | `pnpm dev` | Astro dev server for `apps/web` (Turborepo rebuilds the design tokens first) |
-| `pnpm build` | Rebuild the design tokens, build the site into `apps/web/dist` and write the CSP hashes into `dist/_headers` |
+| `pnpm build` | Rebuild the design tokens, build the site into `apps/web/dist`, write the CSP hashes into `dist/_headers`, check every page's SEO metadata, and write the sitemaps and `dist/_redirects` |
 | `pnpm preview` | Serve `apps/web/dist` with the headers from `dist/_headers` |
 | `pnpm size` | Check the built site against the size budgets ([Development.md §10](Development.md#10-performance-practices)) |
 | `pnpm format` / `pnpm format:check` | Format with Prettier, or check formatting |
@@ -78,7 +79,7 @@ CI runs e2e on Chromium, Firefox and WebKit.
 
 | Path | Contents |
 |---|---|
-| `apps/web/` | The Astro site and app: pages, layouts, islands, the app shell, build scripts, and `public/` (brand assets, `_headers` and `_redirects` for Cloudflare Pages) |
+| `apps/web/` | The Astro site and app: pages, layouts, islands, the app shell, build scripts, and `public/` (brand assets and `_headers` for Cloudflare Pages; `_redirects` is generated from `packages/i18n/redirects.json`) |
 | `packages/` | Shared packages (so far `core`; `tokens`, the design tokens; `ui`, the component library; `i18n`, locales, messages, slugs and `Intl` helpers; `engine-api`, the engine interfaces, registry and contract suite; `engine-pdfium`, the PDFium adapter; `engine-pdflib`, the pdf-lib assembler adapter; `engine-qpdf`, the qpdf adapter; and `storage`, local file storage and clear-all) |
 | `tools-cli/` | Build and repo tooling: licence gate, WASM pipeline, brand generator |
 | `wasm/` | WASM engine recipes and the sha256 manifest |

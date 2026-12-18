@@ -261,7 +261,7 @@ export interface ToolManifest<O> {
 - **Islands**: the `ToolApp` island hydrates with `client:idle` (or `client:visible` below the fold) and takes the tool ID and locale as props. The static HTML around it carries the H1, lead, steps, FAQ and related links.
 - **Generated artifacts**: per-locale sitemaps plus a sitemap index, `robots.txt`, `llms.txt`, OG images (Satori to PNG at build, cached by content hash), and redirect files.
 - **CI checks**: every page has a unique title and description and a valid canonical. hreflang clusters are complete and reciprocal. JSON-LD validates against the schema.org types. No orphan pages and no broken internal links (offline crawler). Lighthouse CI on each page template per locale group (LTR, RTL, CJK).
-- **Root `/`**: a static page that sends people to their locale (using the saved preference or `navigator.languages`, through a tiny inline script) and shows a crawlable list of language links for bots, marked as `x-default`. The inline script is allowed by its `'sha256-…'` hash in the CSP, like Astro's other inline scripts (see §8).
+- **Root `/`**: a static, crawlable list of language links, marked as `x-default`. A tiny inline script sends people to their saved language; without one it only suggests the best match from `navigator.languages` and never redirects, so crawlers always get the list ([ADR-0008 §6 question 3](docs/adr/0008-locale-urls-slugs-and-translation.md#6-open-questions)). The inline script is allowed by its `'sha256-…'` hash in the CSP, like Astro's other inline scripts (see §8).
 
 ### 6.12 Workflows (AUTO-02)
 - A typed DAG. Nodes are tool manifests, and edges carry file types. A type checker rejects incompatible connections.

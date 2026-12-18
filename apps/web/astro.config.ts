@@ -1,6 +1,7 @@
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { SITE_ORIGIN } from './src/site/site-config.ts';
 
 /**
  * AnyPDF site build (ADR-0001 §3).
@@ -13,6 +14,8 @@ import { defineConfig } from 'astro/config';
  *   (@anypdf/tokens, P1-26), so every utility and every value comes from the token build.
  */
 export default defineConfig({
+  // Placeholder until D-03 decides the domain; the one place to change it is src/site/site-config.ts.
+  site: SITE_ORIGIN,
   output: 'static',
   trailingSlash: 'always',
   build: {

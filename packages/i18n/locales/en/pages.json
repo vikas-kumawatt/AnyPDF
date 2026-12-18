@@ -5,7 +5,8 @@
     "toolsHeading": "Tools",
     "convertHeading": "Convert",
     "guidesHeading": "Guides",
-    "compareHeading": "Comparisons"
+    "compareHeading": "Comparisons",
+    "description": "Merge, compress and convert PDFs in your browser. Free, private, and your files never leave your device."
   },
   "info": {
     "privacy": "Privacy",
@@ -13,23 +14,35 @@
     "faq": "FAQ",
     "benchmarks": "Benchmarks",
     "licenses": "Licences",
-    "placeholderBody": "Placeholder page. Content arrives with the content collections."
+    "placeholderBody": "Placeholder page. Content arrives with the content collections.",
+    "descriptions": {
+      "privacy": "How AnyPDF keeps your files on your device: no uploads, no accounts, no tracking.",
+      "about": "About AnyPDF: free PDF tools that run entirely in your browser.",
+      "faq": "Answers to common questions about AnyPDF, privacy, offline use and supported files.",
+      "benchmarks": "How fast and how accurate AnyPDF is, measured on a public test corpus.",
+      "licenses": "The open-source components AnyPDF uses and their licences."
+    }
   },
   "convert": {
     "title": "Convert {from} to {to}",
-    "lead": "Placeholder format page."
+    "lead": "Placeholder format page.",
+    "description": "Convert {from} to {to} in your browser. Free, and the files stay on your device."
   },
   "guide": {
     "title": "Guide: {slug}",
-    "lead": "Placeholder guide."
+    "lead": "Placeholder guide.",
+    "description": "How-to guide for AnyPDF: {slug}."
   },
   "compare": {
     "title": "Comparison: {slug}",
-    "lead": "Placeholder comparison page."
+    "lead": "Placeholder comparison page.",
+    "description": "How AnyPDF compares: {slug}."
   },
   "root": {
     "title": "AnyPDF",
-    "chooseLanguage": "Choose a language"
+    "chooseLanguage": "Choose a language",
+    "description": "Free PDF tools that run in your browser. Choose your language.",
+    "suggestion": "Continue in {language}"
   },
   "notFound": {
     "title": "Page not found",
@@ -196,5 +209,8 @@
       "proseQuote": "Your files never leave your device.",
       "proseCodeLabel": "Example:"
     }
+  },
+  "llms": {
+    "aboutHeading": "About AnyPDF"
   }
 }

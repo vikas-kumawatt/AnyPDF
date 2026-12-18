@@ -1,36 +1,87 @@
 ---
 /**
- * TODO(P1-29): PLACEHOLDER root page. P1-29 builds the real x-default language chooser and decides
- * whether / redirects (ADR-0008 §3 point 4, §6 question 3). Until then / is a static list of locale
- * links, each in its own language, with no script, so it works without JavaScript and needs no CSP hash.
+ * The root page `/` (P1-29, ADR-0008 §3 point 4, §6 question 3 answered): a static, crawlable
+ * language chooser and the `x-default` of the home pages' hreflang cluster. Every link is in its own
+ * language. With no JavaScript, or for a crawler, it is just this list.
+ * root-boot.js (inline, CSP hash) redirects only when the person has saved a language (by picking
+ * one here or in a switcher); otherwise it un-hides the suggestion for the best match from
+ * navigator.languages and moves nothing. There are no IP or Accept-Language redirects (PRD §6.7).
  */
 import '../styles/base.css';
+import SeoHead from '../components/SeoHead.astro';
+import { fontPreloadUrls } from '../site/fonts.ts';
 import { getT } from '../site/i18n.ts';
+import { organizationJsonLd, webSiteJsonLd } from '../site/jsonld.ts';
+import { ROOT_BOOT_SCRIPT } from '../site/locale-preference.ts';
 import { DEFAULT_LOCALE, siteLocales } from '../site/locales.ts';
 import { homePath } from '../site/routes.ts';
+import { ROOT_PATH, rootHeadMeta } from '../site/seo.ts';
+import { THEME_BOOT_SCRIPT } from '../site/theme.ts';
 
-const t = getT(DEFAULT_LOCALE.code);
+const locale = DEFAULT_LOCALE;
+const t = getT(locale.code);
+const siteName = t('common.site.name');
+const meta = rootHeadMeta({
+  locale,
+  fullTitle: t('pages.root.title'),
+  seo: {
+    title: t('pages.root.title'),
+    description: t('pages.root.description'),
+    jsonLd: [webSiteJsonLd(siteName, ROOT_PATH), organizationJsonLd(siteName)],
+  },
+});
+const locales = siteLocales().map((l) => ({
+  locale: l,
+  href: homePath(l.segment),
+  // The suggestion is written in the language it suggests.
+  suggestion: getT(l.code)('pages.root.suggestion', { language: l.name }),
+}));
 ---
 
 <!doctype html>
-<html lang={DEFAULT_LOCALE.code} dir={DEFAULT_LOCALE.dir}>
+<html lang={locale.code} dir={locale.dir}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline set:html={THEME_BOOT_SCRIPT} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{t('pages.root.title')}</title>
+    {fontPreloadUrls(locale.code).map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <SeoHead meta={meta} siteName={siteName} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <main id="main" class="site-main">
       <h1>{t('pages.root.title')}</h1>
+      {
+        locales.map((l) => (
+          <p
+            class="lead"
+            hidden
+            data-root-suggest={l.locale.segment}
+            data-root-primary={l.locale.segment.split('-')[0]}
+            lang={l.locale.code}
+            dir={l.locale.dir}
+          >
+            <a href={l.href} hreflang={l.locale.hreflang} data-locale-link={l.locale.segment}>
+              {l.suggestion}
+            </a>
+          </p>
+        ))
+      }
       <nav aria-label={t('pages.root.chooseLanguage')}>
         <ul>
           {
-            siteLocales().map((l) => (
+            locales.map((l) => (
               <li>
-                <a href={homePath(l.segment)} hreflang={l.hreflang} lang={l.code} dir={l.dir}>
-                  {l.name}
+                <a
+                  href={l.href}
+                  hreflang={l.locale.hreflang}
+                  lang={l.locale.code}
+                  dir={l.locale.dir}
+                  data-locale-link={l.locale.segment}
+                >
+                  {l.locale.name}
                 </a>
               </li>
             ))
@@ -38,5 +89,6 @@ const t = getT(DEFAULT_LOCALE.code);
         </ul>
       </nav>
     </main>
+    <script is:inline set:html={ROOT_BOOT_SCRIPT} />
   </body>
 </html>

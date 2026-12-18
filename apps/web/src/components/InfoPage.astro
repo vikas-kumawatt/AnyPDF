@@ -13,9 +13,10 @@ interface Props {
 const { locale, page } = Astro.props;
 const t = getT(locale.code);
 const title = t(`pages.info.${page}`);
+const seo = { title, description: t(`pages.info.descriptions.${page}`) };
 ---
 
-<BaseLayout locale={locale} route={{ kind: 'info', page }} title={title}>
+<BaseLayout locale={locale} route={{ kind: 'info', page }} seo={seo}>
   <h1>{title}</h1>
   <p>{t('pages.info.placeholderBody')}</p>
 </BaseLayout>

@@ -23,7 +23,7 @@ const tables: { id: string; heading: string; rows: TokenRow[] }[] = tokenGroups(
 }));
 ---
 
-<BaseLayout locale={locale} title={title} noindex>
+<BaseLayout locale={locale} seo={{ title, noindex: true }}>
   <link slot="head" rel="stylesheet" href="/dev/tokens.css" />
   <h1>{title}</h1>
   <p class="lead">{t('pages.devTokens.lead')}</p>

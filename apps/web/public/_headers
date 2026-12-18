@@ -71,8 +71,8 @@
   Cache-Control: no-cache
 
 # App-only routes are never indexed (PRD §6.7): /{locale}/workspace/, /viewer/, /workflows/ and
-# /settings/ (design.md §3). The pages also carry <meta name="robots" content="noindex">.
-# TODO(P1-29): robots.txt disallows them as well.
+# /settings/ (design.md §3). The pages also carry <meta name="robots" content="noindex">, and
+# robots.txt disallows them (apps/web/src/site/crawl-files.ts, P1-29).
 /:locale/workspace/*
   X-Robots-Tag: noindex
 

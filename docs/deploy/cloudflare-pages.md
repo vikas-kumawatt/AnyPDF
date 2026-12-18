@@ -11,7 +11,7 @@ AnyPDF is a folder of static files. Cloudflare Pages serves it and sets the resp
 | File | Source (since P1-01) | In the build output |
 |---|---|---|
 | `_headers` | `apps/web/public/_headers` | Astro copies it to `apps/web/dist/_headers`; `apps/web/scripts/postbuild.ts` then adds the inline script and style hashes to the CSP. Edit the source, never `dist/` |
-| `_redirects` | `apps/web/public/_redirects` (stub) | Copied to `apps/web/dist/_redirects`. Later generated from `packages/i18n/redirects.json` (architecture §6.11, P1-29) |
+| `_redirects` | `packages/i18n/redirects.json` | Generated into `apps/web/dist/_redirects` by `apps/web/scripts/seo.ts` (P1-29), which checks every rule against the built pages; never edit the generated file |
 
 Cloudflare reads both files **only from the root of the build output directory**. A copy anywhere else does nothing.
 

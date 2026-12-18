@@ -6,6 +6,7 @@
   "description": "AnyPDF component library v1 (design.md §5): React components styled only from design tokens, monochrome, RTL-ready, every string through i18n.",
   "exports": {
     ".": "./src/index.ts",
+    "./jsonld": "./src/jsonld.ts",
     "./ui.css": "./src/ui.css"
   },
   "scripts": {

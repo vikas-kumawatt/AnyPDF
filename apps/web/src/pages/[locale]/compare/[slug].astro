@@ -16,9 +16,10 @@ const { slug } = Astro.params as { slug: string };
 const { locale } = Astro.props as { locale: LocaleInfo };
 const t = getT(locale.code);
 const title = t('pages.compare.title', { slug });
+const seo = { title, description: t('pages.compare.description', { slug }) };
 ---
 
-<BaseLayout locale={locale} route={{ kind: 'compare', slug }} title={title}>
+<BaseLayout locale={locale} route={{ kind: 'compare', slug }} seo={seo}>
   <h1>{title}</h1>
   <p class="lead">{t('pages.compare.lead')}</p>
 </BaseLayout>

@@ -6,15 +6,23 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getT, toolText } from '../../site/i18n.ts';
 import { localeStaticPaths } from '../../site/locales.ts';
 import { COMPARISONS, FORMAT_PAIRS, GUIDES, TOOLS } from '../../site/placeholder-content.ts';
-import { comparePath, convertPath, guidePath, toolPath } from '../../site/routes.ts';
+import { organizationJsonLd, webSiteJsonLd } from '../../site/jsonld.ts';
+import { comparePath, convertPath, guidePath, homePath, toolPath } from '../../site/routes.ts';
+import type { IndexableSeo } from '../../site/seo.ts';
 
 export const getStaticPaths = localeStaticPaths;
 const { locale } = Astro.props as { locale: LocaleInfo };
 const t = getT(locale.code);
 const seg = locale.segment;
+const siteName = t('common.site.name');
+const seo: IndexableSeo = {
+  title: t('pages.home.title'),
+  description: t('pages.home.description'),
+  jsonLd: [webSiteJsonLd(siteName, homePath(seg), locale.code), organizationJsonLd(siteName)],
+};
 ---
 
-<BaseLayout locale={locale} route={{ kind: 'home' }} title={t('pages.home.title')}>
+<BaseLayout locale={locale} route={{ kind: 'home' }} seo={seo}>
   <h1>{t('pages.home.title')}</h1>
   <p class="lead">{t('pages.home.lead')}</p>
   <section>

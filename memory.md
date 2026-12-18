@@ -32,7 +32,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 10. Redaction must remove the content underneath and be verified. Drawing a box is not redaction.
 11. **No hard-coded visual values.** Every colour, font, size and other visual value comes from `packages/tokens`. After editing its `src/`, run `pnpm tokens:build` and commit `build/`. The UI is monochrome, so meaning comes from icon, label, weight, border and pattern.
 12. **No hard-coded strings and no physical left/right CSS.** Everything goes through i18n (`getT` on Astro pages, `useT` + `islandMessages` props in islands; [packages/i18n/README.md](packages/i18n/README.md)) and uses logical properties. ESLint and Stylelint enforce both; run `pnpm i18n:check` after editing catalogues, slugs or `locales.json`.
-13. **Every public page is static HTML and SEO-complete.** App-only routes are `noindex`.
+13. **Every public page is static HTML and SEO-complete.** App-only routes are `noindex`. Pages pass a typed `seo` prop and a `RouteRef` to `BaseLayout`; canonical and hreflang are generated, and `pnpm build` fails on any SEO problem (`apps/web/scripts/seo.ts`). The origin is `SITE_ORIGIN` in `src/site/site-config.ts`.
 14. **A `license` field is not a licence check.** Read every licence file in the tarball and the libraries inside each WASM ([licence register](docs/licences/engine-licence-register.md)). The gate is `pnpm run licenses`.
 15. **Benchmark files come only from generator specs** in `bench/src/corpus/sets/` (or public files with a recorded licence). They must rebuild identically and pass the personal-data scan. Large files are built on demand, not committed.
 
@@ -44,6 +44,30 @@ This file is the project's long-term memory. **Read it before starting a task. A
 ---
 
 ## Log
+
+### 2026-12-18 · Root `/`: redirect only on a saved language, because Google's renderer forgets storage · `i18n` `decision`
+- **Context:** P1-29, ADR-0008 §6 question 3.
+- **Learning:** Google's Web Rendering Service follows client-side redirects "same as a regular browser" and clears localStorage, sessionStorage and cookies between page loads. A `navigator.languages` redirect on `/` would therefore be followed by Googlebot, but a redirect that needs a value saved on an earlier visit never fires for it. `/` now redirects only to `localStorage["anypdf.locale"]` (saved by a delegated click listener on any `data-locale-link`, in the theme boot script) and otherwise only un-hides a suggestion.
+- **Do / Don't:** Never redirect on browser language, IP or anything a crawler has on its first visit. A second inline script means a second allow-list entry in `pnpm size` (it fails any unknown inline script on a public page).
+- **Source:** Verified (developers.google.com "Fix Search-related JavaScript problems", read 2026-12-18; `e2e/seo.spec.ts`)
+
+### 2026-12-18 · SEO is validated from the built HTML, and sitemaps come from it too · `testing` `decision`
+- **Context:** P1-29 acceptance "validators pass; hreflang reciprocal across all locales".
+- **Learning:** `apps/web/scripts/seo.ts` reads every page in `dist/` after the build and fails on a wrong canonical, a cluster that isn't identical from every member (that is what reciprocal means here), a missing `x-default`, an indexable app or `/dev/` route, or a JSON-LD block missing properties for its type; then it writes the sitemaps from the same pages, so a page can't be built and left out (or listed and not built). Mutating one hreflang in a built page fails it with exit 1. `noindex` pages get no canonical and no hreflang, and pseudo-locale pages are `noindex`, or their clusters could never be reciprocal.
+- **Do / Don't:** Never write a canonical or hreflang by hand: give the page a `RouteRef` and let `seo.ts` build them. A new JSON-LD `@type` needs rules in `scripts/lib/seo.ts` first, or the build fails. P1-32's `seo:check` should extend this module, not start another.
+- **Source:** Verified (`apps/web/scripts/lib/seo.test.ts`, `pnpm build`, 2026-12-18)
+
+### 2026-12-18 · Build scripts run in plain Node: they can't import the i18n catalogues · `i18n` `process`
+- **Context:** P1-29, `scripts/seo.ts` importing a constant from a module that imported `@anypdf/i18n/catalogues`.
+- **Learning:** `catalogues.ts` uses Vite's `import.meta.glob`, which only exists inside Vite (Astro, Vitest). A Node script that imports it, even indirectly, crashes with `import.meta.glob is not a function`. `src/site/site-config.ts` holds the values both sides need (origin, sitemap name) and imports nothing.
+- **Do / Don't:** Keep anything `apps/web/scripts/*.ts` imports free of catalogue, slug-map and `?raw` imports; put shared constants in `site-config.ts`.
+- **Source:** Verified (build failure and fix, 2026-12-18)
+
+### 2026-12-18 · robots.txt disallow hides the noindex on app routes · `decision`
+- **Context:** P1-29 robots.txt, PRD §6.7 asks for both a disallow and noindex on app routes.
+- **Learning:** A crawler that obeys `Disallow` never fetches the page, so it never reads its `noindex` meta tag or header; a disallowed URL can still be listed (without content) if something links to it. We follow the PRD because nothing outside the site links to app routes. **Inferred** from how robots.txt and noindex interact; not tested against a search engine.
+- **Do / Don't:** If app URLs ever show up in search results, drop their `Disallow` lines so the `noindex` can be seen.
+- **Source:** Inferred
 
 ### 2026-12-14 · No-flash theme: one inline head script, delegated control, CSS fallback · `ux` `browser` `decision`
 - **Context:** P1-02 (`feat/P1-02-theming`).
