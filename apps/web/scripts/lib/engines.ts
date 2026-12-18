@@ -189,9 +189,11 @@ export function enginesIntegration(distDir: string = WASM_DIST): AstroIntegratio
   return {
     name: 'anypdf:engines',
     hooks: {
-      'astro:config:setup': ({ updateConfig }) => {
-        // Fail early, with the command to run, rather than in the middle of the build.
-        servedEngineFiles(distDir);
+      'astro:config:setup': ({ command, updateConfig }) => {
+        // Fail early, with the command to run, rather than in the middle of the build. `astro sync`
+        // (in `pnpm typecheck`) only writes types and never loads the virtual module, so it runs
+        // on a fresh checkout before `pnpm wasm:build pdfium`.
+        if (command !== 'sync') servedEngineFiles(distDir);
         updateConfig({ vite: { plugins: [enginesVitePlugin(distDir)] } });
       },
       'astro:server:setup': ({ server }) => {

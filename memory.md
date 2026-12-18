@@ -48,6 +48,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-18 · Check CI from a fresh clone: local generated folders hide missing types · `ci` `testing` `process`
+- **Context:** P0-06 follow-up. CI lint failed on every run from 2026-12-14 with 9 `@typescript-eslint/no-unsafe-*` ("error typed") errors, so i18n check, typecheck, PDFium WASM and unit tests never ran on GitHub.
+- **Learning:** Two fresh-checkout gaps, both hidden by generated folders on developer machines. (1) `?raw`, `?worker&url` and `import.meta.glob` get their types from `astro/client`, which only `apps/web/.astro/types.d.ts` referenced; `.astro/` is gitignored and written by `astro sync` in `pnpm typecheck`, which CI runs after `pnpm lint`. Fixed with a committed `apps/web/src/env.d.ts` (`/// <reference types="astro/client" />`). (`virtual:anypdf/engines` was already declared in `src/jobs/engines.d.ts`; `fonts.ts` had the same cause, `import.meta.glob`.) (2) `astro sync` then failed: the engines integration's `astro:config:setup` check demands `wasm/dist/pdfium/`, which CI builds a step later. The hook now skips the check when `command === 'sync'`.
+- **Do / Don't:** Before calling a CI failure "local passes", reproduce in a fresh `git clone` + `pnpm install --frozen-lockfile` and run the CI steps in the workflow's order. Don't make type-only commands (`astro sync`, lint) depend on build outputs.
+- **Source:** Verified (fresh clone 2026-12-18; Actions run 50349927239, `quality` job green; test in `apps/web/scripts/lib/engines.test.ts`)
+
 ### 2026-12-16 · Job system: cancel by terminating, results in an envelope, workers through one TT policy · `engine` `browser` `perf` `decision`
 - **Context:** P1-08 (`feat/P1-08-job-system`), [packages/jobs](packages/jobs/README.md).
 - **Learning:**
