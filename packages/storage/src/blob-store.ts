@@ -96,8 +96,18 @@ export class OpfsBlobStore implements BlobStore {
     if (typeof storage?.getDirectory !== 'function') {
       throw new StorageError('unsupported', 'OPFS is not available');
     }
+    let root: FileSystemDirectoryHandle;
     try {
-      const root = await storage.getDirectory();
+      root = await storage.getDirectory();
+    } catch (error) {
+      // No OPFS root at all means OPFS is unusable here, whatever the exception says: WebKit's
+      // ephemeral sessions (Playwright's default context; Safari private browsing, Inferred) reject
+      // with `UnknownError` (WebKit 26.6, e2e/storage.spec.ts). Report it as missing, not as a fault.
+      throw new StorageError('unsupported', 'OPFS is not available in this context', {
+        cause: error,
+      });
+    }
+    try {
       const dir = await root.getDirectoryHandle(OPFS_FILES_DIR, { create: true });
       const store = new OpfsBlobStore(dir, options.writer);
       // Some private modes expose OPFS but refuse writes (Inferred): probe once.

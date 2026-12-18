@@ -22,6 +22,12 @@ export interface LocaleInfo {
   readonly dir: Direction;
   /** ISO 15924 script code of the UI text. */
   readonly script: string;
+  /**
+   * Unicode numbering system (`Intl` `nu`, e.g. `latn`) for every number and date the UI prints.
+   * Pinned because ICU defaults differ between Node (the build) and browsers, and a difference breaks
+   * hydration. Use {@link formattingLocale}, never `code`, when creating an `Intl` formatter.
+   */
+  readonly numbering: string;
   readonly slugs: SlugPolicy;
   readonly wave: Wave;
   readonly translation: TranslationStatus;
@@ -60,6 +66,28 @@ export function getLocaleByCode(code: string): LocaleInfo {
   return found;
 }
 
+const formattingLocales = new Map<string, string>();
+
+/**
+ * The locale to give `Intl` (and intl-messageformat) for a locale code: the code with its pinned
+ * numbering system, e.g. `ar` → `ar-u-nu-latn`, so the static HTML built in Node and the hydrated
+ * island in any browser print the same digits. A code that isn't in the registry, or that already
+ * names a numbering system, is returned as it is.
+ */
+export function formattingLocale(code: string): string {
+  let result = formattingLocales.get(code);
+  if (result === undefined) {
+    const info = findLocaleByCode(code);
+    const locale = new Intl.Locale(code);
+    result =
+      info === undefined || locale.numberingSystem !== undefined
+        ? code
+        : new Intl.Locale(code, { numberingSystem: info.numbering }).toString();
+    formattingLocales.set(code, result);
+  }
+  return result;
+}
+
 const SEGMENT_PATTERN = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/;
 
 /** Checks the registry's own rules. Returns a list of problems (empty when valid). */
@@ -88,6 +116,8 @@ export function validateLocales(locales: readonly LocaleInfo[], source: string):
     const dir: string = l.dir;
     if (dir !== 'ltr' && dir !== 'rtl') problems.push(`${where}: dir must be ltr or rtl`);
     if (!/^[A-Z][a-z]{3}$/.test(l.script)) problems.push(`${where}: script must be ISO 15924`);
+    if (!Intl.supportedValuesOf('numberingSystem').includes(l.numbering))
+      problems.push(`${where}: numbering must be an Intl numbering system (e.g. latn)`);
     if (l.name.trim() === '') problems.push(`${where}: name is empty`);
     if ((l.code === source) !== (l.translation === 'source'))
       problems.push(`${where}: only the source locale has translation "source"`);

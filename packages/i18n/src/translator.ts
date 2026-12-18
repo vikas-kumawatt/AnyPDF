@@ -1,6 +1,7 @@
 import i18next, { type i18n } from 'i18next';
 import ICU from 'i18next-icu';
 import { splitKey, type MessageKey, type MessageParams, type Messages } from './keys.ts';
+import { formattingLocale } from './locales.ts';
 
 /**
  * The one formatting path for Astro pages and React islands: i18next with ICU MessageFormat
@@ -21,7 +22,8 @@ export class MissingMessageError extends Error {}
 
 export function createTranslator(locale: string, messages: Messages): Translator {
   const instance: i18n = i18next.createInstance();
-  void instance.use(new ICU()).init({
+  // Plural `#` and `{n, number}` format with the locale's pinned numbering system, like intl.ts.
+  void instance.use(new ICU({ parseLngForICU: formattingLocale })).init({
     lng: locale,
     fallbackLng: false,
     resources: { [locale]: messages },

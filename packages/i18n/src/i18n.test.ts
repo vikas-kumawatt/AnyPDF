@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { buildLocaleCatalogue, groupCatalogueFiles } from './catalogue.ts';
 import { getCatalogue, getT, islandMessages, slugs } from './catalogues.ts';
 import { formatBytes, formatList, formatNumber, pluralCategories, pluralCategory } from './intl.ts';
-import { LOCALES, PUBLIC_LOCALES, SOURCE_LOCALE, validateLocales } from './locales.ts';
+import {
+  LOCALES,
+  PUBLIC_LOCALES,
+  SOURCE_LOCALE,
+  formattingLocale,
+  validateLocales,
+} from './locales.ts';
 import { PSEUDO_EXPANSION, pseudoMessage } from './pseudo.ts';
 import { createTranslator, MissingMessageError } from './translator.ts';
 import { validateSlugs } from './slugs.ts';
@@ -152,6 +158,35 @@ describe('slugs', () => {
     expect(problems).toMatch(/zusammenfügen.*ASCII/);
     expect(problems).toMatch(/"about" is a reserved segment/);
     expect(problems).toMatch(/ja uses English slugs/);
+  });
+});
+
+describe('pinned numbering system', () => {
+  // WebKit's ICU prints Arabic-Indic digits for plain `ar`, Node's prints Latin ones: an island
+  // hydrating in Safari then rendered other text than the static HTML (React error #418).
+  it('gives Intl the locale with its numbering system', () => {
+    expect(formattingLocale('ar')).toBe('ar-u-nu-latn');
+    expect(formattingLocale('ar-XB')).toBe('ar-XB-u-nu-latn');
+    expect(formattingLocale('ar-u-nu-arab')).toBe('ar-u-nu-arab');
+    expect(formattingLocale('xx')).toBe('xx');
+  });
+
+  it('applies it to the Intl helpers and to messages', () => {
+    for (const l of LOCALES) {
+      expect(
+        new Intl.NumberFormat(formattingLocale(l.code)).resolvedOptions().numberingSystem,
+      ).toBe(l.numbering);
+    }
+    expect(formatNumber('ar', 4.2)).toBe(new Intl.NumberFormat('ar-u-nu-latn').format(4.2));
+    expect(formatNumber('ar', 12)).toBe('12');
+    const t = createTranslator('ar', { common: { n: '{count, plural, other {# x}}' } });
+    expect(t.t('common.n' as never, { count: 12 })).toBe('12 x');
+  });
+
+  it('rejects an unknown numbering system', () => {
+    const ar = LOCALES.find((l) => l.code === 'ar');
+    if (!ar) throw new Error('no ar');
+    expect(validateLocales([{ ...ar, numbering: 'nope' }], 'ar').join()).toContain('numbering');
   });
 });
 

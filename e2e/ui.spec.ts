@@ -66,6 +66,8 @@ async function open(page: Page, v: Variant): Promise<void> {
     await page.evaluate(() => {
       document.documentElement.dataset['theme'] = 'dark';
     });
+    // Let colour transitions finish, so axe and snapshots see the settled theme (see packs.spec.ts).
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
   }
   await expect(page.locator('html')).toHaveAttribute('dir', v.dir);
 }
