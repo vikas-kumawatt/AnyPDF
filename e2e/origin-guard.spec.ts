@@ -148,7 +148,7 @@ it.describe('the guard records every off-origin request', () => {
         'Playwright reports service-worker requests in Chromium only',
       );
       const context = await browser.newContext();
-      const guard = new OriginGuard(context, [servers.app]);
+      const guard = await OriginGuard.attach(context, [servers.app]);
       const page = await context.newPage();
       await page.goto(`${servers.app}/`);
       const path = `/${kind.replace(' ', '-')}-${String(Date.now())}`;
@@ -166,7 +166,7 @@ it.describe('the guard records every off-origin request', () => {
 
   it('same-origin, data: and blob: requests are not recorded', async ({ browser, servers }) => {
     const context = await browser.newContext();
-    const guard = new OriginGuard(context, [servers.app]);
+    const guard = await OriginGuard.attach(context, [servers.app]);
     const page = await context.newPage();
     await page.goto(`${servers.app}/`);
     await page.evaluate(async () => {
