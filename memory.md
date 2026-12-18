@@ -48,6 +48,18 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-18 · WebKit: OPFS only in persistent sessions, ICU digits differ from Node, axe reads mid-transition · `browser` `testing` `i18n` `a11y`
+- **Context:** WebKit e2e failures on main (CI run 50266711619), branch `fix/webkit-storage-e2e`; Playwright's WebKit 26.6 on Linux, reproduced locally with `pnpm exec playwright install --with-deps webkit` (works in the cloud container).
+- **Learning:**
+  1. WebKit has OPFS only in a persistent context. In `browser.newContext()` (ephemeral) `navigator.storage.getDirectory()` rejects with `UnknownError` in the page and in workers, although `getDirectory` and `createWritable` exist. `playwright.webkit.launchPersistentContext(dir)` has full OPFS (main-thread `createWritable`, worker sync access handle). Cache Storage works in both.
+  2. The storage package treated that `UnknownError` as a fault (`unknown`) and `openStorage()` threw; a rejected `getDirectory()` now means `unsupported`, so it falls back to memory.
+  3. `ar` formats with Arabic-Indic digits in WebKit's ICU and Latin ones in Node 22 (ICU 78) and Chromium: islands on Arabic pages failed hydration (React error #418, text mismatch). Numbering systems are now pinned in `locales.json` and every formatter gets `formattingLocale(code)` (`ar-u-nu-latn`); i18next-icu takes it through `parseLngForICU`.
+  4. Buttons fade `background-color` over 120 ms while `color` flips at once; axe run right after setting `data-theme` read a frame mid-fade (WebKit only, 4 of 5 runs).
+  5. WebKit reports same-origin `blob:` URLs as page requests; compare with `isAllowed()`/`originOf()` from `e2e/lib/origin-guard.ts`, not `startsWith(origin)`.
+  6. A plain `pnpm build` (for `pnpm size`) leaves a `dist/` without pseudo-locales. Once, a following `playwright test` (whose web server builds with `ANYPDF_PSEUDO_LOCALES=1`) still served it, cause not established (**Inferred**: turbo cache). Rebuild with `ANYPDF_PSEUDO_LOCALES=1` and use `E2E_SKIP_BUILD=1` after a size check, or the i18n and ui specs fail for no reason.
+- **Do / Don't:** Establish what a browser does with a direct probe before changing tests. Specs that need OPFS in WebKit use a persistent context with its own `OriginGuard` (`e2e/storage.spec.ts`). Never pass a bare locale code to `Intl`; go through `src/intl.ts`. After switching themes in a test, await `document.getAnimations()` before axe or snapshots.
+- **Source:** Verified (probes in WebKit 26.6 and Chromium 158, 2026-12-18; `packages/storage/src/blob-store.test.ts`, `packages/i18n/src/i18n.test.ts`; local WebKit e2e)
+
 ### 2026-12-16 · Job system: cancel by terminating, results in an envelope, workers through one TT policy · `engine` `browser` `perf` `decision`
 - **Context:** P1-08 (`feat/P1-08-job-system`), [packages/jobs](packages/jobs/README.md).
 - **Learning:**
