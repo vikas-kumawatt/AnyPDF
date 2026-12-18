@@ -49,11 +49,12 @@ export class PageCopier {
   /** Annotations on the selected source pages. Others are not copied. */
   private readonly annotations = new Set<PDFRef>();
 
-  constructor(
-    private readonly src: PDFContext,
-    private readonly dest: PDFContext,
-    pages: Map<PDFRef, PDFRef | undefined>,
-  ) {
+  private readonly src: PDFContext;
+  private readonly dest: PDFContext;
+
+  constructor(src: PDFContext, dest: PDFContext, pages: Map<PDFRef, PDFRef | undefined>) {
+    this.src = src;
+    this.dest = dest;
     this.pages = pages;
     for (const [srcRef, destRef] of pages) {
       if (destRef === undefined) continue;

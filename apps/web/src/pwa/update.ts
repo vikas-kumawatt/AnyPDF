@@ -15,7 +15,7 @@ const idle = new Set<() => void>();
 
 /**
  * Marks a job as running until the returned function is called. A pending update reload waits for
- * every job to finish. TODO(P1-08): the job runner calls this for each job.
+ * every job to finish. Tool runs call it (P1-13, `ToolApp`); the viewer (P1-15) should too.
  */
 export function beginJob(): () => void {
   running++;

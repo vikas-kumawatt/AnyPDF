@@ -1,7 +1,24 @@
 {
   "ORG-01": {
     "name": "Merge PDF",
-    "lead": "Combine PDFs into one file on your device."
+    "lead": "Combine PDFs into one file on your device.",
+    "action": "Merge files"
+  },
+  "ORG-06": {
+    "name": "Rotate PDF",
+    "lead": "Turn every page of your PDFs on your device.",
+    "action": "Rotate",
+    "options": {
+      "angle": {
+        "label": "Rotate by",
+        "hint": "Clockwise, added to each page's current rotation.",
+        "values": {
+          "90": "90°",
+          "180": "180°",
+          "270": "270°"
+        }
+      }
+    }
   },
   "OPT-01": {
     "name": "Compress PDF",

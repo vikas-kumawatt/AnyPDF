@@ -10,10 +10,12 @@
 import type { LocaleInfo } from '@anypdf/i18n';
 import { slugs } from '@anypdf/i18n/catalogues';
 import '@anypdf/ui/ui.css';
+import '@anypdf/tool-kit/tool-kit.css';
 import PwaUpdate from '../islands/PwaUpdate.tsx';
 import ToolApp from '../islands/ToolApp.tsx';
 import { getT, islandMessages, toolText } from '../site/i18n.ts';
 import { TOOLS } from '../site/placeholder-content.ts';
+import { catalogue } from '../tools/manifests.ts';
 import { homePath, toolPath } from '../site/routes.ts';
 import {
   breadcrumbJsonLd,
@@ -40,6 +42,12 @@ const lead = toolText(locale, toolId, 'lead');
 const related = TOOLS.filter((other) => other.id !== toolId);
 const home = homePath(locale.segment);
 const path = toolPath(locale.segment, slugs.toolSlug(locale.code, toolId));
+// "Continue with…" (P1-13): tools that read what this one writes, with their names and URLs here.
+const continueWith = catalogue.continueTargets(toolId).map((target) => ({
+  id: target.id,
+  name: toolText(locale, target.id, 'name'),
+  href: toolPath(locale.segment, slugs.toolSlug(locale.code, target.id)),
+}));
 const howHeading = t('tools.page.howItWorks');
 const steps = [t('tools.page.step1'), t('tools.page.step2'), t('tools.page.step3')];
 const seo: IndexableSeo = {
@@ -74,7 +82,12 @@ const seo: IndexableSeo = {
   <h1>{name}</h1>
   <p class="lead">{lead}</p>
 
-  <ToolApp client:idle toolId={toolId} i18n={islandMessages(locale.code, ['app'])} />
+  <ToolApp
+    client:idle
+    toolId={toolId}
+    continueWith={continueWith}
+    i18n={islandMessages(locale.code, ['ui', 'app', 'tools'])}
+  />
   {/* The "new version" notice (P1-04). */}
   <PwaUpdate client:idle i18n={islandMessages(locale.code, ['ui', 'app'])} />
 

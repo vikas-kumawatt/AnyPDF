@@ -25,7 +25,7 @@ const bannedNetworkGlobals = [
 
 /**
  * No literal user-visible strings in UI code (Development.md §4.2, PRD §6.5): JSX text must come
- * from `t()`; so must user-visible attributes (VISIBLE_ATTRIBUTES below). Applies to .tsx and .astro files in the apps and in packages/ui.
+ * from `t()`; so must user-visible attributes (VISIBLE_ATTRIBUTES below). Applies to .tsx and .astro files in the apps, packages/ui and packages/tool-kit.
  */
 const NO_LITERAL_STRING = [
   'error',
@@ -110,7 +110,11 @@ export default defineConfig(
     languageOptions: { sourceType: 'script', parserOptions: { projectService: false } },
   },
   {
-    files: ['apps/*/src/**/*.{tsx,astro}', 'packages/ui/**/*.{tsx,astro}'],
+    files: [
+      'apps/*/src/**/*.{tsx,astro}',
+      'packages/ui/**/*.{tsx,astro}',
+      'packages/tool-kit/**/*.{tsx,astro}',
+    ],
     plugins: { i18next },
     rules: {
       'i18next/no-literal-string': NO_LITERAL_STRING,

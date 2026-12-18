@@ -112,13 +112,13 @@ Useful scripts:
 1. `pnpm new:tool ORG-02 split-pdf` creates:
    ```
    apps/web/src/tools/split-pdf/
-     manifest.ts      # ToolManifest: id, slug, category, inputs/outputs, zod options, preserves, capabilities
-     run.ts           # async generator run(ctx, inputs, options), executed in a worker
+     manifest.ts      # defineTool: id, category, inputs/outputs, zod/mini options, preserves/drops, capabilities
+     run.ts           # defineToolRun(manifest, async (ctx, inputs, options) => outputs), executed in the tools worker
      Options.tsx      # (optional) custom options UI; otherwise auto-generated from zod
      run.test.ts      # unit tests on fixtures
-   packages/i18n/locales/en/tools/split-pdf.json
    ```
-2. Implement `run.ts` **only through the engine interfaces** (`ctx.engines.*`). Never import a WASM package directly.
+   It also lists the manifest in `apps/web/src/tools/manifests.ts`, the run module in `modules.ts`, and adds the strings under `tools.<id>` in `packages/i18n/locales/en/tools.json` ([packages/tool-kit/README.md](packages/tool-kit/README.md)).
+2. Implement `run.ts` **only through the engine interfaces** (`ctx.role('assembler')` and so on). Never import a WASM package directly.
 3. Declare `preserves` honestly. Tests assert each declared flag (for example, outline count before = after).
 4. Add fixtures from `bench/corpus` (by reference, not by copying) and edge cases: encrypted, damaged, 0-page, 1-page, 1,000-page, rotated pages, mixed page sizes, forms, RTL text.
 5. Add a Playwright e2e test: load the fixture → set options → run → check the output (page count and `qpdf --check` through the WASM build).

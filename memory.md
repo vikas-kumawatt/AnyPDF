@@ -45,6 +45,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 19. **Packs load only through `@anypdf/storage/packs`** (`createPackManager`), from this site's `/packs/<id>/` after the `PackConsentDialog`; engines read pack files with `file(id, name)` from Cache Storage, never by `fetch`. Every chunk and joined file is sha256-checked.
 20. **Screenshot baselines come only from the pinned Playwright image** (`pnpm test:e2e:snapshots`, [e2e/README.md](e2e/README.md)), which CI's Chromium job also runs in. No diff tolerance, and no catalogue text in a system font.
+21. **A tool is a manifest plus a run function, built on `@anypdf/tool-kit`** ([README](packages/tool-kit/README.md)): `manifest.ts` (zod/mini options, no engine imports) is listed in `src/tools/manifests.ts`, `run.ts` in `src/tools/modules.ts`, strings in `tools.json` under `tools.<ID>`. Don't hand-build forms, downloads or result panels in a tool.
 ---
 
 ## Log
@@ -92,6 +93,48 @@ This file is the project's long-term memory. **Read it before starting a task. A
   3. **`navigator.storage.persist()` never settles in Playwright's Firefox**: Firefox asks the person (a prompt, **Inferred**; headless shows none) and nobody answers. `grantPermissions(['persistent-storage'])` doesn't answer it. Firefox's own test prefs do: `dom.storageManager.prompt.testing: true` with `dom.storageManager.prompt.testing.allow: true|false` gives `true|false`. `test.use({ launchOptions })` is refused inside a describe, so the spec launches its own Firefox with `playwright.firefox.launch({ firefoxUserPrefs })` and attaches an `OriginGuard` itself.
 - **Do / Don't:** In e2e, set the colour scheme with `emulateScheme()` in `e2e/theme.spec.ts` (it opens `/404.html` first on a fresh page; not a text file, which WebKit shows with an inline style that the CSP reports), never `emulateMedia` before the first `goto`. Make guards that read Playwright events tolerant of late delivery, or back them with an in-page hook. Never await `requestPersistence()` on a path that blocks the UI: in Firefox it waits for the person.
 - **Source:** Verified (diagnostic scripts and `PW_BROWSERS=firefox` runs of `e2e/theme.spec.ts`, `e2e/origin-guard.spec.ts`, `e2e/storage.spec.ts`, 2026-12-18; CI run on `fix/firefox-e2e`)
+
+### 2026-12-18 · Tool framework: manifest on the page, run function in the worker · `decision` `engine`
+- **Context:** P1-13 (`feat/P1-13-tool-framework`), [packages/tool-kit](packages/tool-kit/README.md).
+- **Learning:** a tool is split in two. `manifest.ts` (id, inputs, outputs, options schema, preserves/drops) is imported by the page and the island; `run.ts` (engine calls) is imported only by `src/tools/tools.worker.ts`, which registers the engines lazily. So no engine code reaches the page bundle, and the worker re-validates inputs and options before running. Naming, ZIP and duplicate-safe names live in the package; the page passes the user's pattern.
+- **Do / Don't:** keep engine imports out of `manifest.ts`. Add a tool to both `manifests.ts` and `modules.ts`; `apps/web/src/tools/tools.test.ts` fails if they differ or a string is missing.
+- **Source:** Verified (`apps/web/src/tools/tools.test.ts`, `e2e/tools.spec.ts`)
+
+### 2026-12-18 · Use `zod/mini` for tool options; read its `_zod.def` to build forms · `perf` `decision`
+- **Context:** P1-13, option schemas shipped in every tool page.
+- **Learning:** classic `zod` 4 adds about 20 KiB gzip to a page; `zod/mini` about 5.6 KiB. The form generator reads `schema._zod.def` (`type`, `innerType`, `defaultValue`, `entries`, `checks[]._zod.def` with `greater_than`/`less_than` + `inclusive`, `multiple_of`, `max_length`). `z.minimum(0, {inclusive:false})` does not make an exclusive bound; use `z.gt(0)`. UI hints (widget, advanced) are kept in a WeakMap by `option()`, not in zod's registry.
+- **Do / Don't:** import `z` from `zod/mini` in manifests. Every field needs a default (`z._default`); `describeOptions` throws otherwise.
+- **Source:** Verified (`packages/tool-kit/src/options.test.ts`, `pnpm size`)
+
+### 2026-12-18 · fflate's async ZIP starts blob-URL workers, which the CSP blocks · `browser` `pwa`
+- **Context:** P1-13, "Download ZIP".
+- **Learning:** `fflate.zip()` (async) creates workers from blob URLs; our CSP and Trusted Types refuse them. `zipSync` with `level: 0` (PDFs are already compressed) and a fixed mtime runs inside the tools worker instead, so the page stays responsive and the output is reproducible.
+- **Do / Don't:** build ZIPs with `zipBlobs` in a worker, never fflate's async API.
+- **Source:** Inferred for the async failure (from fflate's source); Verified for the worker path (`e2e/tools.spec.ts`)
+
+### 2026-12-18 · Astro names a `[tool].astro` page's CSS `_tool_.*.css`, which the preview server refuses · `testing` `ci`
+- **Context:** P1-13, the first CSS imported by `ToolLayout.astro`.
+- **Learning:** the CSS asset took the page's file name with Astro's markers, so it started with `_`; `apps/web/scripts/serve.ts` refuses files whose names start with `_` (to hide `_headers`), so the page loaded unstyled in e2e. `astro.config.ts` now sets `assetFileNames` to strip the marker and leading underscores. **Inferred:** Cloudflare Pages would have served it.
+- **Do / Don't:** when an asset 404s only in the preview server, check its name for a leading `_`.
+- **Source:** Verified (`e2e/tools.spec.ts` before and after the fix)
+
+### 2026-12-18 · Server-render the island's real UI, then apply stored state in an effect · `perf` `ux` `testing`
+- **Context:** P1-13, `ToolApp` on `/en/merge-pdf/`.
+- **Learning:** `e2e/fonts.spec.ts` counts every layout shift on tool pages (limit < 0.005). Rendering a "loading" placeholder on the server and swapping in the workbench on hydration shifted 0.04 at 1280 px and 0.13 at 360 px. Rendering the workbench with default options on the server and loading presets/last options from localStorage in a `useEffect` gives zero shift and no hydration mismatch.
+- **Do / Don't:** islands render their final layout on the server; never read localStorage during render.
+- **Source:** Verified (`PW_BROWSERS=chromium pnpm test:e2e`, fonts.spec)
+
+### 2026-12-18 · `erasableSyntaxOnly` in apps/web reaches packages the worker imports · `process`
+- **Context:** P1-13, `tools.worker.ts` imports `@anypdf/engine-pdflib` source.
+- **Learning:** apps/web typechecks imported workspace sources under its own flags, so constructor parameter properties in engine-pdflib failed `erasableSyntaxOnly`. They are plain fields now.
+- **Do / Don't:** don't use parameter properties or enums in packages the site may import.
+- **Source:** Verified (`pnpm typecheck`)
+
+### 2026-12-18 · Playwright: `.check()` styled radios; scope `role=alert` · `testing`
+- **Context:** P1-13, `e2e/tools.spec.ts`.
+- **Learning:** the `SegmentedControl` radio input sits under its label, so `.click()` reports "intercepts pointer events"; `getByRole('radio', {name}).check()` works. Toasts and error panels both use `role="alert"`, so scope the locator to the island (`[data-tool-id] [role="alert"]`).
+- **Do / Don't:** as above.
+- **Source:** Verified (`e2e/tools.spec.ts`)
 
 ### 2026-12-16 · Job system: cancel by terminating, results in an envelope, workers through one TT policy · `engine` `browser` `perf` `decision`
 - **Context:** P1-08 (`feat/P1-08-job-system`), [packages/jobs](packages/jobs/README.md).
