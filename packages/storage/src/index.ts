@@ -1,6 +1,6 @@
 /**
  * @anypdf/storage: the only way the app touches OPFS, IndexedDB and storage quota (ADR-0004 §3.7).
- * Engine packs in Cache Storage are managed by the pack manager in `src/packs/` (P1-07).
+ * Engine packs in Cache Storage are managed by the pack manager in `src/packs/` (P1-07, `createPackManager`).
  */
 import { MemoryBlobStore, openBlobStore, type BlobStore } from './blob-store';
 import { clearAllData, type ClearAllOptions, type ClearAllReport } from './clear';
@@ -15,6 +15,7 @@ export * from './errors';
 export * from './files';
 export * from './persist';
 export * from './quota';
+export * from './packs';
 
 export interface AppStorage {
   readonly db: AnyPdfDb;

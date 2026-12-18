@@ -34,7 +34,7 @@ export default function MyIsland({ i18n }: { i18n: IslandI18n }) {
 | Actions | `Button` (primary, secondary, ghost, destructive), `IconButton` |
 | Forms | `Field`, `Input`, `NumberInput` (with unit), `Select`, `Combobox`, `Slider`, `Toggle`, `Checkbox`, `RadioGroup`, `SegmentedControl`, `RangeInput` (+ `parsePageRange`) |
 | Overlays | `Tooltip`, `Popover`, `Dialog`, `Drawer` (native `<dialog>`), `ToastProvider` + `useToast`, `CommandPalette` (Ctrl/Cmd+K) |
-| Feedback | `StatusMessage`, `Progress`, `SizeBadge`, `EmptyState`, `ErrorPanel`, `PackGate` |
+| Feedback | `StatusMessage`, `Progress`, `SizeBadge`, `EmptyState`, `ErrorPanel`, `PackGate`, `PackConsentDialog` (size, source, licences and use restrictions before a pack downloads; progress and cancel; P1-07) |
 | Files and pages | `DropZone`, `FileCard`, `PageThumb`, `PageGrid` (grid pattern, Alt+arrow reordering) |
 | Pickers | `ColorPicker` (user content only), `FontPicker`, `PositionPicker`, `BeforeAfter` |
 | Navigation | `Tabs`, `Breadcrumbs`, `LanguageSwitcher` |

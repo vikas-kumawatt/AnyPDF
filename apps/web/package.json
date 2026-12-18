@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@anypdf/i18n": "workspace:*",
+    "@anypdf/storage": "workspace:*",
     "@anypdf/tokens": "workspace:*",
     "@anypdf/ui": "workspace:*",
     "@tanstack/react-router": "1.171.0",

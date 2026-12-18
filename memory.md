@@ -41,9 +41,27 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 17. **Assemble pages through `@anypdf/engine-pdflib`, never pdf-lib's `copyPages` directly.** `copyPages` follows every reference, so links and fields drag unselected pages into the file, and it drops the outline and `/AcroForm`. pdf-lib output is always decrypted: re-encrypt through the `structure` role.
 18. **Fonts come only from `packages/tokens/fonts/manifest.json`** (`pnpm fonts:build`): pinned by sha256, never from a CDN. A family whose licence reserves its name (Playfair Display) is either served whole or subset and renamed (`rename` in the manifest; Playfair Display ships as "AnyPDF Display"); others may be subset. Preloaded fonts: Latin only, ≤ 60 KiB each. Each web font is followed by its size-adjusted fallback face in its `font.family.*` token.
+19. **Packs load only through `@anypdf/storage/packs`** (`createPackManager`), from this site's `/packs/<id>/` after the `PackConsentDialog`; engines read pack files with `file(id, name)` from Cache Storage, never by `fetch`. Every chunk and joined file is sha256-checked.
 ---
 
 ## Log
+
+### 2026-12-18 · Pack manager: one cache per version, a marker written last, chunk and file hashes · `pwa` `engine` `decision`
+- **Context:** P1-07 (`feat/P1-07-pack-manager`), `packages/storage/src/packs/`.
+- **Learning:**
+  1. A pack is installed only when its cache `anypdf-pack-<id>@<version>` holds the marker `…/<version>/.installed.json` (manifest + install time), written after every file. A cache without it is an interrupted install and is ignored, then replaced on the next install. Older versions are deleted only after the new marker, so a failed update keeps the working pack. File names can't start with `.`, so the marker can't collide with a file.
+  2. Hash each chunk **and** the joined file: with only the joined check, a corrupted chunk is still caught, but a mutation test showed the per-chunk check then had no test of its own; `manager.test.ts` now has a manifest whose chunk hash alone is wrong.
+  3. WebCrypto has no streaming digest, so checking a joined file needs it whole in memory (plus the parts in a Blob). Fine for the test pack and for 24 MiB chunks; the 147.5 MiB raw `soffice.wasm` would need ~2× that briefly (**Inferred**, not measured).
+  4. Downloads use `redirect: 'error'` (a redirect could leave the origin), `cache: 'no-store'` (no second copy in the HTTP cache) and `credentials: 'same-origin'`; reads go to Cache Storage only, so a pack works with the network off. One Web Lock per pack id stops two tabs writing the same pack; a `BroadcastChannel` tells other tabs' subscribers.
+  5. `@anypdf/storage` re-exports Dexie code, so islands that only need packs import `@anypdf/storage/packs`: the precache budget had 63 KiB left, and the pack demo island cost 7.5 KiB gzip.
+- **Do / Don't:** Ship a pack as `/packs/<id>/manifest.json` (no-cache) plus files under `/packs/<id>/<version>/` (immutable); never reuse a version for other bytes. Never name a cache `anypdf-precache*` for a pack, or clear-all keeps it. Call `install()` only from the consent dialog's Download button.
+- **Source:** Verified (`packages/storage/src/packs/*.test.ts`; `e2e/packs.spec.ts` in Chromium against the preview server, 2026-12-18). Firefox/WebKit behaviour: Inferred (still-open.md §2)
+
+### 2026-12-18 · Playwright `context.setOffline(true)` proves a pack reads from Cache Storage; holding a route tests progress and cancel · `testing` `pwa`
+- **Context:** P1-07 acceptance, `e2e/packs.spec.ts`.
+- **Learning:** Without a service worker (P1-04) the page itself can't reload offline, so "works offline" is tested by going offline in the loaded page and reading and re-hashing every file through the manager, with no new `/packs/` request recorded. `page.route` that awaits a promise holds one chunk, which leaves the progress bar between 0 and 1 for the check and lets the test cancel mid-download; `route.continue()` after the abort throws, so catch it. A damaged chunk is served with `route.fulfill`.
+- **Do / Don't:** Once P1-04 lands, extend the test to reload `/dev/packs/` offline. Check Cache Storage with the raw `caches` API in tests, not the package's own report.
+- **Source:** Verified (`PW_BROWSERS=chromium`, 4 tests, 2026-12-18)
 
 ### 2026-12-14 · No-flash theme: one inline head script, delegated control, CSS fallback · `ux` `browser` `decision`
 - **Context:** P1-02 (`feat/P1-02-theming`).

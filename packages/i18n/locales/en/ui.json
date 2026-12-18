@@ -81,6 +81,23 @@
     "failed": "The {name} pack didn’t download. Check your connection and try again.",
     "retry": "Try again"
   },
+  "packDialog": {
+    "title": "Download the {name} pack?",
+    "size": "Download size",
+    "source": "Comes from",
+    "sourceValue": "This site only. Nothing is sent from your device.",
+    "components": "What’s in the pack",
+    "component": "{name} {version}, licence {licence}",
+    "licencesHint": "The full licence and notice texts download with the pack.",
+    "restrictions": "Use restrictions for {name}",
+    "attribution": "Attribution: {text}",
+    "bytes": "{loaded} of {total}",
+    "cancel": "Cancel download",
+    "failedNetwork": "The {name} pack didn’t download. Check your connection and try again.",
+    "failedIntegrity": "The {name} pack arrived damaged, so it wasn’t kept. Try again.",
+    "failedQuota": "There isn’t enough storage on this device for the {name} pack. Free some space and try again.",
+    "failedOther": "The {name} pack couldn’t be installed. Try again."
+  },
   "howTo": {
     "step": "Step {number}"
   },

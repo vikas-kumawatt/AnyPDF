@@ -1,0 +1,190 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * P1-07 acceptance: "a test pack installs, works offline and uninstalls". Runs against the built site
+ * served by the preview server (apps/web/scripts/serve.ts, production _headers and CSP), on
+ * /dev/packs/ with the synthetic test pack the build writes to dist/packs/dev-test/
+ * (apps/web/scripts/lib/test-pack.ts). Checks Cache Storage with the raw browser API, not the package.
+ */
+
+const PACK = '/packs/dev-test/';
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+
+async function open(page: Page): Promise<void> {
+  await page.goto('/dev/packs/');
+  await expect(page.locator('.dev-packs[data-ready="true"]')).toBeVisible();
+}
+
+function cacheNames(page: Page): Promise<string[]> {
+  return page.evaluate(() => caches.keys());
+}
+
+async function manifestVersion(page: Page): Promise<string> {
+  const response = await page.request.get(`${PACK}manifest.json`);
+  return ((await response.json()) as { version: string }).version;
+}
+
+test.describe('pack manager', () => {
+  test.beforeEach(async ({ page }) => {
+    await open(page);
+    expect(await cacheNames(page)).toEqual([]);
+  });
+
+  test('a test pack installs, works offline and uninstalls', async ({ page, context }) => {
+    const requests: string[] = [];
+    page.on('request', (r) => requests.push(r.url()));
+    const origin = new URL(page.url()).origin;
+    const version = await manifestVersion(page);
+
+    await page.getByRole('button', { name: 'Install the Test pack…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Download the Test pack?' });
+    await expect(dialog).toBeVisible();
+    // Consent first: the size and the licence are shown, and only the manifest has been fetched.
+    await expect(dialog).toContainText('Download size');
+    await expect(dialog).toContainText('AnyPDF test pack');
+    await expect(dialog).toContainText('Apache-2.0');
+    expect(requests.filter((u) => u.includes(PACK))).toEqual([`${origin}${PACK}manifest.json`]);
+
+    await dialog.getByRole('button', { name: /^Download Test/ }).click();
+    await expect(dialog).toContainText('Test is ready and works offline.');
+
+    // Every pack request went to this site's /packs/ folder, chunks included.
+    const packRequests = requests.filter((u) => u.includes(PACK));
+    expect(packRequests.every((u) => u.startsWith(`${origin}${PACK}`))).toBe(true);
+    expect(packRequests).toEqual(
+      expect.arrayContaining([
+        `${origin}${PACK}${version}/data__payload.bin.part000`,
+        `${origin}${PACK}${version}/data__payload.bin.part002`,
+        `${origin}${PACK}${version}/LICENSE.txt`,
+      ]),
+    );
+    expect(requests.every((u) => u.startsWith(origin))).toBe(true);
+    await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('[data-pack-status="installed"]')).toContainText(version);
+    expect(await cacheNames(page)).toEqual([`anypdf-pack-dev-test@${version}`]);
+
+    // Still installed after a reload.
+    await page.reload();
+    await expect(page.locator('[data-pack-status="installed"]')).toBeVisible();
+
+    // Offline: every file is read from Cache Storage and re-hashed.
+    await context.setOffline(true);
+    const before = requests.length;
+    await page.getByRole('button', { name: 'Read it from this device' }).click();
+    await expect(page.locator('[data-pack-check="ok"]')).toContainText(
+      '3 files were read from this device, and every checksum matches.',
+    );
+    expect(requests.slice(before).filter((u) => u.includes(PACK))).toEqual([]);
+    const joined = await page.evaluate(
+      async (key) => {
+        const cache = await caches.open(key.cache);
+        const response = await cache.match(
+          `${location.origin}/packs/dev-test/${key.version}/data/payload.bin`,
+        );
+        return {
+          size: (await response?.arrayBuffer())?.byteLength,
+          type: response?.headers.get('content-type'),
+        };
+      },
+      { cache: `anypdf-pack-dev-test@${version}`, version },
+    );
+    expect(joined).toEqual({ size: 160 * 1024 + 123, type: 'application/octet-stream' });
+
+    // Uninstall (works offline too): nothing is left in Cache Storage.
+    await page.getByRole('button', { name: 'Remove the Test pack' }).click();
+    await expect(page.locator('[data-pack-status="none"]')).toBeVisible();
+    expect(await cacheNames(page)).toEqual([]);
+    await context.setOffline(false);
+  });
+
+  test('a damaged chunk is rejected, nothing is kept, and a retry succeeds', async ({ page }) => {
+    await page.route('**/packs/dev-test/*/data__payload.bin.part001', (route) =>
+      route.fulfill({ status: 200, body: Buffer.alloc(65_536, 7) }),
+    );
+    await page.getByRole('button', { name: 'Install the Test pack…' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: /^Download Test/ }).click();
+    await expect(dialog).toContainText('The Test pack arrived damaged, so it wasn’t kept.');
+    expect(await cacheNames(page)).toEqual([]);
+
+    await page.unroute('**/packs/dev-test/*/data__payload.bin.part001');
+    await dialog.getByRole('button', { name: 'Try again' }).click();
+    await expect(dialog).toContainText('Test is ready and works offline.');
+    await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+    await page.getByRole('button', { name: 'Remove the Test pack' }).click();
+    await expect(page.locator('[data-pack-status="none"]')).toBeVisible();
+  });
+
+  test('shows progress and cancels mid-download without leaving anything', async ({ page }) => {
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/packs/dev-test/*/data__payload.bin.part001', async (route) => {
+      await held;
+      await route.continue().catch(() => undefined);
+    });
+    await page.getByRole('button', { name: 'Install the Test pack…' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: /^Download Test/ }).click();
+
+    const bar = dialog.locator('progress');
+    await expect(bar).toBeVisible();
+    await expect
+      .poll(() => bar.evaluate((el) => (el as HTMLProgressElement).value))
+      .toBeGreaterThan(0);
+    expect(await bar.evaluate((el) => (el as HTMLProgressElement).value)).toBeLessThan(1);
+    await expect(dialog).toContainText(/ of /);
+
+    await dialog.getByRole('button', { name: 'Cancel download' }).click();
+    await expect(dialog).toBeHidden();
+    release();
+    await expect.poll(() => cacheNames(page)).toEqual([]);
+    await expect(page.locator('[data-pack-status="none"]')).toBeVisible();
+  });
+
+  test('is noindex, runs under the CSP, and the consent dialog is axe clean', async ({ page }) => {
+    const problems: string[] = [];
+    page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+    page.on('console', (m) => {
+      if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+    });
+    await page.exposeFunction('__reportViolation', (v: string) => problems.push(`csp: ${v}`));
+    await page.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', (e) => {
+        const report = (window as unknown as { __reportViolation: (v: string) => void })
+          .__reportViolation;
+        report(`${e.violatedDirective} ${e.blockedURI}`);
+      });
+    });
+    const response = await page.goto('/dev/packs/');
+    expect(response?.headers()['x-robots-tag']).toBe('noindex');
+    expect(response?.headers()['content-security-policy']).toContain("connect-src 'self'");
+    await expect(page.locator('.dev-packs[data-ready="true"]')).toBeVisible();
+    const manifest = await page.request.get(`${PACK}manifest.json`);
+    expect(manifest.headers()['cache-control']).toBe('no-cache');
+
+    await page.getByRole('button', { name: 'Install the Test pack…' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((t) => {
+        document.documentElement.dataset['theme'] = t;
+      }, theme);
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(AXE_TAGS)
+        .include('dialog')
+        .analyze();
+      expect(
+        violations.map(
+          (v) => `${theme} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+        ),
+      ).toEqual([]);
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    expect(await cacheNames(page)).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+});

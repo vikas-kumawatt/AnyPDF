@@ -65,6 +65,9 @@ importers:
       '@anypdf/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@anypdf/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       '@anypdf/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens

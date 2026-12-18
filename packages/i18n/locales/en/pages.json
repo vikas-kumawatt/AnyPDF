@@ -196,5 +196,19 @@
       "proseQuote": "Your files never leave your device.",
       "proseCodeLabel": "Example:"
     }
+  },
+  "devPacks": {
+    "title": "Offline packs",
+    "lead": "Installs, checks and removes a small synthetic test pack with the real pack manager. Developer page.",
+    "packName": "Test",
+    "statusInstalled": "The {name} pack, version {version}, is installed ({size}).",
+    "statusNone": "The {name} pack isn’t installed.",
+    "install": "Install the {name} pack…",
+    "check": "Read it from this device",
+    "checkOk": "{count, plural, one {# file was} other {# files were}} read from this device, and every checksum matches.",
+    "checkFailed": "{count, plural, one {# file is} other {# files are}} missing or damaged. Remove the pack and install it again.",
+    "remove": "Remove the {name} pack",
+    "manifestFailed": "The list of files in the {name} pack couldn’t be loaded. Check your connection and try again.",
+    "unsupported": "This browser can’t keep packs here, so they can’t work offline."
   }
 }
