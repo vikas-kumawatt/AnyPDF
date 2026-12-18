@@ -8,7 +8,7 @@ import {
   createRouter,
   useRouterState,
 } from '@tanstack/react-router';
-import { createContext, useContext, useEffect, useMemo } from 'react';
+import { createContext, lazy, Suspense, useContext, useEffect, useMemo } from 'react';
 import { useT } from '../islands/useT.ts';
 import { APP_ROUTES, appPath, type AppRoute } from '../site/routes.ts';
 
@@ -23,7 +23,11 @@ import { APP_ROUTES, appPath, type AppRoute } from '../site/routes.ts';
 interface ShellContext {
   readonly segment: string;
   readonly t: ReturnType<typeof useT>;
+  readonly i18n: IslandI18n;
 }
+
+/** The viewer (P1-17) is loaded only on its route, so the other app routes don't carry it. */
+const ViewerScreen = lazy(() => import('../viewer/ViewerScreen.tsx'));
 
 const Shell = createContext<ShellContext | null>(null);
 
@@ -72,7 +76,14 @@ function Root() {
 }
 
 function AppScreen({ route }: { route: AppRoute }) {
-  const { t } = useShell();
+  const { t, i18n } = useShell();
+  if (route === 'viewer') {
+    return (
+      <Suspense fallback={<h1 data-app-route="viewer">{t('app.screens.viewer')}</h1>}>
+        <ViewerScreen i18n={i18n} t={t} heading={t('app.screens.viewer')} />
+      </Suspense>
+    );
+  }
   return (
     <section data-app-route={route}>
       <h1>{t(`app.screens.${route}`)}</h1>
@@ -102,14 +113,14 @@ declare module '@tanstack/react-router' {
 }
 
 export interface AppShellProps {
-  /** `islandMessages(locale, ['common', 'app'])` from the page. */
+  /** `islandMessages(locale, ['common', 'app', 'ui'])` from the page. */
   i18n: IslandI18n;
 }
 
 export default function AppShell({ i18n }: AppShellProps) {
   const t = useT(i18n);
   const segment = findLocaleByCode(i18n.locale)?.segment ?? i18n.locale.toLowerCase();
-  const ctx = useMemo(() => ({ segment, t }), [segment, t]);
+  const ctx = useMemo(() => ({ segment, t, i18n }), [segment, t, i18n]);
   return (
     <Shell.Provider value={ctx}>
       <RouterProvider router={router} />

@@ -44,11 +44,28 @@ export interface PageInfo {
   readonly width: number;
   readonly height: number;
   readonly rotation: Rotation;
+  /**
+   * True when the engine cannot load this page (a missing page object, `/Count` larger than the
+   * page tree). Its size is then a placeholder, and rendering or reading it rejects with
+   * `damaged-file`; viewers show a per-page error instead of a blank page. Absent means loadable.
+   */
+  readonly damaged?: true;
+}
+
+/** One bookmark of the document outline. */
+export interface OutlineItem {
+  /** The bookmark title, C0 controls removed. May be empty. */
+  readonly title: string;
+  /** 0-based page the bookmark goes to; absent when it has no destination in this document. */
+  readonly pageIndex?: number;
+  readonly children: readonly OutlineItem[];
 }
 
 export interface LoaderCapabilities {
   /** Opens damaged files by rebuilding the cross-reference table where possible. */
   readonly repairsOnOpen: boolean;
+  /** `outline()` is implemented. Absent means false. */
+  readonly outline?: boolean;
 }
 
 export interface Loader {
@@ -60,6 +77,11 @@ export interface Loader {
   open(source: PdfSource, options?: OpenOptions): Promise<PdfHandle>;
   /** Page sizes and rotations, in page order. */
   pageInfos(handle: PdfHandle, options?: OperationOptions): Promise<readonly PageInfo[]>;
+  /**
+   * The document outline (bookmarks), in document order. An empty array when there is none.
+   * Optional: engines without `capabilities.outline` leave it out.
+   */
+  outline?(handle: PdfHandle, options?: OperationOptions): Promise<readonly OutlineItem[]>;
   /** Frees the document's engine memory. Closing a closed handle does nothing. */
   close(handle: PdfHandle): Promise<void>;
 }

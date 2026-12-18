@@ -25,7 +25,7 @@ const image = await jobs.run('pdfium', 'render', [doc, 0, { scale: 2 }], {
 | `src/errors.ts` | `classifyError()`: for each `EngineError` code, a `kind` (`password`, `input`, `resources`, `environment`, `crash`, `bug`, `cancelled`), a suggested `fix` for the P1-20 error panel, `retryable` and `restartWorker` |
 | `src/trusted-types.ts` | `createModuleWorker()` through the one `anypdf-worker` Trusted Types policy, which accepts only same-origin http(s) URLs |
 | `src/worker.ts` | Worker side: `exposeJobWorker(setup)`; `@anypdf/jobs/worker` |
-| `src/engines/pdfium.ts` | PDFium handlers: `open`, `render` (pixels transferred), `text`, `close`; each worker keeps up to 4 documents open by key (LRU) |
+| `src/engines/pdfium.ts` | PDFium handlers: `open`, `render` (pixels transferred), `renderBitmap` (an `ImageBitmap` made in the worker and transferred; the viewer paints it with a `bitmaprenderer` canvas, P1-17), `renderBlob` (JPEG or PNG from an `OffscreenCanvas`, for print), `text`, `outline`, `close`; each worker keeps up to 4 documents open by key (LRU) |
 | `src/engines/qpdf.ts` | qpdf handlers: `check`, `encrypt`, `decrypt`, `linearize`, `repair` (outputs transferred) |
 | `src/workers/*.worker.ts` | Worker entries, bundled by Vite with `?worker&url` |
 | `src/testing/fake-worker.ts` | Test-only: a MessageChannel "worker" for Node tests |
@@ -50,7 +50,7 @@ From `e2e/jobs.spec.ts`, under the production CSP, Trusted Types and COOP/COEP:
 | Cancel a cooperative job | rejects in < 1 ms; worker free again well within 500 ms; not replaced |
 | Cancel a job stuck in synchronous code (`graceMs` 100) | rejects in < 1 ms; terminated, replaced and answering again in under 500 ms |
 | Cancel a qpdf AES-256 encrypt of a 48 MB synthetic file | rejects in about 1 ms; the next qpdf job is answered by a fresh worker 20–30 ms after the cancel |
-| PDFium: 3 workers warm | 80–240 ms (cold, `no-store`) |
+| PDFium: 3 workers warm | 80–240 ms (cold, `no-store`). Started all at once, Chromium aborts the streamed `.wasm` for all but one and the glue logs a warning before compiling from bytes; warm one first, then the rest (P1-17, [still-open.md](../../still-open.md)) |
 | PDFium: 3 files rendered at once at 216 DPI | 90–160 ms, all three workers busy |
 | Long tasks on the main thread during any of the above | none (PerformanceObserver `longtask`) |
 

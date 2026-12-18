@@ -43,6 +43,21 @@ describe.skipIf(!available)('PDFium jobs (Node build, MessagePort workers)', () 
     expect(text.text.length).toBeGreaterThan(0);
   });
 
+  it('reads the outline and flags unloadable pages', async () => {
+    const doc: DocumentRef = {
+      key: 'outline-1',
+      source: await corpus('structure/outline-named-dests.pdf'),
+    };
+    const outline = await jobs.run('pdfium', 'outline', [doc], { affinity: doc.key });
+    expect(outline.map((i) => i.pageIndex)).toEqual([0, 1, 2]);
+    const damaged: DocumentRef = {
+      key: 'damaged-1',
+      source: await corpus('damaged/page-count-wrong.pdf'),
+    };
+    const opened = await jobs.run('pdfium', 'open', [damaged]);
+    expect(opened.pages.filter((p) => p.damaged === true)).toHaveLength(7);
+  });
+
   it('keeps the classified error code of the engine', async () => {
     const locked: DocumentRef = {
       key: 'enc-1',

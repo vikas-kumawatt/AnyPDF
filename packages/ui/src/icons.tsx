@@ -22,9 +22,16 @@ export type IconName =
   | 'trash'
   | 'pack'
   | 'globe'
-  | 'empty';
+  | 'empty'
+  | 'plus'
+  | 'minus'
+  | 'chevron-up'
+  | 'moon'
+  | 'present'
+  | 'print'
+  | 'sidebar';
 
-const FLIPS: ReadonlySet<IconName> = new Set(['chevron-end', 'arrow-end']);
+const FLIPS: ReadonlySet<IconName> = new Set(['chevron-end', 'arrow-end', 'sidebar']);
 
 const SHAPES: Record<IconName, ReactNode> = {
   check: <polyline points="4 12 10 18 20 6" />,
@@ -114,6 +121,36 @@ const SHAPES: Record<IconName, ReactNode> = {
     <>
       <path d="M5 5 H19 L21 13 V19 H3 V13 Z" />
       <path d="M3 13 H8 L10 16 H14 L16 13 H21" />
+    </>
+  ),
+  plus: (
+    <>
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
+    </>
+  ),
+  minus: <line x1="5" y1="12" x2="19" y2="12" />,
+  'chevron-up': <polyline points="5 15 12 8 19 15" />,
+  moon: <path d="M20 14 A8 8 0 1 1 10 4 A6.5 6.5 0 0 0 20 14 Z" />,
+  present: (
+    <>
+      <rect x="2" y="4" width="20" height="13" />
+      <line x1="12" y1="17" x2="12" y2="21" />
+      <line x1="8" y1="21" x2="16" y2="21" />
+      <polygon points="10 8 15 10.5 10 13" />
+    </>
+  ),
+  print: (
+    <>
+      <path d="M6 9 V3 H18 V9" />
+      <rect x="2" y="9" width="20" height="8" />
+      <rect x="6" y="14" width="12" height="7" />
+    </>
+  ),
+  sidebar: (
+    <>
+      <rect x="3" y="4" width="18" height="16" />
+      <line x1="9" y1="4" x2="9" y2="20" />
     </>
   ),
 };
