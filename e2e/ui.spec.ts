@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
@@ -181,7 +182,8 @@ test.describe('/dev/ui/ component catalogue', () => {
     });
 
     test(`${v.name}: snapshots`, async ({ page, browserName }) => {
-      // Baselines exist for Chromium only (the cloud container has no Firefox or WebKit).
+      // Chromium-only baselines, made in the pinned Playwright image CI runs Chromium in
+      // (`pnpm test:e2e:snapshots`, e2e/README.md). Firefox and WebKit run on the bare runner.
       test.skip(browserName !== 'chromium', 'snapshot baselines are Chromium-only');
       await open(page, v);
       for (const section of SECTIONS) {
@@ -192,6 +194,58 @@ test.describe('/dev/ui/ component catalogue', () => {
       }
     });
   }
+
+  test('every text in the catalogue renders in a bundled font, never a system font', async ({
+    page,
+    browserName,
+  }) => {
+    // Snapshots are only stable if no text depends on the machine's fonts. Chromium reports the
+    // font each text run was drawn with (name ID 1, e.g. "Noto Sans SC Thin" for a variable CJK font).
+    test.skip(browserName !== 'chromium', 'Uses the Chrome DevTools Protocol');
+    const manifest = JSON.parse(
+      readFileSync(new URL('../packages/tokens/fonts/manifest.json', import.meta.url), 'utf8'),
+    ) as { families: { family: string }[] };
+    const bundled = manifest.families.map((f) => f.family);
+    for (const v of VARIANTS) {
+      await open(page, v);
+      await page.evaluate(() => document.fonts.ready);
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('DOM.enable');
+      await cdp.send('CSS.enable');
+      const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+      const { nodeId: catalogue } = await cdp.send('DOM.querySelector', {
+        nodeId: root.nodeId,
+        selector: '.dev-ui',
+      });
+      // Every non-blank text node in the catalogue, with its parent element.
+      const texts: { node: number; parent: number; text: string }[] = [];
+      const walk = (node: typeof root, parent: number, inside: boolean): void => {
+        const isInside = inside || node.nodeId === catalogue;
+        if (isInside && node.nodeType === 3 && node.nodeValue.trim())
+          texts.push({ node: node.nodeId, parent, text: node.nodeValue.trim() });
+        for (const child of node.children ?? []) walk(child, node.nodeId, isInside);
+      };
+      walk(root, root.nodeId, false);
+      expect(texts.length).toBeGreaterThan(100);
+      const system = new Map<string, string>();
+      for (const { node, parent, text } of texts) {
+        const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId: node });
+        for (const { familyName } of fonts) {
+          if (bundled.some((b) => familyName.startsWith(b))) continue;
+          const { computedStyle } = await cdp.send('CSS.getComputedStyleForNode', {
+            nodeId: parent,
+          });
+          const stack = computedStyle.find((p) => p.name === 'font-family')?.value ?? '';
+          // TODO(still-open.md): font.code (JetBrains Mono) isn't bundled yet, so code text uses
+          // the system monospace. Remove this exception when it is.
+          if (stack.startsWith('"JetBrains Mono"')) continue;
+          system.set(`${familyName} ${text}`, `${familyName}: "${text.slice(0, 60)}" (${stack})`);
+        }
+      }
+      await cdp.detach();
+      expect([...system.values()], v.name).toEqual([]);
+    }
+  });
 
   test('UI chrome is monochrome in light and dark: every colour is a neutral grey', async ({
     page,

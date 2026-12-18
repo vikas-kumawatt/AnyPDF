@@ -44,9 +44,16 @@ This file is the project's long-term memory. **Read it before starting a task. A
 19. **The service worker precaches only what `apps/web/scripts/lib/precache.ts` lists** (shell pages, JS/CSS, Latin fonts, icons; ADR-0009), and `pnpm size` measures that list. Script fonts and pages are cached on first use. The precache name starts with `anypdf-precache` so clear-all keeps it; registration goes through the Trusted Types policy `anypdf-sw`.
 
 19. **Packs load only through `@anypdf/storage/packs`** (`createPackManager`), from this site's `/packs/<id>/` after the `PackConsentDialog`; engines read pack files with `file(id, name)` from Cache Storage, never by `fetch`. Every chunk and joined file is sha256-checked.
+20. **Screenshot baselines come only from the pinned Playwright image** (`pnpm test:e2e:snapshots`, [e2e/README.md](e2e/README.md)), which CI's Chromium job also runs in. No diff tolerance, and no catalogue text in a system font.
 ---
 
 ## Log
+
+### 2026-12-18 · Screenshot baselines are made and checked in the pinned Playwright image · `testing` `ci` `fonts` `decision`
+- **Context:** P1-03 follow-up: every `ui.spec.ts` snapshot failed on GitHub Actions (run 50266711619, about 1% of pixels per image).
+- **Learning:** The diff images showed three causes. (1) The same self-hosted Instrument Sans was rasterised with slightly different glyph advances on the runner, so text and the buttons sized by it moved by 1 to 5 px along a row; headings in AnyPDF Display and colours matched. (2) `font.code` names JetBrains Mono, which isn't bundled: the cloud container has it installed system-wide, the runner doesn't. (3) The `en-XA` pseudo-locale mapped b f g h j m q t v x to letters (ƀ ƒ ĝ ĥ ĵ ṁ ǫ ţ ṽ ẋ) that Instrument Sans lacks (AnyPDF Display lacks all but ĝ ĥ ĵ ţ), so those words fell back to a system font. Fixes: Chromium e2e runs in `mcr.microsoft.com/playwright:v1.63.0-noble` pinned by digest (`e2e/docker/image.json`, CI job "E2E (chromium)"), baselines come from the same image (`pnpm test:e2e:snapshots`), the pseudo map uses only Latin-1/Extended-A letters, and a CDP test fails on any catalogue text drawn in a non-bundled font (`font.code` excepted until a mono font ships, still-open.md). No diff tolerance: two fresh containers gave identical images.
+- **Do / Don't:** Regenerate baselines only with `pnpm test:e2e:snapshots` (Docker) and look at each changed image; never with plain `--update-snapshots` on your machine, and don't add `maxDiffPixelRatio` to paper over a rendering difference. When upgrading `@playwright/test`, change the image tag and digest in `e2e/docker/image.json` and `ci.yml` together (`tools-cli/src/e2e-image.test.ts` checks) and regenerate. In a cloud session: start `dockerd`, and the script passes `NODE_EXTRA_CA_CERTS` into the container for the TLS proxy.
+- **Source:** Verified (CI artifact `playwright-report-chromium-attempt-1` of run 50266711619; `e2e/ui.spec.ts` in the image, 2 × 19 passed with `--repeat-each=2`; `fc-list` in the container and the image; fontTools cmap of `packages/tokens/fonts/files/*-latin*.woff2`)
 
 ### 2026-12-16 · Job system: cancel by terminating, results in an envelope, workers through one TT policy · `engine` `browser` `perf` `decision`
 - **Context:** P1-08 (`feat/P1-08-job-system`), [packages/jobs](packages/jobs/README.md).
@@ -268,7 +275,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Context:** P1-03 Chromium baselines in `e2e/ui.spec.ts-snapshots/`.
 - **Learning:** No font files ship yet, so the snapshots render in fallbacks: in the cloud container `Georgia` and `serif` resolve to DejaVu Serif and `system-ui`/`sans-serif` to Inter (`fc-match`). A GitHub runner may have other fonts and fail every snapshot. **Inferred**: no Actions run has been seen.
 - **Do / Don't:** If CI fails only on `ui.spec.ts` snapshots, regenerate the baselines there (or in the CI image) with `--update-snapshots`, and again once P1-27 bundles the fonts.
-- **Source:** Verified (container fonts, `fc-match`); Inferred (CI difference)
+- **Source:** Verified (container fonts, `fc-match`); Inferred (CI difference). **Superseded 2026-12-18:** CI did fail; baselines now come from the pinned Playwright image (entry above).
 
 ### 2026-12-14 · Tailwind layers: a stylesheet that loads first can lose to preflight · `ux` `browser`
 - **Context:** P1-26 follow-up, `/dev/tokens/` (`apps/web/src/styles/dev-tokens.css`).

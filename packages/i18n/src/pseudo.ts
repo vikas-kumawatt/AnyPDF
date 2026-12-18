@@ -11,7 +11,7 @@ import type { MessageTree } from './keys.ts';
 /**
  * Pseudo-locales (design.md §9, Development.md §4.2), generated from English at load time so they
  * never go stale:
- * - `en-XA` (long): every letter accented, vowels doubled, and the message padded to at least 40%
+ * - `en-XA` (long): letters accented, vowels doubled, and the message padded to at least 40%
  *   longer than English, inside `[` `]` so truncation is visible. Catches overflow and clipped text.
  * - `ar-XB` (rtl): every word wrapped in RIGHT-TO-LEFT OVERRIDE … POP DIRECTIONAL FORMATTING, so the
  *   Latin text reads mirrored in an `rtl` page. Catches physical left/right CSS and unflipped layouts.
@@ -19,9 +19,13 @@ import type { MessageTree } from './keys.ts';
  */
 export type PseudoKind = 'long' | 'rtl';
 
+// Only letters the bundled UI fonts draw (Latin-1 and Latin Extended-A, packages/tokens/fonts): a
+// letter they lack would fall back to a system font and make screenshots machine-dependent
+// (e2e/ui.spec.ts checks this). b, f, j, m, q, v, x and F, J, M, Q, V, X have no accented form
+// in those ranges, so they stay plain.
 // prettier-ignore
 const ACCENTS: Readonly<Record<string, string>> = {
-  a: 'à', b: 'ƀ', c: 'ç', d: 'ð', e: 'é', f: 'ƒ', g: 'ĝ', h: 'ĥ', i: 'î', j: 'ĵ', k: 'ķ', l: 'ļ', m: 'ṁ', n: 'ñ', o: 'ö', p: 'þ', q: 'ǫ', r: 'ŕ', s: 'š', t: 'ţ', u: 'û', v: 'ṽ', w: 'ŵ', x: 'ẋ', y: 'ý', z: 'ž', A: 'Å', B: 'ß', C: 'Ç', D: 'Ð', E: 'É', F: 'Ƒ', G: 'Ĝ', H: 'Ĥ', I: 'Î', J: 'Ĵ', K: 'Ķ', L: 'Ļ', M: 'Ṁ', N: 'Ñ', O: 'Ö', P: 'Þ', Q: 'Ǫ', R: 'Ŕ', S: 'Š', T: 'Ţ', U: 'Û', V: 'Ṽ', W: 'Ŵ', X: 'Ẋ', Y: 'Ý', Z: 'Ž',
+  a: 'à', c: 'ç', d: 'ð', e: 'é', g: 'ğ', h: 'ħ', i: 'î', k: 'ķ', l: 'ļ', n: 'ñ', o: 'ö', p: 'þ', r: 'ŕ', s: 'š', t: 'ť', u: 'û', w: 'ŵ', y: 'ý', z: 'ž', A: 'Å', B: 'ß', C: 'Ç', D: 'Ð', E: 'É', G: 'Ğ', H: 'Ħ', I: 'Î', K: 'Ķ', L: 'Ļ', N: 'Ñ', O: 'Ö', P: 'Þ', R: 'Ŕ', S: 'Š', T: 'Ť', U: 'Û', W: 'Ŵ', Y: 'Ý', Z: 'Ž',
 };
 
 const VOWELS = /[aeiouAEIOU]/;

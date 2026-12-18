@@ -36,7 +36,7 @@ What exists so far:
 
 ## Quick start
 
-Requires Node.js ≥ 22.23.4 (Astro 7) and pnpm 10 through corepack. Docker is needed only to build the WASM engines from source, and Python 3 with the pinned fontTools only to regenerate the font files (`pnpm fonts:build`). See [Development.md §2](Development.md#2-prerequisites) for every prerequisite.
+Requires Node.js ≥ 22.23.4 (Astro 7) and pnpm 10 through corepack. Docker is needed only to build the WASM engines from source and to run or update screenshot tests the way CI does (`pnpm test:e2e:docker`), and Python 3 with the pinned fontTools only to regenerate the font files (`pnpm fonts:build`). See [Development.md §2](Development.md#2-prerequisites) for every prerequisite.
 
 ```bash
 corepack enable && pnpm install && pnpm wasm:build pdfium && pnpm check
@@ -54,7 +54,15 @@ To run the end-to-end tests (they build the site and serve it first) with only C
 PW_BROWSERS=chromium pnpm test:e2e
 ```
 
-CI runs e2e on Chromium, Firefox and WebKit.
+CI runs e2e on Chromium, Firefox and WebKit. Chromium runs in the official Playwright Docker image pinned in [`e2e/docker/image.json`](e2e/docker/image.json), so its screenshot baselines don't depend on your machine's fonts. To run the suite the way CI does, or to regenerate the Chromium screenshot baselines after a deliberate visual change (needs Docker):
+
+```bash
+pnpm test:e2e:docker e2e/ui.spec.ts
+```
+
+```bash
+pnpm test:e2e:snapshots
+```
 
 ### Commands
 
@@ -69,6 +77,8 @@ CI runs e2e on Chromium, Firefox and WebKit.
 | `pnpm size` | Check the built site against the size budgets ([Development.md §10](Development.md#10-performance-practices)) |
 | `pnpm format` / `pnpm format:check` | Format with Prettier, or check formatting |
 | `pnpm test:e2e` | Playwright end-to-end tests against the built site, built with the pseudo-locales (`E2E_SKIP_BUILD=1` reuses an existing build, which must have been built with `ANYPDF_PSEUDO_LOCALES=1`). Every test fails if the browser requests anything outside the app's origin (`e2e/fixtures.ts`) |
+| `pnpm test:e2e:docker` | The same, inside the pinned Playwright image CI uses for Chromium (`e2e/docker/run.sh`, needs Docker; arguments go to Playwright) |
+| `pnpm test:e2e:snapshots` | Regenerate the Chromium screenshot baselines in `e2e/*-snapshots/` that changed, inside that image ([e2e/README.md](e2e/README.md)) |
 | `pnpm run licenses` | Licence gate against [tools-cli/licence-policy.json](tools-cli/licence-policy.json). Use `pnpm run`: plain `pnpm licenses` is pnpm's own report |
 | `pnpm bench` | Run the benchmark harness; writes JSON and HTML reports to `bench/results/` ([bench/README.md](bench/README.md)) |
 | `pnpm bench:corpus` | Rebuild the synthetic benchmark corpus (`--large` adds the on-demand large files) |

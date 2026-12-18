@@ -1,6 +1,6 @@
 # Still open
 
-as_of: 2026-12-16 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
+as_of: 2026-12-18 · Loose ends left by completed work, gathered from every session so far (Phase 0 and the P8-01 groundwork).
 
 The planned backlog lives in [tasks.md](tasks.md). This file lists only what finished work left unfinished, found or deferred: follow-ups, unverified acceptance checks, open questions and owner actions. **When an item is done, delete it from this list** (see [CLAUDE.md](CLAUDE.md)). Each item names its source so it can be checked.
 
@@ -24,7 +24,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **Run the P1-02 theme e2e (`e2e/theme.spec.ts`) in Firefox and WebKit**, above all the no-flash check (a MutationObserver sees `data-theme` before `<body>` exists), the live `prefers-color-scheme` follow and the cross-tab `storage` sync. Only Chromium was available locally. Source: P1-02.
 - [ ] **Run the P1-26 token e2e (`e2e/tokens.spec.ts`, now including the built-app tests) and the `/dev/tokens/` check in `e2e/site.spec.ts` in Firefox and WebKit.** Only Chromium was available locally. Source: P1-26 follow-up.
 - [ ] **Check localised 404 pages on Cloudflare Pages.** P1-19 writes `/{locale}/404.html` and assumes Pages serves the nearest `404.html` up the directory tree (from the Pages docs as remembered, **Inferred**); `apps/web/scripts/serve.ts` mimics that locally. On a preview deploy, `/es/no-such-page/` should return 404 with `lang="es"`. Source: P1-19.
-- [ ] **Run the P1-03 component checks (`e2e/ui.spec.ts`) in Firefox and WebKit, and confirm the Chromium snapshot baselines on GitHub Actions.** Only Chromium was available, and its baselines were made with the container's fallback fonts (DejaVu Serif, Inter), so a runner with other fonts may fail every snapshot; regenerate there if so, and again after P1-27 ships the fonts. Snapshot tests skip outside Chromium until baselines exist for the other browsers. Source: P1-03.
+- [ ] **Run the P1-03 component checks (`e2e/ui.spec.ts`) in Firefox and WebKit.** Only Chromium was available. Snapshot tests skip outside Chromium: Firefox and WebKit run on the bare runner, so baselines for them would need those CI jobs to move into the Playwright image too (as "E2E (chromium)" did, [e2e/README.md](e2e/README.md)) and be made with `PW_BROWSERS=<browser> pnpm test:e2e:snapshots`. Source: P1-03.
 - [ ] **Run the engine checks in Firefox and Safari.** P0-03 rows 10 (thread fallback) and 13 (CSP and Trusted Types) are Chromium-only, because the cloud container has no Firefox or WebKit. Source: P0-03 §8.
 - [ ] **Measure on the PRD §6.1 reference laptop** (mid-range 2023, 8 GB). All P0-03 and P8-01 timings come from a 4-vCPU cloud container. Source: P0-03, P8-01.
 - [ ] **Measure the 500 MB memory case.** P0-03 only had a 100 MB file and extrapolated. Source: P0-03 §8.
@@ -84,6 +84,7 @@ The planned backlog lives in [tasks.md](tasks.md). This file lists only what fin
 - [ ] **Precache the current locale's tool pages** (ADR-0009 §6 question 2): today a tool page works offline only once it has been opened online. Decide with the first real tools (Phase 2).
 
 ## 6. Small clean-ups
+- [ ] **Bundle a monospace font for `font.code`.** The token names `JetBrains Mono` (design.md §2.1), but P1-27 bundled only the heading and body families, so code text (component names in `/dev/ui/`, the range input, `/dev/tokens/`) is drawn in whatever monospace the machine has. Either add JetBrains Mono (OFL-1.1) to `packages/tokens/fonts/manifest.json`, subset to Latin and not preloaded, or point the token at a bundled family; then remove the `font.code` exception in `e2e/ui.spec.ts` ("every text in the catalogue renders in a bundled font") and regenerate the baselines with `pnpm test:e2e:snapshots`. Needs the owner's call on a third typeface (ADR-0007 chose two). Source: P1-03 CI snapshots (2026-12-18).
 - [ ] **Footer site map by category** (design.md §10, PRD §6.7 internal linking). The footer links only the info pages; the category site map needs tool categories from the content collections and tool registry (`TODO(P1-31)` in `SiteFooter.astro`, moved from P1-29). Source: P1-29.
 - [ ] **WebSite `SearchAction`** is off (`SITE_SEARCH_URL_TEMPLATE` is `undefined` in `apps/web/src/site/site-config.ts`) because the site has no search page. Set it when the home page search (design.md §4.1) gets a URL. Low value: Google dropped the sitelinks search box on 2024-11-21 (Search Central blog, read 2026-12-18). Source: P1-29.
 
