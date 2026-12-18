@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   EngineBuildMissing,
+  enginesIntegration,
   enginesModule,
   enginesVitePlugin,
   hashedName,
@@ -77,6 +78,24 @@ describe('engine serving', () => {
     dir = mkdtempSync(join(tmpdir(), 'anypdf-engines-'));
     expect(() => servedEngineFiles(dir)).toThrow(EngineBuildMissing);
     expect(() => servedEngineFiles(dir)).toThrow(/pnpm wasm:build pdfium/);
+  });
+
+  it('lets `astro sync` run without a build, and stops dev and build early', () => {
+    dir = mkdtempSync(join(tmpdir(), 'anypdf-engines-'));
+    const setup = enginesIntegration(dir).hooks['astro:config:setup'];
+    if (setup === undefined) throw new Error('no astro:config:setup hook');
+    const run = (command: 'sync' | 'build' | 'dev'): unknown[] => {
+      const plugins: unknown[] = [];
+      const updateConfig = (config: { vite?: { plugins?: unknown[] } }) => {
+        plugins.push(...(config.vite?.plugins ?? []));
+      };
+      // Only the fields the hook reads; the hook is synchronous.
+      void setup({ command, updateConfig } as unknown as Parameters<typeof setup>[0]);
+      return plugins;
+    };
+    expect(run('sync')).toHaveLength(1);
+    expect(() => run('build')).toThrow(EngineBuildMissing);
+    expect(() => run('dev')).toThrow(EngineBuildMissing);
   });
 
   it('refuses a file that differs from its recorded sha256', () => {
