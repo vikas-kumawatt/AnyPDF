@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -186,7 +187,11 @@ test.describe('built app (apps/web)', () => {
   }
 
   test.beforeAll(() => {
-    work = mkdtempSync(join(tmpdir(), 'anypdf-tokens-app-e2e-'));
+    // Astro moves its prerender output from apps/web/.astro/ into outDir with rename(), which fails
+    // across filesystems (EXDEV), as with /tmp in a CI container job: build inside the checkout.
+    const cache = join(repo, 'node_modules/.cache');
+    mkdirSync(cache, { recursive: true });
+    work = mkdtempSync(join(cache, 'anypdf-tokens-app-e2e-'));
     for (const name of ['serif', 'action']) dists[name] = buildApp(name, buildTokens(work, name));
   });
 

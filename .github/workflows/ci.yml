@@ -111,10 +111,6 @@ jobs:
       - name: Run e2e
         env:
           PW_BROWSERS: chromium
-          # In a container job /tmp is not on the workspace's filesystem, and Astro moves build
-          # output with rename(), which fails across devices (EXDEV) for e2e/tokens.spec.ts's builds
-          # into os.tmpdir(). runner.temp (/__w/_temp) is on the same mount as the checkout.
-          TMPDIR: ${{ runner.temp }}
           TRACE_MODE: ${{ github.run_attempt == 1 && 'off' || 'retain-on-failure' }}
         run: pnpm test:e2e --trace "$TRACE_MODE"
       - name: Upload Playwright report
