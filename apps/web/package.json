@@ -13,10 +13,13 @@
     "typecheck": "astro sync && tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@anypdf/engine-api": "workspace:*",
+    "@anypdf/engine-pdflib": "workspace:*",
     "@anypdf/i18n": "workspace:*",
     "@anypdf/jobs": "workspace:*",
     "@anypdf/storage": "workspace:*",
     "@anypdf/tokens": "workspace:*",
+    "@anypdf/tool-kit": "workspace:*",
     "@anypdf/ui": "workspace:*",
     "@tanstack/react-router": "1.171.0",
     "react": "19.3.1",
@@ -25,7 +28,8 @@
     "workbox-expiration": "7.4.1",
     "workbox-precaching": "7.4.1",
     "workbox-routing": "7.4.1",
-    "workbox-strategies": "7.4.1"
+    "workbox-strategies": "7.4.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@astrojs/react": "7.1.10",

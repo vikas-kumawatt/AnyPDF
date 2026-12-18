@@ -137,7 +137,7 @@ anypdf/
 │     ├─ src/seo/               # meta builder, JSON-LD builders, OG image generator, sitemap config
 │     ├─ src/app/               # client app shell for noindex app pages (TanStack Router)
 │     ├─ src/features/          # viewer, editor, organize-grid, workflow, settings
-│     ├─ src/tools/             # one folder per tool: manifest.ts, Options.tsx (optional custom UI), run.ts
+│     ├─ src/tools/             # one folder per tool: manifest.ts, Options.tsx (optional custom UI), run.ts; tools.worker.ts
 │     ├─ src/sw/                # service worker (Workbox modules, bundled by scripts/postbuild.ts, ADR-0009)
 │     ├─ src/pwa/               # PWA settings, update notice logic (ADR-0009)
 │     └─ public/                # icons, manifest, _headers
@@ -170,21 +170,24 @@ anypdf/
 ## 6. Key subsystems
 
 ### 6.1 Tool framework
+Built in P1-13 as [`packages/tool-kit`](packages/tool-kit/README.md). A tool is a manifest (main-thread safe) and a run module (worker only):
 ```ts
-export interface ToolManifest<O> {
-  id: string;                       // 'ORG-01' maps to the slug 'merge-pdf'
-  slug: string; category: Category; priority: 'P0'|'P1'|'P2';
-  inputs: { accept: MimeType[]; min: number; max?: number };
-  outputs: MimeType[];
-  options: ZodSchema<O>;            // drives the auto-generated options form + validation
-  capabilities: CapabilityKey[];    // engines to preload
+export interface ToolManifest<S extends ZodMiniObject> {
+  id: string;                       // 'ORG-01'; the slug per locale is in packages/i18n/slugs/
+  category: ToolCategory; priority: 'P0'|'P1'|'P2';
+  inputs: { accept: MimeType[]; extensions: string[]; min: number; max?: number };
+  outputs: { types: MimeType[]; suffix: string; cardinality: 'one'|'per-input'|'many' };  // naming (R-C10)
+  options: S;                       // zod/mini: drives the generated options form + validation
+  capabilities: RoleKey[];          // engine roles to preload
   batchable: boolean; workflowable: boolean;
   preserves: PreserveFlag[];        // e.g. ['outline','forms','links'] (shown in UI, asserted in tests)
-  run(ctx: ToolContext, inputs: FileRef[], options: O): AsyncGenerator<Progress, FileRef[]>;
+  drops: PreserveFlag[];            // what the output loses (R-C6), shown as a warning
 }
+// run.ts, executed in the tools worker:
+defineToolRun(manifest, async (ctx: ToolContext, inputs: ToolInput[], options) => ToolOutputData[]);
 ```
 - The UI is generated from `options` (zod → form). A tool can supply a custom `Options.tsx` (for example the crop box or the signature placer).
-- `run()` executes in a Worker. `ToolContext` provides the engines, a temp-file API, a cancellation signal and a logger. It has **no network access**.
+- `run()` executes in the tools worker pool (`apps/web/src/tools/tools.worker.ts`). `ToolContext` provides engine roles from an `EngineRegistry`, the cancellation signal, progress and `warn()`. It has **no network access**. It is a plain async function rather than the async generator first sketched here: progress already goes through the job system, and a separate module keeps engines out of page bundles.
 - Batch mode and workflows call the same `run()`.
 
 ### 6.2 Job system

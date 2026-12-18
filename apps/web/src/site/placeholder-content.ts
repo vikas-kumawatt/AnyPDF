@@ -9,7 +9,7 @@ export interface ToolEntry {
   readonly id: string;
 }
 
-export const TOOLS: readonly ToolEntry[] = [{ id: 'ORG-01' }, { id: 'OPT-01' }];
+export const TOOLS: readonly ToolEntry[] = [{ id: 'ORG-01' }, { id: 'ORG-06' }, { id: 'OPT-01' }];
 
 export interface FormatPair {
   readonly from: string;

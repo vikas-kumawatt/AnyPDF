@@ -19,6 +19,9 @@ import { SITE_ORIGIN } from './src/site/site-config.ts';
  * - The dev server sends the production security headers from public/_headers, with the dev-only CSP
  *   relaxations listed in scripts/lib/dev-headers.ts (P1-05). The plugin is `apply: 'serve'`, so it
  *   never runs in a build.
+ * - Asset names never start with "_": Astro names a page's CSS after its file (`[tool].astro` gives
+ *   `_tool_.css`), and Cloudflare Pages' special files (`_headers`, `_redirects`) are why the preview
+ *   server (scripts/serve.ts) refuses such names. `assetFileNames` strips the leading underscores.
  * - Tailwind v4 through its Vite plugin: src/styles/base.css imports it, then the design tokens
  *   (@anypdf/tokens, P1-26), so every utility and every value comes from the token build.
  */
@@ -38,6 +41,19 @@ export default defineConfig({
       securityHeadersDev(fileURLToPath(new URL('./public/_headers', import.meta.url))),
     ],
     worker: { format: 'es' },
+    build: {
+      rolldownOptions: {
+        output: {
+          // Astro's own rule (strip its `@_@` page marker), plus: no leading underscores.
+          assetFileNames: (asset) => {
+            const raw = (asset.names[0] ?? '').split('@_@')[0] ?? '';
+            const dot = raw.lastIndexOf('.');
+            const name = (dot > 0 ? raw.slice(0, dot) : raw).replace(/^_+/, '') || 'asset';
+            return `_astro/${name}.[hash][extname]`;
+          },
+        },
+      },
+    },
   },
   devToolbar: { enabled: false },
   // Link prefetching is off: public pages ship no JavaScript (Development.md §10).

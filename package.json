@@ -45,6 +45,7 @@
     "eslint-plugin-astro": "3.2.3",
     "eslint-plugin-i18next": "6.1.5",
     "eslint-plugin-tailwindcss": "4.4.0",
+    "fflate": "0.8.4",
     "globals": "17.15.0",
     "prettier": "3.10.2",
     "stylelint": "18.2.0",
