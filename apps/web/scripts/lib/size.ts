@@ -21,6 +21,8 @@ export const BUDGETS = {
   appRouteGzip: 350 * KiB,
   /** Precache. Until P1-04 defines the precache list, all of dist/_astro is counted (an upper bound). */
   precacheGzip: 6 * 1024 * KiB,
+  /** Cloudflare Pages serves no file over 25 MiB (memory.md quick rule 4). */
+  servedFileBytes: 25 * 1024 * KiB,
   preloadedFontsPerPage: 2,
   preloadedFontBytes: 60 * KiB,
 } as const;

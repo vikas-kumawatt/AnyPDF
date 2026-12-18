@@ -1,0 +1,25 @@
+{
+  "name": "@anypdf/jobs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Job system (P1-08, architecture §6.2): worker pools per engine, Comlink RPC, a priority queue, progress events, AbortSignal cancellation with terminate-and-respawn, and the error classifier.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts",
+    "./engines/pdfium": "./src/engines/pdfium.ts",
+    "./engines/qpdf": "./src/engines/qpdf.ts",
+    "./workers/pdfium": "./src/workers/pdfium.worker.ts",
+    "./workers/qpdf": "./src/workers/qpdf.worker.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@anypdf/engine-api": "workspace:*",
+    "@anypdf/engine-pdfium": "workspace:*",
+    "@anypdf/engine-qpdf": "workspace:*",
+    "comlink": "4.4.2"
+  }
+}

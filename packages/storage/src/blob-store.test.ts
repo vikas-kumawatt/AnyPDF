@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MemoryBlobStore, openBlobStore } from './blob-store';
+import { exposeBlobWriter, workerBlobWriter } from './blob-writer';
 import { StorageError, toStorageError } from './errors';
 
 describe('MemoryBlobStore', () => {
@@ -29,6 +30,39 @@ describe('MemoryBlobStore', () => {
 describe('openBlobStore', () => {
   it('falls back to memory where OPFS is missing (Node)', async () => {
     expect((await openBlobStore()).kind).toBe('memory');
+  });
+
+  it('starts no storage worker where OPFS is missing', async () => {
+    let created = 0;
+    const store = await openBlobStore({
+      worker: () => {
+        created++;
+        throw new Error('not expected');
+      },
+    });
+    expect(store.kind).toBe('memory');
+    expect(created).toBe(0);
+  });
+});
+
+describe('workerBlobWriter', () => {
+  it('sends the StorageError code back from the worker', async () => {
+    const { port1, port2 } = new MessageChannel();
+    exposeBlobWriter(port2);
+    const write = workerBlobWriter(
+      Object.assign(port1, {
+        terminate: () => {
+          port1.close();
+        },
+      }),
+    );
+    // Node has no OPFS, so the worker side reports `unsupported`.
+    await expect(write('k', new Uint8Array(4))).rejects.toMatchObject({
+      name: 'StorageError',
+      code: 'unsupported',
+    });
+    port1.close();
+    port2.close();
   });
 });
 

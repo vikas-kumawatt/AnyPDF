@@ -2,7 +2,7 @@
  * `pnpm size`: checks the built site in dist/ against the budgets in Development.md §10 (PRD §6.1).
  * Run after `pnpm build`. Exits 1 if any budget is exceeded.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { listFiles } from './lib/files.ts';
@@ -84,6 +84,18 @@ const precache = files.filter((f) => f.startsWith('_astro/')).reduce((sum, f) =>
 if (precache > BUDGETS.precacheGzip)
   failures.push(`precache (dist/_astro) ${kib(precache)} > ${kib(BUDGETS.precacheGzip)}`);
 
+// Every served file, engines included (dist/engines/, P1-08), must fit Cloudflare's per-file limit.
+for (const file of files) {
+  const bytes = statSync(join(DIST, file)).size;
+  if (bytes > BUDGETS.servedFileBytes)
+    failures.push(
+      `${file} is ${kib(bytes)} > ${kib(BUDGETS.servedFileBytes)} (Cloudflare Pages limit)`,
+    );
+}
+// Engines load on demand and are not precached (still-open.md §6: P1-04 decides); reported only.
+const engines = files.filter((f) => f.startsWith('engines/'));
+const enginesGzip = engines.reduce((sum, f) => sum + gz(f), 0);
+
 console.log(
   `size: public pages with no JS: ${String(publicNoJs)} (theme boot script inline, ${kib(themeBootGzip)} gzip)`,
 );
@@ -95,6 +107,10 @@ console.log(
 );
 console.log(
   `size: dist/_astro total (precache upper bound): ${kib(precache)} gzip, budget ${kib(BUDGETS.precacheGzip)}`,
+);
+
+console.log(
+  `size: dist/engines (on demand, not in the precache): ${String(engines.length)} files, ${kib(enginesGzip)} gzip`,
 );
 
 if (failures.length > 0) {

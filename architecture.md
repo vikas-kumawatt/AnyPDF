@@ -192,6 +192,7 @@ export interface ToolManifest<O> {
 - Cancellation through `AbortSignal`. Workers check it between pages, and a hard cancel terminates the worker.
 - Progress events: `{ stage, page, total, bytesOut, message }`.
 - Failure handling: classify the error (wrong password, damaged file, out of memory, unsupported feature) and map it to a user message and fix (PRD R-C11).
+- Built in P1-08 as [`packages/jobs`](packages/jobs/README.md): Comlink RPC with results in an envelope so `EngineError` codes survive; `interactive`/`batch` priority classes; a cancelled job rejects at once, and its worker is terminated and replaced if it hasn't stopped within the pool's grace period (0 for qpdf); workers are created through one Trusted Types policy (`anypdf-worker`, same-origin URLs only). Progress carries a machine `stage` instead of `message`, so no untranslated text reaches the UI. The app's pools are wired in `apps/web/src/jobs/scheduler.ts`.
 
 ### 6.3 Viewer and editor
 - A virtualised page list. Each page is a stack of layers: **raster** (PDFium tiles at the current zoom, with a cache), **text layer** (built from PDFium text and character boxes, for selection, search and copy; ADR-0002), **annotation layer** (SVG, interactive), and **editor overlay** (the object model for added content).
@@ -273,7 +274,7 @@ export interface ToolManifest<O> {
 | Concern | Approach |
 |---|---|
 | Manifest | `name: AnyPDF`, `display: standalone`, icons including maskable, `file_handlers` (application/pdf, images, office types), `share_target` (POST multipart, handled in the service worker), `launch_handler: focus-existing` |
-| Precache | App shell and the core engines (PDFium, pdf-lib, qpdf), roughly ≤ 6 MB compressed |
+| Precache | App shell and the core engines (PDFium, pdf-lib, qpdf), roughly ≤ 6 MB compressed. P1-08 serves PDFium from `dist/engines/` (outside `dist/_astro`, so outside the current precache bound); whether the service worker precaches it is P1-04's call |
 | Lazy packs | Office, OCR languages (per language), OpenCV, codecs, AI models. Each pack has a manifest (`packs/<name>/manifest.json` with version, files, sizes, sha256 and licence). Downloaded on demand, integrity checked, stored in Cache Storage. Managed under Settings → Offline packs. Cloudflare Pages serves files of at most 25 MiB, so any larger pack file is split into chunks under that limit, each with its own sha256 in the manifest, and joined by the loader, which then checks the whole file's sha256 |
 | Updates | The service worker detects a new version, shows an "Update available, reload" toast, and never reloads while a job is running |
 | Headers | COOP `same-origin`, COEP `require-corp` (needed for SharedArrayBuffer threads), and the strict CSP. Host: Cloudflare Pages (D-02). Source: `apps/web/public/_headers` (moved from `deploy/cloudflare/` in P1-01); the build writes the CSP hashes into `apps/web/dist/_headers`. Guide: [docs/deploy/cloudflare-pages.md](docs/deploy/cloudflare-pages.md) |

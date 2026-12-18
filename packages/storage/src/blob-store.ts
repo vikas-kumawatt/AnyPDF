@@ -1,5 +1,7 @@
 import { OPFS_FILES_DIR } from './constants';
 import { fileHandlePrototype, storageManager } from './env';
+import type { BlobWorkerLike, BlobWriter } from './blob-writer';
+import { workerBlobWriter } from './blob-writer';
 import { StorageError, toStorageError } from './errors';
 
 export type BlobData =
@@ -70,16 +72,26 @@ async function writeWithWritable(handle: FileSystemFileHandle, data: BlobData): 
   return size;
 }
 
+export interface OpfsOpenOptions {
+  /**
+   * Writes entries elsewhere (a storage worker, blob-writer.ts) for a context that can read OPFS
+   * but not write it: the main thread in Safari before 26.
+   */
+  readonly writer?: BlobWriter;
+}
+
 export class OpfsBlobStore implements BlobStore {
   readonly kind = 'opfs';
   readonly #dir: FileSystemDirectoryHandle;
+  readonly #writer: BlobWriter | undefined;
 
-  private constructor(dir: FileSystemDirectoryHandle) {
+  private constructor(dir: FileSystemDirectoryHandle, writer: BlobWriter | undefined) {
     this.#dir = dir;
+    this.#writer = writer;
   }
 
   /** Opens the OPFS files folder. Throws `unsupported` if OPFS is missing or can't be written. */
-  static async open(): Promise<OpfsBlobStore> {
+  static async open(options: OpfsOpenOptions = {}): Promise<OpfsBlobStore> {
     const storage = storageManager();
     if (typeof storage?.getDirectory !== 'function') {
       throw new StorageError('unsupported', 'OPFS is not available');
@@ -87,7 +99,7 @@ export class OpfsBlobStore implements BlobStore {
     try {
       const root = await storage.getDirectory();
       const dir = await root.getDirectoryHandle(OPFS_FILES_DIR, { create: true });
-      const store = new OpfsBlobStore(dir);
+      const store = new OpfsBlobStore(dir, options.writer);
       // Some private modes expose OPFS but refuse writes (Inferred): probe once.
       await store.write(PROBE_KEY, new Uint8Array(1));
       await store.remove(PROBE_KEY);
@@ -108,12 +120,16 @@ export class OpfsBlobStore implements BlobStore {
 
   async write(key: string, data: BlobData): Promise<number> {
     checkKey(key);
+    if (this.#writer !== undefined) return this.#writer(key, data);
     try {
       const handle = await this.#dir.getFileHandle(key, { create: true });
-      if (typeof handle.createWritable === 'function') return await writeWithWritable(handle, data);
+      // In a worker, prefer the sync access handle: it is the one write API every browser with OPFS
+      // has there (Safari before 26 has no createWritable), so the storage worker takes the same
+      // path everywhere. It exists only in dedicated workers.
       if (typeof handle.createSyncAccessHandle === 'function') {
         return await writeWithSyncHandle(handle, data);
       }
+      if (typeof handle.createWritable === 'function') return await writeWithWritable(handle, data);
       throw new StorageError('unsupported', 'No OPFS write API in this context');
     } catch (error) {
       throw toStorageError(error, 'OPFS write failed');
@@ -198,13 +214,38 @@ export class MemoryBlobStore implements BlobStore {
   }
 }
 
-/** OPFS where it can be written, otherwise the memory fallback. */
-export async function openBlobStore(): Promise<BlobStore> {
-  if (!OpfsBlobStore.canWrite()) return new MemoryBlobStore();
-  try {
-    return await OpfsBlobStore.open();
-  } catch (error) {
-    if (error instanceof StorageError && error.code === 'unsupported') return new MemoryBlobStore();
-    throw error;
+export interface OpenBlobStoreOptions {
+  /**
+   * Creates the storage worker (`@anypdf/storage/blob-worker`) used when this context can read OPFS
+   * but not write it (Safari's main thread before 26). Without it, such a context gets the memory
+   * fallback. Created only when needed.
+   */
+  readonly worker?: () => BlobWorkerLike;
+}
+
+/**
+ * OPFS where it can be written; OPFS with writes in a storage worker where only a worker can write;
+ * otherwise the memory fallback.
+ */
+export async function openBlobStore(options: OpenBlobStoreOptions = {}): Promise<BlobStore> {
+  if (OpfsBlobStore.canWrite()) {
+    try {
+      return await OpfsBlobStore.open();
+    } catch (error) {
+      if (error instanceof StorageError && error.code === 'unsupported')
+        return new MemoryBlobStore();
+      throw error;
+    }
   }
+  if (options.worker !== undefined && typeof storageManager()?.getDirectory === 'function') {
+    let worker: BlobWorkerLike | undefined;
+    try {
+      worker = options.worker();
+      // The probe in open() goes through the worker, so a worker that can't write fails here.
+      return await OpfsBlobStore.open({ writer: workerBlobWriter(worker) });
+    } catch {
+      worker?.terminate();
+    }
+  }
+  return new MemoryBlobStore();
 }
