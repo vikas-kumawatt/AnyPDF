@@ -9,13 +9,17 @@
  * 4. Moves each localised 404 page from dist/{locale}/404/index.html to dist/{locale}/404.html, where
  *    Cloudflare Pages looks for the nearest 404 page (P1-19).
  * 5. Builds the service worker, dist/sw.js, with the precache list of scripts/lib/precache.ts (P1-04).
+ * 6. Writes the synthetic developer test pack to dist/packs/dev-test/ (P1-07, scripts/lib/test-pack.ts),
+ *    which /dev/packs/ and e2e/packs.spec.ts install. Packs are never precached (precache.ts picks
+ *    pages, their JS and CSS, Latin fonts and root files only).
  */
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { addSources, assertProductionCsp, cspHash, findInline } from './lib/csp.ts';
 import { listFiles } from './lib/files.ts';
 import { precacheEntries } from './lib/precache.ts';
 import { buildServiceWorker } from './lib/sw-build.ts';
+import { buildTestPack } from './lib/test-pack.ts';
 import { launchPath, MANIFEST_URL, offlinePath } from '../src/pwa/config.ts';
 
 const DIST = join(import.meta.dirname, '..', 'dist');
@@ -82,6 +86,14 @@ if (problems.length > 0) {
 }
 
 writeFileSync(headersPath, lines.join('\n'));
+
+const testPack = buildTestPack();
+rmSync(join(DIST, 'packs', testPack.manifest.id), { recursive: true, force: true });
+for (const [path, data] of testPack.served) {
+  const target = join(DIST, 'packs', path);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, data);
+}
 
 // The default locale's URL segment: its code in lowercase (locales.json, ADR-0008 §6 question 2).
 const { sourceLocale } = JSON.parse(

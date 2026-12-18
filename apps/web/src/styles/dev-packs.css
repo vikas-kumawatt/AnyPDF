@@ -1,0 +1,23 @@
+/*
+ * Layout of the /dev/packs/ page only (P1-07). Tokens only, logical properties only. The layer
+ * statement comes first because this file may load before Tailwind's bundle (memory.md, 2026-12-14).
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .dev-packs {
+    display: grid;
+    gap: var(--space-4);
+    margin-block-start: var(--space-6);
+  }
+
+  .dev-packs p {
+    margin: 0;
+  }
+
+  .dev-packs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+}

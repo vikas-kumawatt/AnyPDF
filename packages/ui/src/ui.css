@@ -846,6 +846,53 @@
     margin: 0;
   }
 
+  .ui-pack-dialog-body {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .ui-pack-dialog-body p {
+    margin: 0;
+  }
+
+  .ui-pack-facts {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .ui-pack-facts > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .ui-pack-facts dt {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .ui-pack-facts dd {
+    margin: 0;
+  }
+
+  .ui-pack-components {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .ui-pack-components-title {
+    margin: 0;
+    font-family: var(--text-h4-family);
+    font-size: var(--text-h4-size);
+    font-weight: var(--text-h4-weight);
+    line-height: var(--text-h4-line-height);
+  }
+
+  .ui-pack-components ul {
+    margin: 0;
+    padding-inline-start: var(--space-6);
+  }
+
   .ui-size-badge {
     display: inline-flex;
     flex-wrap: wrap;

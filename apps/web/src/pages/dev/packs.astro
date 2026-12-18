@@ -1,0 +1,24 @@
+---
+/**
+ * /dev/packs/: the pack manager with the synthetic developer test pack (P1-07). Not localised and
+ * noindex, like /dev/tokens/ (site/routes.ts DEV_PAGES). The pack itself is written to
+ * dist/packs/dev-test/ by scripts/postbuild.ts (scripts/lib/test-pack.ts); e2e/packs.spec.ts
+ * installs it, reads it offline and removes it here.
+ */
+import '@anypdf/ui/ui.css';
+import '../../styles/dev-packs.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PackDemo from '../../islands/PackDemo.tsx';
+import { getT, islandMessages } from '../../site/i18n.ts';
+import { DEFAULT_LOCALE } from '../../site/locales.ts';
+
+const locale = DEFAULT_LOCALE;
+const t = getT(locale.code);
+const title = t('pages.devPacks.title');
+---
+
+<BaseLayout locale={locale} title={title} noindex>
+  <h1>{title}</h1>
+  <p class="lead">{t('pages.devPacks.lead')}</p>
+  <PackDemo client:load i18n={islandMessages(locale.code, ['ui', 'pages'])} packId="dev-test" />
+</BaseLayout>

@@ -49,6 +49,13 @@ export {
   type PopoverProps,
   type TooltipProps,
 } from './components/Overlays.tsx';
+export {
+  PackConsentDialog,
+  type PackConsentDialogProps,
+  type PackDialogState,
+  type PackFailure,
+  type PackLicenceInfo,
+} from './components/PackDialog.tsx';
 export { ToastProvider, useToast, type ToastOptions } from './components/Toast.tsx';
 export {
   EmptyState,

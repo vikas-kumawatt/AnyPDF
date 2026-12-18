@@ -45,7 +45,7 @@ export const infoPath = (locale: string, page: InfoPage): string => `/${locale}/
  * site but are noindex (meta tag and an X-Robots-Tag rule in public/_headers) and never in a sitemap.
  * `dev` must never be a locale segment (routes.test.ts checks).
  */
-export const DEV_PAGES = ['tokens', 'ui'] as const;
+export const DEV_PAGES = ['tokens', 'ui', 'packs'] as const;
 export type DevPage = (typeof DEV_PAGES)[number];
 export const DEV_PREFIX = '/dev/';
 export const devPath = (page: DevPage): string => `${DEV_PREFIX}${page}/`;
