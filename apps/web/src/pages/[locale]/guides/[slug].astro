@@ -16,9 +16,10 @@ const { slug } = Astro.params as { slug: string };
 const { locale } = Astro.props as { locale: LocaleInfo };
 const t = getT(locale.code);
 const title = t('pages.guide.title', { slug });
+const seo = { title, description: t('pages.guide.description', { slug }), ogType: 'article' as const };
 ---
 
-<BaseLayout locale={locale} route={{ kind: 'guide', slug }} title={title}>
+<BaseLayout locale={locale} route={{ kind: 'guide', slug }} seo={seo}>
   <h1>{title}</h1>
   <p class="lead">{t('pages.guide.lead')}</p>
 </BaseLayout>

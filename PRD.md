@@ -366,7 +366,7 @@ AI features must say clearly that they are **assistive**, that their output may 
 | Sitemaps | `sitemap-index.xml` with one sitemap per locale, `lastmod` from content changes. `robots.txt` allows public pages and disallows app-only routes (`/workspace`, `/settings`, …). App routes are also `noindex` |
 | Performance | Core Web Vitals at p75: **LCP ≤ 2.0 s, INP ≤ 200 ms, CLS ≤ 0.05** on public pages (mobile). Lighthouse SEO = 100, Performance ≥ 95 on every page template |
 | Fonts | Self-hosted, subset, preloaded with care, and size-adjusted fallbacks so font loading causes no layout shift |
-| International SEO | Localised slugs and copy, `hreflang` clusters checked in CI, no automatic IP-based redirects for crawlers (`/` uses `Accept-Language` for humans and serves an `x-default` page) |
+| International SEO | Localised slugs and copy, `hreflang` clusters checked in CI, no automatic IP-based or language redirects (`/` is a static `x-default` language chooser: it redirects only to a language the person saved, and otherwise suggests one from the browser's languages; ADR-0008 §6 question 3) |
 | Monitoring | Search Console and Bing Webmaster verified by DNS or a meta tag (static, no scripts). **No analytics scripts** (privacy, §8). Crawlability is checked with an offline crawler in CI |
 | AI and LLM discoverability | `llms.txt` summary of tools, clean semantic HTML, and Markdown versions of the guides |
 

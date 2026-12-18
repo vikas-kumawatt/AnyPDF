@@ -99,12 +99,13 @@ Useful scripts:
 - Test with the pseudo-locales `en-XA` (long text) and `ar-XB` (RTL) before opening a PR that touches UI. Build them with `ANYPDF_PSEUDO_LOCALES=1 pnpm build` (the e2e build does this; production never does), then open `/en-xa/` and `/ar-xb/`. `e2e/i18n.spec.ts` checks every page in both for overflow.
 
 ### 4.3 SEO rules for public pages
-- Each indexable page uses `BaseLayout` with a typed `seo` prop: `title`, `description`, `canonical`, `alternates` (generated), `og`, `jsonLd[]`. You can't build a page without it.
+- Each page uses `BaseLayout` with a `route` and a typed `seo` prop (`apps/web/src/site/seo.ts`): `title`, `description`, `jsonLd[]` (builders in `src/site/jsonld.ts`), `ogImage` (P1-30) and `ogType`; app, developer and error pages set `noindex: true`. The canonical URL and the hreflang cluster (every public locale plus `x-default`) are generated from the route, never written by hand. You can't build a page without it: `pnpm build` validates canonicals, reciprocal hreflang and JSON-LD on every page (`apps/web/scripts/seo.ts`) and fails on any problem.
+- The site origin is one value, `SITE_ORIGIN` in `apps/web/src/site/site-config.ts` (a placeholder until D-03).
 - One H1 per page. No skipped heading levels. Visible content must match the structured data (FAQ, HowTo).
 - Minimum content per tool page per locale: lead, 3-step how-to, features, tips, 4–6 FAQs, related tools, privacy note (≥ 300 words, unique).
 - Images have localised `alt` text and explicit `width`/`height`. No layout shift.
 - App-only routes (`/workspace`, `/viewer`, `/workflows`, `/settings`) are `noindex` and disallowed in `robots.txt`.
-- Renaming a slug requires a `redirects.json` entry. `pnpm seo:check` fails without one.
+- Renaming a slug requires an entry in `packages/i18n/redirects.json`, which the build turns into `_redirects` (never edit that file). `pnpm seo:check` (P1-32) fails without one.
 - No analytics or third-party scripts, ever (privacy). Search Console is verified by DNS.
 
 ## 5. Adding a tool (the standard recipe)

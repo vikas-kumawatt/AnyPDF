@@ -6,9 +6,14 @@
  * under the key below (keep in step with THEME_STORAGE_KEY); nothing leaves the device. It also wires
  * every [data-theme-control] <select> by delegation, follows the system setting while on "system", and
  * follows changes made in other tabs.
+ * It also saves the language a person picks from any language link ([data-locale-link], the header
+ * and footer switchers and the root chooser) under LOCALE_KEY, so `/` can send them back there next
+ * time (src/site/locale-preference.ts, root-boot.js; P1-29). Keep that key in step with
+ * LOCALE_STORAGE_KEY.
  */
 (function () {
   var KEY = 'anypdf.theme';
+  var LOCALE_KEY = 'anypdf.locale';
   var root = document.documentElement;
   var media = window.matchMedia('(prefers-color-scheme: dark)');
   function valid(v) {
@@ -48,5 +53,14 @@
       /* Storage blocked: the choice lasts for this page only. */
     }
     apply(pref);
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target instanceof Element ? e.target.closest('a[data-locale-link]') : null;
+    if (!a) return;
+    try {
+      localStorage.setItem(LOCALE_KEY, a.getAttribute('data-locale-link'));
+    } catch {
+      /* Storage blocked: the language is not remembered. */
+    }
   });
 })();

@@ -6,7 +6,7 @@
 import type { FaqItem, HowToStep } from './components/Content.tsx';
 import type { Crumb } from './components/Navigation.tsx';
 
-type JsonLd = Record<string, unknown>;
+export type JsonLd = Record<string, unknown>;
 
 const CONTEXT = 'https://schema.org';
 

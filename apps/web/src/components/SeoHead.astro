@@ -1,0 +1,41 @@
+---
+/**
+ * The SEO part of <head> (P1-29, PRD §6.7): title, description, robots, canonical, the hreflang
+ * cluster, Open Graph and Twitter card tags, and JSON-LD. Built by src/site/seo.ts; rendered by
+ * BaseLayout and by the root page. JSON-LD blocks don't execute, so they need no CSP hash.
+ */
+import { jsonLdScript } from '../site/jsonld.ts';
+import type { HeadMeta } from '../site/seo.ts';
+
+interface Props {
+  meta: HeadMeta;
+  siteName: string;
+}
+
+const { meta, siteName } = Astro.props;
+---
+
+<title>{meta.title}</title>
+{meta.description !== undefined && <meta name="description" content={meta.description} />}
+{meta.noindex && <meta name="robots" content="noindex" />}
+{meta.canonical !== undefined && <link rel="canonical" href={meta.canonical} />}
+{meta.alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+<meta property="og:site_name" content={siteName} />
+<meta property="og:type" content={meta.og.type} />
+<meta property="og:title" content={meta.title} />
+{meta.description !== undefined && <meta property="og:description" content={meta.description} />}
+{meta.og.url !== undefined && <meta property="og:url" content={meta.og.url} />}
+<meta property="og:locale" content={meta.og.locale} />
+{meta.og.localeAlternates.map((l) => <meta property="og:locale:alternate" content={l} />)}
+{
+  meta.og.image && (
+    <>
+      <meta property="og:image" content={meta.og.image.url} />
+      <meta property="og:image:width" content={String(meta.og.image.width)} />
+      <meta property="og:image:height" content={String(meta.og.image.height)} />
+      <meta property="og:image:alt" content={meta.og.image.alt} />
+    </>
+  )
+}
+<meta name="twitter:card" content={meta.twitterCard} />
+{meta.jsonLd.map((data) => <script type="application/ld+json" set:html={jsonLdScript(data)} />)}

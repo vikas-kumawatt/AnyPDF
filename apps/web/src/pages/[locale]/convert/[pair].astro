@@ -17,10 +17,12 @@ export function getStaticPaths() {
 
 const { locale, from, to } = Astro.props as { locale: LocaleInfo; from: string; to: string };
 const t = getT(locale.code);
-const title = t('pages.convert.title', { from: from.toUpperCase(), to: to.toUpperCase() });
+const names = { from: from.toUpperCase(), to: to.toUpperCase() };
+const title = t('pages.convert.title', names);
+const seo = { title, description: t('pages.convert.description', names) };
 ---
 
-<BaseLayout locale={locale} route={{ kind: 'convert', from, to }} title={title}>
+<BaseLayout locale={locale} route={{ kind: 'convert', from, to }} seo={seo}>
   <h1>{title}</h1>
   <p class="lead">{t('pages.convert.lead')}</p>
 </BaseLayout>

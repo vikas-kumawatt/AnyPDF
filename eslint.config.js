@@ -99,9 +99,13 @@ export default defineConfig(
     extends: [astro.configs['flat/recommended'], tseslint.configs.disableTypeChecked],
   },
   {
-    // Inline <head> scripts (P1-02 theme boot, P1-04 service worker registration): plain ES2019,
-    // inlined as text, outside any TS project. The core rules and the network ban still apply.
-    files: ['apps/web/src/site/theme-boot.js', 'apps/web/src/site/pwa-boot.js'],
+    // Inline scripts (P1-02 theme boot, P1-04 service worker registration, P1-29 root chooser): plain
+    // ES2019, inlined as text, outside any TS project. The core rules and the network ban still apply.
+    files: [
+      'apps/web/src/site/theme-boot.js',
+      'apps/web/src/site/pwa-boot.js',
+      'apps/web/src/site/root-boot.js',
+    ],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { sourceType: 'script', parserOptions: { projectService: false } },
   },

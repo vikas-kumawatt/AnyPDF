@@ -17,7 +17,7 @@ const t = getT(locale.code);
 const title = t('pages.devPacks.title');
 ---
 
-<BaseLayout locale={locale} title={title} noindex>
+<BaseLayout locale={locale} seo={{ title, noindex: true }}>
   <h1>{title}</h1>
   <p class="lead">{t('pages.devPacks.lead')}</p>
   <PackDemo client:load i18n={islandMessages(locale.code, ['ui', 'pages'])} packId="dev-test" />

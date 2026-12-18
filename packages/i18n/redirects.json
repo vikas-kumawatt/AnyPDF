@@ -1,0 +1,8 @@
+{
+  "$comment": [
+    "Permanent redirects for renamed URLs (ADR-0008 §3 point 6, PRD §6.7). The build turns this list into Cloudflare's _redirects (apps/web/scripts/seo.ts); never write that file by hand.",
+    "Each entry: from and to are lowercase site paths ending in '/', status is 301 (default) or 308, reason says why. 'from' must no longer be a built page and 'to' must be one; no chains (point old entries at the newest URL), no splats.",
+    "Renaming a slug in slugs/{locale}.json after its page has been published needs an entry here. Before launch nothing is published, so renames need none (ADR-0008 §6 question 1). P1-32's seo:check enforces it."
+  ],
+  "redirects": []
+}

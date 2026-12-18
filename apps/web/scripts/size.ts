@@ -38,6 +38,12 @@ const BOOT_SCRIPTS = [
 ];
 const ALLOWED_INLINE = new Set(BOOT_SCRIPTS.map((b) => b.text));
 
+// The root language chooser's script (P1-29) is allowed on /index.html only, byte for byte, with the
+// same size budget.
+const ROOT_BOOT = inlineBootScript(
+  readFileSync(join(import.meta.dirname, '..', 'src', 'site', 'root-boot.js'), 'utf8'),
+);
+
 const failures: string[] = [];
 const bootGzip = BOOT_SCRIPTS.map((b) => {
   const bytes = gzipSync(b.text, { level: 9 }).length;
@@ -45,6 +51,12 @@ const bootGzip = BOOT_SCRIPTS.map((b) => {
     failures.push(`boot script src/site/${b.file} ${kib(bytes)} > ${kib(b.budget)}`);
   return `${b.file} ${kib(bytes)}`;
 });
+const rootBootGzip = gzipSync(ROOT_BOOT, { level: 9 }).length;
+if (rootBootGzip > BUDGETS.themeBootScriptGzip) {
+  failures.push(
+    `root boot script ${kib(rootBootGzip)} > ${kib(BUDGETS.themeBootScriptGzip)} (src/site/root-boot.js)`,
+  );
+}
 const worst = { tool: { page: '', bytes: 0 }, app: { page: '', bytes: 0 } };
 let publicNoJs = 0;
 let devPages = 0;
@@ -53,7 +65,9 @@ for (const page of files.filter((f) => f.endsWith('.html'))) {
   const html = read(page);
   const closure = jsClosure(pageJsEntries(html), (url) => read(url));
   const bytes = closure.reduce((sum, url) => sum + gz(url), 0);
-  const inlineScripts = findInline(html).scripts.filter((s) => !ALLOWED_INLINE.has(s)).length;
+  const inlineScripts = findInline(html)
+    .scripts.filter((s) => !ALLOWED_INLINE.has(s))
+    .filter((s) => !(page === 'index.html' && s === ROOT_BOOT)).length;
 
   if (DEV_PAGE.test(page)) {
     // Developer pages (/dev/tokens/, the /dev/ui/ catalogue) are not part of the product budgets.
@@ -115,7 +129,7 @@ const engines = files.filter((f) => f.startsWith('engines/'));
 const enginesGzip = engines.reduce((sum, f) => sum + gz(f), 0);
 
 console.log(
-  `size: public pages with no script file: ${String(publicNoJs)} (inline boot scripts, gzip: ${bootGzip.join(', ')})`,
+  `size: public pages with no script file: ${String(publicNoJs)} (inline boot scripts, gzip: ${bootGzip.join(', ')}; root chooser ${kib(rootBootGzip)} on / only)`,
 );
 console.log(
   `size: largest tool-island page: ${kib(worst.tool.bytes)} gzip (${worst.tool.page || 'none'}), budget ${kib(BUDGETS.toolIslandGzip)}`,

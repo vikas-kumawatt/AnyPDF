@@ -7,7 +7,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "node ../../tools-cli/src/wasm/cli.mjs build pdfium && astro build && node scripts/postbuild.ts",
+    "build": "node ../../tools-cli/src/wasm/cli.mjs build pdfium && astro build && node scripts/postbuild.ts && node scripts/seo.ts",
     "preview": "node scripts/serve.ts",
     "size": "node scripts/size.ts",
     "typecheck": "astro sync && tsc -p tsconfig.json"

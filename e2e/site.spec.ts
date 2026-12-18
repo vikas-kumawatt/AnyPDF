@@ -86,8 +86,9 @@ test.describe('public routes render with JavaScript disabled', () => {
 
   test('root page links to every locale', async ({ page }) => {
     await page.goto('/');
+    const list = page.locator('main nav');
     for (const locale of LOCALES) {
-      await expect(page.locator(`a[href="/${locale.segment}/"]`)).toHaveCount(1);
+      await expect(list.locator(`a[href="/${locale.segment}/"]`)).toHaveCount(1);
     }
   });
 });

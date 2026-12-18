@@ -16,20 +16,24 @@ if (!available && process.env['ANYPDF_REQUIRE_WASM'] === '1') {
 }
 
 describe.skipIf(!available)('qpdf jobs (Node build, MessagePort workers)', () => {
-  const runtime = (async () => {
-    const glue = (await import(pathToFileURL(new URL('qpdf.mjs', DIST).pathname).href)) as {
-      default: QpdfModuleFactory;
-    };
-    const wasm = await WebAssembly.compile(await readFile(new URL('qpdf.wasm', DIST)));
-    return { factory: glue.default, wasm };
-  })();
+  // Loaded on first use, not while the suite is collected: Vitest runs a skipped describe's body too,
+  // and an eager import rejects (unhandled) when the binary isn't built.
+  let loading: Promise<{ factory: QpdfModuleFactory; wasm: WebAssembly.Module }> | undefined;
+  const runtime = () =>
+    (loading ??= (async () => {
+      const glue = (await import(pathToFileURL(new URL('qpdf.mjs', DIST).pathname).href)) as {
+        default: QpdfModuleFactory;
+      };
+      const wasm = await WebAssembly.compile(await readFile(new URL('qpdf.wasm', DIST)));
+      return { factory: glue.default, wasm };
+    })());
   const jobs = new JobScheduler<{ qpdf: QpdfHandlers }>({
     qpdf: {
       size: 1,
       graceMs: 0,
       createWorker: () =>
         createFakeWorker(async () =>
-          createQpdfHandlers((await createQpdfEngine({ load: () => runtime })).roles.structure),
+          createQpdfHandlers((await createQpdfEngine({ load: runtime })).roles.structure),
         ),
     },
   });

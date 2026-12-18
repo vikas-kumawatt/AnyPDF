@@ -63,6 +63,9 @@ test.describe('language switcher keeps the page', () => {
   });
 
   test('every page kind links to itself in every locale, reciprocally', async ({ page }) => {
+    // Visits every page kind and checks every locale's links: about 26 s alone in Chromium, over the
+    // 30 s default under a full parallel run once P1-04 and P1-29 added to each page's head.
+    test.slow();
     const locales = [...publicLocales(), ...pseudoLocales()];
     for (const from of routesFor(EN.segment)) {
       await page.goto(from);

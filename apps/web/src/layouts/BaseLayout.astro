@@ -1,33 +1,41 @@
 ---
 /**
  * Shell for every page: <html lang dir>, head, header, main, footer (architecture §5).
- * `route` names the page independently of locale, for the language switcher; P1-29 builds canonical
- * and hreflang links from the same value (`alternates()` in src/site/alternates.ts).
- * TODO(P1-29): the typed `seo` prop (description, canonical, hreflang, OG, JSON-LD) replaces `title`.
+ * `route` names the page independently of locale: the language switcher and the canonical and
+ * hreflang links are all built from it (src/site/alternates.ts, src/site/seo.ts).
+ * `seo` is required (Development.md §4.3): an indexable page needs a route and a description; app,
+ * developer and error pages set `noindex: true`. See src/site/seo.ts for the rules.
  */
 import '../styles/base.css';
 import type { LocaleInfo } from '@anypdf/i18n';
+import SeoHead from '../components/SeoHead.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { fontPreloadUrls } from '../site/fonts.ts';
 import { getT } from '../site/i18n.ts';
-import { THEME_BOOT_SCRIPT } from '../site/theme.ts';
 import { PWA_BOOT_SCRIPT } from '../site/pwa.ts';
 import { MANIFEST_URL } from '../pwa/config.ts';
 import { THEME_COLORS } from '../pwa/theme-color.ts';
 import type { RouteRef } from '../site/routes.ts';
+import { headMeta, type Seo } from '../site/seo.ts';
+import { THEME_BOOT_SCRIPT } from '../site/theme.ts';
 
 interface Props {
   locale: LocaleInfo;
   /** Omitted on pages that aren't localised (/dev/…): they get no language switcher. */
   route?: RouteRef | undefined;
-  title: string;
-  /** App-only pages are never indexed (PRD §6.7). */
-  noindex?: boolean;
+  seo: Seo;
 }
 
-const { locale, route, title, noindex = false } = Astro.props;
+const { locale, route, seo } = Astro.props;
 const t = getT(locale.code);
+const siteName = t('common.site.name');
+const meta = headMeta({
+  locale,
+  route,
+  seo,
+  fullTitle: t('common.site.titleTemplate', { title: seo.title, site: siteName }),
+});
 const fontPreloads = fontPreloadUrls(locale.code);
 ---
 
@@ -38,19 +46,20 @@ const fontPreloads = fontPreloadUrls(locale.code);
     {/* Sets data-theme before first paint (P1-02, src/site/theme.ts). Allowed by its CSP hash. */}
     <script is:inline set:html={THEME_BOOT_SCRIPT} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
     {
       /* Critical fonts only (P1-27): fetched early so the swap from the fallback face happens before first paint where possible. */
     }
     {fontPreloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
-    {noindex && <meta name="robots" content="noindex" />}
+    <SeoHead meta={meta} siteName={siteName} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href={MANIFEST_URL} />
     {THEME_COLORS.map((c) => <meta name="theme-color" content={c.color} media={c.media} />)}
-    {/* Registers the service worker after load (P1-04, src/site/pwa.ts). Allowed by its CSP hash. */}
-    <script is:inline set:html={PWA_BOOT_SCRIPT} />
+    {
+      /* Registers the service worker after load (P1-04, src/site/pwa.ts). Allowed by its CSP hash. Production builds only: /sw.js is written by scripts/postbuild.ts, so `astro dev` has none to register. */
+    }
+    {import.meta.env.PROD && <script is:inline set:html={PWA_BOOT_SCRIPT} />}
     <slot name="head" />
   </head>
   <body>

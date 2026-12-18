@@ -15,7 +15,7 @@ const { locale } = Astro.props as { locale: LocaleInfo };
 const t = getT(locale.code);
 ---
 
-<BaseLayout locale={locale} route={{ kind: 'notFound' }} title={t('pages.notFound.title')} noindex>
+<BaseLayout locale={locale} route={{ kind: 'notFound' }} seo={{ title: t('pages.notFound.title'), noindex: true }}>
   <h1>{t('pages.notFound.title')}</h1>
   <p><a href={homePath(locale.segment)}>{t('pages.notFound.body')}</a></p>
 </BaseLayout>

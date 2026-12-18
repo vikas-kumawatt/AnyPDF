@@ -14,7 +14,7 @@ const { locale } = Astro.props as { locale: LocaleInfo };
 const t = getT(locale.code);
 ---
 
-<BaseLayout locale={locale} route={{ kind: 'notFound' }} title={t('pages.offline.title')} noindex>
+<BaseLayout locale={locale} route={{ kind: 'notFound' }} seo={{ title: t('pages.offline.title'), noindex: true }}>
   <section data-offline-page>
     <h1>{t('pages.offline.title')}</h1>
     <p class="lead">{t('pages.offline.lead')}</p>

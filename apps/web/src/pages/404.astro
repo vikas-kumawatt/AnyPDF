@@ -11,8 +11,7 @@ const t = getT(DEFAULT_LOCALE.code);
 <BaseLayout
   locale={DEFAULT_LOCALE}
   route={{ kind: 'notFound' }}
-  title={t('pages.notFound.title')}
-  noindex
+  seo={{ title: t('pages.notFound.title'), noindex: true }}
 >
   <h1>{t('pages.notFound.title')}</h1>
   <p><a href={homePath(DEFAULT_LOCALE.segment)}>{t('pages.notFound.body')}</a></p>

@@ -12,7 +12,6 @@ import {
   breadcrumbJsonLd,
   faqJsonLd,
   howToJsonLd,
-  jsonLdScript,
   type Crumb,
   type FaqItem,
   type HowToStep,
@@ -24,6 +23,7 @@ import '../styles/dev-ui.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import UiCatalogue from '../islands/UiCatalogue.tsx';
 import { pathFor } from '../site/alternates.ts';
+import { SITE_ORIGIN } from '../site/site-config.ts';
 import { getT, islandMessages } from '../site/i18n.ts';
 import { DEFAULT_LOCALE, siteLocales } from '../site/locales.ts';
 import { devUiPath } from '../site/routes.ts';
@@ -67,17 +67,14 @@ const related: RelatedTool[] = [
   { href: compress, name: t('pages.devUi.demo.related2'), description: t('pages.devUi.demo.related2Text') },
   { href: home, name: t('pages.devUi.demo.related3'), description: t('pages.devUi.demo.related3Text'), icon: 'search' },
 ];
-// JSON-LD needs absolute URLs; a placeholder origin until the domain is decided (D-03, P1-29).
-const origin = 'https://anypdf.invalid';
 const jsonLd = [
   faqJsonLd(faq),
   howToJsonLd(t('pages.devUi.demo.howHeading'), steps),
-  breadcrumbJsonLd(crumbs, origin),
-].map(jsonLdScript);
+  breadcrumbJsonLd(crumbs, SITE_ORIGIN),
+];
 ---
 
-<BaseLayout locale={locale} title={title} noindex>
-  {jsonLd.map((data) => <script slot="head" type="application/ld+json" set:html={data} />)}
+<BaseLayout locale={locale} seo={{ title, noindex: true, jsonLd }}>
   <h1>{title}</h1>
   <p class="lead">{t('pages.devUi.lead')}</p>
   <nav aria-label={t('pages.devUi.languages')} class="dev-ui-locales">
