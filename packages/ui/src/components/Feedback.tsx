@@ -1,7 +1,8 @@
+import { ACTION_LABELS, type ErrorAction, type ErrorDescription } from '@anypdf/errors';
 import { formatBytes, formatPercent } from '@anypdf/i18n';
 import { useId, type ReactNode } from 'react';
 import { useUi } from '../i18n.tsx';
-import { Icon } from '../icons.tsx';
+import { Icon, type IconName } from '../icons.tsx';
 import { Button } from './Button.tsx';
 import { StatusMessage } from './Status.tsx';
 
@@ -93,30 +94,94 @@ export function EmptyState({ title, children, actions, level = 3 }: EmptyStatePr
   );
 }
 
-export interface ErrorPanelProps {
-  /** What happened, in one short sentence (shown after "Error:"). */
-  title: string;
-  /** Why it happened. */
-  why: ReactNode;
-  /** What the person can do now. */
-  fix: ReactNode;
+interface ErrorPanelBase {
+  /** Extra buttons or links, after the mapped actions. */
   actions?: ReactNode;
   level?: 2 | 3 | 4;
   /** Announce it (`role="alert"`) when it appears after an action. */
   live?: boolean;
 }
 
+/** Copy written for one place (prefer `error`, so the copy is shared and tested). */
+export interface ErrorPanelCopyProps extends ErrorPanelBase {
+  /** What happened, in one short sentence (shown after "Error:"). */
+  title: string;
+  /** Why it happened. */
+  why: ReactNode;
+  /** What the person can do now. */
+  fix: ReactNode;
+  error?: never;
+}
+
+/**
+ * An error mapped by `describeError` from `@anypdf/errors` (PRD R-C11). The island must pass the
+ * `errors` namespace to `UiProvider` with `ui`: `islandMessages(locale, ['ui', 'errors'])`.
+ */
+export interface ErrorPanelErrorProps extends ErrorPanelBase {
+  error: ErrorDescription;
+  /**
+   * Called when the person picks one of the mapped actions. Without it no action buttons are shown.
+   */
+  onAction?: (action: ErrorAction) => void;
+  /**
+   * The actions this screen can carry out. Leave out to offer all of the description's actions;
+   * the first one left is the primary button.
+   */
+  supportedActions?: readonly ErrorAction[];
+  title?: never;
+  why?: never;
+  fix?: never;
+}
+
+export type ErrorPanelProps = ErrorPanelCopyProps | ErrorPanelErrorProps;
+
+const ACTION_ICON: Partial<Record<ErrorAction, IconName>> = {
+  'install-pack': 'download',
+  'choose-another-file': 'upload',
+};
+
 /**
  * The error pattern from design.md §6: "What happened. Why. What you can do." with the error icon,
- * the thick solid border and the "Error:" prefix (§2.5).
+ * the thick solid border and the "Error:" prefix (§2.5). Renders nothing for a silent description
+ * (a cancellation the person asked for).
  */
-export function ErrorPanel({ title, why, fix, actions, level = 2, live = false }: ErrorPanelProps) {
+export function ErrorPanel(props: ErrorPanelProps) {
   const { t } = useUi();
+  const { actions, level = 2, live = false } = props;
+  let title: string;
+  let why: ReactNode;
+  let fix: ReactNode;
+  let mapped: ReactNode = null;
+  if (props.error === undefined) {
+    ({ title, why, fix } = props);
+  } else {
+    const { error, onAction, supportedActions } = props;
+    if (error.silent) return null;
+    title = t(error.title);
+    why = t(error.why);
+    fix = t(error.fix);
+    const offered = error.actions.filter((a) => supportedActions?.includes(a) ?? true);
+    if (onAction && offered.length > 0)
+      mapped = offered.map((action, i) => (
+        <Button
+          key={action}
+          variant={i === 0 ? 'primary' : 'secondary'}
+          {...(ACTION_ICON[action] ? { icon: ACTION_ICON[action] } : {})}
+          data-error-action={action}
+          onClick={() => {
+            onAction(action);
+          }}
+        >
+          {t(ACTION_LABELS[action])}
+        </Button>
+      ));
+  }
   const H = `h${String(level)}` as 'h2' | 'h3' | 'h4';
   return (
     <section
       className="ui-error-panel ui-status"
       data-status="error"
+      data-error-class={props.error?.errorClass}
       role={live ? 'alert' : undefined}
     >
       <Icon name="error" size="lg" />
@@ -130,7 +195,12 @@ export function ErrorPanel({ title, why, fix, actions, level = 2, live = false }
           <dt>{t('ui.errorPanel.fix')}</dt>
           <dd>{fix}</dd>
         </dl>
-        {actions ? <div className="ui-status-actions">{actions}</div> : null}
+        {mapped || actions ? (
+          <div className="ui-status-actions">
+            {mapped}
+            {actions}
+          </div>
+        ) : null}
       </div>
     </section>
   );

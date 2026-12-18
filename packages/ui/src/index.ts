@@ -64,6 +64,8 @@ export {
   Progress,
   SizeBadge,
   type EmptyStateProps,
+  type ErrorPanelCopyProps,
+  type ErrorPanelErrorProps,
   type ErrorPanelProps,
   type PackGateProps,
   type PackState,

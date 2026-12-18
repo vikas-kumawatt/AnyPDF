@@ -93,6 +93,28 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Do / Don't:** In e2e, set the colour scheme with `emulateScheme()` in `e2e/theme.spec.ts` (it opens `/404.html` first on a fresh page; not a text file, which WebKit shows with an inline style that the CSP reports), never `emulateMedia` before the first `goto`. Make guards that read Playwright events tolerant of late delivery, or back them with an in-page hook. Never await `requestPersistence()` on a path that blocks the UI: in Firefox it waits for the person.
 - **Source:** Verified (diagnostic scripts and `PW_BROWSERS=firefox` runs of `e2e/theme.spec.ts`, `e2e/origin-guard.spec.ts`, `e2e/storage.spec.ts`, 2026-12-18; CI run on `fix/firefox-e2e`)
 
+### 2026-12-18 · Error copy: one class table typed over every code, a separate `errors` namespace, no ICU arguments · `ux` `i18n` `decision`
+- **Context:** P1-20 (`feat/P1-20-error-ux`), [packages/errors](packages/errors/README.md).
+- **Learning:**
+  1. `RULES` is a `Record<ErrorClass, …>` where `ErrorClass` is built from `EngineErrorCode` and the storage/pack code unions, and the message keys are template literals typed as `MessageKey`: a new code or a missing English message is a compile error before the test runs. The test still checks each class's copy (removing one entry from `errors.json` fails it), and that each engine code's first action matches `classifyError(...).fix`.
+  2. The storage and pack code lists are copied into `@anypdf/errors` (with a type-equality check in the test) so `@anypdf/ui` → `@anypdf/errors` doesn't pull Dexie or the storage package's DOM.AsyncIterable typings into every island's type graph.
+  3. Copy has **no ICU arguments**: that is what guarantees no file name or content can reach an error message (PRD §6.3). Diagnostics are `{ errorClass, engineId }` only, and the engine id must look like ours.
+  4. The copy is its own namespace (`errors`, ~6 KiB of English) so only islands that show errors carry it: pass `islandMessages(locale, ['ui', 'errors'])`. Adding a namespace means `NAMESPACES` and `SourceCatalogue` in `packages/i18n/src/keys.ts`, plus the fake source catalogue in `i18n.test.ts`.
+- **Do / Don't:** Map a new error code in `packages/errors/src/classes.ts` in the same change that adds it. Don't put a file name or count into error copy; show such facts elsewhere. Describe errors with `describeError`, never by reading `error.message`.
+- **Source:** Verified (`packages/errors/src/errors.test.ts`, mutation run 2026-12-18; `pnpm check`)
+
+### 2026-12-18 · qpdf repair rescues 2 of the 4 damaged files PDFium can't open · `engine` `pdf-spec`
+- **Context:** P1-20, the `try-repair` flow (`repairAndReopen`), still-open.md "PDFium: open what it can't through qpdf repair".
+- **Learning:** With qpdf 12.4.3 and PDFium 3.6.0 in Node: `garbage-before-header` and `objects-only-no-structure` open in PDFium after qpdf's repair, with all 3 pages; `no-header` and `truncated-half` are rejected by qpdf itself (`damaged-file`) and end as `repair/failed`. A `password-required` on the reopen is passed through, so the caller keeps the repaired bytes (`onRepaired`) for the password prompt.
+- **Do / Don't:** Repair only when the person asks ("Repair a copy"), never automatically; keep the original file untouched. Recovering `no-header` / `truncated-half` would need a different recovery (P4-10).
+- **Source:** Verified (`packages/errors/src/repair.engines.test.ts`, after `pnpm wasm:build pdfium` and `pnpm wasm:build qpdf`, 2026-12-18)
+
+### 2026-12-18 · Changing the height of one `/dev/ui/` section shifts every later section's snapshot · `testing`
+- **Context:** P1-20 made the ErrorPanel demo taller (a class picker).
+- **Learning:** The feedback snapshots changed as expected, but `files`, `pickers`, `navigation` and `content` also failed by about 1% of pixels: their text anti-aliasing moved with the new sub-pixel position, though nothing in them changed (main passed the same test). The snapshot loop stops at the first failing section, so a plain run shows only the first one.
+- **Do / Don't:** After changing a demo, update with `--update-snapshots -g snapshots`, then check that main passes the old baselines before trusting the new ones, and look at the changed section's new image.
+- **Source:** Verified (`e2e/ui.spec.ts` on main and on this branch, Chromium, 2026-12-18)
+
 ### 2026-12-16 · Job system: cancel by terminating, results in an envelope, workers through one TT policy · `engine` `browser` `perf` `decision`
 - **Context:** P1-08 (`feat/P1-08-job-system`), [packages/jobs](packages/jobs/README.md).
 - **Learning:**

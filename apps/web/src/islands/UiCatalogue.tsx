@@ -1,3 +1,4 @@
+import { ERROR_CLASSES, describeClass, type ErrorAction, type ErrorClass } from '@anypdf/errors';
 import type { IslandI18n } from '@anypdf/i18n';
 import { tokens } from '@anypdf/tokens';
 import {
@@ -112,6 +113,8 @@ function Catalogue({ i18n, languages, faq, steps, crumbs, related }: UiCatalogue
   const [fileName, setFileName] = useState('merged report');
   const [margin, setMargin] = useState<number | ''>(10);
   const [quality, setQuality] = useState('balanced');
+  const [errorClass, setErrorClass] = useState<ErrorClass>('engine/damaged-file');
+  const [errorAction, setErrorAction] = useState<ErrorAction | undefined>();
   const [ocr, setOcr] = useState('');
   const [bookmarks, setBookmarks] = useState(true);
   const [orientation, setOrientation] = useState('automatic');
@@ -513,13 +516,24 @@ function Catalogue({ i18n, languages, faq, steps, crumbs, related }: UiCatalogue
           </EmptyState>
         </Demo>
         <Demo name="ErrorPanel">
-          <ErrorPanel
-            level={4}
-            title={t('pages.devUi.demo.errorTitle')}
-            why={t('pages.devUi.demo.errorWhy')}
-            fix={t('pages.devUi.demo.errorFix')}
-            actions={<Button variant="primary">{t('pages.devUi.demo.repair')}</Button>}
+          <Select
+            label={t('pages.devUi.demo.errorClass')}
+            value={errorClass}
+            onChange={(e) => {
+              setErrorClass(e.target.value as ErrorClass);
+              setErrorAction(undefined);
+            }}
+            options={ERROR_CLASSES.filter((c) => !describeClass(c).silent).map((c) => ({
+              value: c,
+              label: c,
+            }))}
           />
+          <ErrorPanel level={4} error={describeClass(errorClass)} onAction={setErrorAction} />
+          {errorAction ? (
+            <p data-error-action-chosen={errorAction}>
+              {t('pages.devUi.demo.errorAction', { action: errorAction })}
+            </p>
+          ) : null}
         </Demo>
         <Demo name="PackGate">
           <PackGate
