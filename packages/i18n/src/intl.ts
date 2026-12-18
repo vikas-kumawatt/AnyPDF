@@ -1,14 +1,22 @@
 /**
  * `Intl` helpers (Development.md §4.2). Every number, size, date, list and plural shown to people goes
- * through these, never through string concatenation. Formatters are cached per locale and options.
+ * through these, never through string concatenation. Formatters are cached per locale and options, and
+ * get the locale's pinned numbering system (`formattingLocale`), so Node and every browser agree.
  */
+import { formattingLocale } from './locales.ts';
+
 const cache = new Map<string, unknown>();
 
-function cached<T>(kind: string, locale: string, options: object | undefined, make: () => T): T {
+function cached<T>(
+  kind: string,
+  locale: string,
+  options: object | undefined,
+  make: (locale: string) => T,
+): T {
   const key = `${kind}|${locale}|${JSON.stringify(options ?? {})}`;
   let f = cache.get(key) as T | undefined;
   if (f === undefined) {
-    f = make();
+    f = make(formattingLocale(locale));
     cache.set(key, f);
   }
   return f;
@@ -18,7 +26,7 @@ export function numberFormat(
   locale: string,
   options?: Intl.NumberFormatOptions,
 ): Intl.NumberFormat {
-  return cached('number', locale, options, () => new Intl.NumberFormat(locale, options));
+  return cached('number', locale, options, (l) => new Intl.NumberFormat(l, options));
 }
 
 export function formatNumber(
@@ -70,9 +78,7 @@ export function formatDate(
   date: Date | number,
   options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' },
 ): string {
-  return cached('date', locale, options, () => new Intl.DateTimeFormat(locale, options)).format(
-    date,
-  );
+  return cached('date', locale, options, (l) => new Intl.DateTimeFormat(l, options)).format(date);
 }
 
 export function formatList(
@@ -80,7 +86,7 @@ export function formatList(
   items: readonly string[],
   options: Intl.ListFormatOptions = { type: 'conjunction', style: 'long' },
 ): string {
-  return cached('list', locale, options, () => new Intl.ListFormat(locale, options)).format(items);
+  return cached('list', locale, options, (l) => new Intl.ListFormat(l, options)).format(items);
 }
 
 export function formatRelativeTime(
@@ -89,12 +95,10 @@ export function formatRelativeTime(
   unit: Intl.RelativeTimeFormatUnit,
   options: Intl.RelativeTimeFormatOptions = { numeric: 'auto' },
 ): string {
-  return cached(
-    'relative',
-    locale,
-    options,
-    () => new Intl.RelativeTimeFormat(locale, options),
-  ).format(value, unit);
+  return cached('relative', locale, options, (l) => new Intl.RelativeTimeFormat(l, options)).format(
+    value,
+    unit,
+  );
 }
 
 /** The plural category (`one`, `few`, `other`…) of a number in a locale. */
@@ -103,7 +107,7 @@ export function pluralCategory(
   n: number,
   type: Intl.PluralRuleType = 'cardinal',
 ): Intl.LDMLPluralRule {
-  return cached('plural', locale, { type }, () => new Intl.PluralRules(locale, { type })).select(n);
+  return cached('plural', locale, { type }, (l) => new Intl.PluralRules(l, { type })).select(n);
 }
 
 /** Every plural category a locale uses (for `i18n:check`). */
@@ -111,12 +115,12 @@ export function pluralCategories(
   locale: string,
   type: Intl.PluralRuleType = 'cardinal',
 ): Intl.LDMLPluralRule[] {
-  return cached('plural', locale, { type }, () => new Intl.PluralRules(locale, { type }))
+  return cached('plural', locale, { type }, (l) => new Intl.PluralRules(l, { type }))
     .resolvedOptions()
     .pluralCategories.slice();
 }
 
 /** Sorts strings by the locale's collation (e.g. tool names in a list). */
 export function compareStrings(locale: string): (a: string, b: string) => number {
-  return cached('collator', locale, undefined, () => new Intl.Collator(locale)).compare;
+  return cached('collator', locale, undefined, (l) => new Intl.Collator(l)).compare;
 }

@@ -20,6 +20,7 @@ export {
   SOURCE_LOCALE,
   findLocaleByCode,
   findLocaleBySegment,
+  formattingLocale,
   getLocaleByCode,
   type Direction,
   type LocaleInfo,

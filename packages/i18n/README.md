@@ -6,10 +6,10 @@ Locales, message catalogues, localised slugs and `Intl` helpers for AnyPDF (PLAT
 
 | Path | What it holds |
 |---|---|
-| `locales.json` | Every locale: `code` (BCP 47, `<html lang>`), `hreflang`, `segment` (URL prefix = `code` lowercased), `name` (own language), `dir`, `script`, `slugs` policy, `wave`, `translation` status. Field rules are in the file's `$comment`. |
+| `locales.json` | Every locale: `code` (BCP 47, `<html lang>`), `hreflang`, `segment` (URL prefix = `code` lowercased), `name` (own language), `dir`, `script`, `numbering` (the `Intl` numbering system, pinned), `slugs` policy, `wave`, `translation` status. Field rules are in the file's `$comment`. |
 | `locales/{code}/{namespace}.json` | ICU messages. Namespaces: `common`, `pages`, `tools`, `app`, `ui` (the component library, `packages/ui`). English (`en`) is the source; keys are typed from it. |
 | `slugs/{code}.json` | Tool ID → slug. `en.json` lists every tool; a `localised` locale overrides some or all; an `english` locale (AR, HI, ZH-Hans, JA) has no file. |
-| `src/index.ts` | Runtime for islands: `createTranslator`, `LOCALES`, `Intl` helpers (`formatNumber`, `formatBytes`, `formatDate`, `formatList`, `formatRelativeTime`, `pluralCategory`…). No catalogues. |
+| `src/index.ts` | Runtime for islands: `createTranslator`, `LOCALES`, `Intl` helpers (`formatNumber`, `formatBytes`, `formatDate`, `formatList`, `formatRelativeTime`, `pluralCategory`…), `formattingLocale`. No catalogues. |
 | `src/catalogues.ts` | Build-time entry for Astro: `getT(code)`, `islandMessages(code, namespaces)`, `slugs`. Bundles every catalogue, so never import it from an island. |
 | `scripts/check.ts` | `pnpm i18n:check` (also in `pnpm check` and CI). |
 
@@ -38,6 +38,8 @@ A key is `{namespace}.{path}`. A key missing from English is a type error; a run
 ## Translation status and fallback
 
 `translation` in `locales.json`: `source` (EN), `complete` (any missing key fails `i18n:check`), `pending` (missing keys fall back to English, with a warning in the build and in `i18n:check`), `generated` (pseudo-locales). Until P12-01 every non-English v1.0 locale is `pending`.
+
+Every `Intl` formatter, and intl-messageformat inside the translator, gets `formattingLocale(code)` (for example `ar-u-nu-latn`), never the bare code: browsers' ICU data disagree with Node's on some default numbering systems (plain `ar` prints Arabic-Indic digits in WebKit 26.6 and Latin ones in Node 22 and Chromium), and an island whose digits differ from the static HTML fails to hydrate (React error #418). Create a formatter only through `src/intl.ts`.
 
 `i18n:check` also fails on: invalid ICU, unknown keys, arguments that differ from English (name or type), plurals missing a category the locale needs (`Intl.PluralRules`), catalogue folders for unknown or pseudo-locales, and slugs that aren't lowercase ASCII, are reserved route names, collide within a locale, or exist for an `english`-slug locale.
 
