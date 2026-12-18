@@ -231,6 +231,36 @@ describe.skipIf(!pdfiumBuildAvailable())('pdfium adapter', () => {
     }
   });
 
+  it('reads the outline: nesting, titles, explicit and named destinations', async () => {
+    const doc = await loader().open(await corpusFile('structure/outline-named-dests.pdf'));
+    const outline = need(await loader().outline?.(doc), 'outline');
+    expect(outline.map((i) => [i.title, i.pageIndex])).toEqual([
+      ['Chapter 1 (named destination)', 0],
+      ['Chapter 2 (named destination)', 1],
+      ['Chapter 3 (named destination)', 2],
+    ]);
+    expect(outline[1]?.children.map((i) => [i.title, i.pageIndex])).toEqual([
+      ['Chapter 2.1', 2],
+      ['Chapter 2.2', 3],
+    ]);
+    await loader().close(doc);
+    const plain = await loader().open(await readFixture(FIXTURES.report));
+    expect(await loader().outline?.(plain)).toEqual([]);
+    await loader().close(plain);
+  });
+
+  it('flags pages it cannot load as damaged and keeps the others', async () => {
+    const doc = await loader().open(await corpusFile('damaged/page-count-wrong.pdf'));
+    const infos = await loader().pageInfos(doc);
+    expect(infos.filter((p) => p.damaged).map((p) => p.index)).toEqual([3, 4, 5, 6, 7, 8, 9]);
+    expect(infos.slice(0, 3).every((p) => p.damaged === undefined)).toBe(true);
+    await expectEngineError(
+      need(engine.roles.renderer).renderPage(doc, 3, { scale: 0.5 }),
+      'damaged-file',
+    );
+    await loader().close(doc);
+  });
+
   it('rejects everything with engine-crashed after a WASM trap', async () => {
     const real = await instantiatePdfiumForNode();
     const trapping = new Proxy(real, {

@@ -29,6 +29,9 @@ interface ShellContext {
   readonly i18n: IslandI18n;
 }
 
+/** The viewer (P1-17) is loaded only on its route, so the other app routes don't carry it. */
+const ViewerScreen = lazy(() => import('../viewer/ViewerScreen.tsx'));
+
 const Shell = createContext<ShellContext | null>(null);
 
 function useShell(): ShellContext {
@@ -77,6 +80,13 @@ function Root() {
 
 function AppScreen({ route }: { route: AppRoute }) {
   const { t, i18n } = useShell();
+  if (route === 'viewer') {
+    return (
+      <Suspense fallback={<h1 data-app-route="viewer">{t('app.screens.viewer')}</h1>}>
+        <ViewerScreen i18n={i18n} t={t} heading={t('app.screens.viewer')} />
+      </Suspense>
+    );
+  }
   return (
     <section data-app-route={route}>
       <h1>{t(`app.screens.${route}`)}</h1>

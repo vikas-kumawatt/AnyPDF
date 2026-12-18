@@ -161,6 +161,30 @@ This file is the project's long-term memory. **Read it before starting a task. A
 - **Do / Don't:** After changing a demo, regenerate with `pnpm test:e2e:snapshots` (the pinned Docker image, never a plain `--update-snapshots`; see the 2026-12-18 baselines entry), check that main passes the old baselines before trusting the new ones, and look at the changed section's new image.
 - **Source:** Verified (`e2e/ui.spec.ts` on main and on this branch, Chromium, 2026-12-18; regenerated in the image on 2026-12-21: all 20 baselines changed, feedback by the new demo, the rest by about 1% of pixels)
 
+### 2026-12-18 · Viewer: paint worker-made ImageBitmaps, tile above 4 MP, count skipped renders · `perf` `browser` `engine` `testing`
+- **Context:** P1-17 (`feat/P1-17-viewer`), [apps/web/src/viewer](apps/web/src/viewer/README.md).
+- **Learning:** Making the `ImageBitmap` in the PDFium worker and painting it with a `bitmaprenderer` canvas (`transferFromImageBitmap`) keeps pixel copies off the main thread; drawing a page whole only up to 4 MP and tiling (512 CSS px over a 1 MP base) above it means a 288 DPI zoom never renders the 8 MP page. On a fast fling most off-screen work is never started (a short delay before queueing) rather than cancelled while running, so "cancelled" alone reads near 0: count skipped renders too.
+- **Do / Don't:** Do send viewer renders through `renderBitmap` with an `AbortSignal` per page and a start delay. Don't judge cancellation by running-job aborts alone.
+- **Source:** Verified (`e2e/viewer.spec.ts`: 1,000 pages, first page median 318–462 ms, max 520 ms; fling p95 16.7 ms, 0 long tasks; 216 running renders cancelled, 775 skipped).
+
+### 2026-12-18 · Start PDFium workers one first, then the rest · `browser` `engine` `perf`
+- **Context:** P1-17; the full e2e suite failed the console-clean app-route test once the viewer warmed the pool.
+- **Learning:** When three workers fetch `/engines/…wasm` at the same moment, Chromium aborts the streamed body for two of them ("wasm streaming compile failed … Response body loading was aborted") and the glue recompiles from bytes. Warming one worker, then the rest, removed it (10 of 10 runs). Product code may not `fetch` outside `packages/storage/src/packs/` (ESLint), so passing `wasmBinary` from the worker is not an option.
+- **Do / Don't:** Do `warm(pool, 1)` before `warm(pool)`. Don't widen the network ban to work round it.
+- **Source:** Verified (`e2e/site.spec.ts` "app routes mount…", repeat-each 5); cause beyond concurrency Inferred.
+
+### 2026-12-18 · Inline styles in islands: numbers and logical keys only; no react-hooks lint · `ux` `i18n` `process`
+- **Context:** P1-17 viewer components.
+- **Learning:** ESLint rejects physical `left`/`top` and `'12px'` strings in React `style`; positions given as logical insets (`insetInlineStart`) with numbers or `%` inside a `dir="ltr"` page box pass, and keep PDF geometry left-to-right in RTL locales. Tokens needed as pixels in JS can be read from the computed style of an element styled with them (`columnGap`, `rowGap`). The `react-hooks` ESLint plugin is not configured, so its disable comments fail as unknown rules. TypeScript narrows a `let live = true` captured by async callbacks to `true`; read liveness through a function (`stale()`) or an object field.
+- **Do / Don't:** Do position with logical insets in a `dir="ltr"` box; read token pixels from computed style. Don't add `react-hooks/*` disable comments.
+- **Source:** Verified (`pnpm check` on this branch).
+
+### 2026-12-18 · PDFium text splits some Arabic words into lines · `engine` `i18n` `a11y`
+- **Context:** P1-17 search in `multilingual/ar.pdf`.
+- **Learning:** PDFium inserts generated line breaks inside Arabic words at letter joins (`الضوئي` comes out as `الض` / `وئ ي`), so phrase search across those points fails and copy gets stray breaks. Single unbroken words are found.
+- **Do / Don't:** Don't write viewer tests on Arabic phrases until the run builder is fixed ([still-open.md](still-open.md)).
+- **Source:** Verified (text dump of `multilingual/ar.pdf` through `@anypdf/engine-pdfium`).
+
 ### 2026-12-16 · Job system: cancel by terminating, results in an envelope, workers through one TT policy · `engine` `browser` `perf` `decision`
 - **Context:** P1-08 (`feat/P1-08-job-system`), [packages/jobs](packages/jobs/README.md).
 - **Learning:**

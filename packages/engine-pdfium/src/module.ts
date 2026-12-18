@@ -93,6 +93,19 @@ export interface PdfiumModule {
   ): number;
   _FPDFText_GetTextObject(textPage: number, index: number): number;
 
+  /** First child of `bookmark`, or the first top-level bookmark when `bookmark` is 0; 0 if none. */
+  _FPDFBookmark_GetFirstChild(doc: number, bookmark: number): number;
+  _FPDFBookmark_GetNextSibling(doc: number, bookmark: number): number;
+  /** Writes the title as UTF-16LE with a NUL; returns the bytes needed, including the NUL. */
+  _FPDFBookmark_GetTitle(bookmark: number, buffer: number, length: number): number;
+  _FPDFBookmark_GetDest(doc: number, bookmark: number): number;
+  _FPDFBookmark_GetAction(bookmark: number): number;
+  /** PDFACTION_GOTO = 1. */
+  _FPDFAction_GetType(action: number): number;
+  _FPDFAction_GetDest(doc: number, action: number): number;
+  /** -1 when the destination is not a page of this document. */
+  _FPDFDest_GetDestPageIndex(doc: number, dest: number): number;
+
   /** EmbedPDF extension: registers font bytes (kept for the module's lifetime); returns a font id or 0. */
   _EPDFFont_RegisterMemFont(
     family: number,
@@ -122,6 +135,9 @@ export type PdfiumModuleFactory = (options?: PdfiumModuleOptions) => Promise<Pdf
 export const FPDF_ANNOT = 0x01;
 /** Write RGBA instead of BGRA. */
 export const FPDF_REVERSE_BYTE_ORDER = 0x10;
+
+/** FPDFAction_GetType: go to a destination in this document. */
+export const PDFACTION_GOTO = 1;
 
 /** FPDF_GetLastError codes (fpdfview.h). */
 export const FPDF_ERR = {

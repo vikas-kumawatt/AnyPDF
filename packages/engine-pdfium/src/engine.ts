@@ -25,6 +25,7 @@ import {
   type Loader,
   type OpenOptions,
   type OperationOptions,
+  type OutlineItem,
   type PageInfo,
   type PageText,
   type PdfHandle,
@@ -38,8 +39,14 @@ import {
   type TextExtractor,
 } from '@anypdf/engine-api';
 import { rectToView, viewSize, type PageBox } from './geometry';
-import { FPDF_ANNOT, FPDF_ERR, FPDF_REVERSE_BYTE_ORDER, type PdfiumModule } from './module';
-import { buildPageText, type RawChar } from './text-runs';
+import {
+  FPDF_ANNOT,
+  FPDF_ERR,
+  FPDF_REVERSE_BYTE_ORDER,
+  PDFACTION_GOTO,
+  type PdfiumModule,
+} from './module';
+import { buildPageText, isDroppedCodePoint, type RawChar } from './text-runs';
 
 export const PDFIUM_ENGINE_ID = 'pdfium';
 /** Upstream runtime and version, from wasm/manifest.json. */
@@ -92,6 +99,13 @@ const FONT_NAME_BYTES = 256;
 const BOX_EPSILON = 1e-6;
 /** Placeholder size for an unloadable first page (points). */
 const LETTER = { width: 612, height: 792 } as const;
+/**
+ * Outline limits: a hostile file can make the bookmark tree cyclic or huge. Deeper levels and items
+ * past the cap are dropped (PDFium's own sibling walk is not cycle-safe either; a visited set stops it).
+ */
+const OUTLINE_MAX_DEPTH = 32;
+const OUTLINE_MAX_ITEMS = 10_000;
+const OUTLINE_TITLE_BYTES = 2048;
 
 let nextInstance = 1;
 
@@ -133,9 +147,10 @@ class Adapter implements PdfiumEngine {
     this.scratch = this.alloc(FONT_NAME_BYTES + 32);
 
     const loader: Loader = {
-      capabilities: { repairsOnOpen: true },
+      capabilities: { repairsOnOpen: true, outline: true },
       open: (source, opts) => this.open(source, opts ?? {}),
       pageInfos: (handle, opts) => this.run(opts, () => this.pageInfos(this.resolve(handle))),
+      outline: (handle, opts) => this.run(opts, () => this.outline(this.resolve(handle))),
       close: (handle) => this.close(handle),
     };
     const renderer: Renderer = {
@@ -338,6 +353,7 @@ class Adapter implements PdfiumEngine {
           width: before?.width ?? LETTER.width,
           height: before?.height ?? LETTER.height,
           rotation: before?.rotation ?? 0,
+          damaged: true,
         });
         continue;
       }
@@ -350,6 +366,64 @@ class Adapter implements PdfiumEngine {
     }
     doc.infos = infos;
     return infos;
+  }
+
+  private outline(doc: OpenDocument): readonly OutlineItem[] {
+    const m = this.m;
+    const visited = new Set<number>();
+    const title = this.alloc(OUTLINE_TITLE_BYTES);
+    let count = 0;
+    const children = (parent: number, depth: number): OutlineItem[] => {
+      const items: OutlineItem[] = [];
+      if (depth >= OUTLINE_MAX_DEPTH) return items;
+      let bookmark = m._FPDFBookmark_GetFirstChild(doc.doc, parent);
+      while (bookmark !== 0 && !visited.has(bookmark) && count < OUTLINE_MAX_ITEMS) {
+        visited.add(bookmark);
+        count++;
+        const pageIndex = this.bookmarkPage(doc, bookmark);
+        items.push({
+          title: this.bookmarkTitle(bookmark, title),
+          ...(pageIndex === undefined ? {} : { pageIndex }),
+          children: children(bookmark, depth + 1),
+        });
+        bookmark = m._FPDFBookmark_GetNextSibling(doc.doc, bookmark);
+      }
+      return items;
+    };
+    try {
+      return children(0, 0);
+    } finally {
+      m._free(title);
+    }
+  }
+
+  private bookmarkTitle(bookmark: number, buffer: number): string {
+    const m = this.m;
+    const needed = m._FPDFBookmark_GetTitle(bookmark, buffer, OUTLINE_TITLE_BYTES);
+    if (needed <= 2) return '';
+    const bytes = m.HEAPU8.slice(buffer, buffer + Math.min(needed, OUTLINE_TITLE_BYTES) - 2);
+    const text = new TextDecoder('utf-16le').decode(bytes.subarray(0, bytes.length & ~1));
+    let out = '';
+    for (const ch of text) {
+      const cp = ch.codePointAt(0) ?? 0;
+      if (cp === 0) break;
+      out += isDroppedCodePoint(cp) || cp === 0x0a || cp === 0x09 ? ' ' : ch;
+    }
+    return out.replace(/\s+/g, ' ').trim();
+  }
+
+  private bookmarkPage(doc: OpenDocument, bookmark: number): number | undefined {
+    const m = this.m;
+    let dest = m._FPDFBookmark_GetDest(doc.doc, bookmark);
+    if (dest === 0) {
+      const action = m._FPDFBookmark_GetAction(bookmark);
+      if (action !== 0 && m._FPDFAction_GetType(action) === PDFACTION_GOTO) {
+        dest = m._FPDFAction_GetDest(doc.doc, action);
+      }
+    }
+    if (dest === 0) return undefined;
+    const index = m._FPDFDest_GetDestPageIndex(doc.doc, dest);
+    return index >= 0 && index < doc.handle.pageCount ? index : undefined;
   }
 
   private close(handle: PdfHandle): Promise<void> {

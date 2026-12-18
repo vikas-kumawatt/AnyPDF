@@ -99,5 +99,87 @@
     "clearLog": "Clear recorded errors",
     "cleared": "Recorded errors and job times were cleared.",
     "failed": "The details couldn’t be collected. Reload the page and try again."
+  },
+  "viewer": {
+    "empty": {
+      "title": "Open a PDF to read it",
+      "body": "The file opens in your browser. It is never uploaded.",
+      "open": "Open a PDF…",
+      "stored": "Files in your workspace",
+      "storedFile": "Open {name}"
+    },
+    "opening": "Opening the file…",
+    "toolbar": {
+      "label": "Viewer tools",
+      "sidebarShow": "Show sidebar",
+      "sidebarHide": "Hide sidebar",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoom": "Zoom",
+      "fitWidth": "Fit width",
+      "fitPage": "Fit page",
+      "zoomValue": "{zoom, number, percent}",
+      "pageNumber": "Page number",
+      "pageCount": "of {count, number}",
+      "find": "Find",
+      "night": "Night mode",
+      "present": "Present",
+      "print": "Print",
+      "close": "Close file"
+    },
+    "sidebar": {
+      "label": "Navigation",
+      "thumbnails": "Pages",
+      "outline": "Outline",
+      "noOutline": "This file has no outline.",
+      "thumbnail": "Go to page {page, number}"
+    },
+    "pages": {
+      "label": "Pages of the document",
+      "page": "Page {page, number} of {count, number}",
+      "loading": "Page {page, number} is loading."
+    },
+    "pageError": {
+      "title": "Page {page, number} can't be shown",
+      "damagedWhy": "This part of the file is damaged or missing.",
+      "damagedFix": "The other pages still work. A repair tool can try to rebuild the file.",
+      "failedWhy": "The page could not be drawn.",
+      "failedFix": "Try again. If it keeps failing, zoom out: the page may be too large to draw at this size.",
+      "retry": "Try again"
+    },
+    "find": {
+      "label": "Find in the document",
+      "input": "Find",
+      "previous": "Previous match",
+      "next": "Next match",
+      "close": "Close find",
+      "position": "Match {current, number} of {total, number}",
+      "none": "No matches",
+      "searching": "Searching… {done, number} of {count, number} pages",
+      "total": "{count, plural, one {# match} other {# matches}}"
+    },
+    "openError": {
+      "title": "This file can't be opened",
+      "passwordWhy": "The PDF is protected with a password.",
+      "passwordFix": "Opening protected files in the viewer is not available yet. Remove the password with the tool that made the file, then open it again.",
+      "damagedWhy": "The file is too damaged to read.",
+      "damagedFix": "A repair tool can try to rebuild it. The original file is not changed.",
+      "notPdfWhy": "This isn't a PDF file.",
+      "notPdfFix": "Choose a file that ends in .pdf.",
+      "otherWhy": "Something went wrong while opening the file.",
+      "otherFix": "Try again. If it keeps failing, reload the page.",
+      "another": "Open another file"
+    },
+    "presentation": {
+      "label": "Presentation",
+      "exit": "Exit presentation",
+      "position": "Page {page, number} of {count, number}",
+      "previous": "Previous page",
+      "next": "Next page"
+    },
+    "print": {
+      "preparing": "Preparing pages for printing: {done, number} of {count, number}",
+      "cancel": "Cancel printing"
+    }
   }
 }
