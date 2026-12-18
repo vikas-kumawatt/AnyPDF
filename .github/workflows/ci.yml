@@ -175,6 +175,13 @@ jobs:
         env:
           ANYPDF_REQUIRE_WASM: '1'
         run: pnpm exec vitest run --project engine-qpdf
+      # The repair flow (P1-20): qpdf repairs, PDFium reopens. PDFium is vendored (no Docker).
+      - name: Stage PDFium WASM
+        run: pnpm wasm:build pdfium
+      - name: Repair flow tests on both engines
+        env:
+          ANYPDF_REQUIRE_WASM: '1'
+        run: pnpm exec vitest run --project errors
 
   # ---------------------------------------------------------------------------
   # TODO placeholders. Each is disabled until the task named in it enables it.
