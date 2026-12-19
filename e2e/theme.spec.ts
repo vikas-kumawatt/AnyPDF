@@ -38,6 +38,32 @@ async function emulateScheme(page: Page, colorScheme: 'light' | 'dark'): Promise
   await page.emulateMedia({ colorScheme });
 }
 
+/**
+ * Changes the emulated system scheme on a loaded page and returns once the page has been told.
+ * `emulateMedia` resolves before the page's media queries are re-evaluated: in WebKit (18 of 30
+ * runs) and Firefox (20 of 30) an existing `MediaQueryList`, such as the theme boot script's, still
+ * reports the old `matches` right after it, while a fresh `matchMedia()` already reports the new one.
+ * Browsers re-evaluate media queries in their next rendering update and fire `change` then, and the
+ * boot script re-applies the theme on that event (measured 2026-12-19). So wait for the event, on a
+ * list made after the boot script's, whose listeners therefore run first, instead of reading the
+ * theme straight away.
+ */
+async function changeSystemScheme(page: Page, colorScheme: 'light' | 'dark'): Promise<void> {
+  await page.evaluate((s) => {
+    const w = window as unknown as { __schemeSeen?: boolean };
+    w.__schemeSeen = false;
+    matchMedia(`(prefers-color-scheme: ${s})`).addEventListener(
+      'change',
+      () => {
+        w.__schemeSeen = true;
+      },
+      { once: true },
+    );
+  }, colorScheme);
+  await page.emulateMedia({ colorScheme });
+  await page.waitForFunction(() => (window as unknown as { __schemeSeen?: boolean }).__schemeSeen);
+}
+
 const rootAttr = (page: Page, name: string) =>
   page.evaluate((n) => document.documentElement.getAttribute(n), name);
 
@@ -117,7 +143,7 @@ test.describe('theme state', () => {
     }
 
     await choose(page, 'light');
-    await page.emulateMedia({ colorScheme: 'dark' });
+    await changeSystemScheme(page, 'dark');
     expect(await rootAttr(page, 'data-theme')).toBe('light'); // an explicit choice wins
 
     await choose(page, 'system');
