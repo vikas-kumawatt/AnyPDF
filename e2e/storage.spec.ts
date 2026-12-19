@@ -1,13 +1,11 @@
-import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { Page } from '@playwright/test';
 import { expect, test as guarded } from './fixtures.ts';
 import { OriginGuard } from './lib/origin-guard.ts';
+import { usePersistentWebKit } from './lib/persistent-webkit.ts';
 import { build, type Rolldown } from 'vite';
 
 /**
@@ -24,7 +22,7 @@ import { build, type Rolldown } from 'vite';
 
 /**
  * In WebKit, `context` (and so `page`) is a persistent context with its own profile folder and its
- * own origin guard (e2e/fixtures.ts guards only the default context). Elsewhere it is the default.
+ * own origin guard (e2e/lib/persistent-webkit.ts). Elsewhere it is the default.
  */
 const test = guarded.extend({
   context: async ({ context, browserName, playwright, allowedOrigins }, use) => {
@@ -32,16 +30,12 @@ const test = guarded.extend({
       await use(context);
       return;
     }
-    const profile = await mkdtemp(join(tmpdir(), 'anypdf-webkit-'));
-    const persistent = await playwright.webkit.launchPersistentContext(profile);
-    const guard = await OriginGuard.attach(persistent, allowedOrigins);
-    try {
-      await use(persistent);
-    } finally {
-      await persistent.close();
-      await rm(profile, { recursive: true, force: true });
-    }
-    expect(guard.violations, guard.report()).toEqual([]);
+    await usePersistentWebKit(
+      (dir, options) => playwright.webkit.launchPersistentContext(dir, options),
+      {},
+      allowedOrigins,
+      use,
+    );
   },
 });
 

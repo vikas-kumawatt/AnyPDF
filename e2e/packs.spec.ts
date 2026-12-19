@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures.ts';
+import { expect, test as guarded } from './fixtures.ts';
 import { isAllowed } from './lib/origin-guard.ts';
+import { usePersistentWebKit } from './lib/persistent-webkit.ts';
 
 /**
  * P1-07 acceptance: "a test pack installs, works offline and uninstalls". Runs against the built site
@@ -9,6 +10,30 @@ import { isAllowed } from './lib/origin-guard.ts';
  * /dev/packs/ with the synthetic test pack the build writes to dist/packs/dev-test/
  * (apps/web/scripts/lib/test-pack.ts). Checks Cache Storage with the raw browser API, not the package.
  */
+
+/**
+ * In WebKit, `context` (and so `page`) is a persistent context (e2e/lib/persistent-webkit.ts): in
+ * Playwright's default ephemeral WebKit context, Cache Storage entries are dropped when the page
+ * reloads unless the site's service worker happens to be running, so "still installed after a
+ * reload" passed or failed by a race with the worker's activation. A person's Safari keeps them.
+ */
+const test = guarded.extend({
+  context: async (
+    { context, browserName, playwright, allowedOrigins, baseURL, serviceWorkers },
+    use,
+  ) => {
+    if (browserName !== 'webkit') {
+      await use(context);
+      return;
+    }
+    await usePersistentWebKit(
+      (dir, options) => playwright.webkit.launchPersistentContext(dir, options),
+      baseURL === undefined ? { serviceWorkers } : { baseURL, serviceWorkers },
+      allowedOrigins,
+      use,
+    );
+  },
+});
 
 const PACK = '/packs/dev-test/';
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
@@ -109,50 +134,61 @@ test.describe('pack manager', () => {
     await context.setOffline(false);
   });
 
-  test('a damaged chunk is rejected, nothing is kept, and a retry succeeds', async ({ page }) => {
-    await page.route('**/packs/dev-test/*/data__payload.bin.part001', (route) =>
-      route.fulfill({ status: 200, body: Buffer.alloc(65_536, 7) }),
-    );
-    await page.getByRole('button', { name: 'Install the Test pack…' }).click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('button', { name: /^Download Test/ }).click();
-    await expect(dialog).toContainText('The Test pack arrived damaged, so it wasn’t kept.');
-    expect(await cacheNames(page)).toEqual([]);
+  test.describe('with a faked or held chunk', () => {
+    // `page.route` doesn't see requests that go through a service worker (Playwright documents this
+    // and recommends `serviceWorkers: 'block'` with routing). The P1-04 worker claims the page when
+    // it first activates, which can be mid-download: in WebKit the chunk then went to the network
+    // through the worker's fetch event (it passes /packs/ through) and the real bytes arrived, so the
+    // damaged-chunk test saw a good install and the held chunk was never held (measured: 7 of 8 runs
+    // where the worker took over mid-download, 0 of 24 with the worker blocked). These tests are
+    // about the pack manager, not the worker; downloading under the worker is the first test's job.
+    test.use({ serviceWorkers: 'block' });
 
-    await page.unroute('**/packs/dev-test/*/data__payload.bin.part001');
-    await dialog.getByRole('button', { name: 'Try again' }).click();
-    await expect(dialog).toContainText('Test is ready and works offline.');
-    await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
-    await page.getByRole('button', { name: 'Remove the Test pack' }).click();
-    await expect(page.locator('[data-pack-status="none"]')).toBeVisible();
-  });
+    test('a damaged chunk is rejected, nothing is kept, and a retry succeeds', async ({ page }) => {
+      await page.route('**/packs/dev-test/*/data__payload.bin.part001', (route) =>
+        route.fulfill({ status: 200, body: Buffer.alloc(65_536, 7) }),
+      );
+      await page.getByRole('button', { name: 'Install the Test pack…' }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('button', { name: /^Download Test/ }).click();
+      await expect(dialog).toContainText('The Test pack arrived damaged, so it wasn’t kept.');
+      expect(await cacheNames(page)).toEqual([]);
 
-  test('shows progress and cancels mid-download without leaving anything', async ({ page }) => {
-    let release: () => void = () => undefined;
-    const held = new Promise<void>((resolve) => {
-      release = resolve;
+      await page.unroute('**/packs/dev-test/*/data__payload.bin.part001');
+      await dialog.getByRole('button', { name: 'Try again' }).click();
+      await expect(dialog).toContainText('Test is ready and works offline.');
+      await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+      await page.getByRole('button', { name: 'Remove the Test pack' }).click();
+      await expect(page.locator('[data-pack-status="none"]')).toBeVisible();
     });
-    await page.route('**/packs/dev-test/*/data__payload.bin.part001', async (route) => {
-      await held;
-      await route.continue().catch(() => undefined);
+
+    test('shows progress and cancels mid-download without leaving anything', async ({ page }) => {
+      let release: () => void = () => undefined;
+      const held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await page.route('**/packs/dev-test/*/data__payload.bin.part001', async (route) => {
+        await held;
+        await route.continue().catch(() => undefined);
+      });
+      await page.getByRole('button', { name: 'Install the Test pack…' }).click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('button', { name: /^Download Test/ }).click();
+
+      const bar = dialog.locator('progress');
+      await expect(bar).toBeVisible();
+      await expect
+        .poll(() => bar.evaluate((el) => (el as HTMLProgressElement).value))
+        .toBeGreaterThan(0);
+      expect(await bar.evaluate((el) => (el as HTMLProgressElement).value)).toBeLessThan(1);
+      await expect(dialog).toContainText(/ of /);
+
+      await dialog.getByRole('button', { name: 'Cancel download' }).click();
+      await expect(dialog).toBeHidden();
+      release();
+      await expect.poll(() => cacheNames(page)).toEqual([]);
+      await expect(page.locator('[data-pack-status="none"]')).toBeVisible();
     });
-    await page.getByRole('button', { name: 'Install the Test pack…' }).click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('button', { name: /^Download Test/ }).click();
-
-    const bar = dialog.locator('progress');
-    await expect(bar).toBeVisible();
-    await expect
-      .poll(() => bar.evaluate((el) => (el as HTMLProgressElement).value))
-      .toBeGreaterThan(0);
-    expect(await bar.evaluate((el) => (el as HTMLProgressElement).value)).toBeLessThan(1);
-    await expect(dialog).toContainText(/ of /);
-
-    await dialog.getByRole('button', { name: 'Cancel download' }).click();
-    await expect(dialog).toBeHidden();
-    release();
-    await expect.poll(() => cacheNames(page)).toEqual([]);
-    await expect(page.locator('[data-pack-status="none"]')).toBeVisible();
   });
 
   test('is noindex, runs under the CSP, and the consent dialog is axe clean', async ({ page }) => {
