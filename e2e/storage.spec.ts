@@ -331,8 +331,11 @@ test.describe('storage package', () => {
         blobWorker: window.anypdfStorage.blobWorker,
       });
       const file = await storage.files.open(id);
+      // Read the size before clearing: WebKit works out an OPFS File's size when first asked, so
+      // after the file is deleted it can read 0 (3 of 20 in WebKit 26.6; Chromium keeps the size).
+      const size = file.size;
       await storage.clearAll({ includeOfflineApp: true });
-      return file.size;
+      return size;
     }, result.id);
     expect(size).toBe(3 * 1024 * 1024);
   });
