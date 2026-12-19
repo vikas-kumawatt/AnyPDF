@@ -163,6 +163,12 @@ test.describe('with JavaScript', () => {
     for (const route of APP_ROUTES) {
       await page.goto(`/ja/${route}/`);
       await expect(page.locator(`[data-app-route="${route}"]`)).toBeVisible();
+      // The shell is up, but the page still loads fonts and idle islands. Playwright's WebKit
+      // sometimes fails the next navigation if it starts while those are in flight ("WebKit
+      // encountered an internal error", "Frame load interrupted" or a hang): 9 of 160 sequences
+      // under load, 0 of 160 when each page settled first (2026-12-19; not reproduced outside the
+      // app, so WebKit's exact trigger is not established). Let each route finish loading.
+      await page.waitForLoadState('networkidle');
     }
   });
 
