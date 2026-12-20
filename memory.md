@@ -49,6 +49,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-20 · Vite 8 writes dynamic imports with backticks: the precache missed the first lazy chunk · `pwa` `ci` `testing`
+- **Context:** P1-25 branch run 50602233369: E2E (webkit) failed `pwa.spec.ts:205` ("works with the network off after the first load") on all three attempts; Chromium and Firefox passed.
+- **Learning:** The workspace is the app's first `lazy()` chunk. Rolldown emits ``import(`./Workspace.….js`)`` with backticks, and `allImports()` in `apps/web/scripts/lib/precache.ts` matched only `'` and `"`, so the chunk (and the `?worker&url` storage worker, a string literal `/_astro/blob-worker-….js`) was not precached: offline, `/de/workspace/` showed the shell but not the screen. Chromium logged the failed load as `ERR_CONNECTION_REFUSED`, which the spec's problem filter ignores, and Firefox logged nothing; only WebKit's wording ("Could not connect to 127.0.0.1: Connection refused") got through. `allImports()` now follows backtick imports (not template expressions) and absolute `/_astro/*.js` literals, and the offline test asserts `[data-workspace="ready"]`, which fails in Chromium with the old regex.
+- **Do / Don't:** When adding a lazy chunk or a worker, check `dist/sw.js` lists it, and give the offline test an assertion on what the chunk renders, not just the shell. Don't trust a console-error filter written for one browser's wording to catch the same failure in another.
+- **Source:** Verified (`precache.test.ts`; `pwa.spec.ts` in Chromium fails with the old `precache.ts` and passes with the new; precache 83 → 86 URLs, 939 → 979 KiB gzip, in a build without pseudo-locales: the Workspace chunk, the storage worker and a chunk the workspace imports)
+
 ### 2026-12-20 · Workspace on the storage package: restore swaps keys, memory fallback still writes IndexedDB, delete is checked raw · `memory` `browser` `testing` `decision`
 - **Context:** P1-25 workspace (`apps/web/src/app/workspace/Workspace.tsx`, `e2e/workspace.spec.ts`), branch `feat/P1-25-workspace`.
 - **Learning:**
@@ -58,7 +64,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
   4. Playwright's `filechooser` event fires for a hidden `<input type="file">` clicked from a button's handler, so specs can drive the real picker path instead of `setInputFiles` on the input (Chromium locally; Firefox and WebKit in CI).
   5. "Delete removes it from OPFS" is checked with the raw APIs: the record's and its versions' blob keys read from IndexedDB `anypdf` (`indexedDB.open` without a version, after the app has opened it) before the delete, then `files/` listed through `navigator.storage.getDirectory()`. Disabling the blob removal in `remove()` makes the test fail.
 - **Do / Don't:** Use `restore()`/`rename()` instead of re-putting bytes. Open the workspace's storage only through `openAppStorage()`. New app screens load as their own chunk from `AppShell.tsx` (`lazy`), and app pages pass the `ui` namespace (`AppPage.astro`). Pass a hook only when its ticket is wired: the workspace hides "Open" (P1-17) and "Use in tool…" (P1-13) until then.
-- **Source:** Verified (`e2e/workspace.spec.ts` in Chromium, 2026-12-20; full Chromium e2e 143 passed, `ui.spec.ts` 19 passed in the pinned image)
+- **Source:** Verified (`e2e/workspace.spec.ts` in Chromium, 2026-12-20; full Chromium e2e 143 passed, `ui.spec.ts` 19 passed in the pinned image; CI on GitHub: see tasks.md P1-25)
 
 ### 2026-12-19 · WebKit flaky e2e: ephemeral Cache Storage, `page.route` vs the service worker, stale `MediaQueryList` · `testing` `browser` `pwa` `ci`
 - **Context:** six WebKit tests passed only on retry in CI (runs 50391890589 and 50441344123: `packs.spec.ts` install/offline, damaged chunk, progress/cancel; `theme.spec.ts` persistence; then `site.spec.ts:162` and `storage.spec.ts:290`), branch `fix/webkit-flaky-e2e`. All causes are in the tests or in Playwright/WebKit, none in the app.
