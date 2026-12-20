@@ -49,6 +49,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-20 · Update notice: a worker already installing when the page subscribes fired `updatefound` before · `pwa` `testing`
+- **Context:** P1-25 run 50602988127 attempt 2: Firefox `pwa.spec.ts:245` (update notice) flaky, the known still-open flake (run 50452188257).
+- **Learning:** `watchForUpdate()` looked at `registration.waiting` once and then listened for `updatefound`. The `PwaUpdate` island hydrates `client:idle`; if the page is busy (the workspace now opens storage at load), it can subscribe after `update()` started the new worker's install, so `updatefound` has already fired and `waiting` is still null: the notice never shows. It now also follows `registration.installing`. That this race caused the CI flake is **Inferred** (it matches "notice not found"; Firefox isn't available here to reproduce).
+- **Do / Don't:** Code that subscribes to service-worker life-cycle events late (islands, lazy code) must also read the current state (`installing`, `waiting`, `controller`), not only listen.
+- **Source:** Verified (unit test `announces a worker that was already installing…` fails without the fix); Inferred (the e2e flake's cause)
+
 ### 2026-12-20 · Vite 8 writes dynamic imports with backticks: the precache missed the first lazy chunk · `pwa` `ci` `testing`
 - **Context:** P1-25 branch run 50602233369: E2E (webkit) failed `pwa.spec.ts:205` ("works with the network off after the first load") on all three attempts; Chromium and Firefox passed.
 - **Learning:** The workspace is the app's first `lazy()` chunk. Rolldown emits ``import(`./Workspace.….js`)`` with backticks, and `allImports()` in `apps/web/scripts/lib/precache.ts` matched only `'` and `"`, so the chunk (and the `?worker&url` storage worker, a string literal `/_astro/blob-worker-….js`) was not precached: offline, `/de/workspace/` showed the shell but not the screen. Chromium logged the failed load as `ERR_CONNECTION_REFUSED`, which the spec's problem filter ignores, and Firefox logged nothing; only WebKit's wording ("Could not connect to 127.0.0.1: Connection refused") got through. `allImports()` now follows backtick imports (not template expressions) and absolute `/_astro/*.js` literals, and the offline test asserts `[data-workspace="ready"]`, which fails in Chromium with the old regex.

@@ -98,12 +98,17 @@ export function watchForUpdate(
     const check = (): void => {
       if (reg.waiting && container.controller) announce();
     };
-    check();
-    reg.addEventListener('updatefound', () => {
-      const worker = reg.installing;
+    const follow = (worker: ServiceWorker | null): void => {
       worker?.addEventListener('statechange', () => {
         if (worker.state === 'installed') check();
       });
+    };
+    check();
+    // A worker that was already installing when this ran fired `updatefound` before we listened
+    // (the island hydrates when the page is idle): follow it too, or its notice never shows.
+    follow(reg.installing);
+    reg.addEventListener('updatefound', () => {
+      follow(reg.installing);
     });
   });
 

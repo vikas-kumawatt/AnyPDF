@@ -68,6 +68,27 @@ describe('watchForUpdate', () => {
     expect(s.updates).toHaveLength(1);
   });
 
+  it('announces a worker that was already installing before it started watching', async () => {
+    // `updatefound` fired before the island hydrated: only `installing` shows the new worker.
+    const target = new EventTarget();
+    const registration = new FakeRegistration();
+    const worker = new FakeWorker();
+    registration.installing = worker;
+    const container = {
+      controller: {} as ServiceWorker,
+      getRegistration: () => Promise.resolve(registration as unknown as ServiceWorkerRegistration),
+      addEventListener: target.addEventListener.bind(target),
+      removeEventListener: target.removeEventListener.bind(target),
+    } as unknown as Container;
+    const updates: Update[] = [];
+    watchForUpdate(container, (u) => updates.push(u), vi.fn());
+    await tick();
+    expect(updates).toHaveLength(0);
+    registration.waiting = worker;
+    worker.install();
+    expect(updates).toHaveLength(1);
+  });
+
   it('announces a new worker another tab activated, and then only reloads', async () => {
     const s = setup({ controlled: true });
     await tick();
