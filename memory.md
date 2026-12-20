@@ -49,6 +49,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-20 · A heavier app page makes back-to-back navigation tests flaky in WebKit and Firefox · `testing` `browser`
+- **Context:** P1-25 branch CI: `theme.spec.ts:122` (hops `/en/privacy/` → `/en/workspace/` → `/de/`) flaked in Firefox (run 50606904653, worker "unexpected error" console messages for `/favicon.svg` and `/apple-touch-icon.png`) and in WebKit (run 50607997361, "WebKit encountered an internal error" on `goto`); 0 of 11 earlier Firefox runs.
+- **Learning:** The workspace page now loads a lazy chunk and opens IndexedDB and OPFS after `load`, so a test that navigates away at once leaves requests in flight. WebKit can fail that navigation (memory.md 2026-12-19, item 5), and Firefox reports an intercepted request aborted by the navigation as a service-worker error, which the spec's problem list catches. Cause **Inferred**: neither was reproduced locally (30 isolated runs, 132 loaded); the fix follows the 2026-12-19 rule.
+- **Do / Don't:** Any spec that visits app routes back to back waits for `networkidle` before each `goto`. When a page gains work after `load`, grep the e2e specs for loops over its URL.
+- **Source:** Inferred (cause); Verified (the test passed 15 of 15 in the pinned image across three browsers with the wait)
+
 ### 2026-12-20 · Update notice flake: the idle island asked `getRegistration()` before the page had registered · `pwa` `testing` `browser`
 - **Context:** Firefox `pwa.spec.ts:245` ("a new version shows the update notice…") flaky in P1-25 runs 50602988127 and 50603937817 (attempt 2 both), and once before (run 50452188257, still-open.md).
 - **Learning:** `pwa-boot.js` calls `register()` after `load`, asynchronously. `PwaUpdate` hydrates `client:idle` and `watchForUpdate()` called `container.getRegistration()` once: when it ran before registration finished it got `undefined` and never listened again, so a later update showed no notice. A probe at the failure showed the waiting worker installed, a controller and both islands hydrated, yet no notice. It now waits on `container.ready`. In Firefox in the pinned Playwright image the test failed 8 of 20 on main and 11 of 20 on this branch before the fix, 20 of 20 passed after. A first guess (the island subscribing while the new worker was already installing, so `updatefound` had fired) was wrong: fixing that alone still failed in CI. That guard (`follow(reg.installing)`) is kept, as it is a real gap too.

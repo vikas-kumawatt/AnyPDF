@@ -138,6 +138,10 @@ test.describe('theme state', () => {
     await expect(page.locator('[data-theme-control]')).toHaveValue('dark');
 
     for (const url of ['/en/privacy/', '/en/workspace/', '/de/']) {
+      // Leave each page only once it is idle: a navigation that starts while the previous page still
+      // loads can fail in WebKit or abort a request the service worker answers in Firefox (memory.md,
+      // 2026-12-19 and 2026-12-20; the workspace page opens storage after load).
+      await page.waitForLoadState('networkidle');
       await page.goto(url);
       expect(await rootAttr(page, 'data-theme'), url).toBe('dark');
     }
