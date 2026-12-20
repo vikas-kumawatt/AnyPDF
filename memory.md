@@ -49,6 +49,17 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-20 · Workspace on the storage package: restore swaps keys, memory fallback still writes IndexedDB, delete is checked raw · `memory` `browser` `testing` `decision`
+- **Context:** P1-25 workspace (`apps/web/src/app/workspace/Workspace.tsx`, `e2e/workspace.spec.ts`), branch `feat/P1-25-workspace`.
+- **Learning:**
+  1. `FileRepository.restore(fileId, versionId)` copies nothing: in one Dexie transaction the current bytes become a new version (dated with the record's `updatedAt`, when those bytes were made) and the restored version's blob key becomes current. `rename()` changes the record only and keeps `updatedAt`, because `update()` turns `updatedAt` into the next version's `createdAt`.
+  2. In the memory fallback only the bytes are in memory: records still go to IndexedDB, and the next start's `reconcile()` drops them as orphans. So "files won't survive a reload" holds, but a second tab's start-up deletes the first tab's records (**Inferred** from the code; still-open.md).
+  3. `@typescript-eslint/unbound-method` fails `useSyncExternalStore(store.subscribe, store.getSnapshot)` when the interface declares methods; `StorageEstimateStore` now declares function properties.
+  4. Playwright's `filechooser` event fires for a hidden `<input type="file">` clicked from a button's handler, so specs can drive the real picker path instead of `setInputFiles` on the input (Chromium locally; Firefox and WebKit in CI).
+  5. "Delete removes it from OPFS" is checked with the raw APIs: the record's and its versions' blob keys read from IndexedDB `anypdf` (`indexedDB.open` without a version, after the app has opened it) before the delete, then `files/` listed through `navigator.storage.getDirectory()`. Disabling the blob removal in `remove()` makes the test fail.
+- **Do / Don't:** Use `restore()`/`rename()` instead of re-putting bytes. Open the workspace's storage only through `openAppStorage()`. New app screens load as their own chunk from `AppShell.tsx` (`lazy`), and app pages pass the `ui` namespace (`AppPage.astro`). Pass a hook only when its ticket is wired: the workspace hides "Open" (P1-17) and "Use in tool…" (P1-13) until then.
+- **Source:** Verified (`e2e/workspace.spec.ts` in Chromium, 2026-12-20; full Chromium e2e 143 passed, `ui.spec.ts` 19 passed in the pinned image)
+
 ### 2026-12-19 · WebKit flaky e2e: ephemeral Cache Storage, `page.route` vs the service worker, stale `MediaQueryList` · `testing` `browser` `pwa` `ci`
 - **Context:** six WebKit tests passed only on retry in CI (runs 50391890589 and 50441344123: `packs.spec.ts` install/offline, damaged chunk, progress/cancel; `theme.spec.ts` persistence; then `site.spec.ts:162` and `storage.spec.ts:290`), branch `fix/webkit-flaky-e2e`. All causes are in the tests or in Playwright/WebKit, none in the app.
 - **Learning:**
