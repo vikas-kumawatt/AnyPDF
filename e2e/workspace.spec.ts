@@ -61,6 +61,9 @@ async function expectMessage(page: Page, text: string): Promise<void> {
   await expect(page.locator('[data-workspace]')).not.toHaveAttribute('aria-busy', 'true');
 }
 
+/** The names in the tray, newest change first: assert the whole list, so a failure shows it. */
+const names = (page: Page) => page.locator('.workspace-tray .ui-file-name');
+
 const card = (page: Page, name: string) =>
   page.locator('.workspace-tray > li').filter({ hasText: name });
 
@@ -131,7 +134,7 @@ test('files survive a reload; restore, rename and delete leave nothing of the fi
 
   // Reload keeps both files and the version.
   await reload(page);
-  await expect(page.locator('.workspace-tray > li')).toHaveCount(2);
+  await expect(names(page)).toHaveText([FIRST.name, SECOND.name]);
   await expect(card(page, FIRST.name)).toContainText('1 earlier version');
   let state = await raw(page);
   const first = state.files.find((f) => f.name === FIRST.name);
@@ -156,8 +159,8 @@ test('files survive a reload; restore, rename and delete leave nothing of the fi
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
   await expectMessage(page, 'File renamed');
   await reload(page);
-  await expect(card(page, 'renamed-synthetic.pdf')).toHaveCount(1);
-  await expect(card(page, FIRST.name)).toHaveCount(0);
+  // Restore made the first file the newest; rename keeps its date.
+  await expect(names(page)).toHaveText(['renamed-synthetic.pdf', SECOND.name]);
 
   // Delete: every key of the file goes, from IndexedDB and from OPFS; the other file stays whole.
   state = await raw(page);
@@ -182,8 +185,7 @@ test('files survive a reload; restore, rename and delete leave nothing of the fi
   expect(state.opfs).toEqual([other.blobKey]);
 
   await reload(page);
-  await expect(page.locator('.workspace-tray > li')).toHaveCount(1);
-  await expect(card(page, SECOND.name)).toHaveCount(1);
+  await expect(names(page)).toHaveText([SECOND.name]);
 });
 
 test('where OPFS has no root, the workspace says files are kept in memory only', async ({

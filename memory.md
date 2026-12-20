@@ -49,11 +49,11 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
-### 2026-12-20 · Update notice: a worker already installing when the page subscribes fired `updatefound` before · `pwa` `testing`
-- **Context:** P1-25 run 50602988127 attempt 2: Firefox `pwa.spec.ts:245` (update notice) flaky, the known still-open flake (run 50452188257).
-- **Learning:** `watchForUpdate()` looked at `registration.waiting` once and then listened for `updatefound`. The `PwaUpdate` island hydrates `client:idle`; if the page is busy (the workspace now opens storage at load), it can subscribe after `update()` started the new worker's install, so `updatefound` has already fired and `waiting` is still null: the notice never shows. It now also follows `registration.installing`. That this race caused the CI flake is **Inferred** (it matches "notice not found"; Firefox isn't available here to reproduce).
-- **Do / Don't:** Code that subscribes to service-worker life-cycle events late (islands, lazy code) must also read the current state (`installing`, `waiting`, `controller`), not only listen.
-- **Source:** Verified (unit test `announces a worker that was already installing…` fails without the fix); Inferred (the e2e flake's cause)
+### 2026-12-20 · Update notice flake: the idle island asked `getRegistration()` before the page had registered · `pwa` `testing` `browser`
+- **Context:** Firefox `pwa.spec.ts:245` ("a new version shows the update notice…") flaky in P1-25 runs 50602988127 and 50603937817 (attempt 2 both), and once before (run 50452188257, still-open.md).
+- **Learning:** `pwa-boot.js` calls `register()` after `load`, asynchronously. `PwaUpdate` hydrates `client:idle` and `watchForUpdate()` called `container.getRegistration()` once: when it ran before registration finished it got `undefined` and never listened again, so a later update showed no notice. A probe at the failure showed the waiting worker installed, a controller and both islands hydrated, yet no notice. It now waits on `container.ready`. In Firefox in the pinned Playwright image the test failed 8 of 20 on main and 11 of 20 on this branch before the fix, 20 of 20 passed after. A first guess (the island subscribing while the new worker was already installing, so `updatefound` had fired) was wrong: fixing that alone still failed in CI. That guard (`follow(reg.installing)`) is kept, as it is a real gap too.
+- **Do / Don't:** Late subscribers (islands, lazy code) must wait for state that may not exist yet (`serviceWorker.ready`) and read current state, not take one look. Reproduce a CI-only Firefox or WebKit flake with `PW_BROWSERS=<browser> pnpm test:e2e:docker <spec> -g <title> --repeat-each=20`: the pinned image has all three browsers, nothing to install. Check a hypothesis against the repro before calling it the cause.
+- **Source:** Verified (Docker Firefox 8/20 and 11/20 failing before, 20/20 passing after; unit tests in `apps/web/src/pwa/update.test.ts`)
 
 ### 2026-12-20 · Vite 8 writes dynamic imports with backticks: the precache missed the first lazy chunk · `pwa` `ci` `testing`
 - **Context:** P1-25 branch run 50602233369: E2E (webkit) failed `pwa.spec.ts:205` ("works with the network off after the first load") on all three attempts; Chromium and Firefox passed.

@@ -22,7 +22,7 @@ function setup(options: { controlled: boolean; waiting?: boolean }) {
   if (options.waiting) registration.waiting = new FakeWorker();
   const container = {
     controller: options.controlled ? ({} as ServiceWorker) : null,
-    getRegistration: () => Promise.resolve(registration as unknown as ServiceWorkerRegistration),
+    ready: Promise.resolve(registration as unknown as ServiceWorkerRegistration),
     addEventListener: target.addEventListener.bind(target),
     removeEventListener: target.removeEventListener.bind(target),
   } as unknown as Container;
@@ -76,7 +76,7 @@ describe('watchForUpdate', () => {
     registration.installing = worker;
     const container = {
       controller: {} as ServiceWorker,
-      getRegistration: () => Promise.resolve(registration as unknown as ServiceWorkerRegistration),
+      ready: Promise.resolve(registration as unknown as ServiceWorkerRegistration),
       addEventListener: target.addEventListener.bind(target),
       removeEventListener: target.removeEventListener.bind(target),
     } as unknown as Container;
@@ -84,6 +84,32 @@ describe('watchForUpdate', () => {
     watchForUpdate(container, (u) => updates.push(u), vi.fn());
     await tick();
     expect(updates).toHaveLength(0);
+    registration.waiting = worker;
+    worker.install();
+    expect(updates).toHaveLength(1);
+  });
+
+  it('waits for the registration when it starts watching before the page registered', async () => {
+    // The boot script registers after `load`; an idle island can start before that.
+    const target = new EventTarget();
+    const registration = new FakeRegistration();
+    let register: (r: ServiceWorkerRegistration) => void = () => undefined;
+    const container = {
+      controller: {} as ServiceWorker,
+      ready: new Promise<ServiceWorkerRegistration>((resolve) => {
+        register = resolve;
+      }),
+      addEventListener: target.addEventListener.bind(target),
+      removeEventListener: target.removeEventListener.bind(target),
+    } as unknown as Container;
+    const updates: Update[] = [];
+    watchForUpdate(container, (u) => updates.push(u), vi.fn());
+    await tick();
+    register(registration as unknown as ServiceWorkerRegistration);
+    await tick();
+    const worker = new FakeWorker();
+    registration.installing = worker;
+    registration.dispatchEvent(new Event('updatefound'));
     registration.waiting = worker;
     worker.install();
     expect(updates).toHaveLength(1);
