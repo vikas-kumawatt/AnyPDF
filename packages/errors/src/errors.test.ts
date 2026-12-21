@@ -1,6 +1,6 @@
 import { ENGINE_ERROR_CODES, EngineError } from '@anypdf/engine-api';
 import { classifyError, type SuggestedFix } from '@anypdf/jobs';
-import { StorageError, type StorageErrorCode as StorageCode } from '@anypdf/storage';
+import { StorageError, openStorage, type StorageErrorCode as StorageCode } from '@anypdf/storage';
 import { PackError, type PackErrorCode as PackCode } from '@anypdf/storage/packs';
 import { describe, expect, it } from 'vitest';
 import english from '../../i18n/locales/en/errors.json' with { type: 'json' };
@@ -149,6 +149,18 @@ describe('describeError', () => {
     expect(classOf(new DOMException('stop', 'AbortError'))).toBe('engine/aborted');
     expect(describeError(new DOMException('stop', 'AbortError')).silent).toBe(true);
     expect(classOf(new DOMException('full', 'QuotaExceededError'))).toBe('storage/quota-exceeded');
+  });
+
+  it('maps what openStorage() raises unwrapped: IndexedDB (Dexie) failures', async () => {
+    // OPFS falls back to memory (P1-06), IndexedDB doesn't: with none (as in Node), Dexie rejects.
+    expect(typeof indexedDB).toBe('undefined');
+    const error: unknown = await openStorage().catch((e: unknown) => e);
+    expect(error).toMatchObject({ name: 'MissingAPIError' });
+    expect(classOf(error)).toBe('browser/unsupported');
+    // Dexie's other open failures, as their structured-clone copies.
+    expect(classOf({ name: 'OpenFailedError' })).toBe('storage/unknown');
+    expect(classOf({ name: 'DatabaseClosedError' })).toBe('storage/unknown');
+    expect(describeError({ name: 'DatabaseClosedError' }).bug).toBe(false);
   });
 
   it('treats anything else as a bug, and unknown codes too', () => {

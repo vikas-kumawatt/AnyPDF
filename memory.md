@@ -49,6 +49,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-21 · After P1-06, `openStorage()` raises Dexie errors, not `storage/unsupported` · `ux` `browser` `testing`
+- **Context:** rebasing P1-20 (`feat/P1-20-error-ux-2`) onto main after the P1-06 storage fix.
+- **Learning:** `openStorage()` now keeps files in memory where OPFS is missing or has no root, so `storage/unsupported` no longer reaches an `ErrorPanel` from it; it is a state (`storage.blobs instanceof MemoryBlobStore`) to show as a notice. IndexedDB has no fallback: with none, Dexie rejects with `MissingAPIError` (a `DexieError`, not a `StorageError`), which `describeError` showed as an AnyPDF bug with "Report". It now maps `MissingAPIError` to `browser/unsupported` and `OpenFailedError`/`DatabaseClosedError` to `storage/unknown`. Error classes (`<source>/<code>`) are what diagnostics record (`ErrorDiagnostics`), so P1-23 should log `errorClass` as is.
+- **Do / Don't:** When a package changes how it fails, check what really reaches the caller (a probe in Node or the browser), not only its own error type. Map third-party errors by `name`, which survives structured clone.
+- **Source:** Verified (probe: `openStorage()` in Node rejects with `MissingAPIError`; `packages/errors/src/errors.test.ts`, fails with the mapping removed, 2026-12-21)
+
 ### 2026-12-19 · WebKit flaky e2e: ephemeral Cache Storage, `page.route` vs the service worker, stale `MediaQueryList` · `testing` `browser` `pwa` `ci`
 - **Context:** six WebKit tests passed only on retry in CI (runs 50391890589 and 50441344123: `packs.spec.ts` install/offline, damaged chunk, progress/cancel; `theme.spec.ts` persistence; then `site.spec.ts:162` and `storage.spec.ts:290`), branch `fix/webkit-flaky-e2e`. All causes are in the tests or in Playwright/WebKit, none in the app.
 - **Learning:**
@@ -112,8 +118,8 @@ This file is the project's long-term memory. **Read it before starting a task. A
 ### 2026-12-18 · Changing the height of one `/dev/ui/` section shifts every later section's snapshot · `testing`
 - **Context:** P1-20 made the ErrorPanel demo taller (a class picker).
 - **Learning:** The feedback snapshots changed as expected, but `files`, `pickers`, `navigation` and `content` also failed by about 1% of pixels: their text anti-aliasing moved with the new sub-pixel position, though nothing in them changed (main passed the same test). The snapshot loop stops at the first failing section, so a plain run shows only the first one.
-- **Do / Don't:** After changing a demo, update with `--update-snapshots -g snapshots`, then check that main passes the old baselines before trusting the new ones, and look at the changed section's new image.
-- **Source:** Verified (`e2e/ui.spec.ts` on main and on this branch, Chromium, 2026-12-18)
+- **Do / Don't:** After changing a demo, regenerate with `pnpm test:e2e:snapshots` (the pinned Docker image, never a plain `--update-snapshots`; see the 2026-12-18 baselines entry), check that main passes the old baselines before trusting the new ones, and look at the changed section's new image.
+- **Source:** Verified (`e2e/ui.spec.ts` on main and on this branch, Chromium, 2026-12-18; regenerated in the image on 2026-12-21: all 20 baselines changed, feedback by the new demo, the rest by about 1% of pixels)
 
 ### 2026-12-16 · Job system: cancel by terminating, results in an envelope, workers through one TT policy · `engine` `browser` `perf` `decision`
 - **Context:** P1-08 (`feat/P1-08-job-system`), [packages/jobs](packages/jobs/README.md).

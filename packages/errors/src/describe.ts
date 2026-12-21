@@ -89,6 +89,10 @@ export function classOf(error: unknown, context: DescribeContext = {}): ErrorCla
   // An abort that never went through an adapter (a fetch, a DOM API).
   if (name === 'AbortError') return 'engine/aborted';
   if (name === 'QuotaExceededError') return 'storage/quota-exceeded';
+  // `openStorage()` falls back to memory when OPFS is missing, but IndexedDB (Dexie) has no
+  // fallback, so its open failures reach the caller unwrapped. They aren't faults in AnyPDF.
+  if (name === 'MissingAPIError') return 'browser/unsupported';
+  if (name === 'OpenFailedError' || name === 'DatabaseClosedError') return 'storage/unknown';
   return 'unknown';
 }
 

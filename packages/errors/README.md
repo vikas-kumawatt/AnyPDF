@@ -50,7 +50,7 @@ Adding a code to `EngineErrorCode`, `StorageErrorCode` or `PackErrorCode` withou
 | `storage/not-found` | notFound | choose-another-file |
 | `storage/quota-exceeded`, `pack/quota-exceeded` | quota | free-space, retry |
 | `storage/busy` | busy | retry |
-| `storage/unknown` | storageUnknown | retry, reload |
+| `storage/unknown` (also Dexie's `OpenFailedError`, `DatabaseClosedError`) | storageUnknown | retry, reload |
 | `pack/invalid-manifest` | packManifest (bug) | retry, report |
 | `pack/network` | packNetwork | retry |
 | `pack/offline` (a `network` failure while `navigator.onLine` is false) | packOffline | retry |
@@ -58,8 +58,10 @@ Adding a code to `EngineErrorCode`, `StorageErrorCode` or `PackErrorCode` withou
 | `pack/integrity` | packIntegrity | retry |
 | `pack/not-installed` | packNotInstalled | install-pack |
 | `pack/unsupported` | packUnsupported | — |
-| `browser/unsupported` | browserUnsupported | — |
+| `browser/unsupported` (also Dexie's `MissingAPIError`: no IndexedDB) | browserUnsupported | — |
 | `repair/failed` | repairFailed | choose-another-file |
+
+**Storage.** `openStorage()` doesn't raise `storage/unsupported` any more: where OPFS is missing or has no root (WebKit's ephemeral sessions), it keeps files in memory instead (P1-06). Show that state as a notice with `describeClass('storage/unsupported')` when `storage.blobs` is a `MemoryBlobStore`; the class still comes from `OpfsBlobStore.open()` called directly. IndexedDB has no fallback, so Dexie's open errors reach the caller unwrapped and are mapped by name (table above).
 
 Copy is in `packages/i18n/locales/en/errors.json` (`errors.copy.<id>.title|why|fix`, `errors.action.*`, `errors.repair.*`). Rules for it: plain and specific, never blame the person, no ICU arguments (so no file name or file content can reach it), the title without a full stop (`ErrorPanel` adds "Error: "), and the fix a full sentence. The pack consent dialog keeps its own short in-dialog failure lines (`ui.packDialog.failed*`).
 
