@@ -1,10 +1,30 @@
 ---
+/** The site FAQ: /{locale}/faq/ (design.md §3), from src/content/faq/{locale}/site.yaml (P1-31). */
 import type { LocaleInfo } from '@anypdf/i18n';
-import InfoPage from '../../components/InfoPage.astro';
+import { Faq } from '@anypdf/ui';
+import '@anypdf/ui/ui.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localeContent } from '../../site/content-store.ts';
+import { getT } from '../../site/i18n.ts';
+import { faqJsonLd } from '../../site/jsonld.ts';
 import { localeStaticPaths } from '../../site/locales.ts';
+import type { IndexableSeo } from '../../site/seo.ts';
 
 export const getStaticPaths = localeStaticPaths;
 const { locale } = Astro.props as { locale: LocaleInfo };
+const t = getT(locale.code);
+const faq = (await localeContent(locale)).faq;
+if (!faq) throw new Error(`No FAQ content for ${locale.code}`);
+const title = t('pages.info.faq');
+const seo: IndexableSeo = {
+  title,
+  description: faq.data.description,
+  jsonLd: [faqJsonLd(faq.data.groups.flatMap((g) => g.items))],
+};
 ---
 
-<InfoPage locale={locale} page="faq" />
+<BaseLayout locale={locale} route={{ kind: 'info', page: 'faq' }} seo={seo}>
+  <h1>{title}</h1>
+  <p class="lead">{faq.data.lead}</p>
+  {faq.data.groups.map((group) => <Faq heading={group.heading} items={group.items} />)}
+</BaseLayout>

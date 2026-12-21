@@ -49,6 +49,17 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-21 · Content collections: `astro:content` types on a fresh checkout, static React content, copy near a line break · `i18n` `testing` `ux` `decision`
+- **Context:** P1-31 (`feat/P1-31-content-collections`), `apps/web/src/content.config.ts`, `src/site/content*.ts`.
+- **Learning:**
+  1. `astro:content` is typed only by `.astro/content.d.ts`, which `astro sync` writes after type-aware lint in CI. `src/env.d.ts` declares a minimal `getCollection` overload (it merges with the generated ones); `content.config.ts` imports `defineCollection` from `astro/content/config` and `z` from `astro/zod` (zod 4), which are real typed modules. Only `.astro` files call `getEntry`/`render`.
+  2. Keep the rules out of Astro: `resolveContent()` is a pure function of the entries (unit-tested); `content-store.ts` feeds it once per build. A `ContentError` thrown in `getStaticPaths` fails `astro build` with every problem listed (checked by marking `es` complete).
+  3. A React component rendered from Astro without a `client:` directive is static HTML with no JS, so `@anypdf/ui`'s `HowToSteps`/`Faq` work on public pages inside a `UiProvider` given `islandMessages(locale, ['ui'])`. Import components from `.tsx` by name in `.astro` (a default import of a named export fails the build).
+  4. The `/dev/ui/` catalogue is inside `.site-main`, so site list rules (`.site-main :where(ul, ol)`) also indent `@anypdf/ui` card lists there; P1-31 reset them and regenerated the `content-*` baselines in the pinned image.
+  5. The font-swap CLS test (< 0.005) fails on real long copy when a line sits right at a wrap boundary: one guide paragraph took 2 lines in the fallback face and 1 in Instrument Sans (CLS 0.0068 at 1280 px), and a long breadcrumb wrapped to a second row at 360 px (0.053). The breadcrumb is now one line with an ellipsis on the current page (exempted in `e2e/i18n.spec.ts`'s clip check); the paragraph was reworded.
+- **Do / Don't:** Write page copy in `src/content/`, never in catalogues (catalogues keep UI labels and headings). Don't import `astro:content` from a `.ts` module that unit tests import. When the font CLS test fails on new copy, find the element with a layout-shift source probe before touching fallback metrics: it is usually one line at a wrap boundary.
+- **Source:** Verified (`apps/web/src/site/content.test.ts`; `pnpm build` with `es` set to complete; Chromium e2e and `pnpm test:e2e:snapshots` in the pinned image, 2026-12-21)
+
 ### 2026-12-19 · WebKit flaky e2e: ephemeral Cache Storage, `page.route` vs the service worker, stale `MediaQueryList` · `testing` `browser` `pwa` `ci`
 - **Context:** six WebKit tests passed only on retry in CI (runs 50391890589 and 50441344123: `packs.spec.ts` install/offline, damaged chunk, progress/cancel; `theme.spec.ts` persistence; then `site.spec.ts:162` and `storage.spec.ts:290`), branch `fix/webkit-flaky-e2e`. All causes are in the tests or in Playwright/WebKit, none in the app.
 - **Learning:**

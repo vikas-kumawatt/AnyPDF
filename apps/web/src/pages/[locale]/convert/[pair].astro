@@ -1,28 +1,77 @@
 ---
-/** Format landing page: /{locale}/convert/{from}-to-{to}/ (design.md §3). TODO(P1-31): content. */
+/**
+ * Format landing page: /{locale}/convert/{from}-to-{to}/ (design.md §3, PRD §6.7), one per entry in
+ * src/content/formats/. It links to the tool that does the conversion (P1-31). None exist until the
+ * converter tools do.
+ */
 import type { LocaleInfo } from '@anypdf/i18n';
+import { slugs } from '@anypdf/i18n/catalogues';
+import { StepsAndFaq } from '../../../components/StepsAndFaq.tsx';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { getT } from '../../../site/i18n.ts';
+import { toolOf } from '../../../site/content.ts';
+import { localeContent } from '../../../site/content-store.ts';
+import type { FormatContent } from '../../../site/content-schema.ts';
+import { getT, islandMessages } from '../../../site/i18n.ts';
+import { breadcrumbJsonLd, faqJsonLd, howToJsonLd } from '../../../site/jsonld.ts';
 import { siteLocales } from '../../../site/locales.ts';
-import { FORMAT_PAIRS } from '../../../site/placeholder-content.ts';
+import { convertPath, homePath, toolPath } from '../../../site/routes.ts';
+import type { IndexableSeo } from '../../../site/seo.ts';
+import { SITE_ORIGIN } from '../../../site/site-config.ts';
 
-export function getStaticPaths() {
-  return siteLocales().flatMap((locale) =>
-    FORMAT_PAIRS.map((p) => ({
-      params: { locale: locale.segment, pair: `${p.from}-to-${p.to}` },
-      props: { locale, from: p.from, to: p.to },
-    })),
-  );
+export async function getStaticPaths() {
+  const paths = [];
+  for (const locale of siteLocales())
+    for (const format of (await localeContent(locale)).formats)
+      paths.push({
+        params: { locale: locale.segment, pair: format.key },
+        props: { locale, format: format.data },
+      });
+  return paths;
 }
 
-const { locale, from, to } = Astro.props as { locale: LocaleInfo; from: string; to: string };
+const { locale, format } = Astro.props as { locale: LocaleInfo; format: FormatContent };
 const t = getT(locale.code);
-const names = { from: from.toUpperCase(), to: to.toUpperCase() };
-const title = t('pages.convert.title', names);
-const seo = { title, description: t('pages.convert.description', names) };
+const content = await localeContent(locale);
+const tool = toolOf(content, format.tool).data;
+const seg = locale.segment;
+const path = convertPath(seg, format.from, format.to);
+const howHeading = t('tools.page.howItWorks');
+const seo: IndexableSeo = {
+  title: format.title,
+  description: format.description,
+  jsonLd: [
+    breadcrumbJsonLd(
+      [
+        { name: t('common.nav.home'), href: homePath(seg) },
+        { name: format.heading, href: path },
+      ],
+      SITE_ORIGIN,
+    ),
+    howToJsonLd(howHeading, format.steps),
+    ...(format.faq.length > 0 ? [faqJsonLd(format.faq)] : []),
+  ],
+};
 ---
 
-<BaseLayout locale={locale} route={{ kind: 'convert', from, to }} seo={seo}>
-  <h1>{title}</h1>
-  <p class="lead">{t('pages.convert.lead')}</p>
+<BaseLayout locale={locale} route={{ kind: 'convert', from: format.from, to: format.to }} seo={seo}>
+  <nav class="breadcrumb" aria-label={t('common.nav.breadcrumb')}>
+    <ol>
+      <li><a href={homePath(seg)}>{t('common.nav.home')}</a></li>
+      <li aria-current="page">{format.heading}</li>
+    </ol>
+  </nav>
+  <h1>{format.heading}</h1>
+  <p class="lead">{format.lead}</p>
+  <p>
+    <a href={toolPath(seg, slugs.toolSlug(locale.code, format.tool))}>
+      {t('pages.convert.open', { tool: tool.name })}
+    </a>
+  </p>
+  <StepsAndFaq
+    i18n={islandMessages(locale.code, ['ui'])}
+    stepsHeading={howHeading}
+    steps={format.steps}
+    faqHeading={t('tools.page.faq')}
+    faq={format.faq}
+  />
 </BaseLayout>

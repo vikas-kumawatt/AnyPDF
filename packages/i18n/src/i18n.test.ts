@@ -9,7 +9,7 @@ import {
   formattingLocale,
   validateLocales,
 } from './locales.ts';
-import { PSEUDO_EXPANSION, pseudoMessage } from './pseudo.ts';
+import { PSEUDO_EXPANSION, pseudoMessage, pseudoText } from './pseudo.ts';
 import { createTranslator, MissingMessageError } from './translator.ts';
 import { validateSlugs } from './slugs.ts';
 
@@ -58,7 +58,7 @@ describe('locales.json', () => {
 describe('translator (i18next + ICU)', () => {
   it('formats ICU arguments and plurals', () => {
     const t = getT('en');
-    expect(t('pages.convert.title', { from: 'HEIC', to: 'PDF' })).toBe('Convert HEIC to PDF');
+    expect(t('pages.convert.open', { tool: 'Merge PDF' })).toBe('Open Merge PDF');
     expect(t('app.toolApp.files', { count: 0 })).toBe('No files added');
     expect(t('app.toolApp.files', { count: 1 })).toBe('1 file added');
     expect(t('app.toolApp.files', { count: 1234 })).toBe('1,234 files added');
@@ -111,17 +111,17 @@ describe('pseudo-locales', () => {
   it('en-XA is accented, bracketed and at least 40% longer', () => {
     const t = getT('en-XA');
     const en = getT('en');
-    const out = t('tools.ORG-01.name');
+    const out = t('common.nav.workspace');
     expect(out).toMatch(/^\[.*\]$/);
-    expect(out).not.toContain('Merge');
+    expect(out).not.toContain('Workspace');
     expect(Array.from(out).length).toBeGreaterThanOrEqual(
-      Math.ceil(Array.from(en('tools.ORG-01.name')).length * (1 + PSEUDO_EXPANSION)),
+      Math.ceil(Array.from(en('common.nav.workspace')).length * (1 + PSEUDO_EXPANSION)),
     );
   });
 
   it('keeps ICU arguments and plurals working', () => {
     const t = getT('en-XA');
-    expect(t('pages.convert.title', { from: 'HEIC', to: 'PDF' })).toContain('HEIC');
+    expect(t('pages.root.suggestion', { language: 'Deutsch' })).toContain('Deutsch');
     expect(t('app.toolApp.files', { count: 3 })).toContain('3');
     expect(pseudoMessage("It's {n, plural, one {# item} other {# items}}", 'long')).toMatch(
       /\{n, ?plural, ?one ?\{# .*\} ?other ?\{# .*\}\}/,
@@ -130,6 +130,16 @@ describe('pseudo-locales', () => {
 
   it('ar-XB wraps words in right-to-left overrides', () => {
     expect(getT('ar-XB')('common.nav.home')).toBe('‮Home‬');
+  });
+
+  it('pseudoText transforms plain content text, apostrophes and braces included', () => {
+    const text = "Don't upload {anything}";
+    const long = pseudoText(text, 'long');
+    expect(long).toMatch(/^\[Ðööñ'ť .*\{.*\}.*\]$/);
+    expect(Array.from(long).length).toBeGreaterThanOrEqual(
+      Math.ceil(Array.from(text).length * (1 + PSEUDO_EXPANSION)),
+    );
+    expect(pseudoText('Merge PDF', 'rtl')).toBe('\u202eMerge\u202c \u202ePDF\u202c');
   });
 });
 

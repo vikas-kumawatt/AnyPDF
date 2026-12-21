@@ -18,25 +18,19 @@
     "descriptions": {
       "privacy": "How AnyPDF keeps your files on your device: no uploads, no accounts, no tracking.",
       "about": "About AnyPDF: free PDF tools that run entirely in your browser.",
-      "faq": "Answers to common questions about AnyPDF, privacy, offline use and supported files.",
       "benchmarks": "How fast and how accurate AnyPDF is, measured on a public test corpus.",
       "licenses": "The open-source components AnyPDF uses and their licences."
     }
   },
   "convert": {
-    "title": "Convert {from} to {to}",
-    "lead": "Placeholder format page.",
-    "description": "Convert {from} to {to} in your browser. Free, and the files stay on your device."
+    "open": "Open {tool}"
   },
   "guide": {
-    "title": "Guide: {slug}",
-    "lead": "Placeholder guide.",
-    "description": "How-to guide for AnyPDF: {slug}."
+    "updated": "Updated {date, date, long}",
+    "tools": "Tools in this guide"
   },
   "compare": {
-    "title": "Comparison: {slug}",
-    "lead": "Placeholder comparison page.",
-    "description": "How AnyPDF compares: {slug}."
+    "reviewed": "Legal review: {date, date, long}"
   },
   "root": {
     "title": "AnyPDF",
