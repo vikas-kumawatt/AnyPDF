@@ -28,11 +28,12 @@ import { useT } from '../../islands/useT.ts';
  * to memory and this screen says the files won't be kept.
  *
  * Privacy (PRD §6.3): file names are shown, never logged. Errors are mapped to messages, not printed.
- * Not here: drag and drop, paste and "Open with" (P1-16), the viewer (P1-17), running a tool (P1-13).
+ * Not here: drag and drop, paste and "Open with" (P1-16), running a tool (P1-13); "Open" goes to the
+ * viewer (P1-17).
  * Those tickets wire `hooks`; a hook left out hides its button.
  */
 export interface WorkspaceHooks {
-  /** Opens a file in the viewer. TODO(P1-17). */
+  /** Opens a file in the viewer (P1-17: `/{locale}/viewer/?file=<id>`). */
   readonly open?: (fileId: string) => void;
   /** Starts a tool with a file. TODO(P1-13). */
   readonly useInTool?: (fileId: string) => void;
