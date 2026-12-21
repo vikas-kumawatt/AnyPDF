@@ -61,7 +61,7 @@ Adding a code to `EngineErrorCode`, `StorageErrorCode` or `PackErrorCode` withou
 | `browser/unsupported` (also Dexie's `MissingAPIError`: no IndexedDB) | browserUnsupported | — |
 | `repair/failed` | repairFailed | choose-another-file |
 
-**Storage.** `openStorage()` doesn't raise `storage/unsupported` any more: where OPFS is missing or has no root (WebKit's ephemeral sessions), it keeps files in memory instead (P1-06). Show that state as a notice with `describeClass('storage/unsupported')` when `storage.blobs` is a `MemoryBlobStore`; the class still comes from `OpfsBlobStore.open()` called directly. IndexedDB has no fallback, so Dexie's open errors reach the caller unwrapped and are mapped by name (table above).
+**Storage.** `openStorage()` doesn't raise `storage/unsupported` any more: where OPFS is missing or has no root (WebKit's ephemeral sessions), it keeps files in memory instead (P1-06). That is a state, not an error: `storage.files.persistent` is false, and the workspace (P1-25) shows its own notice for it. The class still comes from `OpfsBlobStore.open()` called directly. IndexedDB has no fallback, so Dexie's open errors reach the caller unwrapped and are mapped by name (table above).
 
 Copy is in `packages/i18n/locales/en/errors.json` (`errors.copy.<id>.title|why|fix`, `errors.action.*`, `errors.repair.*`). Rules for it: plain and specific, never blame the person, no ICU arguments (so no file name or file content can reach it), the title without a full stop (`ErrorPanel` adds "Error: "), and the fix a full sentence. The pack consent dialog keeps its own short in-dialog failure lines (`ui.packDialog.failed*`).
 
