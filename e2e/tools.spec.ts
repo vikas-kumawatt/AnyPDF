@@ -3,7 +3,8 @@ import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { createPdfLibEngine } from '../packages/engine-pdflib/src/index.ts';
 import { unzipSync } from 'fflate';
-import { expect, test } from './fixtures.ts';
+import { expect, test as guarded } from './fixtures.ts';
+import { usePersistentWebKit } from './lib/persistent-webkit.ts';
 
 /**
  * P1-13 acceptance: tools built only from a manifest work end to end on their real pages, under the
@@ -11,6 +12,27 @@ import { expect, test } from './fixtures.ts';
  * options form, presets, output names, the result panel (preview, size, warnings), downloads (one
  * file, ZIP with duplicate-safe names, save to folder) and "Continue with…". Inputs are corpus files.
  */
+
+/**
+ * In WebKit, `context` (and so `page`) is a persistent context (e2e/lib/persistent-webkit.ts): in
+ * Playwright's default ephemeral WebKit context OPFS has no root, so storage falls back to memory and
+ * "Continue with…" can't carry files to the next page (the app then says so, as it should). A
+ * person's Safari has OPFS.
+ */
+const test = guarded.extend({
+  context: async ({ context, browserName, playwright, allowedOrigins, baseURL }, use) => {
+    if (browserName !== 'webkit') {
+      await use(context);
+      return;
+    }
+    await usePersistentWebKit(
+      (dir, options) => playwright.webkit.launchPersistentContext(dir, options),
+      baseURL === undefined ? {} : { baseURL },
+      allowedOrigins,
+      use,
+    );
+  },
+});
 
 const CORPUS = new URL('../bench/corpus/files/', import.meta.url);
 const pdf = (path: string, name = path.split('/').pop() ?? path) => ({
@@ -51,6 +73,14 @@ async function openTool(page: Page, path: string, id: string): Promise<void> {
 
 const fileInput = (page: Page) => page.locator('[data-tk-files] input[type="file"]');
 const result = (page: Page) => page.locator('[data-tk-result]');
+/**
+ * The preview and its page count arrive after the result panel, and push the buttons below them
+ * down. Wait for them before clicking a button in the panel, or the click can land where the button
+ * was (seen once in WebKit under load; cause inferred, still-open.md).
+ */
+async function settledResult(page: Page, pages: string): Promise<void> {
+  await expect(result(page).locator('[data-tk-pages]')).toHaveText(pages);
+}
 
 async function downloadBytes(page: Page, click: () => Promise<void>) {
   const [download] = await Promise.all([page.waitForEvent('download'), click()]);
@@ -120,6 +150,7 @@ test('Merge PDF from its manifest: run, result panel, download, then continue wi
   await expect(result(page).locator('[data-tk-output-name]')).toHaveText([
     'links-merged-rotated.pdf',
   ]);
+  await settledResult(page, '10 pages');
   const rotated = await downloadBytes(page, () =>
     result(page).getByRole('button', { name: 'Download', exact: true }).click(),
   );
@@ -156,6 +187,7 @@ test('Rotate PDF: presets and remembered options, naming pattern, ZIP with dupli
     'links_rotated.pdf',
     'links_rotated (2).pdf',
   ]);
+  await settledResult(page, '3 pages');
   const zip = await downloadBytes(page, () =>
     result(page).getByRole('button', { name: 'Download all 2 as ZIP' }).click(),
   );
@@ -207,6 +239,7 @@ test('Save to folder writes every output without overwriting files already there
   await openTool(page, '/en/rotate-pdf/', 'ORG-06');
   await fileInput(page).setInputFiles([pdf('structure/links.pdf')]);
   await page.locator('[data-tk-run]').click();
+  await settledResult(page, '3 pages');
   await result(page).getByRole('button', { name: 'Save to folder…' }).click();
   await expect(page.getByText('Saved 1 file to the folder.')).toBeVisible();
   const folder = await page.evaluate(
