@@ -56,6 +56,11 @@ export interface PoolSpec {
 export interface SchedulerOptions {
   /** How many finished jobs {@link JobScheduler.recentJobs} keeps. Default 100. */
   readonly history?: number;
+  /**
+   * Called with each finished job's record, after it is added to {@link JobScheduler.recentJobs}
+   * (the diagnostics log, P1-23). It must not throw; an error it throws is ignored.
+   */
+  readonly onJobSettled?: (record: JobRecord) => void;
 }
 
 /** `navigator.hardwareConcurrency - 1`, at least 1 (architecture §6.2). */
@@ -133,11 +138,13 @@ export class JobScheduler<Pools extends Record<string, JobHandlers>> {
   readonly #pools = new Map<string, Pool>();
   readonly #history: JobRecord[] = [];
   readonly #historySize: number;
+  readonly #onJobSettled: ((record: JobRecord) => void) | undefined;
   #nextId = 1;
   #disposed = false;
 
   constructor(specs: { readonly [P in keyof Pools]: PoolSpec }, options: SchedulerOptions = {}) {
     this.#historySize = options.history ?? 100;
+    this.#onJobSettled = options.onJobSettled;
     for (const [name, spec] of Object.entries<PoolSpec>(specs)) {
       this.#pools.set(name, {
         name,
@@ -549,6 +556,11 @@ export class JobScheduler<Pools extends Record<string, JobHandlers>> {
     };
     this.#history.push(record);
     if (this.#history.length > this.#historySize) this.#history.shift();
+    try {
+      this.#onJobSettled?.(record);
+    } catch {
+      // A diagnostics listener must never change a job's outcome.
+    }
     if (ok) job.resolve(value);
     else job.reject(value as EngineError);
   }

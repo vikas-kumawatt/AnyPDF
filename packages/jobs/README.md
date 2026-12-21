@@ -20,7 +20,7 @@ const image = await jobs.run('pdfium', 'render', [doc, 0, { scale: 2 }], {
 
 | File | Contents |
 |---|---|
-| `src/scheduler.ts` | `JobScheduler`: one pool per engine kind, lazy worker start (`warm()` to start early), queue, cancellation, worker replacement, `broadcast()`, `stats()`, `recentJobs()` for the diagnostics panel (timings and outcome codes only, never arguments) |
+| `src/scheduler.ts` | `JobScheduler`: one pool per engine kind, lazy worker start (`warm()` to start early), queue, cancellation, worker replacement, `broadcast()`, `stats()`, `recentJobs()` and the `onJobSettled` option for the diagnostics panel (P1-23; timings and outcome codes only, never arguments) |
 | `src/queue.ts` | `JobQueue`: interactive before batch, first in first out within a class |
 | `src/errors.ts` | `classifyError()`: for each `EngineError` code, a `kind` (`password`, `input`, `resources`, `environment`, `crash`, `bug`, `cancelled`), a suggested `fix` for the P1-20 error panel, `retryable` and `restartWorker` |
 | `src/trusted-types.ts` | `createModuleWorker()` through the one `anypdf-worker` Trusted Types policy, which accepts only same-origin http(s) URLs |
