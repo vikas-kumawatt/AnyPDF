@@ -40,7 +40,27 @@ export default defineConfig({
       tailwindcss(),
       securityHeadersDev(fileURLToPath(new URL('./public/_headers', import.meta.url))),
     ],
-    worker: { format: 'es' },
+    worker: {
+      format: 'es',
+      rolldownOptions: {
+        output: {
+          // What a worker shares with its lazy chunks (the tools worker and its pdf-lib chunk share
+          // engine-api and fflate) goes into a chunk of its own. Left in the worker's entry, the
+          // lazy chunk imports the entry by URL, and WebKit evaluates the entry a second time: a
+          // second `exposeJobWorker` answers jobs with "not initialised" and a second `EngineError`
+          // class breaks `instanceof` (P1-13). postbuild fails if a chunk imports a worker entry.
+          codeSplitting: {
+            groups: [
+              {
+                name: 'worker-deps',
+                test: /[\\/]packages[\\/]engine-api[\\/]|[\\/]node_modules[\\/]fflate[\\/]/,
+                includeDependenciesRecursively: false,
+              },
+            ],
+          },
+        },
+      },
+    },
     build: {
       rolldownOptions: {
         output: {
