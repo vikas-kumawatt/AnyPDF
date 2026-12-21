@@ -224,6 +224,8 @@ test.describe('PWA', () => {
     // App routes are precached in every locale.
     await page.goto(`${site.origin}/de/workspace/`);
     await expect(page.locator('[data-app-shell="ready"]')).toBeVisible();
+    // The workspace screen is a lazy chunk (P1-25): it must be precached too.
+    await expect(page.locator('[data-workspace="ready"]')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     // Pages opened before still work, islands included.
     await page.goto(`${site.origin}/en/merge-pdf/`);

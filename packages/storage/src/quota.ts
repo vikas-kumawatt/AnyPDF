@@ -86,11 +86,14 @@ export function hasRoomFor(
 }
 
 export interface StorageEstimateStore {
-  /** Shape of React's `useSyncExternalStore(subscribe, getSnapshot)`. */
-  subscribe(listener: () => void): () => void;
-  getSnapshot(): StorageEstimateSnapshot;
+  /**
+   * Shape of React's `useSyncExternalStore(subscribe, getSnapshot)`. Function properties, not
+   * methods, because they are passed around unbound.
+   */
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly getSnapshot: () => StorageEstimateSnapshot;
   /** Re-reads the estimate now, e.g. after a write or a clean-up. */
-  refresh(): Promise<StorageEstimateSnapshot>;
+  readonly refresh: () => Promise<StorageEstimateSnapshot>;
 }
 
 /**

@@ -229,6 +229,10 @@
     "manifestFailed": "The list of files in the {name} pack couldn’t be loaded. Check your connection and try again.",
     "unsupported": "This browser can’t keep packs here, so they can’t work offline."
   },
+  "devDiagnostics": {
+    "title": "Diagnostics panel",
+    "lead": "The diagnostics panel that Settings will show. Developer page."
+  },
   "llms": {
     "aboutHeading": "About AnyPDF"
   }

@@ -14,7 +14,7 @@ export interface FileRecord {
   updatedAt: number;
 }
 
-/** An earlier state of a file (P1-25 builds version history on this). */
+/** An earlier state of a file: the workspace's version history (P1-25, `FileRepository.restore`). */
 export interface VersionRecord {
   id: string;
   fileId: string;

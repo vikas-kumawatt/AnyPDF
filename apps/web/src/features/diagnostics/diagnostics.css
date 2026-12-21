@@ -1,0 +1,43 @@
+/*
+ * The diagnostics panel (P1-23), wherever it is shown (/dev/diagnostics/ now, Settings in P1-18).
+ * Tokens only, logical properties only. The layer statement comes first because this file may load
+ * before Tailwind's bundle (memory.md, 2026-12-14). The report is set in `font.code` by base.css
+ * (design.md: `font.code` is for diagnostics).
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .diagnostics {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .diagnostics p {
+    margin: 0;
+  }
+
+  .diagnostics-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .diagnostics-report {
+    margin: 0;
+    padding: var(--space-4);
+    overflow: auto;
+    max-block-size: var(--size-layout-dialog-max);
+    border: var(--border-width-hairline) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-sunken);
+    color: var(--color-text);
+    font-size: var(--text-body-sm-size);
+    line-height: var(--text-body-sm-line-height);
+    white-space: pre;
+  }
+
+  .diagnostics-report:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
