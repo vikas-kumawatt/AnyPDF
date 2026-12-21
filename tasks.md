@@ -13,7 +13,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase | Total | Done | Progress |
 |---|---|---|---|
 | Phase 0: Foundations & decisions | 12 | 12 | 100% |
-| Phase 1: Platform core | 33 | 20 | 61% |
+| Phase 1: Platform core | 33 | 21 | 64% |
 | Phase 2: Organize tools | 22 | 0 | 0% |
 | Phase 3: Page edits, metadata & document structure → v0.1 Alpha | 18 | 0 | 0% |
 | Phase 4: Images, extraction, compression v1, repair | 12 | 0 | 0% |
@@ -28,7 +28,7 @@ as_of: 2026-12-09 · Source of task definitions: [phase.md](phase.md) · Done me
 | Phase 13: Hardening & v1.0 launch | 7 | 0 | 0% |
 | Phase 14: Local AI → v1.1 | 12 | 0 | 0% |
 | Phase 15: Remaining P2 tools & power features → v1.2+ | 50 | 0 | 0% |
-| **All** | **239** | **32** | **13%** |
+| **All** | **239** | **33** | **14%** |
 
 
 ## Phase 0: Foundations & decisions
