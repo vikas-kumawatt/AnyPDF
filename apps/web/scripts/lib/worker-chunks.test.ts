@@ -16,9 +16,14 @@ describe('worker chunk guard', () => {
       '_astro/worker-deps-BBBBBBBB.js': 'export{}',
       '_astro/src-CCCCCCCC.js': 'import{a as e}from"./tools.worker-AAAAAAAA.js";',
       '_astro/ok-DDDDDDDD.js': 'import{a as e}from"./worker-deps-BBBBBBBB.js";',
+      // A page that starts the worker holds its URL as a string: that is not an import.
+      '_astro/ToolApp-EEEEEEEE.js':
+        'var u=`/_astro/tools.worker-AAAAAAAA.js`;new Worker(u,{type:`module`});',
+      '_astro/lazy-FFFFFFFF.js': 'import(`./tools.worker-AAAAAAAA.js`);',
     };
     expect(importsOfWorkerEntries(Object.keys(dist), (f) => dist[f] ?? '')).toEqual([
       '_astro/src-CCCCCCCC.js imports the worker entry tools.worker-AAAAAAAA.js',
+      '_astro/lazy-FFFFFFFF.js imports the worker entry tools.worker-AAAAAAAA.js',
     ]);
   });
 });

@@ -5,7 +5,17 @@
  * `instanceof`). `astro.config.ts` moves what workers share with their lazy chunks into
  * `worker-deps-*.js`; postbuild fails the build if anything still imports an entry.
  */
-import { allImports } from './precache.ts';
+import { staticImports } from './size.ts';
+
+/**
+ * Module imports of a chunk: static ones and `import("…")`. Not `precache.ts`'s `allImports`, which
+ * also counts every `"/_astro/….js"` string, such as the worker URL a page passes to `new Worker`.
+ */
+function moduleImports(code: string): string[] {
+  const out = new Set(staticImports(code));
+  for (const m of code.matchAll(/\bimport\(\s*(["'`])([^"'`$]+)\1\s*\)/g)) out.add(m[2] ?? '');
+  return [...out];
+}
 
 /** Worker entries as Vite names them: `tools.worker-<hash>.js`, `blob-worker-<hash>.js`. */
 export function isWorkerEntry(file: string): boolean {
@@ -20,7 +30,7 @@ export function importsOfWorkerEntries(
 ): string[] {
   const problems: string[] = [];
   for (const file of files.filter((f) => f.startsWith('_astro/') && f.endsWith('.js'))) {
-    for (const spec of allImports(read(file))) {
+    for (const spec of moduleImports(read(file))) {
       const target = spec.split('/').pop() ?? '';
       if (isWorkerEntry(target)) problems.push(`${file} imports the worker entry ${target}`);
     }
