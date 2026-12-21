@@ -133,5 +133,87 @@
         "fix": "Try again. If it keeps happening, please report it."
       }
     }
+  },
+  "workspace": {
+    "intro": "Files you add here stay in this browser, on this device. Nothing is uploaded.",
+    "loading": "Opening the workspace…",
+    "add": "Add files",
+    "tray": "Files in the workspace",
+    "empty": {
+      "title": "No files yet",
+      "body": "Add files to keep them here between tools. They stay on this device until you delete them."
+    },
+    "memory": {
+      "title": "Files won’t be kept after this tab closes.",
+      "body": "This browser doesn’t let AnyPDF store files on this device (private browsing often does this). Files stay in memory only, so they are gone when you reload or close this tab."
+    },
+    "unavailable": {
+      "title": "The workspace can’t open.",
+      "why": "This browser blocked access to the storage on this device.",
+      "fix": "Leave private browsing, or allow site data for AnyPDF, then reload the page."
+    },
+    "file": {
+      "changed": "Changed {date}",
+      "rename": "Rename",
+      "renameLabel": "Rename {name}",
+      "addVersion": "Add a new version",
+      "addVersionLabel": "Add a new version of {name}",
+      "open": "Open",
+      "useInTool": "Use in tool…",
+      "delete": "Delete…",
+      "deleteLabel": "Delete {name}"
+    },
+    "versions": {
+      "summary": "{count, plural, =0 {No earlier versions} one {# earlier version} other {# earlier versions}}",
+      "item": "{date} · {size}",
+      "restore": "Restore",
+      "restoreLabel": "Restore the version from {date}"
+    },
+    "renameDialog": {
+      "title": "Rename file",
+      "label": "File name",
+      "save": "Save",
+      "cancel": "Cancel",
+      "empty": "Enter a name."
+    },
+    "deleteDialog": {
+      "title": "Delete this file?",
+      "body": "“{name}” and all its earlier versions will be removed from this device. This can’t be undone.",
+      "confirm": "Delete file",
+      "cancel": "Cancel"
+    },
+    "quota": {
+      "label": "Storage used by AnyPDF",
+      "value": "{used} of {total}",
+      "unknown": "This browser doesn’t say how much space is left.",
+      "files": "Workspace files: {size}",
+      "low": "Space is running low. Delete files you no longer need.",
+      "critical": "Almost no space is left. New files may not fit."
+    },
+    "done": {
+      "added": "{count, plural, one {# file added} other {# files added}}",
+      "renamed": "File renamed",
+      "versionAdded": "New version added",
+      "restored": "Version restored",
+      "deleted": "File deleted"
+    },
+    "failed": {
+      "quota": "There isn’t enough space on this device for that file.",
+      "other": "That didn’t work. Try again."
+    }
+  },
+  "diagnostics": {
+    "heading": "Diagnostics",
+    "lead": "Technical details that help us fix a problem. They are collected on this device and never sent anywhere. They contain no file names and no file contents.",
+    "howTo": "If you report a bug, copy these details and paste them into your report. Read them first: what you see is exactly what is copied.",
+    "reportLabel": "Diagnostics details",
+    "loading": "Collecting details…",
+    "copy": "Copy diagnostics",
+    "copied": "Copied. Paste them into your bug report.",
+    "copyFailed": "Couldn’t copy automatically. The details are selected: copy them with your keyboard or the context menu.",
+    "refresh": "Refresh",
+    "clearLog": "Clear recorded errors",
+    "cleared": "Recorded errors and job times were cleared.",
+    "failed": "The details couldn’t be collected. Reload the page and try again."
   }
 }

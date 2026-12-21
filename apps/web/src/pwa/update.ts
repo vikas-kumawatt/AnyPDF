@@ -43,7 +43,7 @@ export function whenNoJobs(): Promise<void> {
 /** The parts of ServiceWorkerContainer this module uses (a fake in unit tests). */
 export type Container = Pick<
   ServiceWorkerContainer,
-  'controller' | 'getRegistration' | 'addEventListener' | 'removeEventListener'
+  'controller' | 'ready' | 'addEventListener' | 'removeEventListener'
 >;
 
 export interface Update {
@@ -92,18 +92,27 @@ export function watchForUpdate(
   };
   container.addEventListener('controllerchange', onControllerChange);
 
-  void container.getRegistration().then((reg) => {
-    if (!reg || stopped) return;
+  // `ready`, not `getRegistration()`: the boot script registers after `load` (src/site/pwa-boot.js),
+  // and a `client:idle` island can run before that, when `getRegistration()` gives undefined and the
+  // watcher would never look again (the Firefox update-notice flake, memory.md 2026-12-20). `ready` waits for
+  // a registration with an active worker.
+  void container.ready.then((reg) => {
+    if (stopped) return;
     registration = reg;
     const check = (): void => {
       if (reg.waiting && container.controller) announce();
     };
-    check();
-    reg.addEventListener('updatefound', () => {
-      const worker = reg.installing;
+    const follow = (worker: ServiceWorker | null): void => {
       worker?.addEventListener('statechange', () => {
         if (worker.state === 'installed') check();
       });
+    };
+    check();
+    // A worker that was already installing when this ran fired `updatefound` before we listened
+    // (the island hydrates when the page is idle): follow it too, or its notice never shows.
+    follow(reg.installing);
+    reg.addEventListener('updatefound', () => {
+      follow(reg.installing);
     });
   });
 

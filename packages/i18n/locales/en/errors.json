@@ -1,0 +1,145 @@
+{
+  "copy": {
+    "notAPdf": {
+      "title": "This file isn’t a PDF",
+      "why": "It doesn’t start the way a PDF does. It may be another kind of file with a .pdf name, or it may be empty.",
+      "fix": "Choose a PDF file. If the file opens as a PDF in another app, save a new copy from there and add that."
+    },
+    "damaged": {
+      "title": "This PDF is damaged",
+      "why": "Parts of the file that hold its structure are missing or broken, so it can’t be opened as it is.",
+      "fix": "Try a repair. It works on a copy and leaves the original file unchanged. If repair doesn’t help, use another copy of the file."
+    },
+    "passwordRequired": {
+      "title": "This PDF is protected with a password",
+      "why": "The file is encrypted, so it can only be opened with its password.",
+      "fix": "Enter the password. It is used on this device only and isn’t saved."
+    },
+    "wrongPassword": {
+      "title": "That password didn’t open the PDF",
+      "why": "It doesn’t match the password the file was protected with. Passwords are case-sensitive, so check Caps Lock and the keyboard layout.",
+      "fix": "Enter the password again. If you don’t know it, ask the person who sent you the file."
+    },
+    "unsupportedFeature": {
+      "title": "This PDF uses something AnyPDF can’t handle yet",
+      "why": "It depends on a feature that isn’t supported, such as an uncommon kind of encryption or a form that only works in Adobe software.",
+      "fix": "Open the file in another PDF app, save it as a standard PDF, then add the new copy."
+    },
+    "outOfMemory": {
+      "title": "This task ran out of memory",
+      "why": "It needed more memory than the browser allows this tab.",
+      "fix": "Close other tabs and files, then try again. For a very large file, split it first or choose a lower quality setting."
+    },
+    "limitExceeded": {
+      "title": "This is too large to do in one step",
+      "why": "It goes over a fixed limit, such as the largest image one page can be turned into.",
+      "fix": "Lower the resolution or scale, or work on fewer pages at a time."
+    },
+    "cancelled": {
+      "title": "The task was cancelled",
+      "why": "It was stopped before it finished, so nothing was changed.",
+      "fix": "Start it again whenever you’re ready."
+    },
+    "bug": {
+      "title": "Something went wrong in AnyPDF",
+      "why": "AnyPDF ran into a problem it didn’t expect. This is a fault in AnyPDF.",
+      "fix": "Reload the page and try again. Reporting it helps: a report holds only the kind of error, never your files or their names."
+    },
+    "engineUnavailable": {
+      "title": "A part of AnyPDF this task needs isn’t ready",
+      "why": "The engine for this task hasn’t been downloaded to this device yet, or it couldn’t be started.",
+      "fix": "Download it when asked, or connect to the internet once, then try again. After that it works offline."
+    },
+    "engineCrashed": {
+      "title": "The engine stopped while working",
+      "why": "It hit an error partway through and has been restarted.",
+      "fix": "Try again. If it stops again on the same file, try a repair first."
+    },
+    "storageUnsupported": {
+      "title": "This browser can’t store files for AnyPDF",
+      "why": "Storage for websites is turned off here. This often happens in private windows or because of a browser setting.",
+      "fix": "Files still work in this tab, but they aren’t kept after it closes. To keep them, use a normal window or allow site data."
+    },
+    "notFound": {
+      "title": "That file is no longer on this device",
+      "why": "It was removed, or the browser cleared stored site data.",
+      "fix": "Add the file again."
+    },
+    "quota": {
+      "title": "There isn’t enough storage space",
+      "why": "The browser limits how much AnyPDF can store on this device, and that limit has been reached.",
+      "fix": "Remove files you no longer need from AnyPDF, or free up space on the device, then try again."
+    },
+    "busy": {
+      "title": "The file is in use",
+      "why": "Another AnyPDF tab or task is using it right now.",
+      "fix": "Wait for the other task to finish, or close the other AnyPDF tab, then try again."
+    },
+    "storageUnknown": {
+      "title": "AnyPDF couldn’t read or save a file on this device",
+      "why": "The browser’s storage reported an unexpected problem.",
+      "fix": "Try again. If it keeps happening, reload the page."
+    },
+    "packManifest": {
+      "title": "The download details for this pack can’t be read",
+      "why": "The list of files for the pack is broken. This is a problem with this site, not with your device.",
+      "fix": "Try again later. If it keeps happening, report it."
+    },
+    "packNetwork": {
+      "title": "The pack didn’t download",
+      "why": "The connection dropped, or the site didn’t answer.",
+      "fix": "Check your internet connection and try again."
+    },
+    "packOffline": {
+      "title": "This device is offline",
+      "why": "This pack isn’t on this device yet, and it has to be downloaded once.",
+      "fix": "Connect to the internet and try again. After that it works offline."
+    },
+    "packCrossOrigin": {
+      "title": "The pack download was stopped",
+      "why": "A file in the pack pointed to another website. Packs may only come from this site, so nothing was downloaded from elsewhere and nothing was sent.",
+      "fix": "Please report it. Other tools keep working."
+    },
+    "packIntegrity": {
+      "title": "The pack arrived damaged",
+      "why": "A downloaded part didn’t match its checksum, so it wasn’t kept.",
+      "fix": "Try again. The damaged part is downloaded again."
+    },
+    "packNotInstalled": {
+      "title": "This pack isn’t on this device",
+      "why": "It hasn’t been downloaded here yet, or the browser removed it to free up space.",
+      "fix": "Download the pack, then try again."
+    },
+    "packUnsupported": {
+      "title": "This browser can’t keep downloaded packs",
+      "why": "It has nowhere to store them. This happens in some private windows or when site data is blocked.",
+      "fix": "Use a normal window or allow site data for AnyPDF, then try again."
+    },
+    "browserUnsupported": {
+      "title": "This browser can’t run this part of AnyPDF",
+      "why": "It is missing a feature AnyPDF needs, such as WebAssembly or background workers.",
+      "fix": "Update your browser, or use a recent version of Chrome, Edge, Firefox or Safari."
+    },
+    "repairFailed": {
+      "title": "This PDF couldn’t be repaired",
+      "why": "Too much of its structure is missing to recover its pages.",
+      "fix": "If you have another copy of the file, add that one instead."
+    }
+  },
+  "action": {
+    "retry": "Try again",
+    "tryRepair": "Repair a copy",
+    "enterPassword": "Enter password",
+    "retryPassword": "Try another password",
+    "chooseAnotherFile": "Choose another file",
+    "changeOptions": "Change settings",
+    "freeSpace": "Manage stored files",
+    "installPack": "Download",
+    "reload": "Reload page",
+    "report": "Report the problem"
+  },
+  "repair": {
+    "working": "Repairing a copy…",
+    "done": "A repaired copy is open. The original file is unchanged. Check the pages: a repair can’t always recover everything."
+  }
+}

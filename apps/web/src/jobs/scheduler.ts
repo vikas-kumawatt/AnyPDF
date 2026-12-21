@@ -15,6 +15,9 @@
  *
  * Workers are created through the Trusted Types policy (`createModuleWorker`), with their URLs from
  * Vite's `?worker&url`, so the CSP's `require-trusted-types-for 'script'` holds.
+ *
+ * Every finished job's record (pool, operation, outcome code, timings; never arguments) goes to the
+ * tab's diagnostics log (P1-23, src/features/diagnostics/app.ts).
  */
 import { createModuleWorker, defaultPoolSize, JobScheduler, type PoolSpec } from '@anypdf/jobs';
 import type { PdfiumHandlers, PdfiumWorkerConfig } from '@anypdf/jobs/engines/pdfium';
@@ -24,6 +27,7 @@ import qpdfWorkerUrl from '@anypdf/jobs/workers/qpdf?worker&url';
 import type { ToolHandlers } from '@anypdf/tool-kit/worker';
 import toolsWorkerUrl from '../tools/tools.worker.ts?worker&url';
 import { engines } from 'virtual:anypdf/engines';
+import { appDiagnosticsLog } from '../features/diagnostics/app-log.ts';
 
 export type AppPools = { pdfium: PdfiumHandlers; qpdf: QpdfHandlers; tools: ToolHandlers };
 
@@ -62,5 +66,12 @@ export function createAppScheduler(options: AppSchedulerOptions = {}): JobSchedu
     size: options.toolsWorkers ?? Math.min(2, defaultPoolSize()),
     createWorker: () => createModuleWorker(toolsWorkerUrl, 'tools'),
   };
-  return new JobScheduler<AppPools>({ pdfium, qpdf, tools });
+  return new JobScheduler<AppPools>(
+    { pdfium, qpdf, tools },
+    {
+      onJobSettled: (record) => {
+        appDiagnosticsLog().recordJob(record);
+      },
+    },
+  );
 }

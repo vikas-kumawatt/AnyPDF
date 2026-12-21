@@ -317,6 +317,46 @@ test.describe('/dev/ui/ component catalogue', () => {
     );
   });
 
+  test('ErrorPanel shows the mapped copy and actions of every error class (P1-20)', async ({
+    page,
+  }) => {
+    const problems = await watchForProblems(page);
+    await open(page, VARIANTS[0] as Variant);
+    const demo = page.locator('[data-ui-demo="ErrorPanel"]');
+    const select = demo.getByLabel('Error class');
+    const classes = await select
+      .locator('option')
+      .evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+    // Every class except the silent cancellations (engine/aborted, pack/aborted).
+    expect(classes.length).toBeGreaterThanOrEqual(28);
+    expect(classes).not.toContain('engine/aborted');
+    const titles = new Set<string>();
+    for (const errorClass of classes) {
+      await select.selectOption(errorClass);
+      const panel = demo.locator('.ui-error-panel');
+      await expect(panel).toHaveAttribute('data-error-class', errorClass);
+      const heading = (await panel.getByRole('heading').textContent()) ?? '';
+      expect(heading, errorClass).toMatch(/^Error: \S/);
+      titles.add(heading);
+      await expect(panel.locator('dd').nth(1)).not.toBeEmpty();
+      await expect(panel.locator('dd').nth(2)).not.toBeEmpty();
+    }
+    // Shared copy (quota, bug) aside, the classes read differently.
+    expect(titles.size).toBeGreaterThanOrEqual(20);
+
+    await select.selectOption('engine/damaged-file');
+    const buttons = demo.locator('.ui-error-panel button');
+    await expect(buttons).toHaveText(['Repair a copy', 'Choose another file']);
+    await expect(buttons.first()).toHaveAttribute('data-variant', 'primary');
+    await buttons.first().click();
+    await expect(demo.locator('[data-error-action-chosen]')).toHaveAttribute(
+      'data-error-action-chosen',
+      'try-repair',
+    );
+    expect(await axe(page, '[data-ui-demo="ErrorPanel"]')).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+
   test('pseudo-locale: nothing overflows at 1280 and 360 px', async ({ page }) => {
     for (const width of [1280, 360]) {
       await page.setViewportSize({ width, height: 800 });

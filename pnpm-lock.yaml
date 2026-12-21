@@ -80,6 +80,9 @@ importers:
       '@anypdf/engine-pdflib':
         specifier: workspace:*
         version: link:../../packages/engine-pdflib
+      '@anypdf/errors':
+        specifier: workspace:*
+        version: link:../../packages/errors
       '@anypdf/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -190,6 +193,28 @@ importers:
       '@anypdf/engine-api':
         specifier: workspace:*
         version: link:../engine-api
+
+  packages/errors:
+    dependencies:
+      '@anypdf/engine-api':
+        specifier: workspace:*
+        version: link:../engine-api
+      '@anypdf/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+    devDependencies:
+      '@anypdf/engine-pdfium':
+        specifier: workspace:*
+        version: link:../engine-pdfium
+      '@anypdf/engine-qpdf':
+        specifier: workspace:*
+        version: link:../engine-qpdf
+      '@anypdf/jobs':
+        specifier: workspace:*
+        version: link:../jobs
+      '@anypdf/storage':
+        specifier: workspace:*
+        version: link:../storage
 
   packages/i18n:
     dependencies:
@@ -319,6 +344,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@anypdf/errors':
+        specifier: workspace:*
+        version: link:../errors
       '@anypdf/i18n':
         specifier: workspace:*
         version: link:../i18n

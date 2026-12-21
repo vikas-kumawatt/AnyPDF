@@ -155,10 +155,8 @@
       "progressUnknown": "Reading the file",
       "emptyTitle": "No files yet",
       "emptyBody": "Add PDFs to start. Nothing leaves this device.",
-      "errorTitle": "This PDF couldn’t be opened.",
-      "errorWhy": "The file is damaged: its list of pages is missing.",
-      "errorFix": "Repair the file, then open it again.",
-      "repair": "Repair PDF",
+      "errorClass": "Error class",
+      "errorAction": "Chosen action: {action}",
       "packName": "Office",
       "packReset": "Reset the pack demo",
       "accepts": "PDF, JPG, PNG",
@@ -230,6 +228,10 @@
     "remove": "Remove the {name} pack",
     "manifestFailed": "The list of files in the {name} pack couldn’t be loaded. Check your connection and try again.",
     "unsupported": "This browser can’t keep packs here, so they can’t work offline."
+  },
+  "devDiagnostics": {
+    "title": "Diagnostics panel",
+    "lead": "The diagnostics panel that Settings will show. Developer page."
   },
   "llms": {
     "aboutHeading": "About AnyPDF"

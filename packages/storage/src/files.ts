@@ -76,8 +76,20 @@ export class FileRepository {
   }
 
   /**
+   * Renames a file. Only the record changes: OPFS entries are named by random key, never by file
+   * name. `updatedAt` stays, because it dates the current bytes (it becomes a version's `createdAt`).
+   */
+  async rename(id: string, name: string): Promise<FileRecord> {
+    const record = await this.#db.files.get(id);
+    if (!record) throw new StorageError('not-found', 'No such file');
+    const next: FileRecord = { ...record, name };
+    await this.#db.files.put(next);
+    return next;
+  }
+
+  /**
    * Replaces a file's bytes and keeps the previous bytes as a version.
-   * Version pruning and the history UI belong to P1-25.
+   * Versions are kept until the file is removed (no pruning yet, still-open.md).
    */
   async update(id: string, data: BlobData, toolId?: string): Promise<FileRecord> {
     const record = await this.#db.files.get(id);
@@ -99,6 +111,37 @@ export class FileRepository {
       await this.#db.files.put(next);
     });
     return next;
+  }
+
+  /**
+   * Makes a version the current bytes again. Nothing is copied or lost: the current bytes become a
+   * new version (dated when they were made), and the restored version's bytes become current.
+   */
+  async restore(fileId: string, versionId: string): Promise<FileRecord> {
+    return this.#db.transaction('rw', this.#db.files, this.#db.versions, async () => {
+      const record = await this.#db.files.get(fileId);
+      const version = await this.#db.versions.get(versionId);
+      if (!record || version?.fileId !== fileId) {
+        throw new StorageError('not-found', 'No such file or version');
+      }
+      const previous: VersionRecord = {
+        id: crypto.randomUUID(),
+        fileId,
+        blobKey: record.blobKey,
+        size: record.size,
+        createdAt: record.updatedAt,
+      };
+      const next: FileRecord = {
+        ...record,
+        blobKey: version.blobKey,
+        size: version.size,
+        updatedAt: this.#now(),
+      };
+      await this.#db.versions.delete(version.id);
+      await this.#db.versions.add(previous);
+      await this.#db.files.put(next);
+      return next;
+    });
   }
 
   versions(fileId: string): Promise<VersionRecord[]> {

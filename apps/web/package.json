@@ -15,6 +15,7 @@
   "dependencies": {
     "@anypdf/engine-api": "workspace:*",
     "@anypdf/engine-pdflib": "workspace:*",
+    "@anypdf/errors": "workspace:*",
     "@anypdf/i18n": "workspace:*",
     "@anypdf/jobs": "workspace:*",
     "@anypdf/storage": "workspace:*",

@@ -1,0 +1,24 @@
+{
+  "name": "@anypdf/errors",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Error-to-message mapping (PRD R-C11, P1-20): every error class from the engines, jobs, storage, packs and the browser check, mapped to translated copy (what happened, why, what you can do) and the actions the UI offers. Also the repair-then-reopen flow for damaged files.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@anypdf/engine-api": "workspace:*",
+    "@anypdf/i18n": "workspace:*"
+  },
+  "devDependencies": {
+    "@anypdf/engine-pdfium": "workspace:*",
+    "@anypdf/engine-qpdf": "workspace:*",
+    "@anypdf/jobs": "workspace:*",
+    "@anypdf/storage": "workspace:*"
+  }
+}

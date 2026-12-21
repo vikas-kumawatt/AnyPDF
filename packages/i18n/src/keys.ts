@@ -1,5 +1,6 @@
 import type app from '../locales/en/app.json';
 import type common from '../locales/en/common.json';
+import type errors from '../locales/en/errors.json';
 import type pages from '../locales/en/pages.json';
 import type tools from '../locales/en/tools.json';
 import type ui from '../locales/en/ui.json';
@@ -9,7 +10,7 @@ import type ui from '../locales/en/ui.json';
  * `{namespace}.{path}`, e.g. `common.nav.home` (Development.md §4.2). A key missing from the English
  * files is a type error at the call site.
  */
-export const NAMESPACES = ['common', 'pages', 'tools', 'app', 'ui'] as const;
+export const NAMESPACES = ['common', 'pages', 'tools', 'app', 'ui', 'errors'] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 
 export interface SourceCatalogue {
@@ -18,6 +19,7 @@ export interface SourceCatalogue {
   tools: typeof tools;
   app: typeof app;
   ui: typeof ui;
+  errors: typeof errors;
 }
 
 type Leaves<T, Prefix extends string> = {

@@ -257,6 +257,23 @@ describe('JobScheduler', () => {
     expect(JSON.stringify(jobs.recentJobs())).not.toContain('secret');
   });
 
+  it('passes each finished record to onJobSettled, and ignores a listener that throws', async () => {
+    const seen: string[] = [];
+    const jobs = new JobScheduler<Pools>(
+      { test: { size: 1, createWorker: () => createFakeWorker(() => testHandlers()) } },
+      {
+        onJobSettled: (record) => {
+          seen.push(`${record.op}:${record.outcome}`);
+          throw new Error('listener failure');
+        },
+      },
+    );
+    scheduler = jobs;
+    expect(await jobs.run('test', 'echo', [1])).toBe(1);
+    expect((await rejection(jobs.run('test', 'fail', ['damaged-file']))).code).toBe('damaged-file');
+    expect(seen).toEqual(['echo:ok', 'fail:damaged-file']);
+  });
+
   it('rejects an unknown pool', () => {
     const { jobs } = setup();
     expect(() => jobs.stats('other' as 'test')).toThrow(EngineError);
