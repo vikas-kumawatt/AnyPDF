@@ -101,6 +101,8 @@ function Screen({ i18n, hooks }: Required<WorkspaceProps>) {
 
   useEffect(() => {
     let live = true;
+    // Read through a function: TypeScript narrows `live` to true after the first check below.
+    const stale = () => !live;
     let opened: AppStorage | undefined;
     openAppStorage().then(
       async (s) => {
@@ -109,7 +111,13 @@ function Screen({ i18n, hooks }: Required<WorkspaceProps>) {
           s.db.close();
           return;
         }
-        await load(s);
+        try {
+          await load(s);
+        } catch (error) {
+          // Leaving the route closes the database under a read still in flight (DatabaseClosedError).
+          if (stale()) return;
+          throw error;
+        }
         setStorage(s);
         setPhase('ready');
       },
