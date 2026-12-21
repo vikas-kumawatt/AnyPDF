@@ -14,6 +14,7 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
+    "@anypdf/errors": "workspace:*",
     "@anypdf/i18n": "workspace:*",
     "@anypdf/tokens": "workspace:*"
   },
