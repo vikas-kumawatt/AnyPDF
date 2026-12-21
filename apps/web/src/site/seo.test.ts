@@ -1,5 +1,7 @@
 import { PUBLIC_LOCALES, PSEUDO_LOCALES, getLocaleByCode } from '@anypdf/i18n';
 import { describe, expect, it } from 'vitest';
+import type { LocaleContent } from './content.ts';
+import type { ToolContent } from './content-schema.ts';
 import { robotsTxt, llmsTxt } from './crawl-files.ts';
 import { organizationJsonLd, webApplicationJsonLd, webSiteJsonLd } from './jsonld.ts';
 import { headMeta, hreflangCluster, ogLocale, rootHeadMeta } from './seo.ts';
@@ -168,9 +170,22 @@ describe('robots.txt and llms.txt', () => {
   });
 
   it('llms.txt has a title, a summary and links to public pages only', () => {
-    const txt = llmsTxt(en, PUBLIC_LOCALES);
+    const merge = {
+      tool: 'ORG-01',
+      name: 'Merge PDF',
+      lead: 'Combine PDFs.',
+    } as unknown as ToolContent;
+    const content: LocaleContent = {
+      locale: en,
+      tools: [{ key: 'ORG-01', entryId: 'en/ORG-01', data: merge, fallback: false }],
+      formats: [],
+      guides: [],
+      faq: undefined,
+      comparisons: [],
+    };
+    const txt = llmsTxt(content, PUBLIC_LOCALES);
     expect(txt.startsWith('# AnyPDF\n\n> ')).toBe(true);
-    expect(txt).toContain(`(${url('/en/merge-pdf/')})`);
+    expect(txt).toContain(`- [Merge PDF](${url('/en/merge-pdf/')}): Combine PDFs.`);
     expect(txt).toContain(`(${url('/ja/')})`);
     expect(txt).not.toMatch(/workspace|settings|\/dev\//);
   });

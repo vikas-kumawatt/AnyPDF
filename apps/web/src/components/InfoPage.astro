@@ -1,5 +1,8 @@
 ---
-/** A static information page (design.md §3). TODO(P1-31): content from the content collections. */
+/**
+ * A static information page (design.md §3). The FAQ has its own page, from the content collections
+ * (P1-31); the others still show a placeholder body until their own tickets write them.
+ */
 import type { LocaleInfo } from '@anypdf/i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getT } from '../site/i18n.ts';
@@ -7,7 +10,7 @@ import type { InfoPage } from '../site/routes.ts';
 
 interface Props {
   locale: LocaleInfo;
-  page: InfoPage;
+  page: Exclude<InfoPage, 'faq'>;
 }
 
 const { locale, page } = Astro.props;

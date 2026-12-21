@@ -1,11 +1,12 @@
 ---
-/** Home (design.md §4.1). TODO(P1-31/P1-12): categories, search, favourites, drop zone. */
+/** Home (design.md §4.1). Tools by category from the content collections (P1-31). TODO(P1-12): search, favourites, drop zone. */
 import type { LocaleInfo } from '@anypdf/i18n';
 import { slugs } from '@anypdf/i18n/catalogues';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getT, toolText } from '../../site/i18n.ts';
+import { toolsByCategory } from '../../site/content.ts';
+import { localeContent } from '../../site/content-store.ts';
+import { getT } from '../../site/i18n.ts';
 import { localeStaticPaths } from '../../site/locales.ts';
-import { COMPARISONS, FORMAT_PAIRS, GUIDES, TOOLS } from '../../site/placeholder-content.ts';
 import { organizationJsonLd, webSiteJsonLd } from '../../site/jsonld.ts';
 import { comparePath, convertPath, guidePath, homePath, toolPath } from '../../site/routes.ts';
 import type { IndexableSeo } from '../../site/seo.ts';
@@ -14,6 +15,7 @@ export const getStaticPaths = localeStaticPaths;
 const { locale } = Astro.props as { locale: LocaleInfo };
 const t = getT(locale.code);
 const seg = locale.segment;
+const content = await localeContent(locale);
 const siteName = t('common.site.name');
 const seo: IndexableSeo = {
   title: t('pages.home.title'),
@@ -27,57 +29,61 @@ const seo: IndexableSeo = {
   <p class="lead">{t('pages.home.lead')}</p>
   <section>
     <h2>{t('pages.home.toolsHeading')}</h2>
-    <ul>
-      {
-        TOOLS.map((tool) => (
-          <li>
-            <a href={toolPath(seg, slugs.toolSlug(locale.code, tool.id))}>
-              {toolText(locale, tool.id, 'name')}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    {
+      toolsByCategory(content).map((group) => (
+        <>
+          <h3>{t(`tools.categories.${group.category}`)}</h3>
+          <ul>
+            {group.tools.map((tool) => (
+              <li>
+                <a href={toolPath(seg, slugs.toolSlug(locale.code, tool.key))}>{tool.data.name}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))
+    }
   </section>
-  <section>
-    <h2>{t('pages.home.convertHeading')}</h2>
-    <ul>
-      {
-        FORMAT_PAIRS.map((pair) => (
-          <li>
-            <a href={convertPath(seg, pair.from, pair.to)}>
-              {t('pages.convert.title', {
-                from: pair.from.toUpperCase(),
-                to: pair.to.toUpperCase(),
-              })}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-  <section>
-    <h2>{t('pages.home.guidesHeading')}</h2>
-    <ul>
-      {
-        GUIDES.map((guide) => (
-          <li>
-            <a href={guidePath(seg, guide.slug)}>{t('pages.guide.title', { slug: guide.slug })}</a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-  <section>
-    <h2>{t('pages.home.compareHeading')}</h2>
-    <ul>
-      {
-        COMPARISONS.map((c) => (
-          <li>
-            <a href={comparePath(seg, c.slug)}>{t('pages.compare.title', { slug: c.slug })}</a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  {
+    content.formats.length > 0 && (
+      <section>
+        <h2>{t('pages.home.convertHeading')}</h2>
+        <ul>
+          {content.formats.map((f) => (
+            <li>
+              <a href={convertPath(seg, f.data.from, f.data.to)}>{f.data.heading}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  {
+    content.guides.length > 0 && (
+      <section>
+        <h2>{t('pages.home.guidesHeading')}</h2>
+        <ul>
+          {content.guides.map((g) => (
+            <li>
+              <a href={guidePath(seg, g.key)}>{g.data.heading}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  {
+    content.comparisons.length > 0 && (
+      <section>
+        <h2>{t('pages.home.compareHeading')}</h2>
+        <ul>
+          {content.comparisons.map((c) => (
+            <li>
+              <a href={comparePath(seg, c.key)}>{c.data.heading}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
 </BaseLayout>
