@@ -74,6 +74,9 @@ importers:
       '@anypdf/engine-api':
         specifier: workspace:*
         version: link:../../packages/engine-api
+      '@anypdf/errors':
+        specifier: workspace:*
+        version: link:../../packages/errors
       '@anypdf/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
@@ -179,6 +182,28 @@ importers:
         specifier: workspace:*
         version: link:../engine-api
 
+  packages/errors:
+    dependencies:
+      '@anypdf/engine-api':
+        specifier: workspace:*
+        version: link:../engine-api
+      '@anypdf/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+    devDependencies:
+      '@anypdf/engine-pdfium':
+        specifier: workspace:*
+        version: link:../engine-pdfium
+      '@anypdf/engine-qpdf':
+        specifier: workspace:*
+        version: link:../engine-qpdf
+      '@anypdf/jobs':
+        specifier: workspace:*
+        version: link:../jobs
+      '@anypdf/storage':
+        specifier: workspace:*
+        version: link:../storage
+
   packages/i18n:
     dependencies:
       '@formatjs/icu-messageformat-parser':
@@ -267,6 +292,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@anypdf/errors':
+        specifier: workspace:*
+        version: link:../errors
       '@anypdf/i18n':
         specifier: workspace:*
         version: link:../i18n

@@ -49,6 +49,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-21 · After P1-06, `openStorage()` raises Dexie errors, not `storage/unsupported` · `ux` `browser` `testing`
+- **Context:** rebasing P1-20 (`feat/P1-20-error-ux-2`) onto main after the P1-06 storage fix.
+- **Learning:** `openStorage()` now keeps files in memory where OPFS is missing or has no root, so `storage/unsupported` no longer reaches an `ErrorPanel` from it; it is a state (`storage.files.persistent === false`) that the workspace shows as a notice. IndexedDB has no fallback: with none, Dexie rejects with `MissingAPIError` (a `DexieError`, not a `StorageError`), which `describeError` showed as an AnyPDF bug with "Report". It now maps `MissingAPIError` to `browser/unsupported` and `OpenFailedError`/`DatabaseClosedError` to `storage/unknown`. P1-23's diagnostics log records the same errors as `{ source, code }`; `apps/web/src/features/diagnostics/error-classes.test.ts` checks that `${source}/${code}` equals `classOf(error)` for every engine, storage and pack code (Dexie errors are `app/uncaught` there).
+- **Do / Don't:** When a package changes how it fails, check what really reaches the caller (a probe in Node or the browser), not only its own error type. Map third-party errors by `name`, which survives structured clone.
+- **Source:** Verified (probe: `openStorage()` in Node rejects with `MissingAPIError`; `packages/errors/src/errors.test.ts`, fails with the mapping removed, 2026-12-21; GitHub Actions run 50841204053, attempts 1 and 2: all 8 jobs green, 0 flaky, `repair.engines.test.ts` 4 tests on qpdf + PDFium)
+
 ### 2026-12-20 · A heavier app page makes back-to-back navigation tests flaky in WebKit and Firefox · `testing` `browser`
 - **Context:** P1-25 branch CI: `theme.spec.ts:122` (hops `/en/privacy/` → `/en/workspace/` → `/de/`) flaked in Firefox (run 50606904653, worker "unexpected error" console messages for `/favicon.svg` and `/apple-touch-icon.png`) and in WebKit (run 50607997361, "WebKit encountered an internal error" on `goto`); 0 of 11 earlier Firefox runs.
 - **Learning:** The workspace page now loads a lazy chunk and opens IndexedDB and OPFS after `load`, so a test that navigates away at once leaves requests in flight. WebKit can fail that navigation (memory.md 2026-12-19, item 5), and Firefox reports an intercepted request aborted by the navigation as a service-worker error, which the spec's problem list catches. Cause **Inferred**: neither was reproduced locally (30 isolated runs, 132 loaded); the fix follows the 2026-12-19 rule.
@@ -132,6 +138,28 @@ This file is the project's long-term memory. **Read it before starting a task. A
   3. **`navigator.storage.persist()` never settles in Playwright's Firefox**: Firefox asks the person (a prompt, **Inferred**; headless shows none) and nobody answers. `grantPermissions(['persistent-storage'])` doesn't answer it. Firefox's own test prefs do: `dom.storageManager.prompt.testing: true` with `dom.storageManager.prompt.testing.allow: true|false` gives `true|false`. `test.use({ launchOptions })` is refused inside a describe, so the spec launches its own Firefox with `playwright.firefox.launch({ firefoxUserPrefs })` and attaches an `OriginGuard` itself.
 - **Do / Don't:** In e2e, set the colour scheme with `emulateScheme()` in `e2e/theme.spec.ts` (it opens `/404.html` first on a fresh page; not a text file, which WebKit shows with an inline style that the CSP reports), never `emulateMedia` before the first `goto`. Make guards that read Playwright events tolerant of late delivery, or back them with an in-page hook. Never await `requestPersistence()` on a path that blocks the UI: in Firefox it waits for the person.
 - **Source:** Verified (diagnostic scripts and `PW_BROWSERS=firefox` runs of `e2e/theme.spec.ts`, `e2e/origin-guard.spec.ts`, `e2e/storage.spec.ts`, 2026-12-18; CI run on `fix/firefox-e2e`)
+
+### 2026-12-18 · Error copy: one class table typed over every code, a separate `errors` namespace, no ICU arguments · `ux` `i18n` `decision`
+- **Context:** P1-20 (`feat/P1-20-error-ux`), [packages/errors](packages/errors/README.md).
+- **Learning:**
+  1. `RULES` is a `Record<ErrorClass, …>` where `ErrorClass` is built from `EngineErrorCode` and the storage/pack code unions, and the message keys are template literals typed as `MessageKey`: a new code or a missing English message is a compile error before the test runs. The test still checks each class's copy (removing one entry from `errors.json` fails it), and that each engine code's first action matches `classifyError(...).fix`.
+  2. The storage and pack code lists are copied into `@anypdf/errors` (with a type-equality check in the test) so `@anypdf/ui` → `@anypdf/errors` doesn't pull Dexie or the storage package's DOM.AsyncIterable typings into every island's type graph.
+  3. Copy has **no ICU arguments**: that is what guarantees no file name or content can reach an error message (PRD §6.3). Diagnostics are `{ errorClass, engineId }` only, and the engine id must look like ours.
+  4. The copy is its own namespace (`errors`, ~6 KiB of English) so only islands that show errors carry it: pass `islandMessages(locale, ['ui', 'errors'])`. Adding a namespace means `NAMESPACES` and `SourceCatalogue` in `packages/i18n/src/keys.ts`, plus the fake source catalogue in `i18n.test.ts`.
+- **Do / Don't:** Map a new error code in `packages/errors/src/classes.ts` in the same change that adds it. Don't put a file name or count into error copy; show such facts elsewhere. Describe errors with `describeError`, never by reading `error.message`.
+- **Source:** Verified (`packages/errors/src/errors.test.ts`, mutation run 2026-12-18; `pnpm check`)
+
+### 2026-12-18 · qpdf repair rescues 2 of the 4 damaged files PDFium can't open · `engine` `pdf-spec`
+- **Context:** P1-20, the `try-repair` flow (`repairAndReopen`), still-open.md "PDFium: open what it can't through qpdf repair".
+- **Learning:** With qpdf 12.4.3 and PDFium 3.6.0 in Node: `garbage-before-header` and `objects-only-no-structure` open in PDFium after qpdf's repair, with all 3 pages; `no-header` and `truncated-half` are rejected by qpdf itself (`damaged-file`) and end as `repair/failed`. A `password-required` on the reopen is passed through, so the caller keeps the repaired bytes (`onRepaired`) for the password prompt.
+- **Do / Don't:** Repair only when the person asks ("Repair a copy"), never automatically; keep the original file untouched. Recovering `no-header` / `truncated-half` would need a different recovery (P4-10).
+- **Source:** Verified (`packages/errors/src/repair.engines.test.ts`, after `pnpm wasm:build pdfium` and `pnpm wasm:build qpdf`, 2026-12-18)
+
+### 2026-12-18 · Changing the height of one `/dev/ui/` section shifts every later section's snapshot · `testing`
+- **Context:** P1-20 made the ErrorPanel demo taller (a class picker).
+- **Learning:** The feedback snapshots changed as expected, but `files`, `pickers`, `navigation` and `content` also failed by about 1% of pixels: their text anti-aliasing moved with the new sub-pixel position, though nothing in them changed (main passed the same test). The snapshot loop stops at the first failing section, so a plain run shows only the first one.
+- **Do / Don't:** After changing a demo, regenerate with `pnpm test:e2e:snapshots` (the pinned Docker image, never a plain `--update-snapshots`; see the 2026-12-18 baselines entry), check that main passes the old baselines before trusting the new ones, and look at the changed section's new image.
+- **Source:** Verified (`e2e/ui.spec.ts` on main and on this branch, Chromium, 2026-12-18; regenerated in the image on 2026-12-21: all 20 baselines changed, feedback by the new demo, the rest by about 1% of pixels)
 
 ### 2026-12-16 · Job system: cancel by terminating, results in an envelope, workers through one TT policy · `engine` `browser` `perf` `decision`
 - **Context:** P1-08 (`feat/P1-08-job-system`), [packages/jobs](packages/jobs/README.md).
