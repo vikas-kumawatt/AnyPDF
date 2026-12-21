@@ -12,7 +12,8 @@
     "workflows": "Workflows",
     "settings": "Settings",
     "footer": "Site",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "siteMap": "Site map"
   },
   "language": {
     "label": "Language",

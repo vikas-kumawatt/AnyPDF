@@ -10,15 +10,13 @@ import { TOOL_IDS, publicLocales, toolSlug } from './locales.ts';
 const LOCALES = publicLocales();
 
 /**
- * One URL per public route kind in design.md §3 (sample entries, see placeholder-content.ts). Tool
- * pages use the English slugs here; locales with localised slugs are covered in i18n.spec.ts.
+ * One URL per public route kind in design.md §3 that has content (src/content/, P1-31; no format or
+ * comparison pages exist yet). Tool pages use the English slugs here; locales with localised slugs
+ * are covered in i18n.spec.ts.
  */
 const PUBLIC_ROUTES = [
   '',
-  'convert/heic-to-pdf/',
-  'convert/heic-to-pdf/',
-  'guides/sample-guide/',
-  'compare/sample-comparison/',
+  'guides/make-a-pdf-small-enough-to-email/',
   'privacy/',
   'about/',
   'faq/',
@@ -70,8 +68,29 @@ test.describe('public routes render with JavaScript disabled', () => {
     await page.goto('/en/merge-pdf/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Merge PDF');
     await expect(page.locator('main .lead')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3);
-    await expect(page.locator('main section ol li')).toHaveCount(3);
+    // From the content collection (P1-31): how it works, features, tips, FAQ, related tools, guides,
+    // privacy; the FAQ answers are in the HTML and open without JavaScript (<details>).
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+      'How it works',
+      'Features',
+      'Tips',
+      'Questions and answers',
+      'Related tools',
+      'Guides',
+      'Privacy',
+    ]);
+    await expect(page.locator('.ui-howto-step')).toHaveCount(3);
+    await expect(page.locator('.ui-faq-item')).toHaveCount(5);
+    await page.locator('.ui-faq-question').first().click();
+    await expect(page.locator('.ui-faq-answer').first()).toBeVisible();
+    const types = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll((els) =>
+        els.map((e) => (JSON.parse(e.textContent) as { '@type': string })['@type']),
+      );
+    expect(types).toEqual(
+      expect.arrayContaining(['WebApplication', 'BreadcrumbList', 'HowTo', 'FAQPage']),
+    );
     await expect(page.locator('[data-tool-id="ORG-01"]')).toHaveAttribute('data-state', 'static');
   });
 
@@ -128,7 +147,8 @@ test.describe('with JavaScript', () => {
     page.on('request', (r) => {
       if (r.resourceType() === 'script') scripts.push(r.url());
     });
-    for (const route of ['', 'privacy/', 'guides/sample-guide/']) await page.goto(`/en/${route}`);
+    for (const route of ['', 'privacy/', 'guides/make-a-pdf-small-enough-to-email/'])
+      await page.goto(`/en/${route}`);
     expect(scripts).toEqual([]);
   });
 

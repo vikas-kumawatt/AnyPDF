@@ -16,9 +16,7 @@ function routesFor(segment: string): string[] {
   return [
     '',
     ...TOOL_IDS.map((id) => `${toolSlug(locale, id)}/`),
-    'convert/heic-to-pdf/',
-    'guides/sample-guide/',
-    'compare/sample-comparison/',
+    'guides/make-a-pdf-small-enough-to-email/',
     'privacy/',
     'about/',
     'faq/',
@@ -148,6 +146,9 @@ async function overflowProblems(page: Page): Promise<string[]> {
       if (rect.width === 0 && rect.height === 0) continue;
       if (rect.left < -1 || rect.right > root.clientWidth + 1)
         problems.push(`outside the viewport: ${describe(el)}`);
+      // The breadcrumb's current page is cut with an ellipsis on purpose: the H1 below shows it in
+      // full, and a trail that wraps moved the page when fonts swapped (base.css, P1-31).
+      if (el.matches('.breadcrumb [aria-current="page"]')) continue;
       const clips = /hidden|clip|scroll|auto/.test(style.overflowX + style.overflowY);
       if (clips && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1))
         problems.push(`clipped: ${describe(el)}`);

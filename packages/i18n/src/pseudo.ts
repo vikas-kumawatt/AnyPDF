@@ -80,6 +80,18 @@ export function pseudoMessage(message: string, kind: PseudoKind): string {
   return print(pad(mapLiterals(ast, accent), literalLength(ast)));
 }
 
+/**
+ * Pseudo-localises plain text that is not an ICU message (content collections, P1-31), with the same
+ * transforms as `pseudoMessage`: apostrophes and braces are just characters here.
+ */
+export function pseudoText(text: string, kind: PseudoKind): string {
+  if (kind === 'rtl') return text.replace(/\S+/g, (w) => `${RLO}${w}${PDF}`);
+  const accented = accent(text);
+  const missing = Math.ceil(codePoints(text) * (1 + PSEUDO_EXPANSION)) - codePoints(accented) - 2;
+  const padding = missing > 1 ? ` ${'·'.repeat(missing - 1)}` : '';
+  return `[${accented}${padding}]`;
+}
+
 /** Pseudo-localises a whole message tree. */
 export function pseudoTree(tree: MessageTree, kind: PseudoKind): MessageTree {
   const out: Record<string, string | MessageTree> = {};

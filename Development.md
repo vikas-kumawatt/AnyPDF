@@ -91,11 +91,11 @@ Useful scripts:
 
 ### 4.2 i18n rules
 - All user-visible text goes through `getT(locale.code)` from `@anypdf/i18n/catalogues` (Astro) or `useT(i18n)` in islands, where the page passes `islandMessages(locale.code, [namespaces])` as the `i18n` prop. ESLint `i18next/no-literal-string` (JSX text) and a rule for user-visible attributes (`alt`, `title`, `aria-label`, `placeholder`…) are errors in `.tsx` and `.astro` files under `apps/*/src` and `packages/ui`. Details: [packages/i18n/README.md](packages/i18n/README.md).
-- Keys are `{namespace}.{path}` (`common.nav.home`, `tools.ORG-01.name`), typed from the English catalogue in `packages/i18n/locales/en/`. Messages use ICU syntax for plurals, selects and numbers. Never concatenate translated strings.
+- Keys are `{namespace}.{path}` (`common.nav.home`, `tools.page.faq`), typed from the English catalogue in `packages/i18n/locales/en/`. Messages use ICU syntax for plurals, selects and numbers. Never concatenate translated strings.
 - Use `Intl.NumberFormat`, `Intl.DateTimeFormat`, `Intl.PluralRules` and `Intl.ListFormat` through `@anypdf/i18n` helpers. File sizes use the `formatBytes(locale)` helper.
 - **Logical CSS only** (`ms-*`, `me-*`, `ps-*`, `start-*`). Physical left/right utilities fail ESLint; physical properties and `left`/`right` values fail Stylelint.
 - New strings: add the EN key and run `pnpm i18n:check`. Other locales are filled by Claude through the translation workflow (PRD §6.5): glossary, a separate review pass, back-translation of key strings, then automated checks. Missing keys fail `i18n:check` for locales marked `"translation": "complete"` in `locales.json`; `pending` locales fall back to English with a warning (all non-English v1.0 locales until P12-01).
-- SEO copy (titles, descriptions, FAQ) lives in content collections per locale, and is written for that language's search terms.
+- SEO copy (titles, descriptions, FAQ) lives in content collections per locale (`apps/web/src/content/`, P1-31), and is written for that language's search terms.
 - Test with the pseudo-locales `en-XA` (long text) and `ar-XB` (RTL) before opening a PR that touches UI. Build them with `ANYPDF_PSEUDO_LOCALES=1 pnpm build` (the e2e build does this; production never does), then open `/en-xa/` and `/ar-xb/`. `e2e/i18n.spec.ts` checks every page in both for overflow.
 
 ### 4.3 SEO rules for public pages

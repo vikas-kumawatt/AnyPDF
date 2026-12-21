@@ -162,7 +162,7 @@ test.describe('fonts', () => {
       for (const path of [
         '/en/',
         '/en/merge-pdf/',
-        '/en/guides/sample-guide/',
+        '/en/guides/make-a-pdf-small-enough-to-email/',
         '/de/',
         '/en-xa/',
       ]) {
@@ -176,7 +176,7 @@ test.describe('fonts', () => {
       test('control: with mis-sized fallback faces the swap shifts the layout', async ({
         page,
       }) => {
-        const cls = await fontSwapCls(page, '/en/guides/sample-guide/', {
+        const cls = await fontSwapCls(page, '/en/guides/make-a-pdf-small-enough-to-email/', {
           breakFallbackFaces: true,
         });
         test.info().annotations.push({ type: 'CLS', description: cls.toFixed(5) });

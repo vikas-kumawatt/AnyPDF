@@ -12,6 +12,7 @@ import {
 import type { IslandI18n } from './index.ts';
 import type { MessageKey, MessageParams, MessageTree, Namespace } from './keys.ts';
 import { getLocaleByCode } from './locales.ts';
+export { pseudoKindOf, pseudoText, type PseudoKind } from './pseudo.ts';
 import { buildSlugMaps, groupSlugFiles, type SlugFile, type SlugMaps } from './slugs.ts';
 import { createTranslator, type Translator } from './translator.ts';
 

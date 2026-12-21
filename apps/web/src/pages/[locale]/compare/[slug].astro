@@ -1,25 +1,48 @@
 ---
-/** Comparison page: /{locale}/compare/{slug}/ (design.md §3). Copy needs legal review (PRD §6.7). */
+/**
+ * Comparison page: /{locale}/compare/{slug}/ (design.md §3). PRD §6.7 allows these only after a legal
+ * review, which each entry in src/content/comparisons/ records (P1-31). None exist yet.
+ */
 import type { LocaleInfo } from '@anypdf/i18n';
+import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import type { Resolved } from '../../../site/content.ts';
+import { localeContent } from '../../../site/content-store.ts';
+import type { ComparisonContent } from '../../../site/content-schema.ts';
 import { getT } from '../../../site/i18n.ts';
 import { siteLocales } from '../../../site/locales.ts';
-import { COMPARISONS } from '../../../site/placeholder-content.ts';
+import type { IndexableSeo } from '../../../site/seo.ts';
 
-export function getStaticPaths() {
-  return siteLocales().flatMap((locale) =>
-    COMPARISONS.map((c) => ({ params: { locale: locale.segment, slug: c.slug }, props: { locale } })),
-  );
+export async function getStaticPaths() {
+  const paths = [];
+  for (const locale of siteLocales())
+    for (const comparison of (await localeContent(locale)).comparisons)
+      paths.push({
+        params: { locale: locale.segment, slug: comparison.key },
+        props: { locale, comparison },
+      });
+  return paths;
 }
 
-const { slug } = Astro.params as { slug: string };
-const { locale } = Astro.props as { locale: LocaleInfo };
+const { locale, comparison } = Astro.props as {
+  locale: LocaleInfo;
+  comparison: Resolved<ComparisonContent>;
+};
 const t = getT(locale.code);
-const title = t('pages.compare.title', { slug });
-const seo = { title, description: t('pages.compare.description', { slug }) };
+const entry = await getEntry('comparisons', comparison.entryId);
+if (!entry) throw new Error(`Comparison entry ${comparison.entryId} not found`);
+const { Content } = await render(entry);
+const data = comparison.data;
+const seo: IndexableSeo = { title: data.title, description: data.description, ogType: 'article' };
 ---
 
-<BaseLayout locale={locale} route={{ kind: 'compare', slug }} seo={seo}>
-  <h1>{title}</h1>
-  <p class="lead">{t('pages.compare.lead')}</p>
+<BaseLayout locale={locale} route={{ kind: 'compare', slug: comparison.key }} seo={seo}>
+  <article>
+    <h1>{data.heading}</h1>
+    <p class="lead">{data.lead}</p>
+    <div class="ui-prose">
+      <Content />
+    </div>
+    <p>{t('pages.compare.reviewed', { date: data.legalReview.date })}</p>
+  </article>
 </BaseLayout>
