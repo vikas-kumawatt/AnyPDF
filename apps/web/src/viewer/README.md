@@ -38,7 +38,18 @@ From `e2e/viewer.spec.ts`, against the built site under the production CSP, Trus
 | Find "Page 500 of 1000" in 1,000 pages | 1 match, scrolled to page 500 |
 | axe (WCAG 2.2 AA + best practice) | no violations: empty, with a document, with find open, in presentation |
 
-Firefox and WebKit: not run (no browsers in the container; CI runs them).
+### Firefox and WebKit (Playwright 1.63, same container, 2026-12-21)
+
+The timing tests are tagged `@perf` and run in the `<browser>-perf` Playwright projects, after every other test and one browser at a time (`playwright.config.ts`). With other specs running beside them, the first page took up to 1.1 s in Firefox and WebKit.
+
+| Check | Firefox 155 | WebKit 26.6 |
+|---|---|---|
+| First page of 1,000, cold, 5 runs, alone | median 525–575 ms, max 701 ms | median 332–344 ms, max 854 ms |
+| Fling (same as above) | frames median 16.7 ms, p95 17.2 ms; long tasks not observable | frames median 43–49 ms, p95 84–96 ms; not checked (below) |
+
+Neither browser exposes `longtask` entries, so the long-task check is Chromium-only. The frame budget is not checked in WebKit: Playwright's WebKit on Linux paints in software and an empty 2,000,000 px gradient scroller already gives median 37 ms, p95 43 ms frames, so its numbers say nothing about the viewer. Real Safari is still to be measured (still-open.md).
+
+Presentation mode in WebKit: `requestFullscreen()` resolves, but the entering `fullscreenchange` can arrive after Escape, when `fullscreenElement` already reads null again (14 of 20 runs). The viewer counts a resolved request as "entered", so leaving full screen always leaves presentation mode.
 
 ## Accessibility of the text layer: what is tested, and the manual check
 

@@ -78,8 +78,9 @@ const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.len
 const percentile = (xs: number[], p: number) =>
   [...xs].sort((a, b) => a - b)[Math.min(xs.length - 1, Math.floor(xs.length * p))] ?? 0;
 
-test.describe('viewer acceptance (1,000 pages)', () => {
-  // Timing tests: one page at a time, so parallel pages don't starve each other's main thread.
+// Timing tests: tagged `@perf`, so they run in the `<browser>-perf` projects after every other test
+// (playwright.config.ts), and serial, so parallel pages don't starve each other's main thread.
+test.describe('viewer acceptance (1,000 pages)', { tag: '@perf' }, () => {
   test.describe.configure({ mode: 'serial' });
 
   test('shows the first page of a 1,000-page file in ≤ 1 s, cold, five times', async ({
@@ -107,8 +108,15 @@ test.describe('viewer acceptance (1,000 pages)', () => {
 
   test('scrolls through the 1,000-page file smoothly and cancels pages that fly past', async ({
     page,
+    browserName,
   }) => {
     test.slow();
+    // Long tasks can only be observed in Chromium: Firefox and WebKit have no `longtask` entry type,
+    // so there the fling is judged by frame intervals alone.
+    const longTasksObservable = await page.evaluate(() =>
+      PerformanceObserver.supportedEntryTypes.includes('longtask'),
+    );
+    expect(longTasksObservable).toBe(browserName === 'chromium');
     const problems = watch(page);
     await openViewer(page);
     await openFile(page, LARGE);
@@ -120,7 +128,9 @@ test.describe('viewer acceptance (1,000 pages)', () => {
       const observer = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) longTasks.push(entry.duration);
       });
-      observer.observe({ type: 'longtask', buffered: false });
+      if (PerformanceObserver.supportedEntryTypes.includes('longtask')) {
+        observer.observe({ type: 'longtask', buffered: false });
+      }
       const frames: number[] = [];
       let last = performance.now();
       for (let i = 0; i < 400; i++) {
@@ -135,18 +145,25 @@ test.describe('viewer acceptance (1,000 pages)', () => {
     const after = await renders(page);
     const passed = await page.locator('#viewer-page-number').inputValue();
     const p95 = percentile(fling.frames, 0.95);
-    const summary = `fling over ${String(fling.frames.length)} frames: median frame ${median(fling.frames).toFixed(1)} ms, p95 ${p95.toFixed(1)} ms, max ${Math.max(...fling.frames).toFixed(1)} ms; long tasks ${String(fling.longTasks.length)} (max ${Math.max(0, ...fling.longTasks).toFixed(0)} ms); reached page ${passed}; renders started ${String(after.started - before.started)}, cancelled while running ${String(after.cancelled - before.cancelled)}, skipped before starting ${String(after.skipped - before.skipped)}`;
+    const summary = `fling over ${String(fling.frames.length)} frames: median frame ${median(fling.frames).toFixed(1)} ms, p95 ${p95.toFixed(1)} ms, max ${Math.max(...fling.frames).toFixed(1)} ms; long tasks ${longTasksObservable ? `${String(fling.longTasks.length)} (max ${Math.max(0, ...fling.longTasks).toFixed(0)} ms)` : 'not observable in this browser'}; reached page ${passed}; renders started ${String(after.started - before.started)}, cancelled while running ${String(after.cancelled - before.cancelled)}, skipped before starting ${String(after.skipped - before.skipped)}`;
     test.info().annotations.push({ type: 'measure', description: summary });
     console.log(summary);
     expect(fling.scrollTop).toBeGreaterThan(600_000);
+    // Frame budgets are not checked in WebKit: Playwright's WebKit on Linux paints in software and
+    // can't scroll even an empty page at 30 fps (a plain 2,000,000 px gradient scroller: median
+    // frame 37 ms, p95 43 ms, against 16.7 ms in Chromium; probe 2026-12-21), so its frame
+    // intervals say nothing about the viewer. Its slower frames also leave each page on screen
+    // long enough for its render to start, so the render count isn't compared either. Real Safari
+    // is still to be measured (still-open.md).
+    const framesMeaningful = browserName !== 'webkit';
     // Smooth: 95 % of frames within two display frames, no main-thread task over 100 ms.
-    expect(p95).toBeLessThanOrEqual(34);
+    if (framesMeaningful) expect(p95).toBeLessThanOrEqual(34);
     expect(fling.longTasks.filter((d) => d > 100)).toEqual([]);
     // Pages that only fly past cost little: their requests are cancelled or never start, so far
     // fewer renders run than pages passed.
     const cancelled = after.cancelled - before.cancelled + (after.skipped - before.skipped);
     expect(cancelled).toBeGreaterThan(0);
-    expect(after.started - before.started).toBeLessThan(Number(passed));
+    if (framesMeaningful) expect(after.started - before.started).toBeLessThan(Number(passed));
     // Where the fling stopped, the pages on screen are drawn within a second.
     await expect(page.locator('.viewer-page[data-state="painted"]').first()).toBeVisible();
     const current = Number(await page.locator('#viewer-page-number').inputValue());
@@ -181,8 +198,20 @@ test.describe('viewer acceptance (1,000 pages)', () => {
 });
 
 test.describe('viewer', () => {
-  test('text layer: selection and copy give the page text', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  test('text layer: selection and copy give the page text', async ({
+    page,
+    context,
+    browserName,
+  }) => {
+    // Playwright knows different clipboard permissions per browser: Chromium needs both, WebKit
+    // knows only `clipboard-read`, and Firefox knows neither (its test profile already lets the
+    // page read the clipboard). Probed with Playwright 1.63, 2026-12-21.
+    const clipboard: Record<typeof browserName, string[]> = {
+      chromium: ['clipboard-read', 'clipboard-write'],
+      firefox: [],
+      webkit: ['clipboard-read'],
+    };
+    await context.grantPermissions(clipboard[browserName]);
     await openViewer(page);
     await openFile(page, corpus('text/report-en-1p.pdf'));
     const layer = page.locator('.viewer-page[data-page="0"] [data-text-layer="ready"]');

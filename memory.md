@@ -49,6 +49,17 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-21 · Timing tests need the CPU to themselves; Linux WebKit can't hold 30 fps on any page · `testing` `perf` `browser` `ci`
+- **Context:** P1-17 rebase onto main (`feat/P1-17-viewer-2`), first runs of `e2e/viewer.spec.ts` in Firefox 155 and WebKit 26.6 (Playwright 1.63, 4-core cloud container).
+- **Learning:**
+  1. The viewer's cold first page of 1,000 took 0.6–1.1 s in Firefox and WebKit **while other spec files ran on parallel workers**, and 0.3–0.6 s alone (Chromium 0.3–0.5 s either way). The serial describe kept the viewer's own tests apart, not the rest of the suite. Fixed by tagging timing tests `@perf` and running them in `<browser>-perf` projects that depend on the browser projects (`playwright.config.ts`), chained one browser at a time.
+  2. `--repeat-each=N` runs the repeats of a serial describe on parallel workers: add `--workers=1` when measuring, or the measurement is of contention.
+  3. Playwright's WebKit on Linux paints in software: an empty 2,000,000 px gradient scroller scrolls at median 37 ms, p95 43 ms per frame (Chromium 16.7, Firefox 33). Frame budgets in WebKit say nothing about the app.
+  4. Neither Firefox nor WebKit has `longtask` in `PerformanceObserver.supportedEntryTypes`; observing it silently records nothing, so a "0 long tasks" check passes there without measuring.
+  5. `context.grantPermissions` knows `clipboard-read` + `clipboard-write` in Chromium, only `clipboard-read` in WebKit, and neither in Firefox (it throws "Unknown permission"); Firefox's Playwright profile reads the clipboard without one.
+  6. WebKit can resolve `requestFullscreen()` and deliver the entering `fullscreenchange` only after Escape, with `fullscreenElement` already null (14 of 20 runs), and the page never gets the Escape `keydown`. Code that waits for the entering event to know it is in full screen misses the exit; treat a resolved request as entered.
+- **Do / Don't:** Tag any test with a time or frame budget `@perf`. Check `supportedEntryTypes` before asserting on an entry type, and scope the assertion by browser with the reason in the test. Don't judge frame rates in Playwright's Linux WebKit; measure in real Safari.
+- **Source:** Verified (probes and `e2e/viewer.spec.ts` runs in the cloud container, 2026-12-21; presentation test 20 of 20 in WebKit after the fix, 6 of 20 before; CI run cited in tasks.md P1-17)
 ### 2026-12-21 · After P1-06, `openStorage()` raises Dexie errors, not `storage/unsupported` · `ux` `browser` `testing`
 - **Context:** rebasing P1-20 (`feat/P1-20-error-ux-2`) onto main after the P1-06 storage fix.
 - **Learning:** `openStorage()` now keeps files in memory where OPFS is missing or has no root, so `storage/unsupported` no longer reaches an `ErrorPanel` from it; it is a state (`storage.files.persistent === false`) that the workspace shows as a notice. IndexedDB has no fallback: with none, Dexie rejects with `MissingAPIError` (a `DexieError`, not a `StorageError`), which `describeError` showed as an AnyPDF bug with "Report". It now maps `MissingAPIError` to `browser/unsupported` and `OpenFailedError`/`DatabaseClosedError` to `storage/unknown`. P1-23's diagnostics log records the same errors as `{ source, code }`; `apps/web/src/features/diagnostics/error-classes.test.ts` checks that `${source}/${code}` equals `classOf(error)` for every engine, storage and pack code (Dexie errors are `app/uncaught` there).

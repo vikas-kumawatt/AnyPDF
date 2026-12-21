@@ -43,7 +43,15 @@ export function Presentation({ session, sizes, start, night, t, onExit }: Presen
     };
     document.addEventListener('fullscreenchange', onChange);
     // Full screen needs the click that opened presentation mode; without it, the overlay stays.
-    el.requestFullscreen().catch(() => undefined);
+    // A resolved request also counts as entered: WebKit can deliver the entering
+    // `fullscreenchange` late, when `fullscreenElement` already reads null again (Escape pressed
+    // soon after), so that event alone would leave the overlay open after full screen ended.
+    el.requestFullscreen().then(
+      () => {
+        entered = true;
+      },
+      () => undefined,
+    );
     const resize = () => {
       setScreen({ width: el.clientWidth, height: el.clientHeight });
     };
