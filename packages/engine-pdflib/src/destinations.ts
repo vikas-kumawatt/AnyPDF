@@ -31,10 +31,13 @@ const MAX_NAME_TREE_NODES = 100_000;
 export class DestinationResolver {
   private names: Map<string, PDFObject> | undefined;
 
-  constructor(
-    private readonly context: PDFContext,
-    private readonly catalog: PDFDict,
-  ) {}
+  private readonly context: PDFContext;
+  private readonly catalog: PDFDict;
+
+  constructor(context: PDFContext, catalog: PDFDict) {
+    this.context = context;
+    this.catalog = catalog;
+  }
 
   /**
    * The explicit destination array for `dest` (an array, a name, a string, or a dictionary

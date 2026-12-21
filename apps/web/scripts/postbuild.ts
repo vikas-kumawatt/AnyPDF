@@ -9,7 +9,9 @@
  * 4. Moves each localised 404 page from dist/{locale}/404/index.html to dist/{locale}/404.html, where
  *    Cloudflare Pages looks for the nearest 404 page (P1-19).
  * 5. Builds the service worker, dist/sw.js, with the precache list of scripts/lib/precache.ts (P1-04).
- * 6. Writes the synthetic developer test pack to dist/packs/dev-test/ (P1-07, scripts/lib/test-pack.ts),
+ * 6. Fails if a JS chunk imports a worker's entry file (scripts/lib/worker-chunks.ts, P1-13): WebKit
+ *    would run that worker twice.
+ * 7. Writes the synthetic developer test pack to dist/packs/dev-test/ (P1-07, scripts/lib/test-pack.ts),
  *    which /dev/packs/ and e2e/packs.spec.ts install. Packs are never precached (precache.ts picks
  *    pages, their JS and CSS, Latin fonts and root files only).
  */
@@ -20,6 +22,7 @@ import { listFiles } from './lib/files.ts';
 import { precacheEntries } from './lib/precache.ts';
 import { buildServiceWorker } from './lib/sw-build.ts';
 import { buildTestPack } from './lib/test-pack.ts';
+import { importsOfWorkerEntries } from './lib/worker-chunks.ts';
 import { launchPath, MANIFEST_URL, offlinePath } from '../src/pwa/config.ts';
 
 const DIST = join(import.meta.dirname, '..', 'dist');
@@ -79,6 +82,10 @@ if (cspIndexes.length !== 1) {
   }
   lines[i] = updated;
 }
+
+problems.push(
+  ...importsOfWorkerEntries(listFiles(DIST), (f) => readFileSync(join(DIST, f), 'utf8')),
+);
 
 if (problems.length > 0) {
   for (const p of problems) console.error(`postbuild: ${p}`);

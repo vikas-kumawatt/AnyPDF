@@ -238,6 +238,14 @@ async function snapshot(page: Page) {
 }
 
 /** A computed value with every colour replaced, so two values that differ only in colour compare equal. */
+/**
+ * Properties whose resolved value is a layout result, not a computed style: for a grid container,
+ * `grid-template-*` reads back the used track sizes. The box comparison covers layout. Firefox reads
+ * `none` for them inside a closed `<details>` until that subtree happens to be laid out, so the
+ * value can change between two snapshots with nothing in between (P1-13's Advanced options).
+ */
+const LAYOUT_RESULTS = new Set(['grid-template-columns', 'grid-template-rows']);
+
 const withoutColours = (v: string) =>
   v.replace(/(rgba?|oklch|oklab|lab|lch|color)\([^)]*\)|#[0-9a-f]{3,8}\b/gi, '<colour>');
 
@@ -265,7 +273,7 @@ test.describe('a theme switch changes only token mappings', () => {
           const next = after.style[name] ?? '';
           if (next === value) continue;
           if (name.startsWith('--')) changedVars.add(name);
-          else if (name === 'color-scheme') continue;
+          else if (name === 'color-scheme' || LAYOUT_RESULTS.has(name)) continue;
           else if (withoutColours(next) !== withoutColours(value))
             unexpected.push(`${before.tag} ${name}: ${value} → ${next}`);
         }

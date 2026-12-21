@@ -10,12 +10,14 @@
 import type { LocaleInfo } from '@anypdf/i18n';
 import { slugs } from '@anypdf/i18n/catalogues';
 import '@anypdf/ui/ui.css';
+import '@anypdf/tool-kit/tool-kit.css';
 import { ToolContent } from '../components/ToolContent.tsx';
 import PwaUpdate from '../islands/PwaUpdate.tsx';
 import ToolApp from '../islands/ToolApp.tsx';
 import { guidesForTool, toolOf } from '../site/content.ts';
 import { localeContent } from '../site/content-store.ts';
 import { getT, islandMessages } from '../site/i18n.ts';
+import { catalogue } from '../tools/manifests.ts';
 import { guidePath, homePath, infoPath, toolPath } from '../site/routes.ts';
 import {
   breadcrumbJsonLd,
@@ -39,6 +41,16 @@ const tool = toolOf(content, toolId).data;
 const seg = locale.segment;
 const home = homePath(seg);
 const path = toolPath(seg, slugs.toolSlug(locale.code, toolId));
+// The island (P1-13): "Continue with…" targets, and every framework tool's name for the notice
+// that names where handed-over files came from. Names come from the content collection.
+const continueWith = catalogue.continueTargets(toolId).map((target) => ({
+  id: target.id,
+  name: toolOf(content, target.id).data.name,
+  href: toolPath(seg, slugs.toolSlug(locale.code, target.id)),
+}));
+const toolNames = Object.fromEntries(
+  catalogue.ids().map((id) => [id, toolOf(content, id).data.name] as const),
+);
 const howHeading = t('tools.page.howItWorks');
 const related = tool.related.map((id) => {
   const other = toolOf(content, id).data;
@@ -86,7 +98,13 @@ const seo: IndexableSeo = {
   <h1>{tool.name}</h1>
   <p class="lead">{tool.lead}</p>
 
-  <ToolApp client:idle toolId={toolId} i18n={islandMessages(locale.code, ['app'])} />
+  <ToolApp
+    client:idle
+    toolId={toolId}
+    continueWith={continueWith}
+    toolNames={toolNames}
+    i18n={islandMessages(locale.code, ['ui', 'app', 'tools'])}
+  />
   {/* The "new version" notice (P1-04). */}
   <PwaUpdate client:idle i18n={islandMessages(locale.code, ['ui', 'app'])} />
 

@@ -41,5 +41,6 @@ faq:
   - question: Does it work without an internet connection?
     answer: Yes. Merging happens on your device, so once the page has loaded it needs no connection at all, and nothing waits on a server.
 related:
+  - ORG-06
   - OPT-01
 privacy: Your PDFs are read and merged by your browser on this device. They are never uploaded, AnyPDF has no account to sign in to, and the merged file is saved only where you choose.
