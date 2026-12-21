@@ -29,6 +29,14 @@ function jobs(): JobScheduler<AppPools> {
   return scheduler;
 }
 
+/** Starts the PDFium pool's workers one after another, each once the one before is ready. */
+async function warmOneByOne(): Promise<void> {
+  for (let n = 1; ; n++) {
+    // `warm` stops at the pool size, so a count it can't reach ends the loop (as does a failure).
+    if ((await jobs().warm('pdfium', n)) < n) return;
+  }
+}
+
 type State =
   | { readonly kind: 'empty' }
   | { readonly kind: 'opening'; readonly name: string }
@@ -80,12 +88,11 @@ export default function ViewerScreen({ i18n, t, heading }: ViewerScreenProps) {
 
   useEffect(() => {
     // Start the PDFium workers while the person picks a file: compiling the engine takes
-    // 80–240 ms per worker (P1-08), which would otherwise land on the first page. One worker
-    // first: when all start at once, Chromium aborts the streamed .wasm body for all but one and
-    // the glue logs a warning before compiling again from bytes (P1-17).
-    void jobs()
-      .warm('pdfium', 1)
-      .then(() => jobs().warm('pdfium'));
+    // 80–240 ms per worker (P1-08), which would otherwise land on the first page. One worker at a
+    // time: when two start together, Chromium can abort the streamed .wasm body of one of them and
+    // the glue logs a warning before compiling again from bytes (P1-17; warming one and then the
+    // rest together still did it in 7 of 80 loaded runs).
+    void warmOneByOne();
     let live = true;
     const id = new URLSearchParams(window.location.search).get('file');
     openAppStorage()

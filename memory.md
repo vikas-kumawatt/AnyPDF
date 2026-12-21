@@ -49,6 +49,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-21 · Warm PDFium workers one at a time; an unmounting screen must not leave a rejected read · `browser` `engine` `testing` `ci`
+- **Context:** P1-17 CI run 50846343828, attempt 2: `site.spec.ts:136` ("app routes mount…", en and ar) flaky in Chromium. Reproduced at 6 workers on 4 cores: 8–11 of 80 failed.
+- **Learning:** Two causes. (1) The viewer warmed one PDFium worker, then all the others together; two concurrent `.wasm` fetches still made Chromium abort one streamed compile ("Response body loading was aborted", 7 of 80). Warming one at a time, each after the previous is ready, gave 0 of 160, and the first page is unchanged (it needs one worker). (2) The workspace's mount effect closed its Dexie database on unmount while `load()` was still reading, and that promise had no handler: an uncaught `DatabaseClosedError` (its minified message is just "r") when a test leaves `/workspace/` at once (1 of 60 probes). It now ignores the rejection once unmounted.
+- **Do / Don't:** Don't start several PDFium workers at once (`warm(pool)` does); step through `warm(pool, n)`. In a mount effect that closes a resource on cleanup, catch what in-flight work on it rejects with after unmount. A console- or pageerror-clean test that hops routes is where these show; reproduce with `--repeat-each=40 --workers=6`.
+- **Source:** Verified (local Chromium repro before and after, 2026-12-21; probe logging `pageerror` name and message)
+
 ### 2026-12-21 · Timing tests need the CPU to themselves; Linux WebKit can't hold 30 fps on any page · `testing` `perf` `browser` `ci`
 - **Context:** P1-17 rebase onto main (`feat/P1-17-viewer-2`), first runs of `e2e/viewer.spec.ts` in Firefox 155 and WebKit 26.6 (Playwright 1.63, 4-core cloud container).
 - **Learning:**
