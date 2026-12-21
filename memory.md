@@ -50,6 +50,15 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-21 · WebKit runs a module worker's entry twice when its own lazy chunk imports it · `browser` `engine` `testing` `ci`
+- **Context:** P1-13 rebase onto main; first run of `e2e/tools.spec.ts` in Firefox and WebKit. Firefox passed; all four WebKit tests failed with "An engine this tool needs is missing" or `internal` instead of `password-required`.
+- **Learning:**
+  1. Rolldown put the code the tools worker shares with its lazy pdf-lib chunk (`engine-api`: `EngineError`, `toEngineError`; `fflate`) into the worker's entry file, so the lazy chunk did `import … from "./tools.worker-<hash>.js"`. Chromium and Firefox reuse the running entry module; WebKit 26.6 fetched and ran the entry a second time (two requests in the trace). The second copy called `exposeJobWorker` again, so every job got two answers and the second instance's "The worker was not initialised" (`engine-unavailable`) could win; and the lazy chunk's `EngineError` was the second copy's class, so `instanceof` failed and `password-required` became `internal`.
+  2. Rolldown's `codeSplitting.groups` with `minShareCount: 2` did not move those modules (a module the entry already loads seems not to count as shared to its dynamic import, **inferred**). A group with `test` does, but its default `includeDependenciesRecursively: true` dragged 156 KB of pdf-lib-only code into the eager chunk. The fix names the shared modules (`engine-api`, `fflate`) with `includeDependenciesRecursively: false` in `vite.worker.rolldownOptions` (`apps/web/astro.config.ts`); pdf-lib stays lazy (chunk size unchanged), and pdfium/qpdf workers get a 2 KB `worker-deps-*.js` each.
+  3. In ephemeral WebKit (no OPFS) "Continue with…" correctly shows "could not be passed to the next tool"; the spec runs WebKit in a persistent context like `packs.spec.ts`.
+- **Do / Don't:** Never let a worker's lazy chunk import the worker entry: postbuild now fails the build if any `_astro/*.js` imports a `*worker-<hash>.js` entry (`apps/web/scripts/lib/worker-chunks.ts`). When a new lazy import in a worker shares another module with the entry, add it to the `worker-deps` group. Run new worker code in WebKit before calling it done; Chromium hides this.
+- **Source:** Verified (WebKit 26.6 / Playwright 1.63 probe of the built site, worker messages logged; postbuild fails with the group removed and passes with it; `e2e/tools.spec.ts` 3 browsers × 8 repeats green, 2026-12-21)
+
 ### 2026-12-19 · WebKit flaky e2e: ephemeral Cache Storage, `page.route` vs the service worker, stale `MediaQueryList` · `testing` `browser` `pwa` `ci`
 - **Context:** six WebKit tests passed only on retry in CI (runs 50391890589 and 50441344123: `packs.spec.ts` install/offline, damaged chunk, progress/cancel; `theme.spec.ts` persistence; then `site.spec.ts:162` and `storage.spec.ts:290`), branch `fix/webkit-flaky-e2e`. All causes are in the tests or in Playwright/WebKit, none in the app.
 - **Learning:**
