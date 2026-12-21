@@ -1,0 +1,36 @@
+{
+  "name": "@anypdf/tool-kit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tool framework (P1-13, architecture §6.1): ToolManifest, zod options → form, the worker runner, output naming, presets, downloads and the result panel.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts",
+    "./react": "./src/react/index.ts",
+    "./tool-kit.css": "./src/react/tool-kit.css"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@anypdf/engine-api": "workspace:*",
+    "@anypdf/i18n": "workspace:*",
+    "@anypdf/jobs": "workspace:*",
+    "@anypdf/ui": "workspace:*",
+    "fflate": "0.8.4",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

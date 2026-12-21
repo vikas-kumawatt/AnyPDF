@@ -1,0 +1,44 @@
+tool: ORG-06
+category: organize
+name: Rotate PDF
+title: Rotate PDF pages privately in your browser
+description: Turn the pages of your PDFs by 90, 180 or 270 degrees in your browser. Bookmarks, links and form fields stay. Free, and nothing is uploaded.
+lead: Turn every page of one or more PDFs the right way up, on your device, without uploading them anywhere.
+steps:
+  - name: Add your PDFs
+    text: Drop the files on the page or choose them from your device. You can rotate up to 20 files in one go, and each is handled on its own.
+  - name: Choose the angle
+    text: Pick 90°, 180° or 270°. Pages turn clockwise, and the angle is added to the rotation each page already has.
+  - name: Rotate and download
+    text: Select Rotate. Each file gets a rotated copy with "-rotated" in its name, and your originals stay as they were.
+features:
+  - name: Several files at once
+    text: Add a batch of scans or reports and rotate them all with one click. Several results download together as one ZIP, with no two files given the same name.
+  - name: Bookmarks, links and forms kept
+    text: The document's bookmarks, internal links, form fields and properties such as the title and author come across with the turned pages.
+  - name: Honest about what changes
+    text: When something can't be carried across, such as page labels, accessibility tags or attachments, the result says so instead of dropping it silently.
+  - name: Presets and file names
+    text: Save the angle you use most as a preset, and set your own pattern for the output file names. Both are remembered on this device.
+  - name: Continue with another tool
+    text: Send the rotated file straight to the next tool, such as Merge PDF, without downloading it and adding it again.
+tips:
+  - A page that is upside down needs 180°. A page lying on its side needs 90° or 270°, depending on which way it faces.
+  - Rotation adds to what a page already has, so running 90° twice gives the same result as 180°.
+  - To rotate only some pages, rotate the whole file now and fix the others in a second pass. Choosing single pages is coming to this tool.
+  - If a file is password-protected against opening, remove the password in the app that made it first. AnyPDF tells you when a file needs one.
+faq:
+  - question: Are my files uploaded when I rotate them?
+    answer: No. AnyPDF rotates the pages inside your browser, on your own device. The files are never sent to a server, so nobody else can see them.
+  - question: Which way do the pages turn?
+    answer: Clockwise. 90° turns the top of the page to the right, 180° turns it upside down and 270° turns the top to the left.
+  - question: Can I rotate only some pages?
+    answer: Not yet. Today every page of each file turns by the same angle. Picking single pages or ranges is planned for this tool.
+  - question: Does rotating lower the quality?
+    answer: No. The page content is not redrawn or compressed. Each page keeps its text, images and vector graphics exactly as they were and is only shown at a new angle.
+  - question: What happens to a password-protected PDF?
+    answer: A file that needs a password to open can't be rotated yet, and you are told so. A file with only editing restrictions is rotated, and the result tells you it no longer has a password.
+related:
+  - ORG-01
+  - OPT-01
+privacy: Your PDFs are read and rotated by your browser on this device. They are never uploaded, AnyPDF has no account to sign in to, and the rotated files are saved only where you choose.

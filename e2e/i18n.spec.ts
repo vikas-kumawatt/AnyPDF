@@ -174,6 +174,9 @@ for (const locale of pseudoLocales()) {
         // Open the header switcher too: its list must fit as well.
         await page.locator('[data-language-switcher="header"] summary').click();
         expect(await overflowProblems(page), url).toEqual([]);
+        // Tool pages hydrate their island after load: let them settle before the next goto, which
+        // WebKit can otherwise fail (memory.md 2026-12-19 item 5; run 50848870834, /ar-xb/rotate-pdf/).
+        await page.waitForLoadState('networkidle');
       }
     });
   }

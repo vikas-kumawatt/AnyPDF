@@ -9,14 +9,130 @@
   },
   "toolApp": {
     "label": "Tool",
-    "loading": "The tool loads in your browser.",
-    "ready": "Tool ready. Placeholder until the tool framework lands.",
-    "files": "{count, plural, =0 {No files added} one {# file added} other {# files added}}"
+    "files": "{count, plural, =0 {No files added} one {# file added} other {# files added}}",
+    "unavailable": "This tool is not available yet."
   },
   "update": {
     "available": "A new version of AnyPDF is ready.",
     "reload": "Reload",
     "waiting": "Reloads when the current task finishes."
+  },
+  "tool": {
+    "options": {
+      "none": "This tool has no options.",
+      "advanced": "Advanced",
+      "invalid": "Check this value."
+    },
+    "presets": {
+      "label": "Preset",
+      "none": "No preset",
+      "save": "Save preset",
+      "saveTitle": "Save these options as a preset",
+      "name": "Preset name",
+      "nameHint": "A preset with the same name is replaced.",
+      "saveFailed": "The preset could not be saved. Your browser may be blocking storage, or you have 20 presets already.",
+      "remove": "Delete preset “{name}”",
+      "cancel": "Cancel"
+    },
+    "naming": {
+      "label": "Output file name",
+      "hint": "Leave empty for the default. You can use {tokens}. The extension is added for you.",
+      "example": "Example: {name}",
+      "sampleName": "document.pdf",
+      "problem": {
+        "empty": "Enter a name pattern.",
+        "too-long": "The pattern is too long.",
+        "unknown-token": "Use only the names in braces listed above.",
+        "unbalanced": "A brace is not closed."
+      }
+    },
+    "inputs": {
+      "tooFew": "{min, plural, one {Add at least # file.} other {Add at least # files.}}",
+      "tooMany": "{max, plural, one {This tool takes # file at a time.} other {This tool takes up to # files at a time.}}",
+      "wrongType": "{count, plural, one {This tool can't read {names}.} other {This tool can't read these files: {names}.}}"
+    },
+    "stage": {
+      "working": "Working…",
+      "open": "Reading files…",
+      "assemble": "Building the PDF…",
+      "rotate": "Rotating pages…",
+      "write": "Writing the file…",
+      "zip": "Making the ZIP…",
+      "preview": "Drawing a preview…"
+    },
+    "progress": {
+      "of": "{done} of {total}"
+    },
+    "cancel": "Cancel",
+    "cancelled": "Stopped. Nothing was changed.",
+    "retry": "Try again",
+    "result": {
+      "title": "Result",
+      "done": "{count, plural, one {Your file is ready.} other {Your # files are ready.}}",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "download": "Download",
+      "downloadOne": "Download {name}",
+      "downloadZip": "{count, plural, one {Download # file as ZIP} other {Download all # as ZIP}}",
+      "saveToFolder": "Save to folder…",
+      "savedToFolder": "{count, plural, one {Saved # file to the folder.} other {Saved # files to the folder.}}",
+      "folderFailed": "The files could not be saved to that folder.",
+      "zipFailed": "The ZIP could not be made.",
+      "preserves": "Kept: {list}.",
+      "drops": "Not kept: {list}.",
+      "continueWith": "Continue with…"
+    },
+    "handoff": {
+      "received": "{count, plural, one {Added # file from {tool}.} other {Added # files from {tool}.}}",
+      "failed": "The files could not be passed to the next tool. Download them and add them there instead."
+    },
+    "preserve": {
+      "outline": "bookmarks",
+      "links": "links",
+      "forms": "form fields",
+      "metadata": "document properties",
+      "xmp-metadata": "XMP metadata",
+      "page-labels": "page labels",
+      "attachments": "attachments",
+      "tags": "accessibility tags",
+      "layers": "layers",
+      "encryption": "password protection",
+      "javascript": "document scripts"
+    },
+    "warnings": {
+      "encryption-removed": "{name} was password-protected. The result has no password."
+    },
+    "error": {
+      "password": {
+        "title": "This file needs a password.",
+        "why": "It is encrypted, and AnyPDF can't open it without the password.",
+        "fix": "Remove the password in the app that made it, or wait for the password prompt in a later version."
+      },
+      "input": {
+        "title": "A file could not be read.",
+        "why": "It may not be a PDF, it may be damaged, or it uses something this tool can't handle.",
+        "fix": "Check the file opens in another viewer, or choose another file."
+      },
+      "resources": {
+        "title": "This was too big to finish.",
+        "why": "Your device ran out of memory or the job hit a size limit.",
+        "fix": "Close other tabs and try again, or use smaller files."
+      },
+      "environment": {
+        "title": "A part of AnyPDF did not load.",
+        "why": "An engine this tool needs is missing or failed to start.",
+        "fix": "Reload the page and try again."
+      },
+      "crash": {
+        "title": "Something went wrong while working.",
+        "why": "The engine stopped unexpectedly. It has been restarted.",
+        "fix": "Try again."
+      },
+      "bug": {
+        "title": "Something went wrong.",
+        "why": "This is a problem in AnyPDF, not with your file.",
+        "fix": "Try again. If it keeps happening, please report it."
+      }
+    }
   },
   "workspace": {
     "intro": "Files you add here stay in this browser, on this device. Nothing is uploaded.",

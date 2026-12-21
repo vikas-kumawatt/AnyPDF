@@ -20,6 +20,9 @@ import { SITE_ORIGIN } from './src/site/site-config.ts';
  * - The dev server sends the production security headers from public/_headers, with the dev-only CSP
  *   relaxations listed in scripts/lib/dev-headers.ts (P1-05). The plugin is `apply: 'serve'`, so it
  *   never runs in a build.
+ * - Asset names never start with "_": Astro names a page's CSS after its file (`[tool].astro` gives
+ *   `_tool_.css`), and Cloudflare Pages' special files (`_headers`, `_redirects`) are why the preview
+ *   server (scripts/serve.ts) refuses such names. `assetFileNames` strips the leading underscores.
  * - `__ANYPDF_BUILD__` (the app version and commit) is compiled in for the diagnostics panel
  *   (scripts/lib/build-info.ts, P1-23).
  * - Tailwind v4 through its Vite plugin: src/styles/base.css imports it, then the design tokens
@@ -40,7 +43,40 @@ export default defineConfig({
       tailwindcss(),
       securityHeadersDev(fileURLToPath(new URL('./public/_headers', import.meta.url))),
     ],
-    worker: { format: 'es' },
+    worker: {
+      format: 'es',
+      rolldownOptions: {
+        output: {
+          // What a worker shares with its lazy chunks (the tools worker and its pdf-lib chunk share
+          // engine-api and fflate) goes into a chunk of its own. Left in the worker's entry, the
+          // lazy chunk imports the entry by URL, and WebKit evaluates the entry a second time: a
+          // second `exposeJobWorker` answers jobs with "not initialised" and a second `EngineError`
+          // class breaks `instanceof` (P1-13). postbuild fails if a chunk imports a worker entry.
+          codeSplitting: {
+            groups: [
+              {
+                name: 'worker-deps',
+                test: /[\\/]packages[\\/]engine-api[\\/]|[\\/]node_modules[\\/]fflate[\\/]/,
+                includeDependenciesRecursively: false,
+              },
+            ],
+          },
+        },
+      },
+    },
+    build: {
+      rolldownOptions: {
+        output: {
+          // Astro's own rule (strip its `@_@` page marker), plus: no leading underscores.
+          assetFileNames: (asset) => {
+            const raw = (asset.names[0] ?? '').split('@_@')[0] ?? '';
+            const dot = raw.lastIndexOf('.');
+            const name = (dot > 0 ? raw.slice(0, dot) : raw).replace(/^_+/, '') || 'asset';
+            return `_astro/${name}.[hash][extname]`;
+          },
+        },
+      },
+    },
     define: { __ANYPDF_BUILD__: JSON.stringify(readBuildInfo()) },
   },
   devToolbar: { enabled: false },

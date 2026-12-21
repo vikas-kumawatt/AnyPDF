@@ -38,6 +38,9 @@ importers:
       eslint-plugin-tailwindcss:
         specifier: 4.4.0
         version: 4.4.0(eslint@10.16.0(jiti@2.7.0))(tailwindcss@4.3.5)(typescript@6.0.3)
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       globals:
         specifier: 17.15.0
         version: 17.15.0
@@ -74,6 +77,9 @@ importers:
       '@anypdf/engine-api':
         specifier: workspace:*
         version: link:../../packages/engine-api
+      '@anypdf/engine-pdflib':
+        specifier: workspace:*
+        version: link:../../packages/engine-pdflib
       '@anypdf/errors':
         specifier: workspace:*
         version: link:../../packages/errors
@@ -89,6 +95,9 @@ importers:
       '@anypdf/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
+      '@anypdf/tool-kit':
+        specifier: workspace:*
+        version: link:../../packages/tool-kit
       '@anypdf/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -116,6 +125,9 @@ importers:
       workbox-strategies:
         specifier: 7.4.1
         version: 7.4.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
     devDependencies:
       '@astrojs/react':
         specifier: 7.1.10
@@ -289,6 +301,46 @@ importers:
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
+
+  packages/tool-kit:
+    dependencies:
+      '@anypdf/engine-api':
+        specifier: workspace:*
+        version: link:../engine-api
+      '@anypdf/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@anypdf/jobs':
+        specifier: workspace:*
+        version: link:../jobs
+      '@anypdf/ui':
+        specifier: workspace:*
+        version: link:../ui
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@22.20.7)(vite@8.4.2(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/ui:
     dependencies:
