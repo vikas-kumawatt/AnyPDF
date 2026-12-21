@@ -32,8 +32,17 @@
     line-height: var(--text-body-line-height);
     letter-spacing: var(--text-body-letter-spacing);
 
+    /* Exact fractional glyph advances everywhere, so the size-adjusted fallback faces match the web fonts on hinted Linux too (P1-31). */
+    text-rendering: var(--font-rendering);
+
     /* Long words (German compounds, the en-XA pseudo-locale) wrap instead of overflowing (design.md §9). */
     overflow-wrap: anywhere;
+  }
+
+  /* Chromium's UA stylesheet sets text-rendering: auto on form controls; Tailwind's preflight doesn't inherit it. */
+  :where(button, input, select, optgroup, textarea),
+  ::file-selector-button {
+    text-rendering: inherit;
   }
 
   h1 {

@@ -260,9 +260,31 @@
   font-style: normal;
   font-weight: 400;
   src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('LiberationSerif'), local('Tinos');
-  size-adjust: 112.64%;
-  ascent-override: 96.06%;
-  descent-override: 22.28%;
+  size-adjust: 110.46%;
+  ascent-override: 97.95%;
+  descent-override: 22.72%;
+  line-gap-override: 0.00%;
+}
+
+@font-face {
+  font-family: 'AnyPDF Serif Fallback';
+  font-style: normal;
+  font-weight: 500;
+  src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif'), local('LiberationSerif'), local('Tinos');
+  size-adjust: 111.30%;
+  ascent-override: 97.22%;
+  descent-override: 22.55%;
+  line-gap-override: 0.00%;
+}
+
+@font-face {
+  font-family: 'AnyPDF Serif Fallback';
+  font-style: normal;
+  font-weight: 600;
+  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Liberation Serif Bold'), local('LiberationSerif-Bold'), local('Tinos Bold');
+  size-adjust: 106.04%;
+  ascent-override: 102.04%;
+  descent-override: 23.67%;
   line-gap-override: 0.00%;
 }
 
@@ -271,9 +293,9 @@
   font-style: normal;
   font-weight: 700;
   src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT'), local('Liberation Serif Bold'), local('LiberationSerif-Bold'), local('Tinos Bold');
-  size-adjust: 108.05%;
-  ascent-override: 100.14%;
-  descent-override: 23.23%;
+  size-adjust: 106.81%;
+  ascent-override: 101.30%;
+  descent-override: 23.50%;
   line-gap-override: 0.00%;
 }
 
@@ -282,9 +304,31 @@
   font-style: normal;
   font-weight: 400;
   src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Arimo');
-  size-adjust: 103.24%;
-  ascent-override: 93.96%;
-  descent-override: 24.22%;
+  size-adjust: 101.37%;
+  ascent-override: 95.69%;
+  descent-override: 24.66%;
+  line-gap-override: 0.00%;
+}
+
+@font-face {
+  font-family: 'AnyPDF Sans Fallback';
+  font-style: normal;
+  font-weight: 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Arimo');
+  size-adjust: 102.69%;
+  ascent-override: 94.46%;
+  descent-override: 24.35%;
+  line-gap-override: 0.00%;
+}
+
+@font-face {
+  font-family: 'AnyPDF Sans Fallback';
+  font-style: normal;
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold');
+  size-adjust: 96.76%;
+  ascent-override: 100.25%;
+  descent-override: 25.84%;
   line-gap-override: 0.00%;
 }
 
@@ -293,8 +337,8 @@
   font-style: normal;
   font-weight: 700;
   src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Arimo Bold');
-  size-adjust: 99.57%;
-  ascent-override: 97.42%;
-  descent-override: 25.11%;
+  size-adjust: 97.99%;
+  ascent-override: 98.99%;
+  descent-override: 25.51%;
   line-gap-override: 0.00%;
 }

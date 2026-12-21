@@ -39,7 +39,7 @@ What exists so far:
 
 ## Quick start
 
-Requires Node.js ≥ 22.23.4 (Astro 7) and pnpm 10 through corepack. Docker is needed only to build the WASM engines from source and to run or update screenshot tests the way CI does (`pnpm test:e2e:docker`), and Python 3 with the pinned fontTools only to regenerate the font files (`pnpm fonts:build`). See [Development.md §2](Development.md#2-prerequisites) for every prerequisite.
+Requires Node.js ≥ 22.23.4 (Astro 7) and pnpm 10 through corepack. Docker is needed only to build the WASM engines from source and to run or update screenshot tests the way CI does (`pnpm test:e2e:docker`), and Python 3 with the pinned fontTools and uharfbuzz only to regenerate the font files (`pnpm fonts:build`). See [Development.md §2](Development.md#2-prerequisites) for every prerequisite.
 
 ```bash
 corepack enable && pnpm install && pnpm wasm:build pdfium && pnpm check

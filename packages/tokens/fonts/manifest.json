@@ -32,7 +32,7 @@
     }
   },
   "fallbackFonts": {
-    "$comment": "Local fonts the size-adjusted fallback faces alias. Metrics measured with `fonts.py measure-fallback` on Liberation Sans and Serif 2.x, which are metric-compatible with Arial and Times New Roman (same advance widths and vertical metrics). avgWidth is the frequency-weighted advance in ems.",
+    "$comment": "Local fonts the size-adjusted fallback faces alias. Metrics measured with `fonts.py measure-fallback` on Liberation Sans and Serif 2.1.5, which are metric-compatible with Arial and Times New Roman (same advance widths and vertical metrics). avgWidth is the average advance per character, in ems, of fonts/fallback-sample.txt shaped with HarfBuzz (kerning on). Keys are the local faces; a fallback weight without its own key (500, 600) uses the nearest one, sized to that web weight.",
     "sans": {
       "400": {
         "local": ["Arial", "ArialMT", "Liberation Sans", "LiberationSans", "Arimo"],
@@ -40,7 +40,7 @@
         "ascent": 1854,
         "descent": -434,
         "lineGap": 67,
-        "avgWidth": 0.44697
+        "avgWidth": 0.44824
       },
       "700": {
         "local": [
@@ -54,7 +54,7 @@
         "ascent": 1854,
         "descent": -434,
         "lineGap": 67,
-        "avgWidth": 0.48403
+        "avgWidth": 0.48152
       }
     },
     "serif": {
@@ -70,7 +70,7 @@
         "ascent": 1825,
         "descent": -443,
         "lineGap": 87,
-        "avgWidth": 0.40508
+        "avgWidth": 0.40573
       },
       "700": {
         "local": [
@@ -84,7 +84,7 @@
         "ascent": 1825,
         "descent": -443,
         "lineGap": 87,
-        "avgWidth": 0.43151
+        "avgWidth": 0.42903
       }
     }
   },
@@ -96,7 +96,7 @@
       "fallback": {
         "family": "AnyPDF Serif Fallback",
         "kind": "serif",
-        "weights": [400, 700]
+        "weights": [400, 500, 600, 700]
       },
       "licence": {
         "spdx": "OFL-1.1",
@@ -142,7 +142,7 @@
       "fallback": {
         "family": "AnyPDF Sans Fallback",
         "kind": "sans",
-        "weights": [400, 700]
+        "weights": [400, 500, 600, 700]
       },
       "licence": {
         "spdx": "OFL-1.1",

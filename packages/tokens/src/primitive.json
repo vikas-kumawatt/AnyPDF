@@ -79,6 +79,10 @@
       "normal": { "$value": 1.5 },
       "relaxed": { "$value": 1.7 }
     },
+    "rendering": {
+      "$description": "CSS text-rendering for all text. geometricPrecision lays text out at the fonts' exact fractional advances. Chromium on a hinted Linux desktop (Ubuntu's default: hintslight, no subpixel positioning) otherwise snaps web fonts to whole-pixel sizes and advances, which moves a size-adjusted fallback face (build/fonts.css) by about 3 % against its web font and re-wraps lines on the swap (P1-31, CI run 50780799243). macOS and Windows already lay out at fractional advances.",
+      "$value": "geometricPrecision"
+    },
     "letter-spacing": {
       "$type": "dimension",
       "tight": { "$value": "-0.02em" },

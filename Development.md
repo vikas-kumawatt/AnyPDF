@@ -22,7 +22,7 @@ as_of: 2026-12-09 · Related: [architecture.md](architecture.md), [phase.md](pha
 | Emscripten SDK | Pinned by Docker image digest in `toolchains` of [`wasm/manifest.json`](wasm/manifest.json) (7.0.4; 4.0.10 for LibreOffice). Only needed locally for `pnpm wasm:build --local`; the normal build runs in Docker |
 | Docker | For `pnpm wasm:build` (reproducible WASM builds, [wasm/README.md](wasm/README.md)), `pnpm test:e2e:docker` / `pnpm test:e2e:snapshots` (Chromium e2e and screenshot baselines in the pinned Playwright image, [e2e/README.md](e2e/README.md)) and the veraPDF/qpdf CLI in the benchmark. Not needed for `pnpm wasm:fetch` |
 | Java 17 | Only for running veraPDF in the benchmark |
-| Python 3 + fontTools | Only for `pnpm fonts:build` / `fonts:check` (regenerating the self-hosted font files): `pip install -r packages/tokens/fonts/requirements.txt` (fontTools 4.61.1, brotli 1.2.1, pinned so the output is byte-identical) |
+| Python 3 + fontTools | Only for `pnpm fonts:build` / `fonts:check` (regenerating the self-hosted font files): `pip install -r packages/tokens/fonts/requirements.txt` (fontTools 4.61.1, brotli 1.2.1, uharfbuzz 0.57.0 for the fallback metrics, pinned so the output is byte-identical) |
 | Playwright browsers | `pnpm exec playwright install --with-deps` |
 
 ## 3. Getting started
