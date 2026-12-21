@@ -13,6 +13,7 @@
     "typecheck": "astro sync && tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@anypdf/engine-api": "workspace:*",
     "@anypdf/i18n": "workspace:*",
     "@anypdf/jobs": "workspace:*",
     "@anypdf/storage": "workspace:*",

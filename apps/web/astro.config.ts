@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { readBuildInfo } from './scripts/lib/build-info.ts';
 import { enginesIntegration } from './scripts/lib/engines.ts';
 import { securityHeadersDev } from './scripts/lib/dev-headers.ts';
 import { SITE_ORIGIN } from './src/site/site-config.ts';
@@ -19,6 +20,8 @@ import { SITE_ORIGIN } from './src/site/site-config.ts';
  * - The dev server sends the production security headers from public/_headers, with the dev-only CSP
  *   relaxations listed in scripts/lib/dev-headers.ts (P1-05). The plugin is `apply: 'serve'`, so it
  *   never runs in a build.
+ * - `__ANYPDF_BUILD__` (the app version and commit) is compiled in for the diagnostics panel
+ *   (scripts/lib/build-info.ts, P1-23).
  * - Tailwind v4 through its Vite plugin: src/styles/base.css imports it, then the design tokens
  *   (@anypdf/tokens, P1-26), so every utility and every value comes from the token build.
  */
@@ -38,6 +41,7 @@ export default defineConfig({
       securityHeadersDev(fileURLToPath(new URL('./public/_headers', import.meta.url))),
     ],
     worker: { format: 'es' },
+    define: { __ANYPDF_BUILD__: JSON.stringify(readBuildInfo()) },
   },
   devToolbar: { enabled: false },
   // Link prefetching is off: public pages ship no JavaScript (Development.md §10).

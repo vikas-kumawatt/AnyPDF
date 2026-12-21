@@ -71,6 +71,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@anypdf/engine-api':
+        specifier: workspace:*
+        version: link:../../packages/engine-api
       '@anypdf/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

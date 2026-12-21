@@ -1,0 +1,22 @@
+---
+/**
+ * /dev/diagnostics/: the diagnostics panel (P1-23) until Settings (P1-18) hosts it. Not localised and
+ * noindex, like /dev/packs/ (site/routes.ts DEV_PAGES). e2e/diagnostics.spec.ts checks that what it
+ * copies holds no file name.
+ */
+import '@anypdf/ui/ui.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Diagnostics from '../../islands/Diagnostics.tsx';
+import { getT, islandMessages } from '../../site/i18n.ts';
+import { DEFAULT_LOCALE } from '../../site/locales.ts';
+
+const locale = DEFAULT_LOCALE;
+const t = getT(locale.code);
+const title = t('pages.devDiagnostics.title');
+---
+
+<BaseLayout locale={locale} seo={{ title, noindex: true }}>
+  <h1>{title}</h1>
+  <p class="lead">{t('pages.devDiagnostics.lead')}</p>
+  <Diagnostics client:load i18n={islandMessages(locale.code, ['ui', 'app'])} />
+</BaseLayout>

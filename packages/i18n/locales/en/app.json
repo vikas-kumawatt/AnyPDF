@@ -17,5 +17,19 @@
     "available": "A new version of AnyPDF is ready.",
     "reload": "Reload",
     "waiting": "Reloads when the current task finishes."
+  },
+  "diagnostics": {
+    "heading": "Diagnostics",
+    "lead": "Technical details that help us fix a problem. They are collected on this device and never sent anywhere. They contain no file names and no file contents.",
+    "howTo": "If you report a bug, copy these details and paste them into your report. Read them first: what you see is exactly what is copied.",
+    "reportLabel": "Diagnostics details",
+    "loading": "Collecting details…",
+    "copy": "Copy diagnostics",
+    "copied": "Copied. Paste them into your bug report.",
+    "copyFailed": "Couldn’t copy automatically. The details are selected: copy them with your keyboard or the context menu.",
+    "refresh": "Refresh",
+    "clearLog": "Clear recorded errors",
+    "cleared": "Recorded errors and job times were cleared.",
+    "failed": "The details couldn’t be collected. Reload the page and try again."
   }
 }

@@ -49,6 +49,17 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-21 · Diagnostics: allowlists can't tell a bare file name from an id; headless Chromium's user agent · `testing` `browser` `decision`
+- **Context:** P1-23 (`feat/P1-23-diagnostics`), [apps/web/src/features/diagnostics](apps/web/src/features/diagnostics/).
+- **Learning:**
+  1. The report keeps no file names because collectors never read the channels that carry them (error messages, details and causes, job arguments, OPFS entries, cache keys, URLs, the raw user agent) and every string that is kept goes through an allowlist: error codes against the fixed code lists, the locale against `LOCALES`, ids against a kebab-case shape with no dot, versions that must start with a digit. Shape checks stop anything with an extension, path, space or non-ASCII letter, but a bare lower-case word (`zebrafinal`) has the same shape as `pdfium`. Pack, engine, pool and operation names only come from our code, build and served manifests, so the acceptance test seeds bare words through the user-controlled channels and file-name-shaped values through the identifier channels; the test's header says so.
+  2. Playwright's headless Chromium sends `HeadlessChrome/158…`, not `Chrome/`; a `\bChrome\/` regex fell through to "other (webkit)". The e2e test now checks the browser line per project.
+  3. `.pdf` inside a leak check matches `.pdfium`; anchor extension checks (`\.(?:pdf|docx)\b`).
+  4. Each page is its own document, so an in-memory error log would always be empty on the page that shows it. The log is in `sessionStorage` (per tab, gone when it closes) and re-read on every snapshot; "Clear all data" doesn't touch it (it leaves Web Storage alone) and doesn't need to, as it holds only codes. Longer retention is an owner question (still-open.md).
+  5. `__ANYPDF_BUILD__` (version + commit) is a Vite `define`, so only modules that read it change per commit: the scheduler imports the log from `app-log.ts`, not `app.ts`, which would pull the pack manager and locale list into every tool page.
+- **Do / Don't:** Record failures with `appDiagnosticsLog().recordFailure(error)`, never by passing a message. Add a new error code to the engine, storage or pack code list (the diagnostics log fails the type check until its lists match). Don't put any value in the report that isn't from a fixed set or through `sanitize.ts`; keep `format.ts` ASCII-only. When parsing user agents, test the headless and iOS (`CriOS`, `FxiOS`) forms.
+- **Source:** Verified (`apps/web/src/features/diagnostics/diagnostics.test.ts`, 39 tests; `e2e/diagnostics.spec.ts`, 4 tests in Chromium, 2026-12-21). Firefox/WebKit: not run (still-open.md)
+
 ### 2026-12-19 · WebKit flaky e2e: ephemeral Cache Storage, `page.route` vs the service worker, stale `MediaQueryList` · `testing` `browser` `pwa` `ci`
 - **Context:** six WebKit tests passed only on retry in CI (runs 50391890589 and 50441344123: `packs.spec.ts` install/offline, damaged chunk, progress/cancel; `theme.spec.ts` persistence; then `site.spec.ts:162` and `storage.spec.ts:290`), branch `fix/webkit-flaky-e2e`. All causes are in the tests or in Playwright/WebKit, none in the app.
 - **Learning:**
