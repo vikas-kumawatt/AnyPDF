@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { PACKAGE_DIR, firstFamily } from '../scripts/build.mjs';
+import { PACKAGE_DIR, firstFamily, nearestLocalFace } from '../scripts/build.mjs';
 import { fontPreloads, fontPreloadsFor, locales, tokens } from '../build/tokens.ts';
 
 /**
@@ -19,7 +19,7 @@ interface ManifestFamily {
   family: string;
   token?: string;
   pin?: Record<string, number>;
-  fallback?: { family: string };
+  fallback?: { family: string; weights: number[] };
   licence: {
     spdx: string;
     copyright: string;
@@ -125,6 +125,40 @@ describe('font tokens', () => {
       const stack = String(tokens[family.token as keyof typeof tokens]);
       expect(stack).toContain(`'${family.family}', '${family.fallback.family}'`);
     }
+  });
+
+  it('every weight a text role uses has its own fallback face, sized to the web font at that weight', () => {
+    // Without one, 600 text matched the 700 face, sized for bold, and ran wider than the web font
+    // (P1-31). The brand icon's 900 is drawn by tools-cli in the web font only.
+    const used = new Set(
+      Object.entries(tokens)
+        .filter(([name]) => /^(text|status|ui)\./.test(name) && /weight$/.test(name))
+        .map(([, value]) => Number(value)),
+    );
+    expect(used.size).toBeGreaterThan(1);
+    for (const family of manifest.families) {
+      if (!family.fallback) continue;
+      for (const weight of used) expect(family.fallback.weights, family.id).toContain(weight);
+    }
+    const css = readFileSync(join(PACKAGE_DIR, 'build', 'fonts.css'), 'utf8');
+    for (const family of manifest.families.filter((f) => f.fallback))
+      for (const weight of family.fallback?.weights ?? [])
+        expect(css).toMatch(
+          new RegExp(
+            `font-family: '${family.fallback?.family ?? ''}';\\n  font-style: normal;\\n  font-weight: ${String(weight)};`,
+          ),
+        );
+  });
+
+  it('a fallback weight without its own local face aliases the nearest one', () => {
+    const faces = { '400': { avgWidth: 0.4 }, '700': { avgWidth: 0.5 } } as unknown as Parameters<
+      typeof nearestLocalFace
+    >[0];
+    expect(nearestLocalFace(faces, 400)?.avgWidth).toBe(0.4);
+    expect(nearestLocalFace(faces, 500)?.avgWidth).toBe(0.4);
+    expect(nearestLocalFace(faces, 600)?.avgWidth).toBe(0.5);
+    expect(nearestLocalFace(faces, 900)?.avgWidth).toBe(0.5);
+    expect(nearestLocalFace(undefined, 400)).toBeUndefined();
   });
 
   it('the v1.0 script locales put a bundled Noto family first', () => {

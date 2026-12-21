@@ -1,12 +1,8 @@
 {
   "ORG-01": {
-    "name": "Merge PDF",
-    "lead": "Combine PDFs into one file on your device.",
     "action": "Merge files"
   },
   "ORG-06": {
-    "name": "Rotate PDF",
-    "lead": "Turn every page of your PDFs on your device.",
     "action": "Rotate",
     "options": {
       "angle": {
@@ -20,17 +16,25 @@
       }
     }
   },
-  "OPT-01": {
-    "name": "Compress PDF",
-    "lead": "Make PDFs smaller on your device."
-  },
   "page": {
     "howItWorks": "How it works",
-    "step1": "Add your files.",
-    "step2": "Choose the options.",
-    "step3": "Download the result.",
-    "faq": "FAQ",
+    "features": "Features",
+    "tips": "Tips",
+    "faq": "Questions and answers",
     "related": "Related tools",
-    "privacyNote": "Files are processed in your browser. Nothing is uploaded."
+    "guides": "Guides",
+    "privacy": "Privacy",
+    "privacyLink": "How AnyPDF keeps your files private"
+  },
+  "categories": {
+    "organize": "Organise",
+    "edit": "Edit and annotate",
+    "convert-to-pdf": "Convert to PDF",
+    "convert-from-pdf": "Convert from PDF",
+    "optimize": "Optimise and repair",
+    "security": "Security",
+    "view": "View and analyse",
+    "ai": "Local AI",
+    "automation": "Automation"
   }
 }

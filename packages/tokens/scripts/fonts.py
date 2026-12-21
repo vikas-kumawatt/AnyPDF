@@ -43,6 +43,7 @@ from pathlib import Path
 from fontTools import subset
 from fontTools.ttLib import TTFont, woff2
 from fontTools.varLib import instancer
+import uharfbuzz as hb
 
 PACKAGE_DIR = Path(__file__).resolve().parent.parent
 FONTS_DIR = PACKAGE_DIR / "fonts"
@@ -54,14 +55,10 @@ GENERATED_NOTE = (
     "change the manifest and run `pnpm fonts:build`."
 )
 
-# English letter frequencies (relative %, Lewand) plus the space, used to weight average advance
-# widths for size-adjust. An approximation: the e2e CLS test is what proves it is good enough.
-FREQUENCIES = {
-    " ": 18.0, "a": 8.167, "b": 1.492, "c": 2.782, "d": 4.253, "e": 12.702, "f": 2.228,
-    "g": 2.015, "h": 6.094, "i": 6.966, "j": 0.153, "k": 0.772, "l": 4.025, "m": 2.406,
-    "n": 6.749, "o": 7.507, "p": 1.929, "q": 0.095, "r": 5.987, "s": 6.327, "t": 9.056,
-    "u": 2.758, "v": 0.978, "w": 2.360, "x": 0.150, "y": 1.974, "z": 0.074,
-}
+# Text the fallback faces are sized on (P1-31 fix): AnyPDF's own English page copy. An average width
+# over lowercase letter frequencies left out capitals, digits, punctuation and kerning, and made the
+# sans fallback about 1.5 % wider than Instrument Sans on real copy (CI run 50780799243).
+SAMPLE = FONTS_DIR / "fallback-sample.txt"
 
 
 def sha256(data: bytes) -> str:
@@ -244,32 +241,38 @@ def assert_unchanged(ttf: bytes, woff: bytes) -> None:
             raise SystemExit(f"WOFF2 changed glyph {name}")
 
 
-def weighted_width(font: TTFont) -> float:
-    """Frequency-weighted average advance width, in units per em."""
-    cmap = font.getBestCmap()
-    hmtx = font["hmtx"]
-    total = weight = 0.0
-    for char, freq in FREQUENCIES.items():
-        glyph = cmap.get(ord(char))
-        if glyph is None:
-            continue
-        total += hmtx[glyph][0] * freq
-        weight += freq
-    return total / weight / font["head"].unitsPerEm
+def sample_lines() -> list[str]:
+    lines = SAMPLE.read_text(encoding="utf-8").splitlines()
+    return [line for line in lines if line.strip() and not line.startswith("#")]
+
+
+def sample_width(data: bytes, wght: int | None = None) -> float:
+    """Average advance per character of the sample text, in ems, shaped by HarfBuzz with its default
+    features (kern, liga, calt and the rest a browser turns on), at the given weight of a variable font."""
+    face = hb.Face(data)
+    font = hb.Font(face)
+    if wght is not None:
+        font.set_variations({"wght": wght})
+    total = chars = 0
+    for line in sample_lines():
+        buf = hb.Buffer()
+        buf.add_str(line)
+        buf.guess_segment_properties()
+        hb.shape(font, buf)
+        if any(info.codepoint == 0 for info in buf.glyph_infos):
+            raise SystemExit(f"{SAMPLE.name}: a character in {line[:40]!r}… is missing from the font")
+        total += sum(pos.x_advance for pos in buf.glyph_positions)
+        chars += len(line)
+    return total / chars / face.upem
 
 
 def family_metrics(data: bytes, weights: list[int]) -> dict:
     font = open_font(data)
-    upm = font["head"].unitsPerEm
     hhea = font["hhea"]
-    widths = {}
-    for w in weights:
-        inst = font
-        if "fvar" in font and any(a.axisTag == "wght" for a in font["fvar"].axes):
-            inst = instancer.instantiateVariableFont(open_font(data), {"wght": w})
-        widths[str(w)] = round(weighted_width(inst), 5)
+    variable = "fvar" in font and any(a.axisTag == "wght" for a in font["fvar"].axes)
+    widths = {str(w): round(sample_width(data, w if variable else None), 5) for w in weights}
     return {
-        "unitsPerEm": upm,
+        "unitsPerEm": font["head"].unitsPerEm,
         "ascent": hhea.ascent,
         "descent": hhea.descent,
         "lineGap": hhea.lineGap,
@@ -415,7 +418,8 @@ def compare_trees(a: Path, b: Path) -> list[str]:
 
 def measure_fallback(paths: list[str]) -> None:
     for path in paths:
-        font = TTFont(path)
+        data = Path(path).read_bytes()
+        font = TTFont(io.BytesIO(data))
         hhea = font["hhea"]
         print(
             json.dumps(
@@ -426,7 +430,7 @@ def measure_fallback(paths: list[str]) -> None:
                     "ascent": hhea.ascent,
                     "descent": hhea.descent,
                     "lineGap": hhea.lineGap,
-                    "avgWidth": round(weighted_width(font), 5),
+                    "avgWidth": round(sample_width(data), 5),
                 }
             )
         )

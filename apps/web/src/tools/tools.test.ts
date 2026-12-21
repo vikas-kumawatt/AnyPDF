@@ -63,7 +63,8 @@ describe('framework tools', () => {
     for (const id of catalogue.ids()) {
       const manifest = catalogue.get(id);
       if (manifest === undefined) throw new Error(id);
-      const keys = [`tools.${id}.name`, `tools.${id}.action`];
+      // The tool's name and page copy are in its content entry (P1-31); the build checks those.
+      const keys = [`tools.${id}.action`];
       for (const field of describeOptions(id, manifest.options)) {
         keys.push(field.labelKey);
         if (field.hintKey !== undefined) keys.push(field.hintKey);

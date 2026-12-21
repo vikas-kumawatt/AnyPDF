@@ -72,6 +72,43 @@ async function open(page: Page, v: Variant): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('dir', v.dir);
 }
 
+/**
+ * Computed colours under `root` that aren't a neutral grey (design.md §2.5). User content is the one
+ * exception: the colour picker, rendered pages and image previews (`canvas`, `img`,
+ * `[data-user-content]`) are skipped.
+ */
+async function nonGreyColours(page: Page, root: string): Promise<string[]> {
+  return page.locator(root).evaluate((rootEl) => {
+    const props = [
+      'color',
+      'background-color',
+      'border-top-color',
+      'border-right-color',
+      'border-bottom-color',
+      'border-left-color',
+      'outline-color',
+      'fill',
+      'stroke',
+      'accent-color',
+    ];
+    const bad: string[] = [];
+    for (const el of [rootEl, ...rootEl.querySelectorAll('*')]) {
+      if (
+        el.matches('input[type="color"], canvas, img, [data-user-content], [data-user-content] *')
+      )
+        continue;
+      const cs = getComputedStyle(el);
+      for (const p of props) {
+        const value = cs.getPropertyValue(p);
+        const m = /rgba?\((\d+), (\d+), (\d+)/.exec(value);
+        if (m && !(m[1] === m[2] && m[2] === m[3]))
+          bad.push(`${el.getAttribute('class') ?? el.tagName} ${p}: ${value}`);
+      }
+    }
+    return bad;
+  });
+}
+
 async function axe(page: Page, include?: string): Promise<string[]> {
   let builder = new AxeBuilder({ page }).withTags(AXE_TAGS);
   if (include) builder = builder.include(include);
@@ -254,34 +291,32 @@ test.describe('/dev/ui/ component catalogue', () => {
   }) => {
     for (const v of VARIANTS.slice(0, 2)) {
       await open(page, v);
-      const coloured = await page.locator('.dev-ui').evaluate((root) => {
-        const props = [
-          'color',
-          'background-color',
-          'border-top-color',
-          'border-right-color',
-          'border-bottom-color',
-          'border-left-color',
-          'outline-color',
-          'fill',
-          'stroke',
-          'accent-color',
-        ];
-        const bad: string[] = [];
-        for (const el of [root, ...root.querySelectorAll('*')]) {
-          // The colour picker shows the user's colour: user content, the one exception (design.md §2.5).
-          if (el.matches('input[type="color"]')) continue;
-          const cs = getComputedStyle(el);
-          for (const p of props) {
-            const value = cs.getPropertyValue(p);
-            const m = /rgba?\((\d+), (\d+), (\d+)/.exec(value);
-            if (m && !(m[1] === m[2] && m[2] === m[3]))
-              bad.push(`${el.getAttribute('class') ?? el.tagName} ${p}: ${value}`);
-          }
-        }
-        return bad;
-      });
+      const coloured = await nonGreyColours(page, '.dev-ui');
       expect(coloured, v.name).toEqual([]);
+    }
+  });
+
+  test('site pages with real content are monochrome in light and dark (P1-31)', async ({
+    page,
+  }) => {
+    for (const path of [
+      '/en/',
+      '/en/merge-pdf/',
+      '/en/guides/make-a-pdf-small-enough-to-email/',
+      '/en/faq/',
+    ]) {
+      for (const dark of [false, true]) {
+        await page.goto(path);
+        await page.evaluate((isDark) => {
+          document.documentElement.dataset['theme'] = isDark ? 'dark' : 'light';
+        }, dark);
+        await page.evaluate(() =>
+          Promise.allSettled(document.getAnimations().map((a) => a.finished)),
+        );
+        expect(await nonGreyColours(page, 'body'), `${path} ${dark ? 'dark' : 'light'}`).toEqual(
+          [],
+        );
+      }
     }
   });
 

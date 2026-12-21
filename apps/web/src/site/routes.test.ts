@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { slugs } from '@anypdf/i18n/catalogues';
 import { pathFor } from './alternates.ts';
 import { LOCALES, getLocale, isLocaleSegment, siteLocales } from './locales.ts';
-import { TOOLS } from './placeholder-content.ts';
 import {
   APP_ROUTES,
   INFO_PAGES,
@@ -53,12 +52,8 @@ describe('routes', () => {
     for (const s of [...APP_ROUTES, ...INFO_PAGES, 'convert', 'guides', 'compare', OFFLINE_SEGMENT])
       expect(RESERVED_SEGMENTS).toContain(s);
     for (const l of LOCALES)
-      for (const tool of TOOLS)
-        expect(RESERVED_SEGMENTS).not.toContain(slugs.toolSlug(l.code, tool.id));
-  });
-
-  it('every placeholder tool has a slug', () => {
-    expect(TOOLS.map((t) => t.id)).toEqual(slugs.toolIds);
+      for (const id of slugs.toolIds)
+        expect(RESERVED_SEGMENTS).not.toContain(slugs.toolSlug(l.code, id));
   });
 
   it('keeps developer pages outside the locale prefix and out of the index', () => {

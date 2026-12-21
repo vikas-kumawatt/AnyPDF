@@ -34,7 +34,12 @@ async function open(page: Page, url: string): Promise<void> {
  * text file with an inline style, which the site's CSP reports as a violation.
  */
 async function emulateScheme(page: Page, colorScheme: 'light' | 'dark'): Promise<void> {
-  if (page.url() === 'about:blank') await page.goto('/404.html');
+  if (page.url() === 'about:blank') {
+    await page.goto('/404.html');
+    // WebKit can fail the test's next goto ("internal error") while this page still downloads
+    // fonts after load (still-open.md, WebKit navigation): let it reach network idle first.
+    await page.waitForLoadState('networkidle');
+  }
   await page.emulateMedia({ colorScheme });
 }
 

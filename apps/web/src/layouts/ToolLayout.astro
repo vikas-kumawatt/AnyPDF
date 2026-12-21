@@ -1,22 +1,24 @@
 ---
 /**
  * Tool page template (design.md §4.2): breadcrumb, H1, lead, the tool island, then the static SEO
- * content. Everything except the island is plain HTML, so it shows without JavaScript (ADR-0001 §3).
- * Structured data (P1-29): WebApplication, plus BreadcrumbList and HowTo built from the same values
- * the page shows. FAQPage is added only when the page shows questions and answers (`faq`), which
- * arrive with the content collections.
- * TODO(P1-31): steps, FAQ and related tools come from the tool's content collection entry.
+ * content from the tool's content entry (P1-31, `src/content/tools/{locale}/{ID}.yaml`): how it works,
+ * features, tips, FAQ, related tools, guides and the privacy note. Everything except the island is
+ * plain HTML, so it shows without JavaScript (ADR-0001 §3).
+ * Structured data (P1-29): WebApplication, BreadcrumbList, HowTo and FAQPage, built from the same
+ * values the page shows (design.md §10).
  */
 import type { LocaleInfo } from '@anypdf/i18n';
 import { slugs } from '@anypdf/i18n/catalogues';
 import '@anypdf/ui/ui.css';
 import '@anypdf/tool-kit/tool-kit.css';
+import { ToolContent } from '../components/ToolContent.tsx';
 import PwaUpdate from '../islands/PwaUpdate.tsx';
 import ToolApp from '../islands/ToolApp.tsx';
-import { getT, islandMessages, toolText } from '../site/i18n.ts';
-import { TOOLS } from '../site/placeholder-content.ts';
+import { guidesForTool, toolOf } from '../site/content.ts';
+import { localeContent } from '../site/content-store.ts';
+import { getT, islandMessages } from '../site/i18n.ts';
 import { catalogue } from '../tools/manifests.ts';
-import { homePath, toolPath } from '../site/routes.ts';
+import { guidePath, homePath, infoPath, toolPath } from '../site/routes.ts';
 import {
   breadcrumbJsonLd,
   faqJsonLd,
@@ -26,48 +28,62 @@ import {
 import { SITE_ORIGIN } from '../site/site-config.ts';
 import type { IndexableSeo } from '../site/seo.ts';
 import BaseLayout from './BaseLayout.astro';
-import type { FaqItem } from '@anypdf/ui';
 
 interface Props {
   locale: LocaleInfo;
   toolId: string;
-  /** Visible questions and answers (P1-31). The FAQPage JSON-LD is emitted only when given. */
-  faq?: readonly FaqItem[] | undefined;
 }
 
-const { locale, toolId, faq } = Astro.props;
+const { locale, toolId } = Astro.props;
 const t = getT(locale.code);
-const name = toolText(locale, toolId, 'name');
-const lead = toolText(locale, toolId, 'lead');
-const related = TOOLS.filter((other) => other.id !== toolId);
-const home = homePath(locale.segment);
-const path = toolPath(locale.segment, slugs.toolSlug(locale.code, toolId));
-// "Continue with…" (P1-13): tools that read what this one writes, with their names and URLs here.
+const content = await localeContent(locale);
+const tool = toolOf(content, toolId).data;
+const seg = locale.segment;
+const home = homePath(seg);
+const path = toolPath(seg, slugs.toolSlug(locale.code, toolId));
+// The island (P1-13): "Continue with…" targets, and every framework tool's name for the notice
+// that names where handed-over files came from. Names come from the content collection.
 const continueWith = catalogue.continueTargets(toolId).map((target) => ({
   id: target.id,
-  name: toolText(locale, target.id, 'name'),
-  href: toolPath(locale.segment, slugs.toolSlug(locale.code, target.id)),
+  name: toolOf(content, target.id).data.name,
+  href: toolPath(seg, slugs.toolSlug(locale.code, target.id)),
 }));
+const toolNames = Object.fromEntries(
+  catalogue.ids().map((id) => [id, toolOf(content, id).data.name] as const),
+);
 const howHeading = t('tools.page.howItWorks');
-const steps = [t('tools.page.step1'), t('tools.page.step2'), t('tools.page.step3')];
+const related = tool.related.map((id) => {
+  const other = toolOf(content, id).data;
+  return {
+    href: toolPath(seg, slugs.toolSlug(locale.code, id)),
+    name: other.name,
+    description: other.lead,
+  };
+});
+const guides = guidesForTool(content, toolId).map((g) => ({
+  href: guidePath(seg, g.key),
+  name: g.data.heading,
+  description: g.data.lead,
+}));
 const seo: IndexableSeo = {
-  title: name,
-  // TODO(P1-31): a description written for search, from the content collection.
-  description: lead,
+  title: tool.title,
+  description: tool.description,
   jsonLd: [
-    webApplicationJsonLd({ name, description: lead, path, inLanguage: locale.code }),
+    webApplicationJsonLd({
+      name: tool.name,
+      description: tool.description,
+      path,
+      inLanguage: locale.code,
+    }),
     breadcrumbJsonLd(
       [
         { name: t('common.nav.home'), href: home },
-        { name, href: path },
+        { name: tool.name, href: path },
       ],
       SITE_ORIGIN,
     ),
-    howToJsonLd(
-      howHeading,
-      steps.map((step) => ({ name: step, text: step })),
-    ),
-    ...(faq && faq.length > 0 ? [faqJsonLd(faq)] : []),
+    howToJsonLd(howHeading, tool.steps),
+    faqJsonLd(tool.faq),
   ],
 };
 ---
@@ -76,51 +92,36 @@ const seo: IndexableSeo = {
   <nav class="breadcrumb" aria-label={t('common.nav.breadcrumb')}>
     <ol>
       <li><a href={home}>{t('common.nav.home')}</a></li>
-      <li aria-current="page">{name}</li>
+      <li aria-current="page">{tool.name}</li>
     </ol>
   </nav>
-  <h1>{name}</h1>
-  <p class="lead">{lead}</p>
+  <h1>{tool.name}</h1>
+  <p class="lead">{tool.lead}</p>
 
   <ToolApp
     client:idle
     toolId={toolId}
     continueWith={continueWith}
+    toolNames={toolNames}
     i18n={islandMessages(locale.code, ['ui', 'app', 'tools'])}
   />
   {/* The "new version" notice (P1-04). */}
   <PwaUpdate client:idle i18n={islandMessages(locale.code, ['ui', 'app'])} />
 
-  <section>
-    <h2>{howHeading}</h2>
-    <ol>
-      {steps.map((step) => <li>{step}</li>)}
-    </ol>
-  </section>
-  <section>
-    <h2>{t('tools.page.faq')}</h2>
-    {
-      faq?.map((item) => (
-        <>
-          <h3>{item.question}</h3>
-          <p>{item.answer}</p>
-        </>
-      ))
-    }
-    <p>{t('tools.page.privacyNote')}</p>
-  </section>
-  <section>
-    <h2>{t('tools.page.related')}</h2>
-    <ul>
-      {
-        related.map((other) => (
-          <li>
-            <a href={toolPath(locale.segment, slugs.toolSlug(locale.code, other.id))}>
-              {toolText(locale, other.id, 'name')}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  <ToolContent
+    i18n={islandMessages(locale.code, ['ui'])}
+    tool={tool}
+    headings={{
+      howItWorks: howHeading,
+      features: t('tools.page.features'),
+      tips: t('tools.page.tips'),
+      faq: t('tools.page.faq'),
+      related: t('tools.page.related'),
+      guides: t('tools.page.guides'),
+      privacy: t('tools.page.privacy'),
+    }}
+    related={related}
+    guides={guides}
+    privacyLink={{ href: infoPath(seg, 'privacy'), text: t('tools.page.privacyLink') }}
+  />
 </BaseLayout>

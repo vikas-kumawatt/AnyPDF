@@ -36,13 +36,14 @@ describe('i18n:check', () => {
     const { errors } = checkI18n(
       fixture({
         'locales/es/pages.json': {
-          convert: { title: 'Convertir {de} a {to}', lead: '{oops' },
+          convert: { open: 'Abrir {herramienta}' },
+          guide: { tools: '{oops' },
           nope: 'x',
         },
       }),
     );
-    expect(errors.join('\n')).toMatch(/es pages\.convert\.title: arguments .*differ/);
-    expect(errors.join('\n')).toMatch(/es pages\.convert\.lead: invalid ICU message/);
+    expect(errors.join('\n')).toMatch(/es pages\.convert\.open: arguments .*differ/);
+    expect(errors.join('\n')).toMatch(/es pages\.guide\.tools: invalid ICU message/);
     expect(errors.join('\n')).toMatch(/es pages\.nope: not in the English catalogue/);
   });
 

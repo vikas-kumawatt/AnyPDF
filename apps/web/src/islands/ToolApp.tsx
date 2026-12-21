@@ -62,9 +62,18 @@ export interface ToolAppProps {
   i18n: IslandI18n;
   /** Tools that take this tool's output, with their names and URLs (built by ToolLayout). */
   continueWith?: readonly ContinueLink[];
+  /** Every framework tool's name in this locale, from the content collection (P1-31). */
+  toolNames?: Readonly<Record<string, string>>;
 }
 
-export default function ToolApp({ toolId, i18n, continueWith = [] }: ToolAppProps) {
+const NO_NAMES: Readonly<Record<string, string>> = {};
+
+export default function ToolApp({
+  toolId,
+  i18n,
+  continueWith = [],
+  toolNames = NO_NAMES,
+}: ToolAppProps) {
   const t = useT(i18n);
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
@@ -85,7 +94,7 @@ export default function ToolApp({ toolId, i18n, continueWith = [] }: ToolAppProp
         <p data-tool-unavailable="">{t('app.toolApp.unavailable')}</p>
       ) : (
         <UiProvider i18n={i18n}>
-          <ToolWorkbench manifest={manifest} continueWith={continueWith} />
+          <ToolWorkbench manifest={manifest} continueWith={continueWith} toolNames={toolNames} />
         </UiProvider>
       )}
     </section>
@@ -120,9 +129,11 @@ interface Notice {
 function ToolWorkbench({
   manifest,
   continueWith,
+  toolNames,
 }: {
   manifest: ToolManifest;
   continueWith: readonly ContinueLink[];
+  toolNames: Readonly<Record<string, string>>;
 }) {
   const t = useLooseT();
   const { locale } = useUi();
@@ -167,7 +178,7 @@ function ToolWorkbench({
           status: 'info',
           message: t('app.tool.handoff.received', {
             count: received.files.length,
-            tool: t(`tools.${received.from}.name`),
+            tool: toolNames[received.from] ?? received.from,
           }),
         });
       } catch {
@@ -177,7 +188,7 @@ function ToolWorkbench({
     return () => {
       state.live = false;
     };
-  }, [manifest.id, t]);
+  }, [manifest.id, t, toolNames]);
 
   // Start the worker and its engines once there is something to work on.
   const hasFiles = files.length > 0;

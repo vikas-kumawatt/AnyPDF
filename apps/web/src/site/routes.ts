@@ -34,7 +34,7 @@ export const homePath = (locale: string): string => `/${locale}/`;
 export const toolPath = (locale: string, slug: string): string => `/${locale}/${slug}/`;
 export const convertPath = (locale: string, from: string, to: string): string =>
   `/${locale}/convert/${from}-to-${to}/`;
-/** TODO(P1-31): guide and comparison slugs become per-locale with the content collections. */
+/** Guide and comparison slugs are the English file names in every locale for now (still-open.md). */
 export const guidePath = (locale: string, slug: string): string => `/${locale}/guides/${slug}/`;
 export const comparePath = (locale: string, slug: string): string => `/${locale}/compare/${slug}/`;
 export const appPath = (locale: string, route: AppRoute): string => `/${locale}/${route}/`;

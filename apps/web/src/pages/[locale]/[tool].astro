@@ -1,18 +1,24 @@
 ---
-/** Tool page: /{locale}/{localised-tool-slug}/ (design.md §3, §4.2; slugs from packages/i18n/slugs). */
+/**
+ * Tool page: /{locale}/{localised-tool-slug}/ (design.md §3, §4.2; slugs from packages/i18n/slugs).
+ * One page per tool with a slug; each has an English content entry (src/site/content.ts checks).
+ */
 import type { LocaleInfo } from '@anypdf/i18n';
 import { slugs } from '@anypdf/i18n/catalogues';
 import ToolLayout from '../../layouts/ToolLayout.astro';
 import { siteLocales } from '../../site/locales.ts';
-import { TOOLS } from '../../site/placeholder-content.ts';
+import { localeContent } from '../../site/content-store.ts';
 
-export function getStaticPaths() {
-  return siteLocales().flatMap((locale) =>
-    TOOLS.map((tool) => ({
-      params: { locale: locale.segment, tool: slugs.toolSlug(locale.code, tool.id) },
-      props: { locale, toolId: tool.id },
-    })),
-  );
+export async function getStaticPaths() {
+  const paths = [];
+  for (const locale of siteLocales()) {
+    for (const tool of (await localeContent(locale)).tools)
+      paths.push({
+        params: { locale: locale.segment, tool: slugs.toolSlug(locale.code, tool.key) },
+        props: { locale, toolId: tool.key },
+      });
+  }
+  return paths;
 }
 
 const { locale, toolId } = Astro.props as { locale: LocaleInfo; toolId: string };

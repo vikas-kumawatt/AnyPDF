@@ -61,6 +61,7 @@ export const tokens = {
   "font.line-height.snug": 1.25,
   "font.line-height.normal": 1.5,
   "font.line-height.relaxed": 1.7,
+  "font.rendering": "geometricPrecision",
   "font.letter-spacing.tight": "-0.02em",
   "font.letter-spacing.normal": "0em",
   "font.letter-spacing.wide": "0.04em",
