@@ -1,4 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { expect, test as guarded } from './fixtures.ts';
 import { OriginGuard } from './lib/origin-guard.ts';
 import { usePersistentWebKit } from './lib/persistent-webkit.ts';
@@ -186,6 +188,36 @@ test('files survive a reload; restore, rename and delete leave nothing of the fi
 
   await reload(page);
   await expect(names(page)).toHaveText([SECOND.name]);
+});
+
+test('"Open" shows a stored file in the viewer, also after a reload', async ({ page }) => {
+  // A real PDF this time (6 pages, synthetic, from the benchmark corpus): the viewer draws it.
+  const outline = {
+    name: 'outline-synthetic.pdf',
+    mimeType: 'application/pdf',
+    buffer: await readFile(
+      fileURLToPath(
+        new URL('../bench/corpus/files/structure/outline-named-dests.pdf', import.meta.url),
+      ),
+    ),
+  };
+  await openWorkspace(page);
+  await choose(page, 'Add files', [outline]);
+  await expectMessage(page, '1 file added');
+  const id = await card(page, outline.name).getAttribute('data-file-id');
+  if (id === null) throw new Error('no file id');
+
+  await card(page, outline.name).getByRole('button', { name: 'Open', exact: true }).click();
+  await expect(page).toHaveURL(`/en/viewer/?file=${id}`);
+  const viewer = page.locator('.viewer');
+  await expect(viewer).toHaveAttribute('data-first-page', 'painted');
+  await expect(viewer).toHaveAttribute('data-page-count', '6');
+
+  // The viewer's URL is a deep link: a reload opens the same stored file.
+  await page.waitForLoadState('networkidle');
+  await page.reload();
+  await expect(viewer).toHaveAttribute('data-first-page', 'painted');
+  await expect(viewer).toHaveAttribute('data-page-count', '6');
 });
 
 test('where OPFS has no root, the workspace says files are kept in memory only', async ({

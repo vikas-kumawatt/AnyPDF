@@ -6,6 +6,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  useNavigate,
   useRouterState,
 } from '@tanstack/react-router';
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo } from 'react';
@@ -28,6 +29,9 @@ interface ShellContext {
   readonly t: ReturnType<typeof useT>;
   readonly i18n: IslandI18n;
 }
+
+/** The viewer (P1-17) is loaded only on its route, so the other app routes don't carry it. */
+const ViewerScreen = lazy(() => import('../viewer/ViewerScreen.tsx'));
 
 const Shell = createContext<ShellContext | null>(null);
 
@@ -76,14 +80,31 @@ function Root() {
 }
 
 function AppScreen({ route }: { route: AppRoute }) {
-  const { t, i18n } = useShell();
+  const { segment, t, i18n } = useShell();
+  const navigate = useNavigate();
+  const hooks = useMemo(
+    () => ({
+      // The viewer reads `?file=<id>` when it mounts (P1-17); ids are UUIDs, safe in a query.
+      open: (fileId: string) => {
+        void navigate({ href: `${appPath(segment, 'viewer')}?file=${encodeURIComponent(fileId)}` });
+      },
+    }),
+    [navigate, segment],
+  );
+  if (route === 'viewer') {
+    return (
+      <Suspense fallback={<h1 data-app-route="viewer">{t('app.screens.viewer')}</h1>}>
+        <ViewerScreen i18n={i18n} t={t} heading={t('app.screens.viewer')} />
+      </Suspense>
+    );
+  }
   return (
     <section data-app-route={route}>
       <h1>{t(`app.screens.${route}`)}</h1>
       {route === 'workspace' ? (
         <Suspense fallback={<p role="status">{t('app.workspace.loading')}</p>}>
-          {/* TODO(P1-17): pass hooks.open (the viewer); TODO(P1-13): hooks.useInTool. */}
-          <Workspace i18n={i18n} />
+          {/* TODO(P1-13): hooks.useInTool. */}
+          <Workspace i18n={i18n} hooks={hooks} />
         </Suspense>
       ) : (
         <p>{t('app.placeholderBody')}</p>

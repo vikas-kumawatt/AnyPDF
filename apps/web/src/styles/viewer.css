@@ -1,0 +1,376 @@
+/*
+ * The viewer (P1-17, design.md §4.4). Tokens only, logical properties only, monochrome: search
+ * matches invert the ink under them, the current one adds a double ring (design.md §2.5); night mode
+ * inverts the rendered pages to light on dark, in grey (not a colour). The layer statement comes
+ * first because this file may load before Tailwind's bundle (memory.md, 2026-12-14).
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .viewer-screen {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .viewer-stored ul {
+    display: grid;
+    gap: var(--space-1);
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  .viewer {
+    display: flex;
+    flex-direction: column;
+    block-size: 85dvh;
+    min-block-size: var(--size-layout-panel-min);
+    border: var(--border-width-hairline) solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .viewer-toolbar,
+  .viewer-find,
+  .viewer-print-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border-block-end: var(--border-width-hairline) solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .viewer-toolbar-group,
+  .viewer-toolbar-pages {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .viewer-toolbar-group:last-child {
+    margin-inline-start: auto;
+  }
+
+  .viewer-page-input {
+    inline-size: calc(var(--space-12) + var(--space-2));
+    text-align: end;
+  }
+
+  .viewer-zoom {
+    inline-size: auto;
+  }
+
+  .viewer-find .ui-field {
+    flex: 1 1 var(--size-layout-thumb);
+  }
+
+  .viewer-find-status {
+    margin: 0;
+    min-inline-size: var(--size-layout-thumb);
+  }
+
+  .viewer-print-status .ui-progress {
+    flex: 1;
+  }
+
+  .viewer-body {
+    display: flex;
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .viewer-sidebar {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    inline-size: calc(var(--thumb-inline-size) + var(--space-8));
+    min-block-size: 0;
+    padding-inline: var(--space-2);
+    border-inline-end: var(--border-width-hairline) solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .viewer-sidebar .ui-tabs {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .viewer-sidebar .ui-tabpanel {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+    padding-block-end: 0;
+  }
+
+  .viewer-thumbs {
+    position: relative;
+    block-size: 100%;
+    overflow: auto;
+    row-gap: var(--space-3);
+  }
+
+  .viewer-thumbs-probe {
+    inline-size: var(--thumb-inline-size);
+    block-size: 0;
+    margin-inline: auto;
+  }
+
+  .viewer-thumbs-list {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .viewer-thumbs-list li {
+    position: absolute;
+    inset-inline: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .viewer-thumb {
+    position: relative;
+    inline-size: var(--thumb-inline-size);
+    block-size: 100%;
+    padding: 0;
+    border: var(--border-width-hairline) solid var(--thumb-border);
+    background: var(--thumb-bg);
+    cursor: pointer;
+  }
+
+  .viewer-thumb[aria-current='page'] {
+    border-width: var(--border-width-thick);
+    border-color: var(--thumb-border-selected);
+  }
+
+  .viewer-thumb:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .viewer-thumb-canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .viewer-thumb-label {
+    position: absolute;
+    inset-block-end: var(--space-1);
+    inset-inline-end: var(--space-1);
+    padding-inline: var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    font-size: var(--text-caption-size);
+  }
+
+  .viewer-outline ul {
+    margin: 0;
+    padding-inline-start: var(--space-3);
+    list-style: none;
+  }
+
+  .viewer-outline > ul {
+    padding-inline-start: 0;
+  }
+
+  .viewer-outline button {
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--size-target-min);
+    padding: var(--space-1);
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .viewer-outline button:hover {
+    text-decoration: underline;
+  }
+
+  .viewer-outline-empty {
+    color: var(--color-text-muted);
+  }
+
+  .viewer-scroller {
+    position: relative;
+    flex: 1;
+    min-inline-size: 0;
+    overflow: auto;
+    column-gap: var(--space-4);
+    background: var(--color-surface-sunken);
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .viewer-scroller:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: calc(0px - var(--focus-ring-width));
+  }
+
+  .viewer-stack {
+    position: relative;
+  }
+
+  .viewer-page {
+    position: absolute;
+    background: var(--thumb-bg);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+  }
+
+  .viewer-canvas,
+  .viewer-tile {
+    position: absolute;
+    display: block;
+  }
+
+  .viewer-canvas {
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .viewer-highlights {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .viewer-match {
+    position: absolute;
+    backdrop-filter: invert(1);
+  }
+
+  .viewer-match[data-current] {
+    outline: var(--border-width-thick) solid var(--color-text);
+    box-shadow: 0 0 0 calc(var(--border-width-thick) * 2) var(--color-bg);
+  }
+
+  .viewer-text {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    font-family: var(--font-body);
+    line-height: normal;
+  }
+
+  .viewer-text span {
+    position: absolute;
+    color: transparent;
+    white-space: pre;
+    transform-origin: 0 0;
+    cursor: text;
+  }
+
+  .viewer-text ::selection {
+    background-color: var(--color-overlay-scrim);
+  }
+
+  .viewer-text br::selection {
+    background-color: transparent;
+  }
+
+  .viewer-page-error {
+    margin: var(--space-4);
+  }
+
+  .viewer-page-error p {
+    margin: 0;
+  }
+
+  .viewer-page-error-title {
+    font-weight: var(--status-error-label-weight);
+  }
+
+  /* Night mode: pages as light ink on dark paper, in grey (not a colour). */
+  .viewer[data-night] :is(.viewer-canvas, .viewer-tile, .viewer-thumb-canvas),
+  .viewer-presentation[data-night] canvas {
+    filter: grayscale(1) invert(1);
+  }
+
+  .viewer-presentation {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: grid;
+    place-items: center;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .viewer-presentation:focus {
+    outline: none;
+  }
+
+  .viewer-presentation-canvas {
+    display: block;
+    box-shadow: var(--card-shadow);
+  }
+
+  .viewer-presentation-status {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-4);
+    margin: 0;
+    font-size: var(--text-caption-size);
+  }
+
+  .viewer-presentation-controls {
+    position: absolute;
+    inset-block-end: var(--space-2);
+    inset-inline-end: var(--space-2);
+    display: flex;
+    gap: var(--space-1);
+    opacity: 0.4;
+  }
+
+  .viewer-presentation-controls:hover,
+  .viewer-presentation-controls:focus-within {
+    opacity: 1;
+  }
+
+  .viewer-print-root {
+    display: none;
+  }
+
+  @media (width < 48rem) {
+    .viewer-sidebar {
+      display: none;
+    }
+  }
+
+  @media print {
+    @page {
+      margin: 0;
+    }
+
+    body:has(> .viewer-print-root) > :not(.viewer-print-root) {
+      display: none;
+    }
+
+    .viewer-print-root {
+      display: block;
+    }
+
+    .viewer-print-page {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      block-size: 100vh;
+      break-after: page;
+    }
+
+    .viewer-print-page img {
+      max-inline-size: 100%;
+      max-block-size: 100%;
+    }
+  }
+}

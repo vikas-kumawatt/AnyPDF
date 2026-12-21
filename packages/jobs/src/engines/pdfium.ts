@@ -11,6 +11,7 @@
 import {
   EngineError,
   type Loader,
+  type OutlineItem,
   type PageInfo,
   type PageText,
   type PdfHandle,
@@ -54,6 +55,25 @@ export interface OpenedDocument {
 
 /** Render options that can cross the worker boundary (the signal and callback are the job's). */
 export type RenderJobOptions = Omit<RenderOptions, 'signal' | 'onProgress'>;
+
+/** Image types `renderBlob` can encode (OffscreenCanvas `convertToBlob`). */
+export type EncodedImageType = 'image/png' | 'image/jpeg';
+
+/**
+ * RGBA pixels as `ImageData`, without a copy when rows are packed (PDFium's 32-bit bitmaps are).
+ * Needs a browser worker: `ImageData` doesn't exist in Node.
+ */
+export function toImageData(image: RawImage): ImageData {
+  const row = image.width * 4;
+  let data = image.data;
+  if (image.stride !== row) {
+    data = new Uint8ClampedArray(row * image.height);
+    for (let y = 0; y < image.height; y++) {
+      data.set(image.data.subarray(y * image.stride, y * image.stride + row), y * row);
+    }
+  }
+  return new ImageData(data as Uint8ClampedArray<ArrayBuffer>, image.width, image.height);
+}
 
 interface Cached {
   readonly handle: PdfHandle;
@@ -134,6 +154,59 @@ export function createPdfiumHandlers(engine: PdfiumEngine, maxOpenDocuments = 4)
         signal: ctx.signal,
       });
       return ctx.transfer(image, [image.data.buffer]);
+    },
+
+    /**
+     * Renders one page (or region) into an `ImageBitmap`, made here in the worker and transferred,
+     * so the main thread only hands it to a `bitmaprenderer` canvas (no pixel copy on the main
+     * thread; Development.md §10). Browser workers only.
+     */
+    async renderBitmap(
+      ctx: JobContext,
+      ref: DocumentRef,
+      pageIndex: number,
+      options: RenderJobOptions,
+    ): Promise<ImageBitmap> {
+      const handle = await document(ctx, ref);
+      ctx.progress({ stage: 'render', page: 0, total: 1 });
+      const image = await renderer.renderPage(handle, pageIndex, {
+        ...options,
+        signal: ctx.signal,
+      });
+      ctx.signal.throwIfAborted();
+      const bitmap = await createImageBitmap(toImageData(image));
+      return ctx.transfer(bitmap, [bitmap]);
+    },
+
+    /**
+     * Renders one page and encodes it (PNG or JPEG) in the worker, for printing: a `Blob` crosses to
+     * the main thread without a copy and costs far less memory than pixels. Browser workers only.
+     */
+    async renderBlob(
+      ctx: JobContext,
+      ref: DocumentRef,
+      pageIndex: number,
+      options: RenderJobOptions,
+      type: EncodedImageType = 'image/jpeg',
+      quality = 0.9,
+    ): Promise<Blob> {
+      const handle = await document(ctx, ref);
+      const image = await renderer.renderPage(handle, pageIndex, {
+        ...options,
+        signal: ctx.signal,
+      });
+      ctx.signal.throwIfAborted();
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const g = canvas.getContext('2d');
+      if (g === null) throw new EngineError('engine-unavailable', 'No 2D canvas in this worker.');
+      g.putImageData(toImageData(image), 0, 0);
+      return canvas.convertToBlob({ type, quality });
+    },
+
+    /** The document outline (bookmarks). Empty when the file has none. */
+    async outline(ctx: JobContext, ref: DocumentRef): Promise<readonly OutlineItem[]> {
+      const handle = await document(ctx, ref);
+      return loader.outline === undefined ? [] : loader.outline(handle, { signal: ctx.signal });
     },
 
     /** Text runs of one page, with boxes in view space. */

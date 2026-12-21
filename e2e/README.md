@@ -2,6 +2,10 @@
 
 Playwright tests against the built site (`playwright.config.ts`). The commands are in [README.md](../README.md#commands) and how CI runs them is in [Development.md §15](../Development.md#15-continuous-integration).
 
+## Timing tests (`@perf`)
+
+Tests that measure time (so far the viewer's 1,000-page acceptance in `viewer.spec.ts`) are tagged `@perf`. `playwright.config.ts` leaves them out of the browser projects and runs them in `chromium-perf`, `firefox-perf` and `webkit-perf`, which depend on the browser projects: they start only after every other test has passed, one browser at a time, so no parallel test competes for the CPU. If a functional test fails, they are reported as "did not run". To run them alone: `pnpm exec playwright test --project=<browser>-perf --no-deps` (with `--repeat-each`, add `--workers=1`, or the repeats run in parallel).
+
 ## Screenshot baselines
 
 `toHaveScreenshot` baselines (`*.spec.ts-snapshots/*-chromium-linux.png`, so far only `ui.spec.ts`) are made and checked in the **official Playwright Docker image** pinned in [`docker/image.json`](docker/image.json). The CI job "E2E (chromium)" runs in that image, and `pnpm test:e2e:docker` runs the suite in it locally. The same image means the same system fonts, font rasteriser settings and Chromium build, so the comparison needs no tolerance: any pixel that changes is a real change.

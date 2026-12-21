@@ -6,7 +6,7 @@ Engine capability interfaces, typed errors and the lazy `EngineRegistry` ([archi
 
 | File | Contents |
 |---|---|
-| `src/roles.ts` | Role interfaces with capability flags: `Loader`, `Renderer`, `TextExtractor` (PDFium), `Assembler` (pdf-lib), `StructureOps` (qpdf); provisional `OcrEngine`, `Converter`, `ImageCodec` |
+| `src/roles.ts` | Role interfaces with capability flags (`Loader` has an optional `outline()` and `PageInfo` an optional `damaged` flag, P1-17): `Loader`, `Renderer`, `TextExtractor` (PDFium), `Assembler` (pdf-lib), `StructureOps` (qpdf); provisional `OcrEngine`, `Converter`, `ImageCodec` |
 | `src/engine.ts` | `EngineAdapter` (one engine and the roles it fills), `RoleKey`, `ROLE_KEYS` |
 | `src/registry.ts` | `EngineRegistry`: register descriptors, load on first use, share concurrent loads, retry failed loads, choose by `prefer` → `priority` → registration order |
 | `src/errors.ts` | `EngineError` with `ENGINE_ERROR_CODES` (for the P1-20 error panel), `toJSON`/`fromJSON` for the worker boundary, `toEngineError` safety net |
