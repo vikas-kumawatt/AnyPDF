@@ -1,0 +1,77 @@
+/*
+ * The workspace screen (P1-25, design.md §4.3), on the app-only pages. Tokens only, logical
+ * properties only (base.css header). Cards, buttons and dialogs come from @anypdf/ui. The layer
+ * statement comes first because this file may load before Tailwind's bundle (memory.md, 2026-12-14).
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .workspace {
+    display: grid;
+    gap: var(--space-6);
+    max-inline-size: var(--size-layout-content-max);
+  }
+
+  .workspace-intro,
+  .workspace-message,
+  .workspace-changed,
+  .workspace-versions-none {
+    margin: 0;
+  }
+
+  .workspace-message:empty {
+    display: none;
+  }
+
+  .workspace-changed,
+  .workspace-versions-none {
+    font-size: var(--text-body-sm-size);
+    color: var(--color-text-muted);
+  }
+
+  .workspace-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .workspace-section {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .workspace-section > h2,
+  .workspace-section > p {
+    margin: 0;
+  }
+
+  .workspace-tray {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .workspace-versions > summary {
+    cursor: pointer;
+  }
+
+  .workspace-version-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    margin-block-start: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .workspace-version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+}

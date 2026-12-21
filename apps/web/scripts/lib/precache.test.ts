@@ -18,8 +18,11 @@ const DIST: Record<string, string> = {
   '_astro/page.css': 'body{}',
   '_astro/client.js': 'import"./react.js";',
   '_astro/react.js': '',
-  '_astro/AppShell.js': 'import"./react.js";const l=()=>import("./lazy.js");',
+  '_astro/AppShell.js':
+    'import"./react.js";const l=()=>import("./lazy.js");const w=()=>import(`./Workspace.js`);',
   '_astro/lazy.js': '',
+  '_astro/Workspace.js': 'import"./react.js";const u=`/_astro/blob-worker.js`;',
+  '_astro/blob-worker.js': '',
   '_astro/ToolApp.js': 'import"./react.js";',
   '_astro/UiCatalogue.js': 'import"./react.js";import"./catalogue-only.js";',
   '_astro/catalogue-only.js': '',
@@ -121,5 +124,18 @@ describe('precache helpers', () => {
     expect(
       allImports('import"./a.js";const l=()=>import("./b.js");import("https://x/c.js")').sort(),
     ).toEqual(['./a.js', './b.js']);
+  });
+
+  it('follows backtick dynamic imports (Vite 8) and worker URLs, not template expressions', () => {
+    expect(
+      allImports(
+        'const a=()=>import(`./lazy.js`);const w=`/_astro/blob-worker-Ab1.js`;import(`./${x}.js`)',
+      ).sort(),
+    ).toEqual(['./lazy.js', '/_astro/blob-worker-Ab1.js']);
+  });
+
+  it('precaches a lazy app chunk and the worker it names', () => {
+    expect(urls).toContain('/_astro/Workspace.js');
+    expect(urls).toContain('/_astro/blob-worker.js');
   });
 });

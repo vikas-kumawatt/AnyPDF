@@ -37,13 +37,19 @@ export const PRECACHED_ROOT_FILE = /^[^/]+\.(?:png|ico|svg|webmanifest)$/;
 /** Developer pages never feed the precache (routes.ts DEV_PREFIX). */
 export const DEV_PAGE = /^dev\//;
 
-/** Static and dynamic `import()` specifiers of a chunk. */
+/**
+ * Static and dynamic `import()` specifiers of a chunk, plus the worker scripts it names. Vite 8
+ * (Rolldown) writes dynamic imports with backticks (import(`./chunk.js`)), and `?worker&url` becomes
+ * a string literal `/_astro/name.js`; both must be followed, or the lazy chunk and the worker are
+ * missing offline (P1-25: the workspace chunk wasn't precached).
+ */
 export function allImports(code: string): string[] {
   const out = new Set(staticImports(code));
-  for (const m of code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g)) {
-    const spec = m[1] ?? '';
+  for (const m of code.matchAll(/\bimport\(\s*(["'`])([^"'`$]+)\1\s*\)/g)) {
+    const spec = m[2] ?? '';
     if (spec.startsWith('.') || spec.startsWith('/')) out.add(spec);
   }
+  for (const m of code.matchAll(/(["'`])(\/_astro\/[\w.-]+\.js)\1/g)) out.add(m[2] ?? '');
   return [...out];
 }
 

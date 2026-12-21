@@ -89,10 +89,23 @@ export interface FileCardProps {
   onRemove?: (() => void) | undefined;
   /** A thumbnail or other media at the start of the card. */
   media?: ReactNode;
+  /** Buttons for the file ("Rename", "Open"…), under the name and size. */
+  actions?: ReactNode;
+  /** More content under the actions, such as a version list. */
+  children?: ReactNode;
 }
 
-/** One input file: name, size, page count, an optional status and a remove button. */
-export function FileCard({ name, bytes, pages, status, onRemove, media }: FileCardProps) {
+/** One input file: name, size, page count, an optional status, actions and a remove button. */
+export function FileCard({
+  name,
+  bytes,
+  pages,
+  status,
+  onRemove,
+  media,
+  actions,
+  children,
+}: FileCardProps) {
   const { t, locale } = useUi();
   return (
     <article className="ui-file-card">
@@ -106,6 +119,8 @@ export function FileCard({ name, bytes, pages, status, onRemove, media }: FileCa
           {pages !== undefined ? <span>{t('ui.file.pages', { count: pages })}</span> : null}
         </p>
         {status ? <StatusMessage status={status.status}>{status.message}</StatusMessage> : null}
+        {actions ? <div className="ui-file-actions">{actions}</div> : null}
+        {children}
       </div>
       {onRemove ? (
         <IconButton icon="trash" label={t('ui.action.remove', { name })} onClick={onRemove} />
