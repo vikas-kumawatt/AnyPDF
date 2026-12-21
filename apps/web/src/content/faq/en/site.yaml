@@ -1,0 +1,27 @@
+description: Answers about AnyPDF, privacy and offline use. Your files are processed in your browser and never uploaded. No account, and free to use.
+lead: Short answers to the questions people ask most about how AnyPDF works and what happens to their files.
+groups:
+  - heading: Privacy
+    items:
+      - question: Are my files uploaded anywhere?
+        answer: No. Every tool runs in your browser, on your own device. Your files are read and changed there and are never sent to a server, ours or anyone else's.
+      - question: How can I check that nothing is uploaded?
+        answer: Open your browser's developer tools, switch to the Network tab and use a tool. You will see the page and its program files load, but no request that carries your document.
+      - question: Do you use analytics or tracking?
+        answer: No. AnyPDF loads no analytics scripts and no third-party scripts of any kind, so nobody records what you do with your files.
+  - heading: Using AnyPDF
+    items:
+      - question: Is AnyPDF free?
+        answer: Yes. The tools are free to use, with no watermark on your files and no daily limit.
+      - question: Do I need an account?
+        answer: No. There is nothing to sign up for. Open a tool and use it.
+      - question: Are there limits on file size?
+        answer: AnyPDF sets none of its own. Because the work happens on your device, very large files are limited only by your device's memory.
+  - heading: Offline and installing
+    items:
+      - question: Does AnyPDF work offline?
+        answer: The tools do their work on your device, so once a page has loaded they need no connection. Pages you have already opened can also be opened again without one.
+      - question: Can I install AnyPDF as an app?
+        answer: Yes. In browsers that support installing websites, choose Install from the browser menu. AnyPDF then opens in its own window like any other app.
+      - question: Why do some tools ask to download extra files?
+        answer: A few tools need large programs, such as converting office documents. They ask before downloading them once, then keep them on your device for offline use.

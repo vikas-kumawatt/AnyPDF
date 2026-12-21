@@ -1,13 +1,14 @@
 /**
  * Text files for crawlers (P1-29, PRD §6.7): robots.txt and llms.txt. Pure functions of the locale
- * list, the routes and the catalogue, rendered by src/pages/robots.txt.ts and src/pages/llms.txt.ts.
+ * list, the routes, the catalogue and the resolved content collections (P1-31), rendered by
+ * src/pages/robots.txt.ts and src/pages/llms.txt.ts.
  * Sitemaps are written after the build from the HTML itself (scripts/lib/seo.ts), so they can't
  * drift from the pages.
  */
 import type { LocaleInfo } from '@anypdf/i18n';
 import { pathFor } from './alternates.ts';
-import { getT, toolText } from './i18n.ts';
-import { COMPARISONS, FORMAT_PAIRS, GUIDES, TOOLS } from './placeholder-content.ts';
+import type { LocaleContent } from './content.ts';
+import { getT } from './i18n.ts';
 import {
   APP_ROUTES,
   DEV_PREFIX,
@@ -43,39 +44,41 @@ export function robotsTxt(locales: readonly LocaleInfo[]): string {
   ].join('\n');
 }
 
-/** The public pages llms.txt lists, in one locale: home, tools, format pages, guides, comparisons, info. */
+/** The public pages llms.txt lists, in one locale: tools, format pages, guides, comparisons, info. */
 function sections(
-  locale: LocaleInfo,
-): { heading: string; links: { name: string; ref: RouteRef; note?: string }[] }[] {
-  const t = getT(locale.code);
+  content: LocaleContent,
+): { heading: string; links: { name: string; ref: RouteRef; note?: string | undefined }[] }[] {
+  const t = getT(content.locale.code);
   return [
     {
       heading: t('pages.home.toolsHeading'),
-      links: TOOLS.map((tool) => ({
-        name: toolText(locale, tool.id, 'name'),
-        ref: { kind: 'tool', toolId: tool.id },
-        note: toolText(locale, tool.id, 'lead'),
+      links: content.tools.map((tool) => ({
+        name: tool.data.name,
+        ref: { kind: 'tool', toolId: tool.key },
+        note: tool.data.lead,
       })),
     },
     {
       heading: t('pages.home.convertHeading'),
-      links: FORMAT_PAIRS.map((p) => ({
-        name: t('pages.convert.title', { from: p.from.toUpperCase(), to: p.to.toUpperCase() }),
-        ref: { kind: 'convert', from: p.from, to: p.to },
+      links: content.formats.map((f) => ({
+        name: f.data.heading,
+        ref: { kind: 'convert', from: f.data.from, to: f.data.to },
+        note: f.data.lead,
       })),
     },
     {
       heading: t('pages.home.guidesHeading'),
-      links: GUIDES.map((g) => ({
-        name: t('pages.guide.title', { slug: g.slug }),
-        ref: { kind: 'guide', slug: g.slug },
+      links: content.guides.map((g) => ({
+        name: g.data.heading,
+        ref: { kind: 'guide', slug: g.key },
+        note: g.data.lead,
       })),
     },
     {
       heading: t('pages.home.compareHeading'),
-      links: COMPARISONS.map((c) => ({
-        name: t('pages.compare.title', { slug: c.slug }),
-        ref: { kind: 'compare', slug: c.slug },
+      links: content.comparisons.map((c) => ({
+        name: c.data.heading,
+        ref: { kind: 'compare', slug: c.key },
       })),
     },
     {
@@ -83,7 +86,7 @@ function sections(
       links: INFO_PAGES.map((page) => ({
         name: t(`pages.info.${page}`),
         ref: { kind: 'info', page },
-        note: t(`pages.info.descriptions.${page}`),
+        note: page === 'faq' ? content.faq?.data.description : t(`pages.info.descriptions.${page}`),
       })),
     },
   ];
@@ -91,15 +94,16 @@ function sections(
 
 /**
  * llms.txt (llmstxt.org format: H1, a blockquote summary, then H2 sections of Markdown links), in the
- * source language, with a list of the other languages' home pages.
- * TODO(P1-31): link the Markdown versions of the guides (PRD §6.7) once they exist.
+ * source language (`content` is the source locale's), with a list of the other languages' home pages.
+ * TODO(P1-32): link the Markdown versions of the guides (PRD §6.7) once they exist (still-open.md).
  */
-export function llmsTxt(source: LocaleInfo, locales: readonly LocaleInfo[]): string {
+export function llmsTxt(content: LocaleContent, locales: readonly LocaleInfo[]): string {
+  const source = content.locale;
   const t = getT(source.code);
   const link = (name: string, path: string, note?: string) =>
     `- [${name}](${absoluteUrl(path)})${note === undefined ? '' : `: ${note}`}`;
   const out = [`# ${t('common.site.name')}`, '', `> ${t('pages.home.description')}`, ''];
-  for (const section of sections(source)) {
+  for (const section of sections(content)) {
     if (section.links.length === 0) continue;
     out.push(`## ${section.heading}`, '');
     for (const l of section.links) out.push(link(l.name, pathFor(l.ref, source), l.note));

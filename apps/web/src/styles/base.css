@@ -32,8 +32,17 @@
     line-height: var(--text-body-line-height);
     letter-spacing: var(--text-body-letter-spacing);
 
+    /* Exact fractional glyph advances everywhere, so the size-adjusted fallback faces match the web fonts on hinted Linux too (P1-31). */
+    text-rendering: var(--font-rendering);
+
     /* Long words (German compounds, the en-XA pseudo-locale) wrap instead of overflowing (design.md §9). */
     overflow-wrap: anywhere;
+  }
+
+  /* Chromium's UA stylesheet sets text-rendering: auto on form controls; Tailwind's preflight doesn't inherit it. */
+  :where(button, input, select, optgroup, textarea),
+  ::file-selector-button {
+    text-rendering: inherit;
   }
 
   h1 {
@@ -185,11 +194,78 @@
     line-height: var(--text-body-sm-line-height);
   }
 
+  /* Footer site map by tool category (P1-31). */
+  .site-map {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    margin-block-end: var(--space-4);
+  }
+
+  .site-footer .site-map ul {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .site-map-heading {
+    margin-block: 0 var(--space-2);
+    font-family: var(--text-overline-family);
+    font-size: var(--text-overline-size);
+    line-height: var(--text-overline-line-height);
+    letter-spacing: var(--text-overline-letter-spacing);
+    text-transform: var(--text-overline-transform);
+    color: var(--color-text-muted);
+  }
+
+  /* Tool page content below the island (P1-31): features as a list of named items. */
+  .tool-content {
+    margin-block-start: var(--space-8);
+  }
+
+  /* Lists that @anypdf/ui lays out as cards keep no list indent from .site-main above. */
+  .site-main :where(.tool-features ul, .ui-howto-list, .ui-related-list) {
+    padding-inline-start: 0;
+    list-style: none;
+  }
+
+  .tool-features h3 {
+    margin-block: var(--space-4) var(--space-1);
+  }
+
+  .tool-features p {
+    margin-block-start: 0;
+  }
+
+  .guide-updated {
+    color: var(--color-text-muted);
+  }
+
   .breadcrumb {
     font-family: var(--text-body-sm-family);
     font-size: var(--text-body-sm-size);
     line-height: var(--text-body-sm-line-height);
     color: var(--color-text-muted);
+  }
+
+  /*
+   * One line, whatever the page's name: the current page (repeated in full by the H1) is cut with an
+   * ellipsis instead of wrapping the trail onto a second row. A long guide name wrapped in the
+   * fallback font but not in the web font, and the swap moved the whole page (P1-31, fonts.spec.ts).
+   */
+  .breadcrumb ol {
+    flex-wrap: nowrap;
+  }
+
+  .breadcrumb li {
+    flex-shrink: 0;
+  }
+
+  .breadcrumb li[aria-current='page'] {
+    flex-shrink: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .lead {

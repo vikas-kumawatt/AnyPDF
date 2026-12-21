@@ -1,0 +1,45 @@
+tool: OPT-01
+category: optimize
+name: Compress PDF
+title: Compress PDF files without uploading them
+description: Make PDFs smaller in your browser with presets or a target size. Compare before and after; files never leave your device. Free.
+lead: Make a PDF smaller so it fits in an email or a form upload, without sending it to anyone's server.
+steps:
+  - name: Add a PDF
+    text: Drop one or more files on the page or choose them from your device. Each file shows its current size.
+  - name: Choose how small
+    text: Pick a preset, or enter the size the file must fit under, such as 2 MB, and AnyPDF finds the settings for you.
+  - name: Check and download
+    text: Compare the result with the original side by side, see how much smaller it is, then save the new file.
+features:
+  - name: Presets for every need
+    text: Lossless removes waste without touching quality, Recommended balances size and sharpness, and Strong and Extreme go further for files that must be tiny.
+  - name: Target size
+    text: Tell AnyPDF the limit, for example under 2 MB for an application portal, and it compresses only as much as it needs to.
+  - name: Smart image compression
+    text: Each image is judged on its own. Photos are recompressed and resized, and black-and-white scans use a format made for them.
+  - name: Fonts and duplicates cleaned up
+    text: Embedded fonts are trimmed to the characters the document uses, and images or objects stored more than once are kept only once.
+  - name: Before and after comparison
+    text: See the original and the compressed page next to each other, with the new size and a quality score, before you save anything.
+  - name: Never larger than before
+    text: If compression would not make a file smaller, AnyPDF tells you and keeps the original instead of giving you a bigger file.
+tips:
+  - Start with Recommended. Text stays sharp and most image-heavy files shrink a lot.
+  - For a strict upload limit, use the target size instead of trying presets one by one.
+  - Files made mostly of text are often small already, so expect little change. Scans and photos shrink the most.
+  - Keep the original. Compression that reduces image quality can't be undone on the compressed copy.
+faq:
+  - question: Are my files uploaded to be compressed?
+    answer: No. Compression runs in your browser, on your device. Your PDF is never sent to a server, which is why AnyPDF can be used for confidential documents.
+  - question: How much smaller will my PDF get?
+    answer: It depends on what the file contains. Scanned pages and photos often shrink by more than half; files that are mostly text change less because they are small already.
+  - question: Will the text still be sharp?
+    answer: Yes. Text and vector drawings are not turned into images, so they stay sharp at every preset. Only images lose detail, and only with the stronger presets.
+  - question: Does compressing keep links, bookmarks and form fields?
+    answer: Yes. Compression changes how images, fonts and objects are stored, and leaves bookmarks, links, form fields and the page order as they were.
+  - question: Can I compress several PDFs at once?
+    answer: Yes. Add several files and each one is compressed with the same settings. Save them one by one or together.
+related:
+  - ORG-01
+privacy: Your PDFs are compressed by your browser on this device. They are never uploaded, AnyPDF has no account to sign in to, and the smaller file is saved only where you choose.

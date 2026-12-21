@@ -1,0 +1,45 @@
+tool: ORG-01
+category: organize
+name: Merge PDF
+title: Merge PDF files privately in your browser
+description: Combine PDFs into one file in your browser. Reorder files, pick pages and keep bookmarks and form fields. Free, and nothing is uploaded.
+lead: Combine several PDFs into one file, in the order you choose, without uploading them anywhere.
+steps:
+  - name: Add your PDFs
+    text: Drop the files on the page or choose them from your device. You can add more at any time, and each file shows its page count.
+  - name: Put them in order
+    text: Drag the files into the order you want. Open a file to pick only some of its pages, or leave it whole.
+  - name: Merge and download
+    text: Select Merge. The new PDF is built on your device and saved as a separate file, so your originals stay as they were.
+features:
+  - name: Any number of files
+    text: Merge two files or two hundred. The only limit is your device's memory, not an upload size or a daily quota.
+  - name: Choose pages from each file
+    text: Take a whole file, or type ranges such as 1-3, 7 to use only the pages you need from it.
+  - name: Bookmarks kept
+    text: Each file's bookmarks come across, and you can add one top-level bookmark per file so the merged PDF is easy to navigate.
+  - name: Forms that still work
+    text: Form fields from every file are kept and renamed where two files use the same field name, so no answer overwrites another.
+  - name: Links and labels preserved
+    text: Internal links, page labels and document details travel with their pages instead of being flattened away.
+  - name: Optional table of contents
+    text: Add a contents page at the start that lists each original file and the page it begins on.
+tips:
+  - Name your files in the order you want before adding them, and they arrive already sorted.
+  - If one of the PDFs is password-protected, you are asked for its password when you add it. Nothing fails silently.
+  - Merging scanned documents can make a large file. Run Compress PDF on the result before you email it.
+  - Turn on one bookmark per file when you combine chapters or invoices, so readers can jump straight to each part.
+faq:
+  - question: Are my files uploaded when I merge them?
+    answer: No. AnyPDF merges the files inside your browser, on your own device. They are never sent to a server, so nobody else can see them.
+  - question: Is there a limit on the number or size of files?
+    answer: AnyPDF sets no limit of its own and has no daily quota. Very large merges are limited only by how much memory your device has.
+  - question: Will the merged PDF keep bookmarks, links and form fields?
+    answer: Yes. Bookmarks, internal links, page labels and form fields are kept. Form fields with the same name in two files are renamed so both keep their values.
+  - question: Can I merge only some pages of a file?
+    answer: Yes. Open the file in the list and choose its pages, or type a range such as 2-5. The other pages are left out of the merged file.
+  - question: Does it work without an internet connection?
+    answer: Yes. Merging happens on your device, so once the page has loaded it needs no connection at all, and nothing waits on a server.
+related:
+  - OPT-01
+privacy: Your PDFs are read and merged by your browser on this device. They are never uploaded, AnyPDF has no account to sign in to, and the merged file is saved only where you choose.

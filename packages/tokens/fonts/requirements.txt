@@ -1,3 +1,5 @@
 # Pinned tools for packages/tokens/scripts/fonts.py (pnpm fonts:build). Output is byte-identical only with these versions.
 fonttools==4.61.1
 brotli==1.2.1
+# HarfBuzz shaping for the fallback faces' average width (kerning included). Apache-2.0; bundles HarfBuzz (MIT).
+uharfbuzz==0.57.0

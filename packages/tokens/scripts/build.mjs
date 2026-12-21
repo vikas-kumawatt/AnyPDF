@@ -242,6 +242,24 @@ export const firstFamily = (stack) =>
     .replace(/^['"]|['"]$/g, '') ?? '';
 
 /**
+ * The local face a fallback weight aliases: its own entry, or else the nearest weight (500 → the
+ * regular face, 600 → the bold one). Each weight still gets its own @font-face, sized to the web
+ * font at that weight: without one, 600 text matched the 700 face, sized for bold, and ran about
+ * 1 % wider than the semibold web font.
+ * @param {Record<string, FallbackFont> | undefined} faces
+ * @param {number} weight
+ * @returns {FallbackFont | undefined}
+ */
+export function nearestLocalFace(faces, weight) {
+  if (!faces) return undefined;
+  const weights = Object.keys(faces)
+    .filter((k) => /^\d+$/.test(k))
+    .map(Number)
+    .sort((a, b) => Math.abs(a - weight) - Math.abs(b - weight) || a - b);
+  return weights.length > 0 ? faces[String(weights[0])] : undefined;
+}
+
+/**
  * fonts.css: one @font-face per served file (font-display: swap, unicode-range from the subset's
  * real coverage), then the size-adjusted fallback faces. A fallback face aliases a local font
  * (Arial, Times New Roman or their metric clones) and scales it so its average advance width and
@@ -266,7 +284,7 @@ function fontsCss(manifest, built, urlBase) {
     if (!metrics)
       throw new Error(`fonts/build.json has no metrics for ${family.id}: run \`pnpm fonts:build\``);
     for (const weight of family.fallback.weights) {
-      const local = manifest.fallbackFonts[family.fallback.kind]?.[String(weight)];
+      const local = nearestLocalFace(manifest.fallbackFonts[family.fallback.kind], weight);
       const width = metrics.avgWidth[String(weight)];
       if (!local || !width)
         throw new Error(`No ${family.fallback.kind} ${String(weight)} fallback metrics`);
