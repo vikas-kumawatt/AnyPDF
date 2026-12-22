@@ -8,17 +8,11 @@ export const rotateTool = defineToolRun(rotateManifest, async (ctx, inputs, opti
   const assembler = await ctx.role('assembler');
   const rotate = Number(options.angle) as Rotation;
   const outputs = [];
-  for (const [i, input] of inputs.entries()) {
+  for (const [i] of inputs.entries()) {
     ctx.progress({ stage: 'rotate', page: i, total: inputs.length });
-    const handle = await loader.open(input.file, { signal: ctx.signal });
-    try {
-      if (handle.encrypted) ctx.warn('encryption-removed', i);
-    } finally {
-      await loader.close(handle);
-    }
-    const data = await assembler.createFrom([{ source: input.file, rotate }], {
-      signal: ctx.signal,
-    });
+    // Names the file in a password or open error (P1-21) and records whether it was encrypted.
+    await loader.close(await ctx.openInput(i));
+    const data = await assembler.createFrom([ctx.part(i, { rotate })], { signal: ctx.signal });
     outputs.push({ data, type: 'application/pdf', input: i });
   }
   ctx.progress({ stage: 'rotate', page: inputs.length, total: inputs.length });

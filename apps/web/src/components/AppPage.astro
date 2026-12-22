@@ -38,7 +38,7 @@ const tools = catalogue.ids().map((id) => ({
   <noscript><p>{t('app.noscript')}</p></noscript>
   <AppShell
     client:only="react"
-    i18n={islandMessages(locale.code, ['common', 'app', 'ui'])}
+    i18n={islandMessages(locale.code, ['common', 'app', 'ui', 'errors'])}
     tools={tools}
   />
   {/* The "new version" notice (P1-04). */}

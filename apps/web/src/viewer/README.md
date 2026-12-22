@@ -4,7 +4,7 @@ Task P1-17 (VIEW-01, [design.md §4.4](../../../../design.md#44-viewer-and-edito
 
 | File | What it does |
 |---|---|
-| `ViewerScreen.tsx` | Opening: the file picker, `?file=<id>` and the list of PDFs in the workspace storage (`openAppStorage()`); open errors (a short local mapping until P1-20; passwords are P1-21). Warms the PDFium pool on arrival. |
+| `ViewerScreen.tsx` | Opening: the file picker, `?file=<id>` and the list of PDFs in the workspace storage (`openAppStorage()`); open errors (a short local mapping, still-open "Viewer: describe its errors with `describeError`"). An encrypted file asks for its password (P1-21, `withPassword` + `usePasswordPrompt` from `@anypdf/tool-kit`), again after a wrong one; the password stays in the session's `DocumentRef` (memory only, so any PDFium worker can reopen the file) until the document is closed. Cancel shows `describeError`'s password panel with "Enter password" and "Choose another file". Warms the PDFium pool on arrival. |
 | `Viewer.tsx` | Toolbar, sidebar, the virtualised page stack, zoom, find, night mode, presentation, print, keyboard shortcuts. |
 | `PageView.tsx` | One page: the bitmap, high-zoom tiles, the text layer, search highlights, a per-page error. `RenderCanvas` asks the worker pool for an `ImageBitmap` and cancels on unmount. |
 | `Sidebar.tsx` | Virtualised thumbnails and the outline. |

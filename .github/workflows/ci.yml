@@ -219,6 +219,12 @@ jobs:
         env:
           ANYPDF_REQUIRE_WASM: '1'
         run: pnpm exec vitest run --project errors
+      # The password flow (P1-21): pdf-lib opens encrypted inputs with the password, qpdf puts it
+      # back on the result.
+      - name: Password flow tests on pdf-lib and qpdf
+        env:
+          ANYPDF_REQUIRE_WASM: '1'
+        run: pnpm exec vitest run --project web src/tools/tools.engines.test.ts
 
   # ---------------------------------------------------------------------------
   # TODO placeholders. Each is disabled until the task named in it enables it.

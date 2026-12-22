@@ -110,12 +110,12 @@ describe('framework tools', () => {
     expect(result.warnings).toEqual([]);
   });
 
-  it('a file that needs a password fails with password-required (the P1-21 prompt hooks in here)', async () => {
+  it('without a password provider, a file that needs a password fails with password-required for that input', async () => {
     const rotate = catalogue.get('ORG-06');
     if (rotate === undefined) throw new Error('ORG-06');
     await expect(
       runTool(jobs(), rotate, [corpus('encrypted/aes-256-user-password.pdf')], { angle: '90' }),
-    ).rejects.toMatchObject({ code: 'password-required' });
+    ).rejects.toMatchObject({ code: 'password-required', details: { input: 0 } });
   });
 
   it('Merge offers Rotate as the next step', () => {

@@ -1,5 +1,7 @@
+import { isEngineError } from '@anypdf/engine-api';
+import { describeError, RepairFailedError, type ErrorAction } from '@anypdf/errors';
 import { formatList, type IslandI18n, type MessageParams } from '@anypdf/i18n';
-import { classifyError, isCancellation, type JobFailure, type JobProgress } from '@anypdf/jobs';
+import { isCancellation, type JobProgress } from '@anypdf/jobs';
 import {
   acceptAttribute,
   canSaveToFolder,
@@ -9,6 +11,7 @@ import {
   describeOptions,
   handOff,
   hasHandoff,
+  inputOf,
   outputName,
   patternProblem,
   PresetStore,
@@ -28,15 +31,23 @@ import {
   OptionsForm,
   PresetBar,
   ResultPanel,
-  RunError,
   RunProgress,
   useLooseT,
+  usePasswordPrompt,
   type OutputPreview,
 } from '@anypdf/tool-kit/react';
-import { Button, DropZone, FileCard, StatusMessage, UiProvider, useUi } from '@anypdf/ui';
+import {
+  Button,
+  DropZone,
+  ErrorPanel,
+  FileCard,
+  StatusMessage,
+  UiProvider,
+  useUi,
+} from '@anypdf/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JobScheduler } from '@anypdf/jobs';
-import { createAppScheduler, type AppPools } from '../jobs/scheduler.ts';
+import { appHasQpdf, createAppScheduler, type AppPools } from '../jobs/scheduler.ts';
 import { beginJob } from '../pwa/update.ts';
 import { catalogue } from '../tools/manifests.ts';
 import { renderPreview } from '../tools/preview.ts';
@@ -60,7 +71,7 @@ export interface ContinueLink {
 
 export interface ToolAppProps {
   toolId: string;
-  /** Messages for the `ui`, `app` and `tools` namespaces, from `islandMessages(locale, […])`. */
+  /** Messages for the `ui`, `app`, `tools` and `errors` namespaces, from `islandMessages(locale, […])`. */
   i18n: IslandI18n;
   /** Tools that take this tool's output, with their names and URLs (built by ToolLayout). */
   continueWith?: readonly ContinueLink[];
@@ -114,14 +125,32 @@ function toolJobs(): ToolJobs {
   return {
     runTool: (id, inputs, options, o) => jobs().run('tools', 'run', [id, inputs, options], o),
     zip: (entries, o) => jobs().run('tools', 'zip', [entries], o),
+    // Putting a password back on a result needs qpdf (P1-12); without it the prompt says the
+    // result won't have one, and the result panel warns (P1-21).
+    ...(appHasQpdf()
+      ? { encrypt: (source, options, o) => jobs().run('qpdf', 'encrypt', [source, options], o) }
+      : {}),
   };
+}
+
+/** What the tool's error panel can do here (`describeError` actions; the rest are not offered). */
+function supportedActions(): readonly ErrorAction[] {
+  return [
+    'enter-password',
+    'retry-password',
+    'retry',
+    'choose-another-file',
+    'reload',
+    // Repairing a copy needs qpdf (packages/errors README, "Repair flow").
+    ...(appHasQpdf() ? (['try-repair'] as const) : []),
+  ];
 }
 
 type Phase =
   | { readonly kind: 'idle' }
   | { readonly kind: 'running'; readonly progress: JobProgress | undefined }
   | { readonly kind: 'done'; readonly result: ToolResult }
-  | { readonly kind: 'failed'; readonly failure: JobFailure };
+  | { readonly kind: 'failed'; readonly error: unknown };
 
 interface Notice {
   readonly status: 'success' | 'info' | 'error';
@@ -165,6 +194,8 @@ function ToolWorkbench({
   // The result already saved to the workspace, so the button doesn't add it twice.
   const [savedResult, setSavedResult] = useState<ToolResult | undefined>();
   const controller = useRef<AbortController | undefined>(undefined);
+  const filesPane = useRef<HTMLDivElement>(null);
+  const prompt = usePasswordPrompt();
   const numbered = manifest.outputs.cardinality === 'many';
   const usedPattern = pattern === '' || patternProblem(pattern) !== undefined ? undefined : pattern;
 
@@ -224,7 +255,7 @@ function ToolWorkbench({
 
   const problem: InputProblem | undefined = checkInputs(manifest, files);
 
-  const run = async () => {
+  const run = async (inputs: readonly File[] = files) => {
     const checked = validateOptions(manifest.options, options);
     if (!checked.ok) {
       setInvalid(checked.fields);
@@ -241,9 +272,10 @@ function ToolWorkbench({
     // A pending "Reload" (P1-04) waits until this run has finished.
     const endJob = beginJob();
     try {
-      const result = await runTool(toolJobs(), manifest, files, checked.value, {
+      const result = await runTool(toolJobs(), manifest, inputs, checked.value, {
         pattern: usedPattern,
         signal: abort.signal,
+        passwords: prompt.ask,
         onProgress: (progress) => {
           setPhase((p) => (p.kind === 'running' ? { kind: 'running', progress } : p));
         },
@@ -262,11 +294,63 @@ function ToolWorkbench({
         setPhase({ kind: 'idle' });
         setNotice({ status: 'info', message: t('app.tool.cancelled') });
       } else {
-        setPhase({ kind: 'failed', failure: classifyError(error) });
+        setPhase({ kind: 'failed', error });
       }
     } finally {
       endJob();
       if (controller.current === abort) controller.current = undefined;
+    }
+  };
+
+  /**
+   * "Repair a copy" (P1-20) of the input the error names, then the run again with the copy. The file
+   * on the device is untouched; the copy replaces it in this tool's list only.
+   */
+  const repairAndRun = async (index: number) => {
+    const file = files[index];
+    if (file === undefined) return;
+    setPhase({ kind: 'running', progress: undefined });
+    let next: File[];
+    try {
+      const repaired = await jobs().run('qpdf', 'repair', [file], { priority: 'interactive' });
+      const copy = new File([repaired.bytes as Uint8Array<ArrayBuffer>], file.name, {
+        type: file.type,
+      });
+      next = files.map((f, i) => (i === index ? copy : f));
+    } catch (error) {
+      // qpdf couldn't rebuild it: `repair/failed`. Anything else (cancelled, no engine) as it is.
+      const unrepairable =
+        isEngineError(error, 'damaged-file') || isEngineError(error, 'not-a-pdf');
+      setPhase({ kind: 'failed', error: unrepairable ? new RepairFailedError() : error });
+      return;
+    }
+    setFiles(next);
+    setNotice({ status: 'info', message: t('errors.repair.done') });
+    await run(next);
+  };
+
+  const onErrorAction = (action: ErrorAction, error: unknown) => {
+    const index = inputOf(error);
+    switch (action) {
+      case 'enter-password':
+      case 'retry-password':
+      case 'retry':
+        void run();
+        return;
+      case 'try-repair':
+        if (index !== undefined) void repairAndRun(index);
+        return;
+      case 'choose-another-file':
+        // Take out the file that failed (when the error names it), then open the picker.
+        if (index !== undefined) setFiles((current) => current.filter((_, i) => i !== index));
+        reset();
+        filesPane.current?.querySelector<HTMLInputElement>('input[type="file"]')?.click();
+        return;
+      case 'reload':
+        window.location.reload();
+        return;
+      default:
+        return;
     }
   };
 
@@ -363,7 +447,7 @@ function ToolWorkbench({
   return (
     <>
       <div className="tk-panes">
-        <div className="tk-pane tk-files" data-tk-files="">
+        <div className="tk-pane tk-files" data-tk-files="" ref={filesPane}>
           <DropZone
             accept={acceptAttribute(manifest.inputs)}
             acceptLabel={accepts}
@@ -465,13 +549,14 @@ function ToolWorkbench({
         />
       ) : null}
       {phase.kind === 'failed' ? (
-        <RunError
-          failure={phase.failure}
-          onRetry={() => {
-            void run();
+        <FailurePanel
+          error={phase.error}
+          onAction={(action) => {
+            onErrorAction(action, phase.error);
           }}
         />
       ) : null}
+      {prompt.dialog}
       {result !== undefined ? (
         <ResultPanel
           outputs={result.outputs}
@@ -504,6 +589,30 @@ function ToolWorkbench({
         />
       ) : null}
     </>
+  );
+}
+
+/**
+ * A failed run, through `describeError` (P1-20): what happened, why, what you can do, and the
+ * actions this island can carry out. `data-tk-error` holds the error class for tests.
+ */
+function FailurePanel({
+  error,
+  onAction,
+}: {
+  error: unknown;
+  onAction: (action: ErrorAction) => void;
+}) {
+  const description = describeError(error);
+  return (
+    <div data-tk-error={description.errorClass}>
+      <ErrorPanel
+        live
+        error={description}
+        onAction={onAction}
+        supportedActions={supportedActions()}
+      />
+    </div>
   );
 }
 
