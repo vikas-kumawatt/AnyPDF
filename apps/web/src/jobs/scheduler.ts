@@ -42,6 +42,21 @@ export interface AppSchedulerOptions {
   readonly qpdf?: () => QpdfWorkerConfig | Promise<QpdfWorkerConfig>;
 }
 
+/**
+ * The app's qpdf runtime. None yet: qpdf has no published build, and the pack manager (P1-07) will
+ * hand it over (still-open.md "qpdf: hand the qpdf pool its runtime from the engine pack").
+ * TODO(P1-07): set it from the installed qpdf pack.
+ */
+const APP_QPDF: AppSchedulerOptions['qpdf'] = undefined;
+
+/**
+ * Whether the app's scheduler can run qpdf jobs (encrypt, repair). Screens offer "Keep this password
+ * on the result" (P1-21) and "Repair a copy" (P1-20) only when it can.
+ */
+export function appHasQpdf(): boolean {
+  return APP_QPDF !== undefined;
+}
+
 export function createAppScheduler(options: AppSchedulerOptions = {}): JobScheduler<AppPools> {
   const pdfium: PoolSpec = {
     size: options.pdfiumWorkers ?? defaultPoolSize(),
@@ -51,7 +66,7 @@ export function createAppScheduler(options: AppSchedulerOptions = {}): JobSchedu
       wasmUrl: engines.pdfium.wasm,
     }),
   };
-  const qpdfConfig = options.qpdf;
+  const qpdfConfig = options.qpdf ?? APP_QPDF;
   const qpdf: PoolSpec = {
     size: options.qpdfWorkers ?? 1,
     graceMs: 0,

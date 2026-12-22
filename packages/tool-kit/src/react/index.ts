@@ -16,5 +16,6 @@ export {
   type OutputPreview,
   type ResultPanelProps,
 } from './ResultPanel.tsx';
-export { RunError, RunProgress, type RunErrorProps, type RunProgressProps } from './RunStatus.tsx';
+export { usePasswordPrompt, type PasswordPrompt } from './PasswordPrompt.tsx';
+export { RunProgress, type RunProgressProps } from './RunStatus.tsx';
 export { BatchReport, type BatchReportProps } from './BatchReport.tsx';

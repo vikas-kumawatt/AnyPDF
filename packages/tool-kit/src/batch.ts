@@ -22,6 +22,7 @@ import { acceptsFile, type ToolManifest } from './manifest';
 import { uniqueNames } from './naming';
 import type { OptionsOf, OptionsSchema } from './options';
 import { runTool, zipOutputs, type NamedOutput, type ToolJobs } from './runner';
+import type { PasswordProvider } from './passwords';
 import type { ToolWarning } from './worker';
 
 /**
@@ -29,7 +30,8 @@ import type { ToolWarning } from './worker';
  * - `running`: its run is in the worker.
  * - `done`: outputs ready.
  * - `failed`: the run failed; `error` says why (describe it with `describeError`, `@anypdf/errors`).
- * - `needs-password`: the file is encrypted with a password (TODO(P1-21): ask for it and retry).
+ * - `needs-password`: the file needs a password and none was given: the prompt was cancelled, or
+ *   the batch has no `passwords` provider. `retry` asks again.
  * - `skipped`: never run: a file type the tool doesn't read, or removed from the queue.
  * - `cancelled`: stopped by the person before it finished.
  */
@@ -86,6 +88,11 @@ export interface BatchConfig {
    * every key is this batch's own, so `dispose()` removes exactly its files.
    */
   readonly spill?: boolean;
+  /**
+   * Asks for the password of a file that needs one (P1-21; `usePasswordPrompt` in React). Each file
+   * is asked for on its own, while the other runs go on. Without it such files end `needs-password`.
+   */
+  readonly passwords?: PasswordProvider | undefined;
   /** For tests: the batch's key prefix (A–Z, a–z, 0–9, `_`, `-`; at least 8). */
   readonly key?: string;
 }
@@ -123,6 +130,7 @@ export class Batch<S extends OptionsSchema = OptionsSchema> {
   readonly #options: OptionsOf<S>;
   readonly #concurrency: number;
   readonly #pattern: string | undefined;
+  readonly #passwords: PasswordProvider | undefined;
   readonly #key: string | undefined;
   readonly #entries: Entry[] = [];
   readonly #listeners = new Set<() => void>();
@@ -147,6 +155,7 @@ export class Batch<S extends OptionsSchema = OptionsSchema> {
     this.#options = options;
     this.#concurrency = Math.max(1, Math.floor(config.concurrency ?? 2));
     this.#pattern = config.pattern;
+    this.#passwords = config.passwords;
     this.#key = (config.spill ?? true) && jobs.discard !== undefined ? key : undefined;
     this.#snapshot = this.#build();
   }
@@ -297,6 +306,7 @@ export class Batch<S extends OptionsSchema = OptionsSchema> {
       const result = await runTool(this.#jobs, this.manifest, [entry.file], this.#options, {
         pattern: this.#pattern,
         signal: controller.signal,
+        passwords: this.#passwords,
         priority: 'batch',
         spillKey:
           this.#key === undefined
@@ -317,8 +327,7 @@ export class Batch<S extends OptionsSchema = OptionsSchema> {
       if (isCancellation(error)) {
         entry.status = 'cancelled';
       } else if (classifyError(error).kind === 'password') {
-        // TODO(P1-21): ask for the password through the password provider P1-21 adds for batch,
-        // then run this file again with it. Until then the person sees "needs a password".
+        // The prompt was cancelled (runTool asked and got no password), or there is no provider.
         entry.status = 'needs-password';
         entry.error = error;
       } else {

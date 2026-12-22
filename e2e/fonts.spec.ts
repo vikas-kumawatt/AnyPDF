@@ -9,9 +9,12 @@ import { expect, test } from './fixtures.ts';
  *   font responses held back so the fallback faces really paint first. A control run without the
  *   mis-sized fallback faces must shift, so the measurement can fail. Both run at desktop and phone
  *   widths (a narrow column re-wraps more).
- * Font rendering checks need the Chrome DevTools Protocol, so this file runs in Chromium only.
+ * - A page downloads only the script fonts its own content needs: the language switcher's names of
+ *   the other languages use system fonts (token `font.language-name`), so an English page fetches
+ *   no Arabic, Devanagari or CJK file. Before that fix every page fetched all of them (1.6 MiB).
+ * The requests check runs in every browser; the font rendering checks need the Chrome DevTools
+ * Protocol, so they run in Chromium only.
  */
-test.skip(({ browserName }) => browserName !== 'chromium', 'Uses the Chrome DevTools Protocol');
 
 const FONT_DELAY_MS = 1_000;
 /** "≈ 0": the swap may move text by a fraction of a pixel. Good CLS is < 0.1 (web.dev). */
@@ -59,7 +62,10 @@ async function fontSwapCls(
 }
 
 /** The platform fonts Chromium used to draw the text of the first element matching `selector`. */
-async function platformFonts(page: Page, selector: string): Promise<string[]> {
+async function platformFontDetails(
+  page: Page,
+  selector: string,
+): Promise<{ familyName: string; isCustomFont: boolean }[]> {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('DOM.enable');
   await cdp.send('CSS.enable');
@@ -67,10 +73,57 @@ async function platformFonts(page: Page, selector: string): Promise<string[]> {
   const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector });
   const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
   await cdp.detach();
-  return fonts.map((f) => f.familyName);
+  return fonts.map(({ familyName, isCustomFont }) => ({ familyName, isCustomFont }));
 }
 
+async function platformFonts(page: Page, selector: string): Promise<string[]> {
+  return (await platformFontDetails(page, selector)).map((f) => f.familyName);
+}
+
+/** The subset a served font file belongs to, from its name (fonts/manifest.json subsets). */
+function subsetOf(url: string): string {
+  const match = /-(latin-ext|latin|arabic|devanagari|cjk-sc|cjk-ja)(?:-\d+)?\.[^./]+\.woff2$/.exec(
+    url,
+  );
+  return match?.[1] ?? `unknown: ${url}`;
+}
+
+test.describe('font downloads', () => {
+  // Per page, the subsets its own content needs. The other languages' names in the switcher must
+  // not add theirs (P1-27 fix): every page used to fetch arabic, devanagari, cjk-sc and cjk-ja.
+  const pages: Record<string, string[]> = {
+    '/': ['latin', 'latin-ext'],
+    '/en/': ['latin', 'latin-ext'],
+    '/en/merge-pdf/': ['latin', 'latin-ext'],
+    '/en/workspace/': ['latin', 'latin-ext'],
+    '/ar/': ['latin', 'latin-ext', 'arabic'],
+    '/hi/': ['latin', 'latin-ext', 'devanagari'],
+    '/ja/': ['latin', 'latin-ext', 'cjk-ja'],
+  };
+  for (const [path, allowed] of Object.entries(pages)) {
+    test(`${path} downloads only the fonts its own content needs`, async ({ page }) => {
+      const subsets = new Set<string>();
+      page.on('request', (r) => {
+        if (r.resourceType() === 'font') subsets.add(subsetOf(r.url()));
+      });
+      await page.goto(path);
+      // Script fonts are requested after load, once the text using them is laid out.
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        [...subsets].filter((s) => !allowed.includes(s)),
+        'unexpected font files',
+      ).toEqual([]);
+      // The locale's own script font still loads for its own text (the language's name).
+      const own = allowed.filter((s) => !s.startsWith('latin'));
+      expect([...subsets].filter((s) => own.includes(s)).sort()).toEqual(own.sort());
+    });
+  }
+});
+
 test.describe('fonts', () => {
+  test.skip(({ browserName }) => browserName !== 'chromium', 'Uses the Chrome DevTools Protocol');
+
   for (const path of ['/en/', '/ar/', '/hi/', '/ja/', '/en/merge-pdf/']) {
     test(`${path}: every font is self-hosted and loads`, async ({ page, baseURL }) => {
       const origin = new URL(baseURL ?? '').origin;
@@ -131,25 +184,57 @@ test.describe('fonts', () => {
     await page.evaluate(() => document.fonts.ready);
     expect(await platformFonts(page, 'h1')).toEqual(['AnyPDF Display']);
     expect(await platformFonts(page, 'main p')).toEqual(['Instrument Sans']);
-    // The footer's language links carry lang=…, so the :lang() font tokens apply.
-    const scripts: Record<string, string> = {
-      ar: 'Noto Sans Arabic',
-      hi: 'Noto Sans Devanagari',
-      'zh-Hans': 'Noto Sans SC',
-      ja: 'Noto Sans JP',
+    // A locale's own page draws its script in its bundled font: its name in the header and the
+    // footer (the only text in the script until the catalogue is translated).
+    const scripts: Record<string, [string, string]> = {
+      ar: ['/ar/', 'Noto Sans Arabic'],
+      hi: ['/hi/', 'Noto Sans Devanagari'],
+      'zh-Hans': ['/zh-hans/', 'Noto Sans SC'],
+      ja: ['/ja/', 'Noto Sans JP'],
     };
-    for (const [code, family] of Object.entries(scripts)) {
-      const selector = `.site-footer a[lang="${code}"]`;
-      // The footer text is laid out on load, so its script fonts are requested with the page.
+    for (const [code, [path, family]] of Object.entries(scripts)) {
+      await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
       // Chromium reports name ID 1, which in the variable CJK fonts is "Noto Sans SC Thin".
-      expect((await platformFonts(page, selector)).join(), code).toMatch(
-        new RegExp(`(^|,)${family}`),
+      const own = new RegExp(`(^|,)${family}`);
+      expect((await platformFonts(page, '.site-header summary')).join(), code).toMatch(own);
+      expect((await platformFonts(page, `.site-footer a[lang="${code}"]`)).join(), code).toMatch(
+        own,
       );
     }
-    await page.goto('/ar/');
-    await page.evaluate(() => document.fonts.ready);
-    expect(await platformFonts(page, '.site-footer a[lang="ar"]')).toContain('Noto Sans Arabic');
+  });
+
+  test("the other languages' names draw in system fonts, with no missing glyphs", async ({
+    page,
+  }) => {
+    for (const path of ['/en/', '/']) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const list = path === '/' ? 'main nav' : '.site-footer .language-switcher';
+      // Where a missing glyph is drawn: a character no font has, in a link styled like the others.
+      await page.locator(`${list} ul`).evaluate((ul) => {
+        const a = document.createElement('a');
+        a.id = 'missing-glyph';
+        a.dataset['localeLink'] = 'xx';
+        a.lang = 'ar';
+        a.textContent = String.fromCodePoint(0xf2000);
+        ul.append(a);
+      });
+      const notdef = await platformFonts(page, '#missing-glyph');
+      for (const code of ['ar', 'hi', 'zh-Hans', 'ja']) {
+        const fonts = await platformFontDetails(page, `${list} a[lang="${code}"]`);
+        const where = `${path} ${code}: ${JSON.stringify(fonts)}`;
+        expect(fonts.length, where).toBeGreaterThan(0);
+        expect(
+          fonts.filter((f) => f.isCustomFont),
+          `${where}: no web font`,
+        ).toEqual([]);
+        expect(
+          fonts.filter((f) => notdef.includes(f.familyName)),
+          `${where}: no glyph drawn in ${notdef.join()}`,
+        ).toEqual([]);
+      }
+    }
   });
 
   for (const viewport of [

@@ -22,7 +22,10 @@ const manifest = defineTool({
   drops: [],
 });
 
-/** Holds files named `hold*` until released, fails `bad*` and `locked*`, else echoes with a mark. */
+/**
+ * Holds files named `hold*` until released, fails `bad*`, wants the password `Zq7-unlock` for `locked*`
+ * (naming the input, like `ctx.openInput`), else echoes with a mark.
+ */
 function tool(state: { running: number; peak: number; release: Set<() => void> }) {
   return defineToolRun(manifest, async (ctx, inputs, options) => {
     const input = inputs[0];
@@ -46,7 +49,10 @@ function tool(state: { running: number; peak: number; release: Set<() => void> }
       }
       await Promise.resolve();
       if (input.name.startsWith('bad')) throw new EngineError('damaged-file', 'broken');
-      if (input.name.startsWith('locked')) throw new EngineError('password-required', 'locked');
+      if (input.name.startsWith('locked') && input.password !== 'Zq7-unlock') {
+        const code = input.password === undefined ? 'password-required' : 'wrong-password';
+        throw new EngineError(code, 'locked', { details: { input: 0 } });
+      }
       if (input.name.startsWith('warn')) ctx.warn('encryption-removed', 0);
       const body = await input.file.text();
       return [
@@ -234,6 +240,43 @@ describe('Batch', () => {
       'needs-password': 1,
       skipped: 1,
     });
+  });
+
+  it('asks for each locked file through the password provider; Cancel leaves it needs-password', async () => {
+    const { jobs } = setup();
+    const asked: string[] = [];
+    let answers = ['Zq7-unlock', undefined, 'nope', 'Zq7-unlock'];
+    const batch = new Batch(
+      jobs,
+      manifest,
+      { mark: 'A' },
+      {
+        key: 'batch-test-locked',
+        passwords: (request) => {
+          asked.push(`${request.fileName}:${request.reason}`);
+          const [password, ...rest] = answers;
+          answers = rest;
+          return Promise.resolve(password === undefined ? undefined : { password });
+        },
+      },
+    );
+    batch.add([pdf('locked-1.pdf', '1'), pdf('one.pdf'), pdf('locked-2.pdf', '2')]);
+    await batch.settled();
+    const items = batch.getSnapshot().items;
+    expect(items.map((i) => i.status)).toEqual(['done', 'done', 'needs-password']);
+    expect(await items[0]?.outputs[0]?.blob.text()).toBe('A1');
+    // Trying again asks again: a wrong password, then the right one.
+    batch.retry(2);
+    await batch.settled();
+    expect(batch.getSnapshot().items[2]?.status).toBe('done');
+    expect(asked).toEqual([
+      'locked-1.pdf:required',
+      'locked-2.pdf:required',
+      'locked-2.pdf:required',
+      'locked-2.pdf:wrong',
+    ]);
+    // The password is in no snapshot.
+    expect(JSON.stringify(batch.getSnapshot(), (_k, v: unknown) => v)).not.toContain('Zq7');
   });
 
   it('cancels one file or all, skips queued files, and retries', async () => {

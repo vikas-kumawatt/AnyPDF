@@ -13,8 +13,8 @@ import { syntheticPdf } from './lib/synthetic-pdf.ts';
 /**
  * P1-22 acceptance (PRD AUTO-01, ORG-22): batch mode on Rotate PDF's real page, under the production
  * CSP. A 100-file batch completes with a per-file report (done, failed with the P1-20 message, needs
- * a password, skipped), duplicate names get suffixes in the ZIP, and failed files can be retried and
- * a running batch cancelled. Inputs are generated synthetic PDFs (`e2e/lib/synthetic-pdf.ts`) plus
+ * a password when its prompt is cancelled, skipped), duplicate names get suffixes in the ZIP, and
+ * failed or locked files can be retried and a running batch cancelled. Inputs are generated synthetic PDFs (`e2e/lib/synthetic-pdf.ts`) plus
  * two corpus files; no personal data.
  *
  * WebKit runs in a persistent context (e2e/lib/persistent-webkit.ts), where it has OPFS: batch
@@ -80,6 +80,10 @@ const rows = (page: Page, status: string) =>
  * cores); the bound is for CI machines and WebKit's slower workers, not a retry.
  */
 const BATCH_MS = 60_000;
+/** The corpus's user password (`bench/src/corpus`), not a secret. */
+const USER_PASSWORD = 'bench-user';
+const dialog = (page: Page) => page.getByRole('dialog', { name: 'Enter the password' });
+const passwordField = (page: Page) => dialog(page).locator('[data-password-input]');
 
 /** 97 synthetic files, ten of them all called `scan.pdf`, plus a password-protected, a damaged and a text file. */
 function hundredFiles() {
@@ -110,6 +114,13 @@ test('a 100-file batch completes with a per-file report and a ZIP with duplicate
   await page.getByRole('radio', { name: '180°' }).check();
   await page.locator('[data-tk-run]').click();
 
+  // The encrypted file asks for its password (P1-21) while the other runs go on; Cancel leaves it
+  // as "needs a password".
+  await expect(dialog(page)).toContainText('aes-256-user-password.pdf is protected', {
+    timeout: BATCH_MS,
+  });
+  await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog(page)).toBeHidden();
   await expect(report(page)).toHaveAttribute('data-tk-batch-active', 'false', {
     timeout: BATCH_MS,
   });
@@ -155,6 +166,18 @@ test('a 100-file batch completes with a per-file report and a ZIP with duplicate
   );
   expect(new Set(await rotations(entries['page-096-rotated.pdf'] ?? new Uint8Array()))).toEqual(
     new Set([180]),
+  );
+
+  // Trying the encrypted file again asks again; with its password it is rotated too.
+  await row('aes-256-user-password.pdf')
+    .getByRole('button', { name: 'Try aes-256-user-password.pdf again' })
+    .click();
+  await expect(passwordField(page)).toBeFocused();
+  await passwordField(page).fill(USER_PASSWORD);
+  await dialog(page).getByRole('button', { name: 'Unlock' }).click();
+  await expect(row('aes-256-user-password.pdf')).toHaveAttribute('data-tk-batch-status', 'done');
+  await expect(row('aes-256-user-password.pdf').locator('[data-tk-output-name]')).toHaveText(
+    'aes-256-user-password-rotated.pdf',
   );
 
   // Retrying the failed file runs it again (and it fails again: it isn't a PDF).

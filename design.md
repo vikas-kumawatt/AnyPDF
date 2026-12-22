@@ -150,6 +150,7 @@ Each `text.*` role compiles to a utility (`.text-h1` and so on) that sets family
   - `hi`: `Noto Serif Devanagari` / `Noto Sans Devanagari`
   - `zh`, `ja`, `ko`: `Noto Serif SC/JP/KR` / `Noto Sans SC/JP/KR`, loaded as `unicode-range` slices. v1.0 ships SC and JP with the level-1 characters of GB 2312 and JIS X 0208; rarer characters fall back to system fonts
   - `ru`, `uk` (if added): Playfair Display covers the headings; the body uses a sans fallback with Cyrillic support
+- **Other languages' names** (the language switcher, the root chooser) use `font.language-name`: the Latin body stack, then the system's font for each script. A page downloads only the script fonts its own content needs; drawing every script's web font for one word each cost every page about 1.6 MiB (P1-27 follow-up, 2026-12-22).
 - To change a font later, edit `font.family.serif` / `font.family.sans` (or one locale override), replace the font files in `packages/tokens/fonts/`, and rebuild. Nothing else changes.
 - **Fonts inside output PDFs** (page numbers, watermarks, headers) are document content, not UI. Users can pick any bundled font, and the defaults come from `output.font.*` tokens.
 

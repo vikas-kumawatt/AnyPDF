@@ -11,6 +11,7 @@ export * from './manifest';
 export * from './naming';
 export * from './options';
 export * from './presets';
+export * from './passwords';
 export * from './runner';
 export type { SpillStore, ToolInput, ToolJobResult, ToolOutputData, ToolWarning } from './worker';
 export type { ZipEntry } from './zip';

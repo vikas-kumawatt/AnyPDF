@@ -214,7 +214,9 @@ function BatchRow({
               {t('app.tool.batch.cancelOne', { name })}
             </Button>
           ) : null}
-          {item.status === 'failed' || item.status === 'cancelled' ? (
+          {item.status === 'failed' ||
+          item.status === 'needs-password' ||
+          item.status === 'cancelled' ? (
             <Button
               variant="ghost"
               onClick={() => {
