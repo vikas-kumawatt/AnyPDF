@@ -855,6 +855,15 @@
     margin: 0;
   }
 
+  .ui-password-dialog-body {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .ui-password-dialog-body p {
+    margin: 0;
+  }
+
   .ui-pack-facts {
     display: grid;
     gap: var(--space-2);
