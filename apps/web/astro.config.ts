@@ -5,6 +5,7 @@ import { defineConfig } from 'astro/config';
 import { readBuildInfo } from './scripts/lib/build-info.ts';
 import { enginesIntegration } from './scripts/lib/engines.ts';
 import { securityHeadersDev } from './scripts/lib/dev-headers.ts';
+import { thirdPartyVitePlugin } from './scripts/lib/third-party.ts';
 import { SITE_ORIGIN } from './src/site/site-config.ts';
 
 /**
@@ -23,6 +24,9 @@ import { SITE_ORIGIN } from './src/site/site-config.ts';
  * - Asset names never start with "_": Astro names a page's CSS after its file (`[tool].astro` gives
  *   `_tool_.css`), and Cloudflare Pages' special files (`_headers`, `_redirects`) are why the preview
  *   server (scripts/serve.ts) refuses such names. `assetFileNames` strips the leading underscores.
+ * - `virtual:anypdf/third-party` holds every third-party notice the build ships, collected from the
+ *   installed packages, the engine and font manifests and the served packs (scripts/lib/third-party.ts,
+ *   P1-18): the licences page and /third-party-licenses.txt render it.
  * - `__ANYPDF_BUILD__` (the app version and commit) is compiled in for the diagnostics panel
  *   (scripts/lib/build-info.ts, P1-23).
  * - Tailwind v4 through its Vite plugin: src/styles/base.css imports it, then the design tokens
@@ -42,6 +46,7 @@ export default defineConfig({
     plugins: [
       tailwindcss(),
       securityHeadersDev(fileURLToPath(new URL('./public/_headers', import.meta.url))),
+      thirdPartyVitePlugin(),
     ],
     worker: {
       format: 'es',

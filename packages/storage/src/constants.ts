@@ -31,3 +31,12 @@ export const OPFS_TEMP_DIR = 'tmp';
  * Clear-all keeps these unless the user also removes the offline app (ADR-0004 §6, question 1).
  */
 export const PRECACHE_PREFIX = 'anypdf-precache';
+
+/**
+ * IndexedDB databases the service worker owns (P1-04): Workbox's ExpirationPlugin keeps the URLs and
+ * times of the runtime-cached pages and fonts there, never user data. The worker holds a connection
+ * open, so deleting the database is blocked while it runs (P1-18: clear-all waited 5 s and reported
+ * it left, whenever the worker had opened it). Clear-all empties it instead when it keeps the offline
+ * app, and deletes it with the app otherwise.
+ */
+export const OFFLINE_APP_DATABASES: readonly string[] = ['workbox-expiration'];

@@ -21,6 +21,18 @@ function sameColour(a: string, b: string | number | undefined): void {
 async function open(page: Page, url: string): Promise<void> {
   await page.goto(url);
   await page.waitForLoadState('networkidle');
+  // Settings (P1-18) fills in from storage after load, which network idle doesn't cover.
+  if (url.endsWith('/settings/')) {
+    await expect(page.locator('.settings-languages[data-ready="true"]')).toBeVisible();
+    await expect(page.locator('[data-packs="ready"]')).toBeVisible();
+    for (const [attr, pending] of [
+      ['data-files-kept', 'checking'],
+      ['data-persistence', 'checking'],
+      ['data-storage-usage', 'unknown'],
+    ] as const) {
+      await expect(page.locator(`[${attr}]`)).not.toHaveAttribute(attr, pending);
+    }
+  }
 }
 
 /**
@@ -72,8 +84,11 @@ async function changeSystemScheme(page: Page, colorScheme: 'light' | 'dark'): Pr
 const rootAttr = (page: Page, name: string) =>
   page.evaluate((n) => document.documentElement.getAttribute(n), name);
 
+/** The header's theme switch; Settings (P1-18) has a second `[data-theme-control]`. */
+const HEADER_THEME = '#theme-switcher-select';
+
 async function choose(page: Page, pref: 'system' | 'light' | 'dark'): Promise<void> {
-  await page.locator('[data-theme-control]').selectOption(pref);
+  await page.locator(HEADER_THEME).selectOption(pref);
 }
 
 /** CSP and Trusted Types violations, console errors and uncaught errors. */
@@ -120,7 +135,7 @@ test.describe('theme state', () => {
       );
       expect(first).toEqual({ theme: scheme, body: false, readyState: 'loading' });
       await expect(page.locator('html')).toHaveAttribute('data-theme-preference', 'system');
-      await expect(page.locator('[data-theme-control]')).toHaveValue('system');
+      await expect(page.locator(HEADER_THEME)).toHaveValue('system');
     });
   }
 
@@ -140,7 +155,7 @@ test.describe('theme state', () => {
 
     await page.reload();
     expect(await rootAttr(page, 'data-theme')).toBe('dark');
-    await expect(page.locator('[data-theme-control]')).toHaveValue('dark');
+    await expect(page.locator(HEADER_THEME)).toHaveValue('dark');
 
     for (const url of ['/en/privacy/', '/en/workspace/', '/de/']) {
       // Leave each page only once it is idle: a navigation that starts while the previous page still
@@ -180,7 +195,7 @@ test.describe('theme state', () => {
     }
     await choose(a, 'dark');
     await expect(b.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(b.locator('[data-theme-control]')).toHaveValue('dark');
+    await expect(b.locator(HEADER_THEME)).toHaveValue('dark');
   });
 
   test('an invalid stored value falls back to system', async ({ page }) => {
@@ -190,7 +205,7 @@ test.describe('theme state', () => {
     await emulateScheme(page, 'dark');
     await page.goto('/en/');
     expect(await rootAttr(page, 'data-theme')).toBe('dark');
-    await expect(page.locator('[data-theme-control]')).toHaveValue('system');
+    await expect(page.locator(HEADER_THEME)).toHaveValue('system');
   });
 
   test('the switch is a labelled select in the header', async ({ page }) => {

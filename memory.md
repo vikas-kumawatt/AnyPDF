@@ -50,6 +50,12 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-22 · Integrating a round in one batch: what only the combination showed · `process` `testing`
+- **Context:** the owner asked to stop merging each branch as soon as it finished, because every merge forced the still-running sessions to re-merge main and re-run CI. P1-16, P1-18, P1-22 and P1-24 finished against a frozen main (70510c3) and were integrated together on 2026-12-22.
+- **Learning:** each branch was green alone, but the combination needed three real edits: (1) P1-16 (drop anywhere, paste) and P1-22 (batch) both rewrote how `ToolApp.tsx` accepts files: one `addFiles` now serves every entry point and adds files to a running batch; (2) P1-18 turned `/settings/` from a placeholder into a real screen and dropped P1-16's `ToViewer` handler with it, so a file dropped on Settings went nowhere (caught by `e2e/intake.spec.ts`); (3) README and catalogue sections from all four, checked key by key.
+- **Do / Don't:** Start a round's sessions together, freeze main until they all finish, then integrate here in one batch: merge one by one, compare every shared catalogue section and `still-open.md` item against each branch, run `pnpm check`, `pnpm new:tool:check --build`, `pnpm build && pnpm size` and the e2e locally, then push once and watch main's CI. Merge a branch early only when others must build on it.
+- **Source:** Verified (this integration; `e2e/intake.spec.ts:134` failed before the AppShell fix and passed after)
+
 ### 2026-12-22 · File intake: one storage instance per screen, cache-backed share files · `browser` `pwa` `memory` `perf` `testing` `decision`
 - **Context:** P1-16 file intake (`apps/web/src/intake/`, branch `feat/P1-16-file-intake`).
 - **Learning:**
@@ -106,6 +112,30 @@ This file is the project's long-term memory. **Read it before starting a task. A
   4. "Use in tool…" is hidden while the workspace keeps files in memory only: the tool page is another document and can't read them.
 - **Do / Don't:** Hand stored files that belong to someone else (the workspace, later workflows) with `handOffStored`, never `handOff`. When a test claims "nothing was deleted", compare the raw IndexedDB records and the OPFS listing before and after, and prove it fails: with `discard` ignoring `keep`, the workspace e2e test fails on the first storage comparison.
 - **Source:** Verified (`packages/tool-kit/src/handoff.test.ts`, `apps/web/src/app/workspace/tool-choices.test.ts`, `e2e/workspace.spec.ts`: Chromium locally, Firefox and WebKit 3 × each in the pinned Playwright image, 2026-12-22; the failure check above; GitHub Actions run 51030467643, attempts 1 and 2: all 8 jobs green, 0 flaky)
+
+### 2026-12-22 · Clear-all: empty the service worker's database, and delete caches again if the worker writes one back · `pwa` `browser` `testing`
+- **Context:** P1-18 Settings → Clear all data; `e2e/settings.spec.ts` under `--repeat-each=6 --workers=4`.
+- **Learning:** Two races with the service worker. (1) Workbox's `ExpirationPlugin` keeps a `workbox-expiration` IndexedDB database and the worker holds it open, so `deleteDatabase` stays blocked: clear-all waited its 5 s timeout and reported "partial" (5 of 6 runs under load). (2) A runtime cache (`anypdf-fonts`) the worker was still filling for the first visit came back after the delete (1 of about 100). (3) Firefox under load resolves `registration.unregister()` to `false` for a registration it removes anyway (`storage.spec.ts:205`, 2 of 100 at 6 workers, also on main).
+- **Do / Don't:** When the offline app is kept, empty the worker's databases (`OFFLINE_APP_DATABASES`) through our own connection instead of deleting them; delete caches in up to 3 passes; count unregistered workers from what `getRegistrations()` lists afterwards. Don't trust a clear-all test that passes alone: run it with other storage specs at 4 workers. To find the cause, log `indexedDB.databases()` and `caches.keys()` right after the report.
+- **Source:** Verified (`packages/storage/src/clear.ts`; 0 of 432 failed in Chromium and 0 of 400 in Firefox after the fix)
+
+### 2026-12-22 · Build-time data for pages: a Vite virtual module collected in Node · `process` `licensing`
+- **Context:** P1-18 licences page and `/third-party-licenses.txt`.
+- **Learning:** Astro page modules are bundled by Vite SSR, so `import.meta.url`-relative file reads in them point into the build output. A Vite plugin whose `load()` runs in Node (`thirdPartyVitePlugin` in `apps/web/scripts/lib/third-party.ts`, like `virtual:anypdf/engines`) can read the repo and hand the page plain JSON.
+- **Do / Don't:** Collect repo files in a virtual module's `load()`, not in the page. Keep one list of what is served (`servedPacks()`, `SERVED_ENGINES`) and generate notices from it, so a test can compare the page against the same list.
+- **Source:** Verified (`e2e/licences.spec.ts`, `apps/web/scripts/lib/third-party.test.ts`)
+
+### 2026-12-22 · The licence gate's package list is wider than what ships · `licensing` `testing`
+- **Context:** P1-18: comparing the licences page's npm walk with `pnpm licenses list --prod --recursive`.
+- **Learning:** The gate lists every workspace package's production dependencies, including ones that are types or build-time only (`@types/react`, `csstype`, `typescript`, `postcss-value-parser`), which `apps/web` never ships. The page follows `apps/web`'s `dependencies` through `node_modules` instead. Copyright lines must be parsed from statements only (`Copyright (c) 2020 …`, `© 2020 …`): a loose regex picks up Apache licence prose.
+- **Do / Don't:** When the two lists differ, add the package to `GATE_ONLY` in `third-party.test.ts` with its reason, or ship its notice; never drop the comparison.
+- **Source:** Verified (`apps/web/scripts/lib/third-party.test.ts`)
+
+### 2026-12-22 · App routes have two "Main" navigation landmarks · `a11y` `testing`
+- **Context:** P1-18 axe check on `/settings/`.
+- **Learning:** The app shell's `<nav aria-label="Main">` repeats the header's, so axe reports `landmark-unique` on every app route. Viewer and settings specs scope axe to their screen with `.include()`.
+- **Do / Don't:** Scope axe to the screen under test until the shell nav is fixed (still-open.md).
+- **Source:** Verified (`e2e/settings.spec.ts`)
 
 ### 2026-12-22 · Passwords: one provider per screen, errors name the input, uncontrolled field · `ux` `testing` `decision`
 - **Context:** P1-21 (`feat/P1-21-password-prompt`), `packages/tool-kit/src/passwords.ts`, `PasswordDialog` in `@anypdf/ui`.

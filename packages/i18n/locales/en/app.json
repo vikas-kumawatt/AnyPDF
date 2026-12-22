@@ -334,5 +334,103 @@
     "refused": "Not added: {names}",
     "toWorkspace": "Go to the workspace",
     "opening": "Opening the files…"
+  },
+  "settings": {
+    "loading": "Opening settings…",
+    "lead": "Settings are kept in this browser, on this device. Nothing is sent anywhere.",
+    "contents": "On this page",
+    "sections": {
+      "general": "General",
+      "appearance": "Appearance",
+      "storage": "Storage",
+      "packs": "Offline packs",
+      "diagnostics": "Diagnostics",
+      "about": "About",
+      "licences": "Licences"
+    },
+    "language": {
+      "legend": "Language",
+      "hint": "Choosing a language opens this page in it, and AnyPDF opens in it next time.",
+      "follow": "Follow browser",
+      "followHint": "AnyPDF suggests a language from your browser’s settings.",
+      "saveFailed": "Your browser is blocking storage, so this choice lasts for this page only."
+    },
+    "theme": {
+      "label": "Theme",
+      "hint": "System follows your device’s light or dark setting. The same switch is in the header of every page."
+    },
+    "storage": {
+      "loading": "Checking storage…",
+      "usage": "Space used",
+      "usageDetail": "{used} of about {quota} ({percent})",
+      "usageUnknown": "This browser doesn’t say how much space AnyPDF may use.",
+      "usageNote": "The figures are the browser’s estimate and include offline packs and the offline app.",
+      "low": "Space is running low. Delete files you no longer need from the workspace, or remove offline packs.",
+      "critical": "Almost no space is left. New files may not be saved until you free some space.",
+      "filesKept": "Files you add to the workspace stay on this device until you delete them.",
+      "filesNotKeptTitle": "Files won’t be kept after this tab closes.",
+      "filesNotKept": "This browser doesn’t let AnyPDF store files on this device (private browsing often does this). Tools still work, but files you add are gone when you reload or close this tab.",
+      "storageUnavailable": "This browser blocked access to the storage on this device, so AnyPDF can’t keep files here.",
+      "persistence": {
+        "title": "Protection from automatic clean-up",
+        "granted": "Protected. Your browser won’t remove AnyPDF’s files when space runs low.",
+        "denied": "Not protected. When space runs low, your browser may remove AnyPDF’s files without asking. Download anything you need to keep.",
+        "unsupported": "This browser can’t protect AnyPDF’s files from automatic clean-up. Download anything you need to keep.",
+        "ask": "Ask the browser to protect my files",
+        "explain": "Some browsers, such as Firefox, show a prompt asking you to allow this; others decide on their own. You can keep using AnyPDF while it asks.",
+        "asking": "Waiting for your browser’s answer. If it shows a prompt, answer it there.",
+        "refused": "Your browser said no. It may remove AnyPDF’s files when space runs low."
+      },
+      "clear": {
+        "button": "Clear all data…",
+        "hint": "Removes everything AnyPDF keeps in this browser.",
+        "title": "Clear all data?",
+        "lead": "This removes, from this browser on this device:",
+        "files": "every file and every earlier version in the workspace",
+        "packs": "every offline pack you downloaded",
+        "settings": "your settings, presets and remembered tool options, including language and theme",
+        "cannotUndo": "This can’t be undone. Download any file you want to keep first.",
+        "offlineApp": "Also remove the offline app",
+        "offlineAppHint": "AnyPDF then won’t open without a connection until you visit it online again. It holds only AnyPDF’s own code, none of your files.",
+        "confirm": "Clear all data",
+        "cancel": "Cancel",
+        "working": "Clearing…",
+        "done": "All AnyPDF data in this browser was removed.",
+        "doneKeptApp": "All AnyPDF data in this browser was removed. The offline app was kept.",
+        "partial": "Some data could not be removed. Close AnyPDF in your other tabs, then try again.",
+        "failed": "The data could not be cleared. Close AnyPDF in your other tabs, then try again."
+      }
+    },
+    "packs": {
+      "lead": "Some tools need large extra parts, called packs. Each downloads only when you agree, and then works offline.",
+      "none": "No packs are available in this version.",
+      "unsupported": "This browser can’t store offline packs.",
+      "names": {
+        "devTest": "Developer test"
+      },
+      "installed": "Downloaded · version {version} · {size}",
+      "notInstalled": "Not downloaded",
+      "download": "Download the {name} pack…",
+      "check": "Check the {name} pack",
+      "remove": "Remove the {name} pack",
+      "checkOk": "The {name} pack is complete and unchanged.",
+      "checkFailed": "The {name} pack is damaged. Remove it and download it again.",
+      "manifestFailed": "The details of the {name} pack could not be loaded. Check your connection and try again.",
+      "removed": "The {name} pack was removed."
+    },
+    "about": {
+      "lead": "AnyPDF edits, converts and organises PDF files in your browser. Your files never leave this device.",
+      "version": "Version",
+      "build": "Build",
+      "licence": "Licence",
+      "licenceValue": "Apache License 2.0",
+      "source": "Source code",
+      "privacy": "How AnyPDF protects your privacy"
+    },
+    "licences": {
+      "lead": "AnyPDF is built on open-source components. Their licences and notices are listed on the licences page, and all their texts are in one file.",
+      "page": "Third-party licences",
+      "text": "All licence texts in one file"
+    }
   }
 }

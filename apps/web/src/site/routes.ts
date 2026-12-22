@@ -40,6 +40,9 @@ export const comparePath = (locale: string, slug: string): string => `/${locale}
 export const appPath = (locale: string, route: AppRoute): string => `/${locale}/${route}/`;
 export const infoPath = (locale: string, page: InfoPage): string => `/${locale}/${page}/`;
 
+/** Every third-party licence and notice text in one file (ADR-0003 §7, P1-18): not localised. */
+export const THIRD_PARTY_TEXT_PATH = '/third-party-licenses.txt';
+
 /**
  * Developer pages: not localised, so they sit outside /{locale}/ under /dev/ (P1-26). They ship with the
  * site but are noindex (meta tag and an X-Robots-Tag rule in public/_headers) and never in a sitemap.

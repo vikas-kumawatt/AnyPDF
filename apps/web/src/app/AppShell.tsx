@@ -20,7 +20,8 @@ import { APP_ROUTES, appPath, type AppRoute } from '../site/routes.ts';
  * /viewer/, /workflows/, /settings/. Each of those URLs is also a static Astro page that mounts this
  * shell, so a reload or a deep link works on a static host; navigation between them stays client-side.
  * Strings come from the `common`, `app` and `ui` namespaces (and intake's `errors` messages) the page passes in (`useT`).
- * The workspace (P1-25) is loaded on its own route only; TODO(P2+): the other real screens.
+ * The workspace (P1-25), viewer (P1-17) and settings (P1-18) each load on their own route only;
+ * TODO(P2+): workflows.
  * File intake (P1-16): `IntakeHost` takes drops anywhere, pastes, "Open with" and shares for every
  * route; the viewer and the workspace say what they do with files, the other routes send them to the
  * viewer.
@@ -45,6 +46,7 @@ interface ShellContext {
   readonly segment: string;
   readonly t: ReturnType<typeof useT>;
   readonly i18n: IslandI18n;
+  readonly packIds: readonly string[];
   readonly tools: readonly ToolLink[];
 }
 
@@ -71,6 +73,9 @@ async function startTool(tools: readonly ToolLink[], fileId: string, toolId: str
 
 /** The viewer (P1-17) is loaded only on its route, so the other app routes don't carry it. */
 const ViewerScreen = lazy(() => import('../viewer/ViewerScreen.tsx'));
+
+/** Settings (P1-18): its own chunk too. */
+const Settings = lazy(() => import('./settings/Settings.tsx'));
 
 const Shell = createContext<ShellContext | null>(null);
 
@@ -131,7 +136,7 @@ function ToViewer() {
 }
 
 function AppScreen({ route }: { route: AppRoute }) {
-  const { segment, t, i18n, tools } = useShell();
+  const { segment, t, i18n, tools, packIds } = useShell();
   const navigate = useNavigate();
   const hooks = useMemo(
     () => ({
@@ -164,6 +169,14 @@ function AppScreen({ route }: { route: AppRoute }) {
         <Suspense fallback={<p role="status">{t('app.workspace.loading')}</p>}>
           <Workspace i18n={i18n} hooks={hooks} />
         </Suspense>
+      ) : route === 'settings' ? (
+        <>
+          {/* Settings has no use for files: a drop or paste opens them in the viewer (P1-16). */}
+          <ToViewer />
+          <Suspense fallback={<p role="status">{t('app.settings.storage.loading')}</p>}>
+            <Settings i18n={i18n} t={t} segment={segment} packIds={packIds} />
+          </Suspense>
+        </>
       ) : (
         <>
           <ToViewer />
@@ -199,14 +212,19 @@ export interface AppShellProps {
   i18n: IslandI18n;
   /** Every framework tool, named and linked in this locale ("Use in tool…" in the workspace). */
   tools?: readonly ToolLink[];
+  /** Ids of the packs this build serves, for Settings → Offline packs (scripts/lib/packs.ts). */
+  packIds: readonly string[];
 }
 
 const NO_TOOLS: readonly ToolLink[] = [];
 
-export default function AppShell({ i18n, tools = NO_TOOLS }: AppShellProps) {
+export default function AppShell({ i18n, tools = NO_TOOLS, packIds }: AppShellProps) {
   const t = useT(i18n);
   const segment = findLocaleByCode(i18n.locale)?.segment ?? i18n.locale.toLowerCase();
-  const ctx = useMemo(() => ({ segment, t, i18n, tools }), [segment, t, i18n, tools]);
+  const ctx = useMemo(
+    () => ({ segment, t, i18n, tools, packIds }),
+    [segment, t, i18n, tools, packIds],
+  );
   return (
     <Shell.Provider value={ctx}>
       <UiProvider i18n={i18n}>

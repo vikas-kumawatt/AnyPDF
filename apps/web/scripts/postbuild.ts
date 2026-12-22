@@ -11,8 +11,8 @@
  * 5. Builds the service worker, dist/sw.js, with the precache list of scripts/lib/precache.ts (P1-04).
  * 6. Fails if a JS chunk imports a worker's entry file (scripts/lib/worker-chunks.ts, P1-13): WebKit
  *    would run that worker twice.
- * 7. Writes the synthetic developer test pack to dist/packs/dev-test/ (P1-07, scripts/lib/test-pack.ts),
- *    which /dev/packs/ and e2e/packs.spec.ts install. Packs are never precached (precache.ts picks
+ * 7. Writes the served packs to dist/packs/ (scripts/lib/packs.ts): today the synthetic developer test
+ *    pack (P1-07, scripts/lib/test-pack.ts), which /dev/packs/, Settings and e2e/packs.spec.ts install. Packs are never precached (precache.ts picks
  *    pages, their JS and CSS, Latin fonts and root files only).
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ import { addSources, assertProductionCsp, cspHash, findInline } from './lib/csp.
 import { listFiles } from './lib/files.ts';
 import { precacheEntries } from './lib/precache.ts';
 import { buildServiceWorker } from './lib/sw-build.ts';
-import { buildTestPack } from './lib/test-pack.ts';
+import { servedPacks } from './lib/packs.ts';
 import { importsOfWorkerEntries } from './lib/worker-chunks.ts';
 import { launchPath, MANIFEST_URL, offlinePath } from '../src/pwa/config.ts';
 
@@ -94,12 +94,13 @@ if (problems.length > 0) {
 
 writeFileSync(headersPath, lines.join('\n'));
 
-const testPack = buildTestPack();
-rmSync(join(DIST, 'packs', testPack.manifest.id), { recursive: true, force: true });
-for (const [path, data] of testPack.served) {
-  const target = join(DIST, 'packs', path);
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, data);
+for (const pack of servedPacks()) {
+  rmSync(join(DIST, 'packs', pack.manifest.id), { recursive: true, force: true });
+  for (const [path, data] of pack.served) {
+    const target = join(DIST, 'packs', path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, data);
+  }
 }
 
 // The default locale's URL segment: its code in lowercase (locales.json, ADR-0008 §6 question 2).

@@ -12,11 +12,7 @@
 import boot from './theme-boot.js?raw';
 import { inlineBootScript } from './theme-script.ts';
 
-export const THEME_PREFERENCES = ['system', 'light', 'dark'] as const;
-export type ThemePreference = (typeof THEME_PREFERENCES)[number];
-
-/** localStorage key; theme-boot.js has the same literal. Absent means "system". */
-export const THEME_STORAGE_KEY = 'anypdf.theme';
+export { THEME_PREFERENCES, THEME_STORAGE_KEY, type ThemePreference } from './preferences.ts';
 
 /** The boot script as inlined in <head>: the same bytes on every page (one CSP hash). */
 export const THEME_BOOT_SCRIPT = inlineBootScript(boot);

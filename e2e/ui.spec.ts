@@ -307,6 +307,8 @@ test.describe('/dev/ui/ component catalogue', () => {
     ]) {
       for (const dark of [false, true]) {
         await page.goto(path);
+        // WebKit can fail a navigation that starts while the last page still loads (still-open.md).
+        await page.waitForLoadState('networkidle');
         await page.evaluate((isDark) => {
           document.documentElement.dataset['theme'] = isDark ? 'dark' : 'light';
         }, dark);
