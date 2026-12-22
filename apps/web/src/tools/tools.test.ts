@@ -5,53 +5,14 @@
  * (outline, links, fields: the `preserves` flags) is asserted by engine-pdflib's preservation tests
  * on the same corpus files (packages/engine-pdflib/src/preservation.test.ts).
  */
-import { readFileSync } from 'node:fs';
-import { EngineRegistry } from '@anypdf/engine-api';
-import { createPdfLibEngine } from '@anypdf/engine-pdflib';
 import { getTranslator } from '@anypdf/i18n/catalogues';
-import type { JobContext, JobOptions } from '@anypdf/jobs';
-import { describeOptions, runTool, type ToolJobs } from '@anypdf/tool-kit';
-import { createToolHandlers } from '@anypdf/tool-kit/worker';
+import { describeOptions, runTool } from '@anypdf/tool-kit';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from './manifests.ts';
 import { TOOL_MODULES } from './modules.ts';
+import { corpusFile as corpus, pageRotations as pages, toolJobs } from './testing.ts';
 
-const corpus = (path: string, name = path.split('/').pop() ?? path) =>
-  new File(
-    [readFileSync(new URL(`../../../../bench/corpus/files/${path}`, import.meta.url))],
-    name,
-    {
-      type: 'application/pdf',
-    },
-  );
-
-function jobs(): ToolJobs {
-  const engines = new EngineRegistry();
-  engines.register({
-    id: 'pdflib',
-    roles: ['loader', 'assembler'],
-    load: () => Promise.resolve(createPdfLibEngine()),
-  });
-  const handlers = createToolHandlers(TOOL_MODULES, engines);
-  const ctx = (o: JobOptions): JobContext => ({
-    signal: o.signal ?? new AbortController().signal,
-    progress: () => undefined,
-    transfer: (v) => v,
-  });
-  return {
-    runTool: (id, inputs, options, o) => handlers.run(ctx(o), id, inputs, options),
-    zip: (entries, o) => handlers.zip(ctx(o), entries),
-  };
-}
-
-async function pages(blob: Blob): Promise<number[]> {
-  const loader = createPdfLibEngine().roles.loader;
-  if (loader === undefined) throw new Error('no loader');
-  const handle = await loader.open(new Uint8Array(await blob.arrayBuffer()));
-  const infos = await loader.pageInfos(handle);
-  await loader.close(handle);
-  return infos.map((p) => p.rotation);
-}
+const jobs = () => toolJobs(TOOL_MODULES);
 
 describe('framework tools', () => {
   it('every worker module has a manifest in the catalogue, and the other way round', () => {
@@ -119,6 +80,7 @@ describe('framework tools', () => {
   });
 
   it('Merge offers Rotate as the next step', () => {
-    expect(catalogue.continueTargets('ORG-01').map((t) => t.id)).toEqual(['ORG-06']);
+    // Contains, not equals: every PDF-in tool is a target, including ones `pnpm new:tool` adds.
+    expect(catalogue.continueTargets('ORG-01').map((t) => t.id)).toContain('ORG-06');
   });
 });

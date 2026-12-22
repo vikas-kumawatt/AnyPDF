@@ -183,6 +183,47 @@ describe('resolveContent', () => {
     );
   });
 
+  it('publishes no page for a draft tool entry (P1-24), in any locale', () => {
+    const draft: ToolContent = { ...tool('ORG-07', 'organize', ['ORG-01'], 8), draft: true };
+    const raw = collections({
+      tools: [...collections().tools, entry('en/ORG-07', draft)],
+    });
+    const ids = [...TOOL_IDS, 'ORG-07'];
+    // Thin placeholder copy is fine while it is a draft, even in a complete locale's fallback.
+    const { byLocale, drafts, warnings } = resolveContent(raw, [en, es, enXA], 'en', ids);
+    for (const code of ['en', 'es', 'en-XA'])
+      expect(byLocale.get(code)?.tools.map((t) => t.key)).toEqual(['ORG-01', 'OPT-01']);
+    expect(drafts).toEqual(['ORG-07']);
+    expect(warnings).toContain('draft, not published in any locale: ORG-07');
+    expect(problemsOf(() => resolveContent(raw, [en, complete(es)], 'en', ids))).not.toContain(
+      expect.stringMatching(/ORG-07/),
+    );
+  });
+
+  it('refuses links to a draft, and a draft flag outside the source locale', () => {
+    const draft: ToolContent = { ...tool('ORG-07', 'organize', ['ORG-01']), draft: true };
+    const raw = collections({
+      tools: [
+        entry('en/ORG-01', tool('ORG-01', 'organize', ['ORG-07'])),
+        entry('en/OPT-01', tool('OPT-01', 'optimize', ['ORG-01'])),
+        entry('en/ORG-07', draft),
+        entry('es/ORG-07', draft),
+      ],
+      guides: [entry('en/shrink-a-pdf', { ...guide, tools: ['ORG-07'] })],
+    });
+    expect(problemsOf(() => resolveContent(raw, [en, es], 'en', [...TOOL_IDS, 'ORG-07']))).toEqual([
+      'tools/en/ORG-01: related tool ORG-07 is a draft, with no page yet',
+      'tools/es/ORG-07: only the en entry can be a draft; remove draft from this one',
+      'guides/en/shrink-a-pdf: tool ORG-07 is a draft, with no page yet',
+    ]);
+  });
+
+  it('accepts draft: true only, in the schema', () => {
+    const base = tool('ORG-07', 'organize', ['ORG-01']);
+    expect(toolSchema.safeParse({ ...base, draft: true }).success).toBe(true);
+    expect(toolSchema.safeParse({ ...base, draft: false }).success).toBe(false);
+  });
+
   it(`needs ${String(MIN_TOOL_WORDS)} words per tool page in complete locales only`, () => {
     const thin = collections({
       tools: [

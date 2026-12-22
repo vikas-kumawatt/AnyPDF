@@ -57,6 +57,11 @@ export const toolSchema = z
     related: z.array(toolId).min(1).max(6),
     /** What happens to the person's files with this tool: must stay accurate and provable (design.md §7). */
     privacy: text,
+    /**
+     * Placeholder copy (`pnpm new:tool`, P1-24): the build has no page for the tool and lists it
+     * nowhere until this line is removed. Only the source locale's entry decides (`content.ts`).
+     */
+    draft: z.literal(true).optional(),
   })
   .strict();
 export type ToolContent = z.infer<typeof toolSchema>;

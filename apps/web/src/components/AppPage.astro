@@ -22,13 +22,16 @@ const { locale, route } = Astro.props;
 const t = getT(locale.code);
 // Every framework tool with its name and page in this locale, for the workspace's "Use in tool…"
 // (the picker keeps the tools that read the chosen file). Names come from the content collection.
-// TODO(P1-24): once tools can be drafts, list only tools with a published page (`content.tools`).
+// A tool whose content entry is still a draft (`pnpm new:tool`, P1-24) has no page: left out.
 const content = await localeContent(locale);
-const tools = catalogue.ids().map((id) => ({
-  id,
-  name: toolOf(content, id).data.name,
-  href: toolPath(locale.segment, slugs.toolSlug(locale.code, id)),
-}));
+const tools = catalogue
+  .ids()
+  .filter((id) => content.tools.some((t) => t.key === id))
+  .map((id) => ({
+    id,
+    name: toolOf(content, id).data.name,
+    href: toolPath(locale.segment, slugs.toolSlug(locale.code, id)),
+  }));
 ---
 
 <BaseLayout
