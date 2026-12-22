@@ -57,6 +57,8 @@ import { useT } from './useT.ts';
  * The interactive tool area (ADR-0001 §3 point 2, design.md §4.2), generated from the tool's
  * manifest (P1-13): files, options with presets and the output name, the run with progress and
  * cancel, then the result panel with downloads and "Continue with…". Hydrates with `client:idle`.
+ * Files from the workspace's "Use in tool…" arrive as copies (the stored file is left as it is), and
+ * then the result can be saved back to the workspace as new files ("Save to workspace").
  * Never pass a `style` prop to anything this renders on the server: the CSP has style-src 'self'
  * (ADR-0001 §6 question 1).
  */
@@ -187,6 +189,10 @@ function ToolWorkbench({
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | undefined>();
   const [invalid, setInvalid] = useState<string[]>([]);
+  // Set when the inputs came from the workspace: the result can then go back there as new files.
+  const [fromWorkspace, setFromWorkspace] = useState(false);
+  // The result already saved to the workspace, so the button doesn't add it twice.
+  const [savedResult, setSavedResult] = useState<ToolResult | undefined>();
   const controller = useRef<AbortController | undefined>(undefined);
   const filesPane = useRef<HTMLDivElement>(null);
   const prompt = usePasswordPrompt();
@@ -205,12 +211,15 @@ function ToolWorkbench({
         storage.db.close();
         if (!state.live || received === undefined) return;
         setFiles((current) => [...current, ...received.files]);
+        if (received.kept) setFromWorkspace(true);
         setNotice({
           status: 'info',
-          message: t('app.tool.handoff.received', {
-            count: received.files.length,
-            tool: toolNames[received.from] ?? received.from,
-          }),
+          message: received.kept
+            ? t('app.tool.handoff.fromWorkspace', { count: received.files.length })
+            : t('app.tool.handoff.received', {
+                count: received.files.length,
+                tool: toolNames[received.from] ?? received.from,
+              }),
         });
       } catch {
         if (state.live) setNotice({ status: 'error', message: t('app.tool.handoff.failed') });
@@ -380,6 +389,35 @@ function ToolWorkbench({
       setBusy(false);
     }
   };
+  /**
+   * Adds the outputs to the workspace as new files, named as they would download. Never as versions
+   * of the input: a run can take several inputs and give several outputs (Merge, Split), and the
+   * workspace file the tool started from must stay exactly as it was.
+   */
+  const toWorkspace = async () => {
+    if (result === undefined) return;
+    setBusy(true);
+    try {
+      const { openAppStorage } = await import('../jobs/storage.ts');
+      const storage = await openAppStorage();
+      try {
+        for (const output of result.outputs) {
+          await storage.files.put({ name: output.name, type: output.type, data: output.blob });
+        }
+      } finally {
+        storage.db.close();
+      }
+      setSavedResult(result);
+      setNotice({
+        status: 'success',
+        message: t('app.tool.result.savedToWorkspace', { count: result.outputs.length }),
+      });
+    } catch {
+      setNotice({ status: 'error', message: t('app.tool.result.workspaceFailed') });
+    } finally {
+      setBusy(false);
+    }
+  };
   const continueTo = async (toolId: string) => {
     const target = continueWith.find((c) => c.id === toolId);
     if (result === undefined || target === undefined) return;
@@ -537,6 +575,13 @@ function ToolWorkbench({
           onSaveToFolder={() => {
             void toFolder();
           }}
+          onSaveToWorkspace={
+            fromWorkspace && savedResult !== result
+              ? () => {
+                  void toWorkspace();
+                }
+              : undefined
+          }
           continueTargets={continueWith}
           onContinue={(id) => {
             void continueTo(id);
