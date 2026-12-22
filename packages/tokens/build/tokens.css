@@ -69,6 +69,7 @@
   --font-heading: var(--font-family-serif);
   --font-body: var(--font-family-sans);
   --font-code: var(--font-family-mono);
+  --font-language-name: var(--font-family-sans);
   --space-0: 0rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;

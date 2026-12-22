@@ -10,7 +10,11 @@
       "$value": "{font.family.sans}",
       "$description": "Body, UI controls, labels, buttons, tables, inputs."
     },
-    "code": { "$value": "{font.family.mono}", "$description": "Ranges, code, diagnostics." }
+    "code": { "$value": "{font.family.mono}", "$description": "Ranges, code, diagnostics." },
+    "language-name": {
+      "$value": "{font.family.sans}",
+      "$description": "Language names in their own script outside their own locale (the language switcher, the root page's chooser). The Latin body stack, never a script's web font: Latin names get the body face, the others the system's font for their script. No locale overrides it, so a page doesn't download the Arabic, Devanagari and CJK fonts for one word each (P1-27 fix)."
+    }
   },
   "text": {
     "$description": "Typography roles. Each compiles to one utility (.text-h1 …) that sets family, size, weight, line height and letter spacing together.",
