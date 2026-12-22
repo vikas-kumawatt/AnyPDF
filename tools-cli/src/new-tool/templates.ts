@@ -69,15 +69,13 @@ export const ${t.toolName} = defineToolRun(${t.manifestName}, async (ctx, inputs
   const loader = await ctx.role('loader');
   const assembler = await ctx.role('assembler');
   const outputs = [];
-  for (const [i, input] of inputs.entries()) {
+  for (const [i] of inputs.entries()) {
     ctx.progress({ stage: 'working', page: i, total: inputs.length });
-    const handle = await loader.open(input.file, { signal: ctx.signal });
-    try {
-      if (handle.encrypted) ctx.warn('encryption-removed', i);
-    } finally {
-      await loader.close(handle);
-    }
-    const data = await assembler.createFrom([{ source: input.file }], { signal: ctx.signal });
+    // Open each input through ctx.openInput and pass it on as ctx.part (P1-21): both carry the
+    // file's password, and an engine error names the file so the runner can ask for it. Never
+    // read input.password here.
+    await loader.close(await ctx.openInput(i));
+    const data = await assembler.createFrom([ctx.part(i)], { signal: ctx.signal });
     outputs.push({ data, type: 'application/pdf', input: i });
   }
   ctx.progress({ stage: 'working', page: inputs.length, total: inputs.length });
@@ -92,7 +90,7 @@ export function testTemplate(t: ToolTemplateInput): string {
  * TODO(${t.id}): test what the real run does, each \`preserves\` flag, and the edge cases in
  * Development.md §5 step 4.
  */
-import { defaultOptions, runTool } from '@anypdf/tool-kit';
+import { defaultOptions, runTool, type PasswordProvider } from '@anypdf/tool-kit';
 import { describe, expect, it } from 'vitest';
 import { corpusFile, pageRotations, toolJobs } from '../testing.ts';
 import { ${t.manifestName} } from './manifest.ts';
@@ -100,6 +98,9 @@ import { ${t.toolName} } from './run.ts';
 
 const jobs = () => toolJobs([${t.toolName}]);
 const options = defaultOptions(${t.manifestName}.options);
+/** Answers the password prompt with the corpus file's invented test password (P1-21). */
+const corpusPassword: PasswordProvider = () =>
+  Promise.resolve({ password: 'bench-user', keepOnResult: false });
 
 describe('${t.name} (${t.id})', () => {
   it('writes one named output per input (the stub keeps every page)', async () => {
@@ -117,10 +118,22 @@ describe('${t.name} (${t.id})', () => {
     expect(result.warnings).toEqual([]);
   });
 
-  it('fails with password-required on a file that needs a password', async () => {
+  it('without a password provider, fails with password-required naming the file', async () => {
     await expect(
       runTool(jobs(), ${t.manifestName}, [corpusFile('encrypted/aes-256-user-password.pdf')], options),
-    ).rejects.toMatchObject({ code: 'password-required' });
+    ).rejects.toMatchObject({ code: 'password-required', details: { input: 0 } });
+  });
+
+  it('asks for the password of an encrypted file, runs with it and says the result has none', async () => {
+    const result = await runTool(
+      jobs(),
+      ${t.manifestName},
+      [corpusFile('encrypted/aes-256-user-password.pdf')],
+      options,
+      { passwords: corpusPassword },
+    );
+    expect(result.outputs).toHaveLength(1);
+    expect(result.warnings).toEqual([{ code: 'encryption-removed', input: 0 }]);
   });
 });
 `;

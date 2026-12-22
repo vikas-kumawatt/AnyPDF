@@ -45,14 +45,19 @@ export class ViewerSession {
     this.pages = pages;
   }
 
-  /** Opens `source` in a worker. `key` must identify these exact bytes (a stored file version). */
+  /**
+   * Opens `source` in a worker. `key` must identify these exact bytes (a stored file version).
+   * `password` (P1-21) stays in this session's document reference, in memory only, so any worker of
+   * the pool can open the file again; it goes when the session is closed.
+   */
   static async open(
     jobs: JobScheduler<AppPools>,
     source: PdfSource,
     key = `viewer-${String(nextKey++)}-${String(Date.now())}`,
     signal?: AbortSignal,
+    password?: string,
   ): Promise<ViewerSession> {
-    const ref: DocumentRef = { key, source };
+    const ref: DocumentRef = password === undefined ? { key, source } : { key, source, password };
     const opened = await jobs.run('pdfium', 'open', [ref], {
       affinity: key,
       priority: 'interactive',
