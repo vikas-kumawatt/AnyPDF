@@ -205,16 +205,15 @@ describe('early drop guard', () => {
 });
 
 describe('app shell messages', () => {
-  it('carry every errors message the intake ErrorPanel shows, and no other', async () => {
+  it('carry every errors message the intake ErrorPanel shows', async () => {
     const { ACTION_LABELS, UnsupportedFileError, describeError } = await import('@anypdf/errors');
     const { createTranslator } = await import('@anypdf/i18n');
-    const { appShellMessages } = await import('../site/intake-messages.ts');
-    const i18n = appShellMessages('en');
+    const { islandMessages } = await import('../site/i18n.ts');
+    // The namespaces AppPage.astro passes to the app shell.
+    const i18n = islandMessages('en', ['common', 'app', 'ui', 'errors']);
     const tr = createTranslator('en', i18n.messages);
     const d = describeError(new UnsupportedFileError(1));
     const keys = [d.title, d.why, d.fix, ...d.actions.map((a) => ACTION_LABELS[a])];
     for (const key of keys) expect(tr.t(key), key).not.toBe(key);
-    expect(Object.keys(i18n.messages.errors ?? {}).sort()).toEqual(['action', 'copy']);
-    expect(JSON.stringify(i18n.messages.errors).length).toBeLessThan(600);
   });
 });

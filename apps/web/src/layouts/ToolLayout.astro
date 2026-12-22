@@ -108,7 +108,7 @@ const seo: IndexableSeo = {
     toolId={toolId}
     continueWith={continueWith}
     toolNames={toolNames}
-    i18n={islandMessages(locale.code, ['ui', 'app', 'tools'])}
+    i18n={islandMessages(locale.code, ['ui', 'app', 'tools', 'errors'])}
   />
   {/* The "new version" notice (P1-04). */}
   <PwaUpdate client:idle i18n={islandMessages(locale.code, ['ui', 'app'])} />

@@ -9,9 +9,12 @@
  * Nothing leaves the browser: the file goes to a PDFium worker as a `File`/`Blob` (no copy on the
  * main thread) and is never uploaded.
  */
+import { describeError, type ErrorAction } from '@anypdf/errors';
 import { findLocaleBySegment, type IslandI18n } from '@anypdf/i18n';
 import type { JobScheduler } from '@anypdf/jobs';
 import type { AppStorage, FileRecord } from '@anypdf/storage';
+import { isPasswordError, withPassword } from '@anypdf/tool-kit';
+import { usePasswordPrompt } from '@anypdf/tool-kit/react';
 import { Button, EmptyState, ErrorPanel, Progress, UiProvider } from '@anypdf/ui';
 import '@anypdf/ui/ui.css';
 import { useNavigate } from '@tanstack/react-router';
@@ -55,7 +58,12 @@ type State =
   | { readonly kind: 'empty' }
   | { readonly kind: 'opening'; readonly name: string }
   | { readonly kind: 'ready'; readonly session: ViewerSession; readonly name: string }
-  | { readonly kind: 'error'; readonly code: string | undefined };
+  | {
+      readonly kind: 'error';
+      readonly code: string | undefined;
+      /** The error, when it was a password the person didn't give (cancelled prompt). */
+      readonly password?: { readonly error: unknown; readonly retry: () => void };
+    };
 
 export interface ViewerScreenProps {
   readonly i18n: IslandI18n;
@@ -95,6 +103,7 @@ export default function ViewerScreen({ i18n, t, heading, segment }: ViewerScreen
   const input = useRef<HTMLInputElement>(null);
   const opening = useRef<AbortController | undefined>(undefined);
   const sessionRef = useRef<ViewerSession | undefined>(undefined);
+  const prompt = usePasswordPrompt();
 
   const open = async (source: Blob, name: string, key?: string) => {
     opening.current?.abort();
@@ -107,7 +116,13 @@ export default function ViewerScreen({ i18n, t, heading, segment }: ViewerScreen
     performance.mark('anypdf:viewer:open');
     setState({ kind: 'opening', name });
     try {
-      const session = await ViewerSession.open(jobs(), source, key, controller.signal);
+      // An encrypted file asks for its password (P1-21), again after a wrong one. The password
+      // stays in the session's document reference and nowhere else.
+      const { value: session } = await withPassword(
+        (password) => ViewerSession.open(jobs(), source, key, controller.signal, password),
+        prompt.ask,
+        { fileName: name, signal: controller.signal },
+      );
       if (controller.signal.aborted) {
         await session.close();
         return;
@@ -115,7 +130,16 @@ export default function ViewerScreen({ i18n, t, heading, segment }: ViewerScreen
       sessionRef.current = session;
       setState({ kind: 'ready', session, name });
     } catch (error) {
-      if (!controller.signal.aborted) setState({ kind: 'error', code: errorCode(error) });
+      if (controller.signal.aborted) return;
+      setState(
+        isPasswordError(error)
+          ? {
+              kind: 'error',
+              code: errorCode(error),
+              password: { error, retry: () => void open(source, name, key) },
+            }
+          : { kind: 'error', code: errorCode(error) },
+      );
     }
   };
 
@@ -243,7 +267,15 @@ export default function ViewerScreen({ i18n, t, heading, segment }: ViewerScreen
       body = (
         <div className="viewer-opening" data-viewer="error" data-error={state.code}>
           <h1>{heading}</h1>
-          <OpenError code={state.code} t={t} onRetry={choose} />
+          {state.password === undefined ? (
+            <OpenError code={state.code} t={t} onRetry={choose} />
+          ) : (
+            <PasswordOpenError
+              error={state.password.error}
+              onEnterPassword={state.password.retry}
+              onChooseAnother={choose}
+            />
+          )}
         </div>
       );
       break;
@@ -306,6 +338,7 @@ export default function ViewerScreen({ i18n, t, heading, segment }: ViewerScreen
           />
         )}
         {body}
+        {prompt.dialog}
       </div>
     </UiProvider>
   );
@@ -315,7 +348,33 @@ function isPdf(f: FileRecord): boolean {
   return f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
 }
 
-/** Open errors by engine code (the full mapping is P1-20; passwords are P1-21). */
+/**
+ * The file needs a password and the person closed the prompt (P1-21): `describeError`'s copy, with
+ * "Enter password" (ask again) and "Choose another file".
+ */
+function PasswordOpenError({
+  error,
+  onEnterPassword,
+  onChooseAnother,
+}: {
+  error: unknown;
+  onEnterPassword: () => void;
+  onChooseAnother: () => void;
+}) {
+  return (
+    <ErrorPanel
+      live
+      error={describeError(error)}
+      supportedActions={['enter-password', 'retry-password', 'choose-another-file']}
+      onAction={(action: ErrorAction) => {
+        if (action === 'choose-another-file') onChooseAnother();
+        else onEnterPassword();
+      }}
+    />
+  );
+}
+
+/** Open errors by engine code (TODO: still-open "Viewer: describe its errors with describeError"). */
 function OpenError({
   code,
   t,

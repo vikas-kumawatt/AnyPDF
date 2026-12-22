@@ -37,8 +37,8 @@ Adding a code to `EngineErrorCode`, `StorageErrorCode` or `PackErrorCode` withou
 |---|---|---|
 | `engine/not-a-pdf` | notAPdf | choose-another-file |
 | `engine/damaged-file` | damaged | try-repair, choose-another-file |
-| `engine/password-required` | passwordRequired | enter-password |
-| `engine/wrong-password` | wrongPassword | retry-password |
+| `engine/password-required` | passwordRequired | enter-password, choose-another-file |
+| `engine/wrong-password` | wrongPassword | retry-password, choose-another-file |
 | `engine/unsupported-feature` | unsupportedFeature | choose-another-file |
 | `engine/out-of-memory` | outOfMemory | retry, change-options |
 | `engine/limit-exceeded` | limitExceeded | change-options |

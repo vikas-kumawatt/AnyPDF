@@ -56,6 +56,7 @@ export {
   type PackFailure,
   type PackLicenceInfo,
 } from './components/PackDialog.tsx';
+export { PasswordDialog, type PasswordDialogProps } from './components/PasswordDialog.tsx';
 export { ToastProvider, useToast, type ToastOptions } from './components/Toast.tsx';
 export {
   EmptyState,

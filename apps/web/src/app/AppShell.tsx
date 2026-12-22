@@ -154,7 +154,7 @@ declare module '@tanstack/react-router' {
 }
 
 export interface AppShellProps {
-  /** `appShellMessages(locale)` from the page: `common`, `app`, `ui` and intake's `errors` messages. */
+  /** The page's `common`, `app`, `ui` and `errors` messages. */
   i18n: IslandI18n;
 }
 

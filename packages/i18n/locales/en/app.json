@@ -57,6 +57,7 @@
       "assemble": "Building the PDF…",
       "rotate": "Rotating pages…",
       "write": "Writing the file…",
+      "encrypt": "Adding the password…",
       "zip": "Making the ZIP…",
       "preview": "Drawing a preview…"
     },
@@ -65,7 +66,6 @@
     },
     "cancel": "Cancel",
     "cancelled": "Stopped. Nothing was changed.",
-    "retry": "Try again",
     "result": {
       "title": "Result",
       "done": "{count, plural, one {Your file is ready.} other {Your # files are ready.}}",
@@ -99,39 +99,9 @@
       "javascript": "document scripts"
     },
     "warnings": {
+      "encryption-kept": "{name} was password-protected, so the result has the same password.",
+      "encryption-other-password": "{name} was password-protected too. The result opens with the other file’s password, not this one’s.",
       "encryption-removed": "{name} was password-protected. The result has no password."
-    },
-    "error": {
-      "password": {
-        "title": "This file needs a password.",
-        "why": "It is encrypted, and AnyPDF can't open it without the password.",
-        "fix": "Remove the password in the app that made it, or wait for the password prompt in a later version."
-      },
-      "input": {
-        "title": "A file could not be read.",
-        "why": "It may not be a PDF, it may be damaged, or it uses something this tool can't handle.",
-        "fix": "Check the file opens in another viewer, or choose another file."
-      },
-      "resources": {
-        "title": "This was too big to finish.",
-        "why": "Your device ran out of memory or the job hit a size limit.",
-        "fix": "Close other tabs and try again, or use smaller files."
-      },
-      "environment": {
-        "title": "A part of AnyPDF did not load.",
-        "why": "An engine this tool needs is missing or failed to start.",
-        "fix": "Reload the page and try again."
-      },
-      "crash": {
-        "title": "Something went wrong while working.",
-        "why": "The engine stopped unexpectedly. It has been restarted.",
-        "fix": "Try again."
-      },
-      "bug": {
-        "title": "Something went wrong.",
-        "why": "This is a problem in AnyPDF, not with your file.",
-        "fix": "Try again. If it keeps happening, please report it."
-      }
     }
   },
   "workspace": {
