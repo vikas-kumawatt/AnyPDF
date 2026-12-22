@@ -21,7 +21,12 @@ import {
   type RenderOptions,
   type TextExtractor,
 } from '@anypdf/engine-api';
-import type { PdfiumEngine, PdfiumModule, PdfiumModuleFactory } from '@anypdf/engine-pdfium';
+import type {
+  PageContent,
+  PdfiumEngine,
+  PdfiumModule,
+  PdfiumModuleFactory,
+} from '@anypdf/engine-pdfium';
 import type { JobContext } from '../types';
 
 /** What the PDFium pool's `init()` returns: where the worker loads the engine from. */
@@ -73,6 +78,50 @@ export function toImageData(image: RawImage): ImageData {
     }
   }
   return new ImageData(data as Uint8ClampedArray<ArrayBuffer>, image.width, image.height);
+}
+
+/**
+ * What a quick look at a PDF found (`profile`, P1-14 smart drop). Nothing is rendered: each sampled
+ * page's objects and text layer are counted (`PdfiumEngine.pageContent`).
+ */
+export interface PdfProfile {
+  readonly pageCount: number;
+  /** Opened, but encrypted (an owner password restricts it). */
+  readonly encrypted: boolean;
+  /** Pages looked at (see {@link samplePages}). */
+  readonly sampled: number;
+  /** Sampled pages that look scanned (see {@link isImageOnlyPage}). */
+  readonly imageOnly: number;
+}
+
+/**
+ * A page that is a picture of a page: images cover at least half of it and it has no text layer
+ * at all, visible or invisible. A scan that was already OCR'd has an invisible text layer and is
+ * not image-only; neither is a page of vector drawings (no images) or one whose text was turned
+ * into outlines (paths, no images).
+ */
+export function isImageOnlyPage(content: PageContent): boolean {
+  return content.textChars === 0 && content.imageCoverage >= IMAGE_ONLY_COVERAGE;
+}
+
+/** {@link isImageOnlyPage}: share of the page images must cover. */
+export const IMAGE_ONLY_COVERAGE = 0.5;
+/** Pages `profile` looks at by default: enough to catch a scan without walking a long file. */
+export const PROFILE_SAMPLE_PAGES = 6;
+
+/**
+ * Which pages to look at in a document of `count` pages: the first three, then the rest spread
+ * evenly over the remaining pages, the last page included, `max` in all.
+ */
+export function samplePages(count: number, max = PROFILE_SAMPLE_PAGES): number[] {
+  if (count <= max) return Array.from({ length: count }, (_, i) => i);
+  const head = Math.min(3, max);
+  const pages = Array.from({ length: head }, (_, i) => i);
+  const rest = max - head;
+  for (let k = 1; k <= rest; k++) {
+    pages.push(head - 1 + Math.round((k * (count - head)) / rest));
+  }
+  return [...new Set(pages)];
 }
 
 interface Cached {
@@ -213,6 +262,34 @@ export function createPdfiumHandlers(engine: PdfiumEngine, maxOpenDocuments = 4)
     async text(ctx: JobContext, ref: DocumentRef, pageIndex: number): Promise<PageText> {
       const handle = await document(ctx, ref);
       return text.pageText(handle, pageIndex, { signal: ctx.signal });
+    },
+
+    /**
+     * A quick look at the document for smart drop (P1-14): page count, encryption, and how many of
+     * the sampled pages look scanned. Pages that fail to load are skipped. Rejects like `open`
+     * (`password-required` for a file with a user password).
+     */
+    async profile(
+      ctx: JobContext,
+      ref: DocumentRef,
+      maxPages = PROFILE_SAMPLE_PAGES,
+    ): Promise<PdfProfile> {
+      const handle = await document(ctx, ref);
+      const pages = samplePages(handle.pageCount, maxPages);
+      let imageOnly = 0;
+      let sampled = 0;
+      for (const page of pages) {
+        let content: PageContent;
+        try {
+          content = await engine.pageContent(handle, page, { signal: ctx.signal });
+        } catch (error) {
+          if (error instanceof EngineError && error.code === 'damaged-file') continue;
+          throw error;
+        }
+        sampled++;
+        if (isImageOnlyPage(content)) imageOnly++;
+      }
+      return { pageCount: handle.pageCount, encrypted: handle.encrypted, sampled, imageOnly };
     },
 
     /** Closes the document in this worker, if open. Broadcast it to reach every worker. */

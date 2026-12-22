@@ -42,6 +42,7 @@ import { rectToView, viewSize, type PageBox } from './geometry';
 import {
   FPDF_ANNOT,
   FPDF_ERR,
+  FPDF_PAGEOBJ,
   FPDF_REVERSE_BYTE_ORDER,
   PDFACTION_GOTO,
   type PdfiumModule,
@@ -82,6 +83,34 @@ export interface PdfiumEngine extends EngineAdapter {
    * Lower `tier` is tried first.
    */
   registerFallbackFont(font: Uint8Array, options?: { tier?: number }): Promise<void>;
+  /**
+   * What one page is made of, without rendering it: enough to tell a scanned page (a picture of a
+   * page with no text layer) from a born-digital one (P1-14 smart drop). PDFium-only, not a role:
+   * no other engine needs it yet.
+   */
+  pageContent(
+    handle: PdfHandle,
+    pageIndex: number,
+    options?: OperationOptions,
+  ): Promise<PageContent>;
+}
+
+/** A summary of one page's content objects and text layer (`PdfiumEngine.pageContent`). */
+export interface PageContent {
+  /**
+   * Characters in the page's text layer, visible or not (an OCR layer is invisible text), leaving
+   * out whitespace and characters PDFium generated itself.
+   */
+  readonly textChars: number;
+  /** Image objects on the page, including those inside form XObjects. */
+  readonly images: number;
+  /**
+   * Share of the page box covered by images (0–1): the sum of each image's bounds clipped to the
+   * page, capped at 1. An image inside a form XObject counts with the form's bounds.
+   */
+  readonly imageCoverage: number;
+  /** Vector path objects (drawings, rules, outlined text), including those inside form XObjects. */
+  readonly paths: number;
 }
 
 interface OpenDocument {
@@ -106,6 +135,10 @@ const LETTER = { width: 612, height: 792 } as const;
 const OUTLINE_MAX_DEPTH = 32;
 const OUTLINE_MAX_ITEMS = 10_000;
 const OUTLINE_TITLE_BYTES = 2048;
+/** Page objects `pageContent` visits at most, nested forms included (a hostile page can hold millions). */
+const CONTENT_MAX_OBJECTS = 100_000;
+/** Form XObjects nest at most this deep before `pageContent` stops descending. */
+const CONTENT_MAX_DEPTH = 8;
 
 let nextInstance = 1;
 
@@ -557,6 +590,73 @@ class Adapter implements PdfiumEngine {
   }
 
   // ------------------------------------------------------------------ extras
+
+  pageContent(handle: PdfHandle, pageIndex: number, opts?: OperationOptions): Promise<PageContent> {
+    return this.run(opts, () => {
+      const doc = this.resolve(handle);
+      return this.withPage(doc, pageIndex, (page) => this.summarise(page));
+    });
+  }
+
+  private summarise(page: number): PageContent {
+    const m = this.m;
+    const { box } = this.pageGeometry(page);
+    const pageArea = Math.max(BOX_EPSILON, (box.right - box.left) * (box.top - box.bottom));
+    const rect = this.scratch;
+    const bounds = (object: number): number => {
+      if (m._FPDFPageObj_GetBounds(object, rect, rect + 4, rect + 8, rect + 12) === 0) return 0;
+      const [left = 0, bottom = 0, right = 0, top = 0] = m.HEAPF32.subarray(rect / 4, rect / 4 + 4);
+      const w = Math.min(right, box.right) - Math.max(left, box.left);
+      const h = Math.min(top, box.top) - Math.max(bottom, box.bottom);
+      return w > 0 && h > 0 ? w * h : 0;
+    };
+    let images = 0;
+    let paths = 0;
+    let covered = 0;
+    let visited = 0;
+    /** Counts the objects of a page (form 0) or form XObject; true if it holds an image. */
+    const walk = (form: number, depth: number): boolean => {
+      const count = form === 0 ? m._FPDFPage_CountObjects(page) : m._FPDFFormObj_CountObjects(form);
+      let hasImage = false;
+      for (let i = 0; i < count && visited < CONTENT_MAX_OBJECTS; i++) {
+        visited++;
+        const object =
+          form === 0 ? m._FPDFPage_GetObject(page, i) : m._FPDFFormObj_GetObject(form, i);
+        if (object === 0) continue;
+        const type = m._FPDFPageObj_GetType(object);
+        if (type === FPDF_PAGEOBJ.image) {
+          images++;
+          hasImage = true;
+          if (form === 0) covered += bounds(object);
+        } else if (type === FPDF_PAGEOBJ.path) {
+          paths++;
+        } else if (type === FPDF_PAGEOBJ.form && depth < CONTENT_MAX_DEPTH) {
+          const inner = walk(object, depth + 1);
+          if (inner && form === 0) covered += bounds(object);
+          hasImage ||= inner;
+        }
+      }
+      return hasImage;
+    };
+    walk(0, 0);
+
+    let textChars = 0;
+    const textPage = m._FPDFText_LoadPage(page);
+    if (textPage !== 0) {
+      try {
+        const count = m._FPDFText_CountChars(textPage);
+        for (let i = 0; i < count; i++) {
+          if (m._FPDFText_IsGenerated(textPage, i) === 1) continue;
+          const cp = m._FPDFText_GetUnicode(textPage, i) >>> 0;
+          if (isDroppedCodePoint(cp) || /\s/u.test(String.fromCodePoint(cp))) continue;
+          textChars++;
+        }
+      } finally {
+        m._FPDFText_ClosePage(textPage);
+      }
+    }
+    return { textChars, images, imageCoverage: Math.min(1, covered / pageArea), paths };
+  }
 
   registerFallbackFont(font: Uint8Array, options: { tier?: number } = {}): Promise<void> {
     return this.run(undefined, () => {

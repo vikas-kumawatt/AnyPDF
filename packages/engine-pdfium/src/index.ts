@@ -12,6 +12,7 @@ export {
   PDFIUM_ENGINE_ID,
   PDFIUM_LICENCE,
   PDFIUM_VERSION,
+  type PageContent,
   type PdfiumEngine,
   type PdfiumEngineOptions,
 } from './engine';

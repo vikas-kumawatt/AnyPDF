@@ -106,6 +106,22 @@ export interface PdfiumModule {
   /** -1 when the destination is not a page of this document. */
   _FPDFDest_GetDestPageIndex(doc: number, dest: number): number;
 
+  // fpdf_edit.h: page objects, read only (P1-14 `pageContent`: is this page a scan?).
+  _FPDFPage_CountObjects(page: number): number;
+  _FPDFPage_GetObject(page: number, index: number): number;
+  /** One of {@link FPDF_PAGEOBJ}. */
+  _FPDFPageObj_GetType(object: number): number;
+  /** Writes left, bottom, right, top (floats) to the four pointers, in page space; 0 on failure. */
+  _FPDFPageObj_GetBounds(
+    object: number,
+    left: number,
+    bottom: number,
+    right: number,
+    top: number,
+  ): number;
+  _FPDFFormObj_CountObjects(form: number): number;
+  _FPDFFormObj_GetObject(form: number, index: number): number;
+
   /** EmbedPDF extension: registers font bytes (kept for the module's lifetime); returns a font id or 0. */
   _EPDFFont_RegisterMemFont(
     family: number,
@@ -135,6 +151,9 @@ export type PdfiumModuleFactory = (options?: PdfiumModuleOptions) => Promise<Pdf
 export const FPDF_ANNOT = 0x01;
 /** Write RGBA instead of BGRA. */
 export const FPDF_REVERSE_BYTE_ORDER = 0x10;
+
+/** FPDFPageObj_GetType values (fpdf_edit.h). */
+export const FPDF_PAGEOBJ = { text: 1, path: 2, image: 3, shading: 4, form: 5 } as const;
 
 /** FPDFAction_GetType: go to a destination in this document. */
 export const PDFACTION_GOTO = 1;

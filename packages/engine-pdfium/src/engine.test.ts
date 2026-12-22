@@ -81,6 +81,27 @@ describe.skipIf(!pdfiumBuildAvailable())('pdfium adapter', () => {
     await engine.dispose();
   });
 
+  it('summarises page content: scans, OCR layers, text and photos (P1-14)', async () => {
+    const content = (file: string, page = 0) =>
+      corpusFile(file).then((bytes) => withOpen(bytes, (h) => engine.pageContent(h, page)));
+    const scan = await content('scanned/en-clean-300-bw.pdf');
+    expect(scan).toMatchObject({ textChars: 0, images: 1, paths: 0 });
+    expect(scan.imageCoverage).toBeGreaterThan(0.95);
+    // The same kind of scan with an invisible OCR text layer.
+    const ocrd = await content('scanned/en-already-ocrd.pdf');
+    expect(ocrd.textChars).toBeGreaterThan(500);
+    expect(ocrd.imageCoverage).toBeGreaterThan(0.95);
+    const text = await content('text/report-en-1p.pdf');
+    expect(text).toMatchObject({ images: 0, imageCoverage: 0 });
+    expect(text.textChars).toBeGreaterThan(100);
+    // A photo placed on a page takes about a third of it.
+    const photo = await content('images-in-pdf/flate-photo-rgb.pdf');
+    expect(photo.images).toBe(1);
+    expect(photo.imageCoverage).toBeGreaterThan(0.2);
+    expect(photo.imageCoverage).toBeLessThan(0.5);
+    await expectEngineError(content('text/report-en-1p.pdf', 99), 'invalid-argument');
+  });
+
   it('puts the text boxes on the rendered ink for every /Rotate', async () => {
     const bytes = await readFixture(FIXTURES.rotated);
     await withOpen(bytes, async (h) => {
