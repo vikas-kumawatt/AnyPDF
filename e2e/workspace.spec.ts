@@ -384,3 +384,36 @@ test('a tool run from the workspace leaves the file and its versions as they wer
   await expect(names(page)).toHaveText(['source-synthetic-rotated.pdf', SOURCE.name]);
   await expect(card(page, SOURCE.name)).toContainText('1 earlier version');
 });
+
+test('an encrypted file run from the workspace goes through the password prompt; the stored file stays encrypted', async ({
+  page,
+}) => {
+  // A synthetic corpus file whose user password is `bench-user` (bench/src/corpus).
+  const LOCKED = { name: 'locked-synthetic.pdf', mimeType: 'application/pdf' };
+  await openWorkspace(page);
+  await choose(page, 'Add files', [
+    { ...LOCKED, buffer: await corpus('encrypted/aes-256-user-password.pdf') },
+  ]);
+  await expectMessage(page, '1 file added');
+  const before = await raw(page);
+
+  await page.getByRole('button', { name: `Use in tool: ${LOCKED.name}` }).click();
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('dialog').locator('[data-use-tool="ORG-06"]').click();
+  await expect(page).toHaveURL('/en/rotate-pdf/');
+  await expect(page.locator('[data-tk-files] .ui-file-name')).toHaveText([LOCKED.name]);
+
+  // P1-21's prompt, as for a file added from the device.
+  await page.locator('[data-tk-run]').click();
+  const prompt = page.getByRole('dialog', { name: 'Enter the password' });
+  await expect(prompt).toContainText(`${LOCKED.name} is protected with a password.`);
+  await prompt.locator('[data-password-input]').fill('bench-user');
+  await prompt.getByRole('button', { name: 'Unlock' }).click();
+  await expect(prompt).toBeHidden();
+  await expect(page.locator('[data-tk-result] [data-tk-output-name]')).toHaveText([
+    'locked-synthetic-rotated.pdf',
+  ]);
+
+  // The stored file (still the encrypted bytes) and every record are as they were.
+  expect(await raw(page)).toEqual(before);
+});
