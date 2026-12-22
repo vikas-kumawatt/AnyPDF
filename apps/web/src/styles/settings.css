@@ -65,6 +65,12 @@
     gap: var(--space-2);
   }
 
+  /* As in the header's language switcher (base.css): another language's name is a label, so it uses
+     the system's font for its script instead of downloading the web font (P1-27). */
+  .settings-languages [data-language-name] {
+    font-family: var(--font-language-name);
+  }
+
   .settings-packs {
     display: grid;
     gap: var(--space-4);

@@ -131,8 +131,13 @@ function LanguageSetting({
               }}
             />
             <label htmlFor={`${name}-${o.value}`} className="ui-check-label">
-              {/* lang picks the script's font; dir on an inline span keeps the radio row's layout. */}
-              <span lang={o.lang} dir={o.dir}>
+              {/* lang for screen readers; dir on an inline span keeps the radio row's layout. Other
+                  languages' names use system fonts, not their script's web font (P1-27). */}
+              <span
+                lang={o.lang}
+                dir={o.dir}
+                data-language-name={o.lang && o.value !== segment ? '' : undefined}
+              >
                 {o.label}
               </span>
             </label>

@@ -217,6 +217,25 @@ test.describe('settings', () => {
     await expect(pack).toHaveAttribute('data-pack-state', 'none');
   });
 
+  for (const [segment, own] of [
+    ['en', []],
+    ['ja', ['cjk-ja']],
+  ] as const) {
+    test(`/${segment}/settings/: the language list downloads no other script's font`, async ({
+      page,
+    }) => {
+      const scripts = new Set<string>();
+      page.on('request', (r) => {
+        const m = /-(arabic|devanagari|cjk-sc|cjk-ja)(?:-\d+)?\.[^./]+\.woff2$/.exec(r.url());
+        if (r.resourceType() === 'font' && m?.[1]) scripts.add(m[1]);
+      });
+      await openSettings(page, segment);
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(() => document.fonts.ready);
+      expect([...scripts].sort()).toEqual([...own]);
+    });
+  }
+
   test('is axe clean in light and dark', async ({ page }) => {
     await openSettings(page);
     for (const theme of ['light', 'dark']) {
