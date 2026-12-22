@@ -18,7 +18,7 @@ import {
 import type { JobContext, JobProgress } from '@anypdf/jobs';
 import { acceptsFile, type ToolManifest } from './manifest';
 import { validateOptions, type OptionsOf, type OptionsSchema } from './options';
-import { zipBlobs, zipStream, type ZipEntry } from './zip';
+import { zipBlobs, zipInto, zipStream, type ZipEntry, type ZipReader, type ZipWriter } from './zip';
 
 /** One input file as a run sees it. `file` is the person's `File` (or an OPFS file): never copied to get here. */
 export interface ToolInput {
@@ -102,6 +102,9 @@ export interface SpillStore {
   remove(key: string): Promise<void>;
   /** Removes entries last written before this time (ms), left by a tab that closed mid-batch. */
   removeStale(before: number): Promise<number>;
+  /** Synchronous piecewise reading and writing (OPFS sync access handles), where available. */
+  openReader?(key: string): Promise<ZipReader | undefined>;
+  openWriter?(key: string): Promise<ZipWriter | undefined>;
 }
 
 export interface ToolHandlerOptions {
@@ -233,7 +236,31 @@ export function createToolHandlers(
       ctx.progress({ stage: 'zip', page: 0, total: entries.length });
       const store = spillKey === undefined ? undefined : await spill();
       if (store === undefined || spillKey === undefined) return zipBlobs(entries, ctx.signal);
-      await store.write(spillKey, zipStream(entries, ctx.signal));
+      const keys = entries.map((e) => e.stored);
+      const writer = keys.every((k) => k !== undefined)
+        ? await store.openWriter?.(spillKey)
+        : undefined;
+      if (writer === undefined) {
+        await store.write(spillKey, zipStream(entries, ctx.signal));
+      } else {
+        // Every entry is in the working folder: copy it piece by piece through sync handles.
+        try {
+          await zipInto(
+            entries.map((entry, i) => ({
+              name: entry.name,
+              open: async () => {
+                const reader = await store.openReader?.(keys[i] ?? '');
+                if (reader === undefined) throw new Error('A stored output could not be read');
+                return reader;
+              },
+            })),
+            writer,
+            ctx.signal,
+          );
+        } finally {
+          writer.close();
+        }
+      }
       ctx.signal.throwIfAborted();
       const file = await store.read(spillKey);
       return file.slice(0, file.size, 'application/zip');

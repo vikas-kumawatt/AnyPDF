@@ -1,6 +1,6 @@
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { zipBlobs, zipStream } from './zip';
+import { zipBlobs, zipInto, zipStream, type ZipReader } from './zip';
 
 describe('zipBlobs', () => {
   it('stores every entry under a unique name, byte for byte', async () => {
@@ -77,5 +77,77 @@ describe('zipStream', () => {
     const controller = new AbortController();
     controller.abort();
     await expect(collect(zipStream([entry], controller.signal))).rejects.toThrow();
+  });
+});
+
+describe('zipInto', () => {
+  /** A stored file read piece by piece, at most `step` bytes per read. */
+  const reader = (bytes: Uint8Array, step: number, closed: string[], name: string): ZipReader => ({
+    size: bytes.length,
+    read: (into, at) => {
+      const part = bytes.subarray(at, Math.min(at + step, at + into.length));
+      into.set(part);
+      return part.length;
+    },
+    close: () => closed.push(name),
+  });
+
+  it('writes the same archive as zipStream from stored files, through one reused buffer', async () => {
+    const big = new Uint8Array(3 * 1024 * 1024 + 17).map((_, i) => i % 253);
+    const small = new Uint8Array([1, 2, 3]);
+    const closed: string[] = [];
+    const parts: Uint8Array<ArrayBuffer>[] = [];
+    let at = 0;
+    const size = await zipInto(
+      [
+        { name: 'a.pdf', open: () => Promise.resolve(reader(big, 1 << 20, closed, 'a')) },
+        { name: 'A.pdf', open: () => Promise.resolve(reader(small, 2, closed, 'b')) },
+        { name: 'e.pdf', open: () => Promise.resolve(reader(new Uint8Array(0), 1, closed, 'c')) },
+      ],
+      {
+        write: (data, offset) => {
+          expect(offset).toBe(at);
+          parts.push(data.slice()); // copied: the buffer behind `data` is reused
+          at += data.length;
+          return data.length;
+        },
+        close: () => undefined,
+      },
+    );
+    const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
+    expect(size).toBe(bytes.length);
+    expect(closed).toEqual(['a', 'b', 'c']);
+    const files = unzipSync(bytes);
+    expect(Object.keys(files)).toEqual(['a.pdf', 'A (2).pdf', 'e.pdf']);
+    expect(files['a.pdf']).toEqual(big);
+    expect(files['A (2).pdf']).toEqual(small);
+    const streamed = new Uint8Array(
+      await new Response(
+        zipStream([
+          { name: 'a.pdf', blob: new Blob([big]) },
+          { name: 'A.pdf', blob: new Blob([small]) },
+          { name: 'e.pdf', blob: new Blob([]) },
+        ]),
+      ).arrayBuffer(),
+    );
+    expect(bytes).toEqual(streamed);
+  });
+
+  it('stops when aborted and closes what it opened', async () => {
+    const closed: string[] = [];
+    const controller = new AbortController();
+    const entries = [
+      {
+        name: 'a.pdf',
+        open: () => {
+          controller.abort();
+          return Promise.resolve(reader(new Uint8Array(10), 4, closed, 'a'));
+        },
+      },
+    ];
+    await expect(
+      zipInto(entries, { write: (d) => d.length, close: () => undefined }, controller.signal),
+    ).rejects.toThrow();
+    expect(closed).toEqual(['a']);
   });
 });

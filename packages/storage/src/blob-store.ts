@@ -81,6 +81,22 @@ async function writeWithWritable(handle: FileSystemFileHandle, data: BlobData): 
   return size;
 }
 
+/** Reads an entry into the caller's buffer, synchronously (workers only; see `OpfsBlobStore.openReader`). */
+export interface SyncReader {
+  readonly size: number;
+  /** Reads up to `into.length` bytes at `at`; returns how many were read (0 at the end). */
+  read(into: Uint8Array, at: number): number;
+  close(): void;
+}
+
+/** Writes an entry from the caller's buffers, synchronously (workers only; see `OpfsBlobStore.openWriter`). */
+export interface SyncWriter {
+  /** Writes `data` at `at`; returns how many bytes were written. */
+  write(data: Uint8Array, at: number): number;
+  /** Flushes and releases the file. */
+  close(): void;
+}
+
 export interface OpfsOpenOptions {
   /**
    * Writes entries elsewhere (a storage worker, blob-writer.ts) for a context that can read OPFS
@@ -196,6 +212,50 @@ export class OpfsBlobStore implements BlobStore {
     const out: string[] = [];
     for await (const name of this.#dir.keys()) out.push(name);
     return out;
+  }
+
+  /**
+   * Opens an entry for reading through a sync access handle, so a large file can be read in pieces
+   * into one reused buffer instead of a new chunk per read (no garbage for the collector). Workers
+   * only: undefined where there is no sync access handle. The handle locks the entry until `close()`.
+   */
+  async openReader(key: string): Promise<SyncReader | undefined> {
+    checkKey(key);
+    try {
+      const handle = await this.#dir.getFileHandle(key);
+      if (typeof handle.createSyncAccessHandle !== 'function') return undefined;
+      const access = await handle.createSyncAccessHandle();
+      return {
+        size: access.getSize(),
+        read: (into, at) => access.read(into, { at }),
+        close: () => {
+          access.close();
+        },
+      };
+    } catch (error) {
+      throw toStorageError(error, 'OPFS read failed');
+    }
+  }
+
+  /** Creates (or empties) an entry for writing through a sync access handle. Workers only, like `openReader`. */
+  async openWriter(key: string): Promise<SyncWriter | undefined> {
+    checkKey(key);
+    if (this.#writer !== undefined) return undefined;
+    try {
+      const handle = await this.#dir.getFileHandle(key, { create: true });
+      if (typeof handle.createSyncAccessHandle !== 'function') return undefined;
+      const access = await handle.createSyncAccessHandle();
+      access.truncate(0);
+      return {
+        write: (data, at) => access.write(data, { at }),
+        close: () => {
+          access.flush();
+          access.close();
+        },
+      };
+    } catch (error) {
+      throw toStorageError(error, 'OPFS write failed');
+    }
   }
 
   /**

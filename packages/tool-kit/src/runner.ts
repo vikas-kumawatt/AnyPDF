@@ -153,7 +153,11 @@ export async function zipOutputs(
   /** Stream the ZIP into the worker's working folder under this key (batch mode). */
   spillKey?: string,
 ): Promise<{ name: string; blob: Blob }> {
-  const entries = outputs.map((o) => ({ name: o.name, blob: o.blob }));
+  const entries = outputs.map((o) =>
+    o.stored === undefined
+      ? { name: o.name, blob: o.blob }
+      : { name: o.name, blob: o.blob, stored: o.stored },
+  );
   const jobOptions: JobOptions =
     signal === undefined ? { priority: 'interactive' } : { priority: 'interactive', signal };
   const blob =

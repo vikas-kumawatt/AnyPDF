@@ -96,6 +96,31 @@ class MemorySpill implements SpillStore {
   removeStale(): Promise<number> {
     return Promise.resolve(0);
   }
+  async openReader(key: string) {
+    const bytes = new Uint8Array(await (await this.read(key)).arrayBuffer());
+    return {
+      size: bytes.length,
+      read: (into: Uint8Array, at: number) => {
+        const part = bytes.subarray(at, at + into.length);
+        into.set(part);
+        return part.length;
+      },
+      close: () => undefined,
+    };
+  }
+  openWriter(key: string) {
+    this.writes.push('sync');
+    const parts: Uint8Array<ArrayBuffer>[] = [];
+    return Promise.resolve({
+      write: (data: Uint8Array) => {
+        parts.push(data.slice());
+        return data.length;
+      },
+      close: () => {
+        this.files.set(key, new File(parts, key));
+      },
+    });
+  }
 }
 
 function setup(options: { spill?: boolean } = {}) {
@@ -172,7 +197,8 @@ describe('Batch', () => {
     const entries = unzipSync(new Uint8Array(await zip.blob.arrayBuffer()));
     expect(Object.keys(entries)).toEqual(names);
     expect(spill.files.size).toBe(101);
-    expect(spill.writes.at(-1)).toBe('stream');
+    // Every entry is stored, so the ZIP is copied through sync handles, not streamed.
+    expect(spill.writes.at(-1)).toBe('sync');
 
     await batch.dispose();
     expect(spill.files.size).toBe(0);
