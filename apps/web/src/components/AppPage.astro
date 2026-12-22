@@ -1,13 +1,17 @@
 ---
 /** An app-only page: noindex, mounts the client app shell (ADR-0001 §3 point 3). */
 import type { LocaleInfo } from '@anypdf/i18n';
+import { slugs } from '@anypdf/i18n/catalogues';
 import '@anypdf/ui/ui.css';
 import '../styles/workspace.css';
 import AppShell from '../app/AppShell.tsx';
 import PwaUpdate from '../islands/PwaUpdate.tsx';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { toolOf } from '../site/content.ts';
+import { localeContent } from '../site/content-store.ts';
 import { getT, islandMessages } from '../site/i18n.ts';
-import type { AppRoute } from '../site/routes.ts';
+import { toolPath, type AppRoute } from '../site/routes.ts';
+import { catalogue } from '../tools/manifests.ts';
 
 interface Props {
   locale: LocaleInfo;
@@ -16,6 +20,18 @@ interface Props {
 
 const { locale, route } = Astro.props;
 const t = getT(locale.code);
+// Every framework tool with its name and page in this locale, for the workspace's "Use in tool…"
+// (the picker keeps the tools that read the chosen file). Names come from the content collection.
+// A tool whose content entry is still a draft (`pnpm new:tool`, P1-24) has no page: left out.
+const content = await localeContent(locale);
+const tools = catalogue
+  .ids()
+  .filter((id) => content.tools.some((t) => t.key === id))
+  .map((id) => ({
+    id,
+    name: toolOf(content, id).data.name,
+    href: toolPath(locale.segment, slugs.toolSlug(locale.code, id)),
+  }));
 ---
 
 <BaseLayout
@@ -24,7 +40,11 @@ const t = getT(locale.code);
   seo={{ title: t(`app.screens.${route}`), noindex: true }}
 >
   <noscript><p>{t('app.noscript')}</p></noscript>
-  <AppShell client:only="react" i18n={islandMessages(locale.code, ['common', 'app', 'ui', 'errors'])} />
+  <AppShell
+    client:only="react"
+    i18n={islandMessages(locale.code, ['common', 'app', 'ui', 'errors'])}
+    tools={tools}
+  />
   {/* The "new version" notice (P1-04). */}
   <PwaUpdate client:idle i18n={islandMessages(locale.code, ['ui', 'app'])} />
 </BaseLayout>

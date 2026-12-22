@@ -19,15 +19,49 @@ import { APP_ROUTES, appPath, type AppRoute } from '../site/routes.ts';
  * shell, so a reload or a deep link works on a static host; navigation between them stays client-side.
  * Strings come from the `common`, `app` and `ui` namespaces the page passes in (`useT`).
  * The workspace (P1-25) is loaded on its own route only; TODO(P2+): the other real screens.
+ * "Use in tool…" in the workspace leaves the app shell for the tool's static page (`tools`, from the
+ * page), with the file handed over by id and kept where it is (`handOffStored`).
  */
 
 /** Its own chunk: storage (Dexie) and the file tray load only on /workspace/. */
 const Workspace = lazy(() => import('./workspace/Workspace.tsx'));
 
+/** A framework tool with its name and page URL in this locale (built by `AppPage.astro`). */
+export interface ToolLink {
+  readonly id: string;
+  readonly name: string;
+  readonly href: string;
+}
+
+/** Marks a hand-off as coming from the workspace; the tool page says so instead of a tool name. */
+const WORKSPACE_SOURCE = 'workspace';
+
 interface ShellContext {
   readonly segment: string;
   readonly t: ReturnType<typeof useT>;
   readonly i18n: IslandI18n;
+  readonly tools: readonly ToolLink[];
+}
+
+/**
+ * Opens a tool's page with a stored workspace file. The file is handed over by id with
+ * `handOffStored`, so the tool page reads it and leaves it, with its versions, where it is. The
+ * storage and tool-kit code load here, on the first use, not with the shell.
+ */
+async function startTool(tools: readonly ToolLink[], fileId: string, toolId: string) {
+  const target = tools.find((tool) => tool.id === toolId);
+  if (target === undefined) throw new Error('Unknown tool');
+  const [{ handOffStored }, { openAppStorage }] = await Promise.all([
+    import('@anypdf/tool-kit'),
+    import('../jobs/storage.ts'),
+  ]);
+  const storage = await openAppStorage();
+  try {
+    await handOffStored(storage.files, sessionStorage, WORKSPACE_SOURCE, toolId, [fileId]);
+  } finally {
+    storage.db.close();
+  }
+  window.location.assign(target.href);
 }
 
 /** The viewer (P1-17) is loaded only on its route, so the other app routes don't carry it. */
@@ -80,7 +114,7 @@ function Root() {
 }
 
 function AppScreen({ route }: { route: AppRoute }) {
-  const { segment, t, i18n } = useShell();
+  const { segment, t, i18n, tools } = useShell();
   const navigate = useNavigate();
   const hooks = useMemo(
     () => ({
@@ -88,8 +122,16 @@ function AppScreen({ route }: { route: AppRoute }) {
       open: (fileId: string) => {
         void navigate({ href: `${appPath(segment, 'viewer')}?file=${encodeURIComponent(fileId)}` });
       },
+      ...(tools.length === 0
+        ? {}
+        : {
+            useInTool: {
+              tools,
+              start: (fileId: string, toolId: string) => startTool(tools, fileId, toolId),
+            },
+          }),
     }),
-    [navigate, segment],
+    [navigate, segment, tools],
   );
   if (route === 'viewer') {
     return (
@@ -103,7 +145,6 @@ function AppScreen({ route }: { route: AppRoute }) {
       <h1>{t(`app.screens.${route}`)}</h1>
       {route === 'workspace' ? (
         <Suspense fallback={<p role="status">{t('app.workspace.loading')}</p>}>
-          {/* TODO(P1-13): hooks.useInTool. */}
           <Workspace i18n={i18n} hooks={hooks} />
         </Suspense>
       ) : (
@@ -136,12 +177,16 @@ declare module '@tanstack/react-router' {
 export interface AppShellProps {
   /** `islandMessages(locale, ['common', 'app', 'ui'])` from the page. */
   i18n: IslandI18n;
+  /** Every framework tool, named and linked in this locale ("Use in tool…" in the workspace). */
+  tools?: readonly ToolLink[];
 }
 
-export default function AppShell({ i18n }: AppShellProps) {
+const NO_TOOLS: readonly ToolLink[] = [];
+
+export default function AppShell({ i18n, tools = NO_TOOLS }: AppShellProps) {
   const t = useT(i18n);
   const segment = findLocaleByCode(i18n.locale)?.segment ?? i18n.locale.toLowerCase();
-  const ctx = useMemo(() => ({ segment, t, i18n }), [segment, t, i18n]);
+  const ctx = useMemo(() => ({ segment, t, i18n, tools }), [segment, t, i18n, tools]);
   return (
     <Shell.Provider value={ctx}>
       <RouterProvider router={router} />
