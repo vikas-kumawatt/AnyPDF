@@ -92,6 +92,17 @@
     font-family: var(--font-heading);
   }
 
+  /*
+   * Except the other languages' names in the language switcher and the root page's chooser: with
+   * the rule above, every page downloaded the Arabic, Devanagari and CJK fonts (about 1.6 MiB) to draw one
+   * word each. They keep lang (for screen readers and the right Han glyphs) but use the Latin body
+   * stack, which falls back to the system's font for their script. The current language's name
+   * keeps the page's own fonts, which the page loads anyway.
+   */
+  a[data-locale-link][lang]:not([aria-current='true']) {
+    font-family: var(--font-language-name);
+  }
+
   code,
   kbd,
   samp,
