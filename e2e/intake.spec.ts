@@ -188,6 +188,18 @@ test.describe('file intake', () => {
     await expect(page.locator('[data-viewer="empty"]')).toBeVisible();
   });
 
+  test('an encrypted PDF dropped on the viewer asks for its password (P1-21)', async ({ page }) => {
+    await openViewer(page);
+    // The corpus file's documented test password, not a secret.
+    await drop(page, [pdf('locked.pdf', corpus('encrypted/aes-128-user-password.pdf'))]);
+    const dialog = page.getByRole('dialog', { name: 'Enter the password' });
+    await expect(dialog).toContainText('locked.pdf is protected');
+    await dialog.locator('[data-password-input]').fill('bench-user');
+    await dialog.getByRole('button', { name: 'Unlock' }).click();
+    await expect(dialog).toBeHidden();
+    await painted(page);
+  });
+
   test('the viewer picker goes through intake: unsupported files are refused', async ({ page }) => {
     await openViewer(page);
     const [chooser] = await Promise.all([
