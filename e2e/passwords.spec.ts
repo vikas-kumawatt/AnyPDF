@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { createPdfLibEngine } from '../packages/engine-pdflib/src/index.ts';
 import { expect, test } from './fixtures.ts';
+import { settle } from './lib/settle.ts';
 
 /**
  * P1-21 acceptance: encrypted inputs ask for their password (PRD R-C8), on the real pages under the
@@ -212,6 +213,7 @@ test('no password reaches the console, errors, the diagnostics report or storage
   const toolHtml = await page.content();
 
   // The viewer, in the same tab (one diagnostics log): wrong, then right.
+  await settle(page);
   await page.goto('/en/viewer/');
   await page
     .locator('[data-viewer-input]')
@@ -222,6 +224,7 @@ test('no password reaches the console, errors, the diagnostics report or storage
   const viewerHtml = await page.content();
 
   // The diagnostics report of this tab: it saw the failed password jobs, never the passwords.
+  await settle(page);
   await page.goto('/dev/diagnostics/');
   await expect(page.locator('.diagnostics[data-ready="true"]')).toBeVisible();
   const report = (await page.locator('[data-diagnostics-report]').textContent()) ?? '';

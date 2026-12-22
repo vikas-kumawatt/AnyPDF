@@ -90,6 +90,15 @@ function preferredSegment(current: string): string | undefined {
   return locale === undefined || locale.wave === 'pseudo' ? undefined : locale.segment;
 }
 
+/**
+ * The locale a launch or share that arrives on this page is passed on to (`preferredSegment`), or
+ * undefined when it opens here. Only "Open with" (`?source=file`) and shares (`?source=share`) move.
+ */
+function handOffSegment(current: string): string | undefined {
+  const source = new URLSearchParams(window.location.search).get('source');
+  return source === 'file' || source === 'share' ? preferredSegment(current) : undefined;
+}
+
 export default function ViewerScreen({ i18n, t, heading, segment }: ViewerScreenProps) {
   const [state, setState] = useState<State>({ kind: 'empty' });
   const [stored, setStored] = useState<readonly FileRecord[]>([]);
@@ -156,9 +165,7 @@ export default function ViewerScreen({ i18n, t, heading, segment }: ViewerScreen
     setReport(report);
     if (accepted.length === 0) return;
     // "Open with" and shares arrive in the default locale: store first, then go to the saved one.
-    const source = new URLSearchParams(window.location.search).get('source');
-    const elsewhere =
-      source === 'file' || source === 'share' ? preferredSegment(segment) : undefined;
+    const elsewhere = handOffSegment(segment);
     // The first PDF opens at once; its copy is stored beside it.
     const showing = elsewhere === undefined && first !== undefined ? open(first, first.name) : null;
     try {
@@ -206,7 +213,11 @@ export default function ViewerScreen({ i18n, t, heading, segment }: ViewerScreen
     // time: when two start together, Chromium can abort the streamed .wasm body of one of them and
     // the glue logs a warning before compiling again from bytes (P1-17; warming one and then the
     // rest together still did it in 7 of 80 loaded runs).
-    void warmOneByOne();
+    // Not when this page only stores a launch or share and leaves for the person's language: the
+    // workers would be thrown away, and the page would leave while their engine still downloads
+    // (Playwright's WebKit can fail or hang such a navigation: e2e/intake.spec.ts, memory.md
+    // 2026-12-22). If it opens the file here after all (no OPFS), `open` starts a worker itself.
+    if (handOffSegment(segment) === undefined) void warmOneByOne();
     let live = true;
     const id = new URLSearchParams(window.location.search).get('file');
     storage()

@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { expect, test as guarded } from './fixtures.ts';
 import { isAllowed } from './lib/origin-guard.ts';
 import { usePersistentWebKit } from './lib/persistent-webkit.ts';
+import { settle } from './lib/settle.ts';
 
 /**
  * P1-07 acceptance: "a test pack installs, works offline and uninstalls". Runs against the built site
@@ -101,6 +102,7 @@ test.describe('pack manager', () => {
     expect(await cacheNames(page)).toEqual([`anypdf-pack-dev-test@${version}`]);
 
     // Still installed after a reload.
+    await settle(page);
     await page.reload();
     await expect(page.locator('[data-pack-status="installed"]')).toBeVisible();
 

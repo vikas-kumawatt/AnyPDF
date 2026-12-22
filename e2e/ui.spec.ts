@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
+import { settle } from './lib/settle.ts';
 
 /**
  * P1-03 acceptance: the @anypdf/ui catalogue at /dev/ui/ is axe clean, has light, dark, RTL and
@@ -70,6 +71,8 @@ async function open(page: Page, v: Variant): Promise<void> {
     await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
   }
   await expect(page.locator('html')).toHaveAttribute('dir', v.dir);
+  // Tests open variant after variant: the next navigation must not start mid-load (e2e/lib/settle.ts).
+  await settle(page);
 }
 
 /**
@@ -307,8 +310,8 @@ test.describe('/dev/ui/ component catalogue', () => {
     ]) {
       for (const dark of [false, true]) {
         await page.goto(path);
-        // WebKit can fail a navigation that starts while the last page still loads (still-open.md).
-        await page.waitForLoadState('networkidle');
+        // The next goto must not start while this page still loads (e2e/lib/settle.ts).
+        await settle(page);
         await page.evaluate((isDark) => {
           document.documentElement.dataset['theme'] = isDark ? 'dark' : 'light';
         }, dark);

@@ -6,6 +6,7 @@ import { createPdfLibEngine } from '../packages/engine-pdflib/src/index.ts';
 import { expect, test as guarded } from './fixtures.ts';
 import { OriginGuard } from './lib/origin-guard.ts';
 import { usePersistentWebKit } from './lib/persistent-webkit.ts';
+import { settle } from './lib/settle.ts';
 
 /**
  * P1-25 acceptance on the built app (/en/workspace/): files added to the workspace survive a reload,
@@ -43,9 +44,9 @@ async function openWorkspace(page: Page): Promise<void> {
   await expect(page.locator('[data-workspace="ready"]')).toBeVisible();
 }
 
-/** Reloads once the page is idle: WebKit can fail a navigation while fonts still load (memory.md, 2026-12-19). */
+/** Reloads once the page has settled: WebKit can fail a navigation started mid-load (e2e/lib/settle.ts). */
 async function reload(page: Page): Promise<void> {
-  await page.waitForLoadState('networkidle');
+  await settle(page);
   await page.reload();
   await expect(page.locator('[data-workspace="ready"]')).toBeVisible();
 }
@@ -217,7 +218,7 @@ test('"Open" shows a stored file in the viewer, also after a reload', async ({ p
   await expect(viewer).toHaveAttribute('data-page-count', '6');
 
   // The viewer's URL is a deep link: a reload opens the same stored file.
-  await page.waitForLoadState('networkidle');
+  await settle(page);
   await page.reload();
   await expect(viewer).toHaveAttribute('data-first-page', 'painted');
   await expect(viewer).toHaveAttribute('data-page-count', '6');
@@ -322,7 +323,7 @@ test('a tool run from the workspace leaves the file and its versions as they wer
   expect(before.versions).toHaveLength(1);
 
   await page.getByRole('button', { name: `Use in tool: ${SOURCE.name}` }).click();
-  await page.waitForLoadState('networkidle');
+  await settle(page);
   await page.getByRole('dialog').locator('[data-use-tool="ORG-06"]').click();
 
   // The tool's own localised page, with an in-memory copy of the current bytes.
@@ -379,7 +380,7 @@ test('a tool run from the workspace leaves the file and its versions as they wer
   expect(new Set(pages.map((p) => p.rotation))).toEqual(new Set([90]));
 
   // Back in the workspace: both files, the original still with its earlier version.
-  await page.waitForLoadState('networkidle');
+  await settle(page);
   await openWorkspace(page);
   await expect(names(page)).toHaveText(['source-synthetic-rotated.pdf', SOURCE.name]);
   await expect(card(page, SOURCE.name)).toContainText('1 earlier version');
@@ -398,7 +399,7 @@ test('an encrypted file run from the workspace goes through the password prompt;
   const before = await raw(page);
 
   await page.getByRole('button', { name: `Use in tool: ${LOCKED.name}` }).click();
-  await page.waitForLoadState('networkidle');
+  await settle(page);
   await page.getByRole('dialog').locator('[data-use-tool="ORG-06"]').click();
   await expect(page).toHaveURL('/en/rotate-pdf/');
   await expect(page.locator('[data-tk-files] .ui-file-name')).toHaveText([LOCKED.name]);

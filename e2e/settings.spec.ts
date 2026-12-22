@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test as guarded } from './fixtures.ts';
 import { usePersistentWebKit } from './lib/persistent-webkit.ts';
+import { settle } from './lib/settle.ts';
 
 /**
  * P1-18 acceptance: "every setting persists". Settings (/{locale}/settings/) on the built site under
@@ -41,11 +42,13 @@ async function openSettings(page: Page, segment = 'en'): Promise<void> {
     'checking',
   );
   await expect(page.locator('[data-packs="ready"]')).toBeVisible();
+  // Tests go on to other pages: none may start while this one still loads (e2e/lib/settle.ts).
+  await settle(page);
 }
 
-/** Reloads once the page has settled (WebKit can fail a navigation started mid-load, memory.md 2026-12-19). */
+/** Reloads once the page has settled (a navigation started mid-load can fail in WebKit, e2e/lib/settle.ts). */
 async function reload(page: Page): Promise<void> {
-  await page.waitForLoadState('networkidle');
+  await settle(page);
   await page.reload();
 }
 
@@ -68,6 +71,7 @@ test.describe('settings', () => {
 
     await page.getByRole('radio', { name: 'Deutsch' }).check();
     await expect(page).toHaveURL('/de/settings/');
+    await settle(page);
     await openSettings(page, 'de');
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     expect(await stored(page, 'anypdf.locale')).toBe('de');
@@ -76,12 +80,11 @@ test.describe('settings', () => {
     await expect(page.getByRole('radio', { name: 'Deutsch' })).toBeChecked();
 
     // `/` goes to the saved language (P1-29)…
-    await page.waitForLoadState('networkidle');
     await page.goto('/');
     await expect(page).toHaveURL('/de/');
 
     // …until "Follow browser" removes it: the page stays, `/` suggests again.
-    await page.waitForLoadState('networkidle');
+    await settle(page);
     await openSettings(page, 'de');
     await page.getByRole('radio', { name: 'Follow browser' }).check();
     expect(await stored(page, 'anypdf.locale')).toBeNull();
@@ -89,7 +92,6 @@ test.describe('settings', () => {
     await reload(page);
     await openSettings(page, 'de');
     await expect(page.getByRole('radio', { name: 'Follow browser' })).toBeChecked();
-    await page.waitForLoadState('networkidle');
     await page.goto('/');
     await expect(page).toHaveURL('/');
   });
@@ -229,9 +231,8 @@ test.describe('settings', () => {
         const m = /-(arabic|devanagari|cjk-sc|cjk-ja)(?:-\d+)?\.[^./]+\.woff2$/.exec(r.url());
         if (r.resourceType() === 'font' && m?.[1]) scripts.add(m[1]);
       });
+      // openSettings() settles: the fonts the page laid out have loaded (e2e/lib/settle.ts).
       await openSettings(page, segment);
-      await page.waitForLoadState('networkidle');
-      await page.evaluate(() => document.fonts.ready);
       expect([...scripts].sort()).toEqual([...own]);
     });
   }

@@ -5,6 +5,7 @@ import { createPdfLibEngine } from '../packages/engine-pdflib/src/index.ts';
 import { unzipSync } from 'fflate';
 import { expect, test as guarded } from './fixtures.ts';
 import { usePersistentWebKit } from './lib/persistent-webkit.ts';
+import { settle } from './lib/settle.ts';
 
 /**
  * P1-13 acceptance: tools built only from a manifest work end to end on their real pages, under the
@@ -197,6 +198,7 @@ test('Rotate PDF: presets and remembered options, naming pattern, ZIP with dupli
   for (const bytes of Object.values(entries))
     expect(new Set(await rotations(bytes))).toEqual(new Set([270]));
 
+  await settle(page);
   await page.reload();
   await expect(page.locator('[data-tool-id="ORG-06"]')).toHaveAttribute('data-state', 'ready');
   await expect(page.getByRole('radio', { name: '270°' })).toBeChecked();

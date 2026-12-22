@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
+import { settle, settleScreen } from './lib/settle.ts';
 import { TOOL_IDS, localeBySegment, pseudoLocales, publicLocales, toolSlug } from './locales.ts';
 
 /**
@@ -41,9 +42,12 @@ async function switcherLinks(page: Page): Promise<Map<string, string>> {
 
 test.describe('language switcher keeps the page', () => {
   test.use({ javaScriptEnabled: false });
+  /** Before each navigation: the page must not still be loading (e2e/lib/settle.ts). */
+  const settled = (page: Page) => settle(page, { javaScriptEnabled: false });
 
   test('tool page: localised slugs in both directions, without JavaScript', async ({ page }) => {
     await page.goto('/en/merge-pdf/');
+    await settled(page);
     const header = page.locator('[data-language-switcher="header"]');
     await header.locator('summary').click();
     await header.locator('a[hreflang="de"]').click();
@@ -51,11 +55,14 @@ test.describe('language switcher keeps the page', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     await expect(page.locator('[data-tool-id="ORG-01"]')).toHaveCount(1);
 
+    await settled(page);
     await page.locator('[data-language-switcher="footer"] a[hreflang="es"]').click();
     await expect(page).toHaveURL('/es/unir-pdf/');
+    await settled(page);
     await page.locator('[data-language-switcher="footer"] a[hreflang="ar"]').click();
     await expect(page).toHaveURL('/ar/merge-pdf/');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await settled(page);
     await page.locator('[data-language-switcher="footer"] a[hreflang="en"]').click();
     await expect(page).toHaveURL('/en/merge-pdf/');
   });
@@ -67,6 +74,7 @@ test.describe('language switcher keeps the page', () => {
     const locales = [...publicLocales(), ...pseudoLocales()];
     for (const from of routesFor(EN.segment)) {
       await page.goto(from);
+      await settled(page);
       const links = await switcherLinks(page);
       expect([...links.keys()], from).toEqual(locales.map((l) => l.segment));
       expect(
@@ -77,6 +85,7 @@ test.describe('language switcher keeps the page', () => {
         const to = links.get(locale.segment) ?? '';
         expect(to, `${from} → ${locale.segment}`).toMatch(new RegExp(`^/${locale.segment}/`));
         const response = await page.goto(to);
+        await settled(page);
         expect(response?.status(), to).toBe(200);
         await expect(page.locator('html'), to).toHaveAttribute('lang', locale.code);
         await expect(page.locator('html'), to).toHaveAttribute('dir', locale.dir);
@@ -93,6 +102,7 @@ test.describe('language switcher keeps the page', () => {
   test('a localised 404 page for each locale prefix', async ({ page }) => {
     for (const locale of publicLocales()) {
       const response = await page.goto(`/${locale.segment}/no-such-page/`);
+      await settled(page);
       expect(response?.status()).toBe(404);
       await expect(page.locator('html')).toHaveAttribute('lang', locale.code);
     }
@@ -103,9 +113,10 @@ test('app shell: after client-side navigation the switcher points at the current
   page,
 }) => {
   await page.goto('/es/workspace/');
-  await expect(page.locator('[data-app-route="workspace"]')).toBeVisible();
+  await settleScreen(page, 'workspace');
   await page.locator('[data-app-shell] nav a[href="/es/viewer/"]').click();
-  await expect(page.locator('[data-app-route="viewer"]')).toBeVisible();
+  // The screen itself, not the viewer's loading fallback: the footer moves when the screen renders.
+  await settleScreen(page, 'viewer');
   const links = await switcherLinks(page);
   expect(links.get('ja')).toBe('/ja/viewer/');
   expect(links.get('ar-xb')).toBe('/ar-xb/viewer/');
@@ -119,6 +130,7 @@ test('the tool island formats ICU plurals with the page locale after hydration',
 }) => {
   await page.goto('/en/merge-pdf/');
   await expect(page.locator('[data-file-count]')).toHaveText('No files added');
+  await settle(page);
   await page.goto('/en-xa/merge-pdf/');
   await expect(page.locator('[data-tool-id="ORG-01"]')).toHaveAttribute('data-state', 'ready');
   await expect(page.locator('[data-file-count]')).toHaveText(/^\[.*\]$/);
@@ -174,9 +186,9 @@ for (const locale of pseudoLocales()) {
         // Open the header switcher too: its list must fit as well.
         await page.locator('[data-language-switcher="header"] summary').click();
         expect(await overflowProblems(page), url).toEqual([]);
-        // Tool pages hydrate their island after load: let them settle before the next goto, which
-        // WebKit can otherwise fail (memory.md 2026-12-19 item 5; run 50848870834, /ar-xb/rotate-pdf/).
-        await page.waitForLoadState('networkidle');
+        // Not network idle: it waited at least 500 ms per page (over half of this loop's 30 s under
+        // CI load) and can hang in Firefox (run 51041582800). See e2e/lib/settle.ts.
+        await settle(page);
       }
     });
   }
@@ -187,6 +199,7 @@ test('pseudo-locales are really transformed (not English)', async ({ page }) => 
   const h1 = (await page.locator('h1').textContent()) ?? '';
   expect(h1).toMatch(/^\[.+\]$/);
   expect(h1).not.toContain('PDF tools');
+  await settle(page);
   await page.goto('/ar-xb/');
   expect(await page.locator('h1').textContent()).toContain('‮');
 });

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
+import { settle, settleScreen } from './lib/settle.ts';
 import { TOOL_IDS, publicLocales, toolSlug } from './locales.ts';
 
 /**
@@ -52,6 +53,8 @@ test.describe('public routes render with JavaScript disabled', () => {
       for (const route of [...PUBLIC_ROUTES, ...tools]) {
         const url = `/${locale.segment}/${route}`;
         const response = await page.goto(url);
+        // Page after page: none may start mid-load (e2e/lib/settle.ts).
+        await settle(page, { javaScriptEnabled: false });
         expect(response?.status(), url).toBe(200);
         await expect(page.locator('html'), url).toHaveAttribute('lang', locale.code);
         await expect(page.locator('html'), url).toHaveAttribute('dir', locale.dir);
@@ -99,6 +102,7 @@ test.describe('public routes render with JavaScript disabled', () => {
     // content is never rendered here: check the markup instead of visibility.
     for (const route of APP_ROUTES) {
       await page.goto(`/en/${route}/`);
+      await settle(page, { javaScriptEnabled: false });
       expect(await page.locator('main noscript').textContent()).toContain('JavaScript');
     }
   });
@@ -147,8 +151,11 @@ test.describe('with JavaScript', () => {
     page.on('request', (r) => {
       if (r.resourceType() === 'script') scripts.push(r.url());
     });
-    for (const route of ['', 'privacy/', 'guides/make-a-pdf-small-enough-to-email/'])
+    for (const route of ['', 'privacy/', 'guides/make-a-pdf-small-enough-to-email/']) {
       await page.goto(`/en/${route}`);
+      // The next goto must not start mid-load (runs 51020625184, 51027669791; e2e/lib/settle.ts).
+      await settle(page);
+    }
     expect(scripts).toEqual([]);
   });
 
@@ -183,12 +190,9 @@ test.describe('with JavaScript', () => {
     for (const route of APP_ROUTES) {
       await page.goto(`/ja/${route}/`);
       await expect(page.locator(`[data-app-route="${route}"]`)).toBeVisible();
-      // The shell is up, but the page still loads fonts and idle islands. Playwright's WebKit
-      // sometimes fails the next navigation if it starts while those are in flight ("WebKit
-      // encountered an internal error", "Frame load interrupted" or a hang): 9 of 160 sequences
-      // under load, 0 of 160 when each page settled first (2026-12-19; not reproduced outside the
-      // app, so WebKit's exact trigger is not established). Let each route finish loading.
-      await page.waitForLoadState('networkidle');
+      // The page may still be loading the screen, installing the service worker or loading fonts:
+      // the next navigation must not start before that ends (e2e/lib/settle.ts).
+      await settleScreen(page, route);
     }
   });
 
