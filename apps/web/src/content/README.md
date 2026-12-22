@@ -17,5 +17,9 @@ Page copy for the public site, one folder per collection, one subfolder per loca
   `pending` locale falls back to English with a warning (`apps/web/src/site/content.ts`).
 - Every tool with a slug in `packages/i18n/slugs/en.json` needs an English tool entry, and the other
   way round.
+- `draft: true` in an English tool entry (written by `pnpm new:tool`, P1-24, with placeholder copy)
+  keeps the tool off the site: no page in any locale, no link from home, the footer, related tools or
+  "Continue with…", and no word count. A published page, guide or format page can't link to a draft.
+  Delete the line when the copy is written.
 - Write each locale's copy for its own search terms (ADR-0008 §3 point 8); don't translate word for
   word. Privacy wording must stay accurate and provable (design.md §7).

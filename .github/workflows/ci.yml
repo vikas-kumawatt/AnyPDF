@@ -47,6 +47,11 @@ jobs:
         run: pnpm wasm:build pdfium
       - name: Unit tests
         run: pnpm test
+      # P1-24 acceptance: generate a tool with `pnpm new:tool`, then format check, lint, i18n check,
+      # typecheck, its unit test, Playwright loading its spec, and a build that must not publish the
+      # draft page. The generated files are removed again (tools-cli/src/new-tool/check.ts).
+      - name: Scaffolder check (pnpm new:tool)
+        run: pnpm new:tool:check --build
 
   # Firefox and WebKit on the runner. Chromium has its own job below, in the Playwright image.
   e2e:

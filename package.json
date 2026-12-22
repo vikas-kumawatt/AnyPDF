@@ -34,7 +34,9 @@
     "fonts:build": "python3 packages/tokens/scripts/fonts.py build && node packages/tokens/scripts/build.mjs",
     "fonts:check": "python3 packages/tokens/scripts/fonts.py check",
     "wasm:fetch": "node tools-cli/src/wasm/cli.mjs fetch",
-    "wasm:build": "node tools-cli/src/wasm/cli.mjs build"
+    "wasm:build": "node tools-cli/src/wasm/cli.mjs build",
+    "new:tool": "node tools-cli/src/new-tool/cli.ts",
+    "new:tool:check": "node tools-cli/src/new-tool/check.ts"
   },
   "devDependencies": {
     "@anypdf/lint-rules": "workspace:*",

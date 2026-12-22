@@ -53,7 +53,8 @@ Useful scripts:
 | `pnpm size` | Size-budget check of `apps/web/dist` against §10 (`apps/web/scripts/size.ts`); run after `pnpm build` |
 | `pnpm wasm:fetch [engine…]` | Download the published WASM artifacts listed in `wasm/manifest.json`, check every chunk and file by sha256, and put them in `wasm/dist/` ([wasm/README.md](wasm/README.md)) |
 | `pnpm wasm:build [engine…]` | Build WASM engines from pinned sources in the pinned emsdk Docker image (`--local` for a local emsdk), cached by input hash, then run each engine's smoke test. `--record` prepares a release |
-| `pnpm new:tool <ID> <slug>` | Scaffold a tool folder (manifest, run, tests, locale strings) |
+| `pnpm new:tool` | Scaffold a framework tool (§5): `pnpm new:tool --id ORG-07 --slug rotate-by-any-angle --engine pdf-lib`, `pnpm new:tool ORG-07 rotate-by-any-angle`, or no arguments to be asked in the terminal. `--name` and `--suffix` override the PRD name and the output-name suffix; `--dry-run` lists the files without writing |
+| `pnpm new:tool:check` | The scaffolder's acceptance check (CI, `quality` job): generates a tool into the working tree, runs Prettier, ESLint, the token guard, `i18n:check`, the typecheck, its unit test and Playwright's loading of its spec on it (`--build` adds `pnpm build` and checks the draft got no page or link), then removes it and restores the edited files |
 
 ## 4. Repository conventions
 - Layout as in [architecture.md §5](architecture.md#5-application-modules-monorepo-layout).
@@ -109,21 +110,23 @@ Useful scripts:
 - No analytics or third-party scripts, ever (privacy). Search Console is verified by DNS.
 
 ## 5. Adding a tool (the standard recipe)
-1. `pnpm new:tool ORG-02 split-pdf` creates:
+1. `pnpm new:tool --id ORG-02 --slug split-pdf --engine pdf-lib` (P1-24, `tools-cli/src/new-tool/`) creates:
    ```
    apps/web/src/tools/split-pdf/
-     manifest.ts      # defineTool: id, category, inputs/outputs, zod/mini options, preserves/drops, capabilities
-     run.ts           # defineToolRun(manifest, async (ctx, inputs, options) => outputs), executed in the tools worker
-     Options.tsx      # (optional) custom options UI; otherwise auto-generated from zod
-     run.test.ts      # unit tests on fixtures
+     manifest.ts      # defineTool: id, category and priority (from PRD §5), inputs/outputs, zod/mini options, preserves/drops, capabilities
+     run.ts           # defineToolRun(manifest, async (ctx, inputs, options) => outputs), executed in the tools worker; the stub copies each input
+     run.test.ts      # unit tests on corpus files (helpers in apps/web/src/tools/testing.ts)
+   apps/web/src/content/tools/en/ORG-02.yaml   # page copy placeholders, with draft: true
+   e2e/tool-split-pdf.spec.ts                  # skipped while the content entry is a draft
    ```
-   It also lists the manifest in `apps/web/src/tools/manifests.ts`, the run module in `modules.ts`, and adds the strings under `tools.<id>` in `packages/i18n/locales/en/tools.json` ([packages/tool-kit/README.md](packages/tool-kit/README.md)).
+   It also lists the manifest in `apps/web/src/tools/manifests.ts`, the run module in `modules.ts`, adds the strings under `tools.<id>` in `packages/i18n/locales/en/tools.json` and the slug in `packages/i18n/slugs/en.json` ([packages/tool-kit/README.md](packages/tool-kit/README.md)). Every placeholder says `TODO(<ID>)`. It refuses an ID that isn't a tool in PRD §5 (`ORG|EDT|CTP|CFP|OPT|SEC|VIEW|AI|AUTO-NN`) or that already has a manifest, strings, a slug or a content entry, a slug that any locale uses or that is a reserved segment, and an engine the tools worker doesn't register (today only `pdf-lib`). A custom options UI (`Options.tsx`) is written by hand when the generated form can't express the options.
+   While the content entry has `draft: true`, the build gives the tool no page in any locale, and no tool page lists it as related or under "Continue with…" (`apps/web/src/site/content.ts`). Delete the line once the copy (step 7) and the run are real.
 2. Implement `run.ts` **only through the engine interfaces** (`ctx.role('assembler')` and so on). Never import a WASM package directly.
 3. Declare `preserves` honestly. Tests assert each declared flag (for example, outline count before = after).
 4. Add fixtures from `bench/corpus` (by reference, not by copying) and edge cases: encrypted, damaged, 0-page, 1-page, 1,000-page, rotated pages, mixed page sizes, forms, RTL text.
 5. Add a Playwright e2e test: load the fixture → set options → run → check the output (page count and `qpdf --check` through the WASM build).
 6. Add the locale strings and run `pnpm i18n:check`. Add the localised slug in `packages/i18n/slugs/{locale}.json`.
-7. Write the SEO content in `apps/web/src/content/tools/{locale}/{tool}.md` (frontmatter: title, description, FAQ, how-to steps, related tools) and run `pnpm seo:check`.
+7. Write the SEO content in `apps/web/src/content/tools/{locale}/{TOOL-ID}.yaml` (schema in `apps/web/src/site/content-schema.ts`, at least 300 words; [apps/web/src/content/README.md](apps/web/src/content/README.md)), delete `draft: true`, and run `pnpm build`.
 8. Style only with token utilities. Lint must pass with zero overrides.
 9. Update [tasks.md](tasks.md) and, if you learned something, [memory.md](memory.md).
 
@@ -218,7 +221,7 @@ Decided in [ADR-0003](docs/adr/0003-licence-and-engine-policy.md) (D-01, 2026-12
 
 | Job | What it runs | Reproduce locally |
 |---|---|---|
-| `quality` | `pnpm format:check`, `pnpm lint`, `pnpm i18n:check`, `pnpm typecheck`, `pnpm test` | The same five commands (`pnpm format:check && pnpm check`) |
+| `quality` | `pnpm format:check`, `pnpm lint`, `pnpm i18n:check`, `pnpm typecheck`, `pnpm test`, then `pnpm new:tool:check --build` (P1-24: a generated tool must pass all of these and build without publishing its draft page) | The same commands (`pnpm format:check && pnpm check && pnpm new:tool:check --build`) |
 | `e2e-chromium` ("E2E (chromium)") | Runs in the official Playwright image pinned in `e2e/docker/image.json` (by tag and digest; the tag matches `@playwright/test`, checked by `tools-cli/src/e2e-image.test.ts`), so screenshots match the baselines made in the same image. `PW_BROWSERS=chromium pnpm test:e2e --trace off`, with the same re-run traces and report artifact as `e2e` | `CI=true pnpm test:e2e:docker` (Docker). Regenerate baselines with `pnpm test:e2e:snapshots` ([e2e/README.md](e2e/README.md)) |
 | `e2e` (matrix: `firefox`, `webkit`) | `pnpm exec playwright install --with-deps <browser>`, then `PW_BROWSERS=<browser> pnpm test:e2e --trace off`. A manual re-run (attempt 2 or later) uses `--trace retain-on-failure` instead. On failure, `playwright-report/` and `test-results/` are uploaded as the artifact `playwright-report-<browser>-attempt-<n>` (kept 14 days) | `CI=true PW_BROWSERS=chromium pnpm test:e2e --trace off` (with `CI=true` you get the CI retries and the HTML report). Open a report with `pnpm exec playwright show-report` |
 | `licences` | `pnpm run --if-present licenses` (ADR-0003 §7). Passes without doing anything until P0-02 adds the script and policy file | `pnpm run --if-present licenses` |

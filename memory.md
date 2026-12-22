@@ -45,10 +45,21 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 19. **Packs load only through `@anypdf/storage/packs`** (`createPackManager`), from this site's `/packs/<id>/` after the `PackConsentDialog`; engines read pack files with `file(id, name)` from Cache Storage, never by `fetch`. Every chunk and joined file is sha256-checked.
 20. **Screenshot baselines come only from the pinned Playwright image** (`pnpm test:e2e:snapshots`, [e2e/README.md](e2e/README.md)), which CI's Chromium job also runs in. No diff tolerance, and no catalogue text in a system font.
-21. **A tool is a manifest plus a run function, built on `@anypdf/tool-kit`** ([README](packages/tool-kit/README.md)): `manifest.ts` (zod/mini options, no engine imports) is listed in `src/tools/manifests.ts`, `run.ts` in `src/tools/modules.ts`, strings in `tools.json` under `tools.<ID>`. Don't hand-build forms, downloads or result panels in a tool.
+21. **A tool is a manifest plus a run function, built on `@anypdf/tool-kit`** ([README](packages/tool-kit/README.md)): `manifest.ts` (zod/mini options, no engine imports) is listed in `src/tools/manifests.ts`, `run.ts` in `src/tools/modules.ts`, strings in `tools.json` under `tools.<ID>`. Don't hand-build forms, downloads or result panels in a tool. Start a tool with `pnpm new:tool` (P1-24); its content entry stays `draft: true`, unpublished, until the copy and run are real.
 ---
 
 ## Log
+
+### 2026-12-22 · Scaffolder: generate into the real tree and restore, draft content entries, Prettier's API · `process` `testing` `ci` `decision`
+- **Context:** P1-24 (`feat/P1-24-new-tool`), `pnpm new:tool` in [tools-cli/src/new-tool](tools-cli/src/new-tool/).
+- **Learning:**
+  1. The acceptance check (`pnpm new:tool:check`) writes the generated tool into the working tree, runs the real commands (Prettier, ESLint, token guard, `i18n:check`, `typecheck`, Vitest, `playwright --list`, `--build`), then deletes the created files and writes the edited ones back from a snapshot. A temporary copy of the repo would need `node_modules` (pnpm's symlinks) and turbo caches; in place it takes about 30 s with the build. It proved it can fail: a colour literal in the generated `run.ts` and a `@playwright/test` import in the spec both failed Lint.
+  2. A tool needs an English content entry from the moment it has a slug (P1-31), but placeholder copy must not ship. `draft: true` (a `z.literal(true).optional()` in `toolSchema`) makes `resolveContent` count the entry and leave the tool out of every locale's `tools` list, so `[tool].astro`, home and footer skip it, no word count applies, and links to it from published entries, guides and formats are build errors. `ToolLayout.astro` filters `catalogue` (manifests) by `content.tools`, because a generated manifest is in the catalogue before its page exists.
+  3. Generated files go through Prettier's API (`prettier.resolveConfig` + `format` with `filepath`), so they pass `format:check` whatever the templates' layout; YAML strings come out single-quoted.
+  4. `tools.test.ts` asserted Merge's "Continue with…" targets with `toEqual(['ORG-06'])`; any new PDF-in tool broke it. It is `toContain` now.
+  5. `playwright test --list <file>` needs no browser, but loads specs that need `wasm/dist/pdfium` (run `pnpm wasm:build pdfium` first). A file-level `test.skip(condition, reason)` with a synchronous condition (here: the content entry still says `draft: true`) keeps a stub spec listed and skipped.
+- **Do / Don't:** Add a tool with `pnpm new:tool`, not by copying a sample. When the tool framework or the samples change shape, change `tools-cli/src/new-tool/templates.ts` in the same branch and run `pnpm new:tool:check --build`. Never list `catalogue` tools with links without checking the tool has a published page. Delete `draft: true` only with real copy and a real run.
+- **Source:** Verified (`tools-cli/src/new-tool/new-tool.test.ts`, `apps/web/src/site/content.test.ts`; `pnpm new:tool:check --build` locally, and failing with the two injected rule breaks, 2026-12-22)
 
 ### 2026-12-21 · Warm PDFium workers one at a time; an unmounting screen must not leave a rejected read · `browser` `engine` `testing` `ci`
 - **Context:** P1-17 CI run 50846343828, attempt 2: `site.spec.ts:136` ("app routes mount…", en and ar) flaky in Chromium. Reproduced at 6 workers on 4 cores: 8–11 of 80 failed.

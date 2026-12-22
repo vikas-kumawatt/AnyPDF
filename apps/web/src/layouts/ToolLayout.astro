@@ -42,14 +42,22 @@ const seg = locale.segment;
 const home = homePath(seg);
 const path = toolPath(seg, slugs.toolSlug(locale.code, toolId));
 // The island (P1-13): "Continue with…" targets, and every framework tool's name for the notice
-// that names where handed-over files came from. Names come from the content collection.
-const continueWith = catalogue.continueTargets(toolId).map((target) => ({
-  id: target.id,
-  name: toolOf(content, target.id).data.name,
-  href: toolPath(seg, slugs.toolSlug(locale.code, target.id)),
-}));
+// that names where handed-over files came from. Names come from the content collection. A tool whose
+// content entry is still a draft (`pnpm new:tool`, P1-24) has no page, so it is left out of both.
+const published = (id: string) => content.tools.some((t) => t.key === id);
+const continueWith = catalogue
+  .continueTargets(toolId)
+  .filter((target) => published(target.id))
+  .map((target) => ({
+    id: target.id,
+    name: toolOf(content, target.id).data.name,
+    href: toolPath(seg, slugs.toolSlug(locale.code, target.id)),
+  }));
 const toolNames = Object.fromEntries(
-  catalogue.ids().map((id) => [id, toolOf(content, id).data.name] as const),
+  catalogue
+    .ids()
+    .filter(published)
+    .map((id) => [id, toolOf(content, id).data.name] as const),
 );
 const howHeading = t('tools.page.howItWorks');
 const related = tool.related.map((id) => {

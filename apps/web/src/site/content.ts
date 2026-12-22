@@ -13,6 +13,10 @@
  * - `generated` (pseudo-locales): every entry is the English one through `pseudoText`, so overflow
  *   tests see long and right-to-left content. Markdown bodies stay English.
  * The source locale decides which pages exist: a translation can't add a tool, guide or format page.
+ *
+ * A source tool entry with `draft: true` (`pnpm new:tool`, P1-24) counts as the tool's entry, but no
+ * locale publishes it: it is left out of every `tools` list (so it gets no page, home or footer link)
+ * and needs no word count. A published entry, guide or format page may not point at a draft.
  */
 import type { LocaleInfo } from '@anypdf/i18n';
 import { pseudoKindOf, pseudoText, type PseudoKind } from '@anypdf/i18n/catalogues';
@@ -65,7 +69,9 @@ export interface LocaleContent {
 
 export interface ResolvedContent {
   readonly byLocale: ReadonlyMap<string, LocaleContent>;
-  /** One line per `pending` locale that falls back somewhere. */
+  /** Tool IDs whose source entry is a draft: they have no page in any locale. */
+  readonly drafts: readonly string[];
+  /** One line per `pending` locale that falls back somewhere, and one for drafts. */
   readonly warnings: readonly string[];
 }
 
@@ -90,6 +96,7 @@ const COLLECTIONS: readonly CollectionName[] = ['tools', 'formats', 'guides', 'f
 const KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Fields that hold IDs, enums or dates, not text: pseudo-locales leave them alone. */
 const NOT_TEXT = new Set([
+  'draft',
   'tool',
   'category',
   'related',
@@ -218,7 +225,13 @@ export function resolveContent(
       );
   if (!source('faq').has('site')) problems.push(`faq/${sourceCode}/site: missing`);
 
-  const hasTool = (id: string) => sourceTools.has(id);
+  const drafts = [...sourceTools.values()]
+    .filter((e) => e.data.draft === true)
+    .map((e) => e.data.tool);
+  const isDraft = (id: string) => drafts.includes(id);
+  const hasTool = (id: string) => sourceTools.has(id) && !isDraft(id);
+  const missingTool = (id: string) =>
+    isDraft(id) ? `tool ${id} is a draft, with no page yet` : `tool ${id} has no tool page`;
   for (const name of COLLECTIONS) {
     for (const [code, keys] of index.get(name) ?? []) {
       for (const [key, entry] of keys) {
@@ -229,10 +242,16 @@ export function resolveContent(
           );
         if (name === 'tools') {
           const tool = entry.data as ToolContent;
-          for (const id of tool.related) {
-            if (id === tool.tool) problems.push(`${where}: lists itself in related`);
-            else if (!hasTool(id)) problems.push(`${where}: related tool ${id} has no tool page`);
-          }
+          // A draft's own links are checked when it is published.
+          if (!isDraft(key))
+            for (const id of tool.related) {
+              if (id === tool.tool) problems.push(`${where}: lists itself in related`);
+              else if (!hasTool(id)) problems.push(`${where}: related ${missingTool(id)}`);
+            }
+          if (code !== sourceCode && tool.draft === true)
+            problems.push(
+              `${where}: only the ${sourceCode} entry can be a draft; remove draft from this one`,
+            );
           const own = sourceTools.get(key)?.data;
           if (own && own.category !== tool.category)
             problems.push(
@@ -241,11 +260,11 @@ export function resolveContent(
         }
         if (name === 'formats') {
           const id = (entry.data as FormatContent).tool;
-          if (!hasTool(id)) problems.push(`${where}: tool ${id} has no tool page`);
+          if (!hasTool(id)) problems.push(`${where}: ${missingTool(id)}`);
         }
         if (name === 'guides')
           for (const id of (entry.data as GuideContent).tools)
-            if (!hasTool(id)) problems.push(`${where}: tool ${id} has no tool page`);
+            if (!hasTool(id)) problems.push(`${where}: ${missingTool(id)}`);
       }
     }
   }
@@ -260,6 +279,7 @@ export function resolveContent(
       const own = entriesOf(name, locale.code);
       const out: Resolved<T>[] = [];
       for (const [key, en] of source(name)) {
+        if (name === 'tools' && isDraft(key)) continue;
         const mine = kind === undefined ? own.get(key) : undefined;
         if (mine) {
           out.push({ key, entryId: mine.id, data: mine.data as T, fallback: false });
@@ -302,8 +322,12 @@ export function resolveContent(
       );
   }
 
+  if (drafts.length > 0)
+    warnings.push(
+      `draft${drafts.length === 1 ? '' : 's'}, not published in any locale: ${drafts.join(', ')}`,
+    );
   if (problems.length > 0) throw new ContentError(problems);
-  return { byLocale, warnings };
+  return { byLocale, drafts, warnings };
 }
 
 /** A tool's resolved entry in one locale. */
