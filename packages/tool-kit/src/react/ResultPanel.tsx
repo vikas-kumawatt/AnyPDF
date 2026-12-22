@@ -36,6 +36,11 @@ export interface ResultPanelProps {
   onDownload: (index: number) => void;
   onDownloadZip: () => void;
   onSaveToFolder: () => void;
+  /**
+   * "Save to workspace" (design.md §4.2): adds the outputs to the workspace as new files. Omit to
+   * hide the button (the page offers it only when the inputs came from the workspace, P1-25).
+   */
+  onSaveToWorkspace?: (() => void) | undefined;
   continueTargets: readonly ContinueTarget[];
   onContinue: (toolId: string) => void;
 }
@@ -159,6 +164,16 @@ export function ResultPanel(props: ResultPanelProps) {
         {props.canSaveToFolder ? (
           <Button variant="secondary" disabled={props.busy} onClick={props.onSaveToFolder}>
             {t('app.tool.result.saveToFolder')}
+          </Button>
+        ) : null}
+        {props.onSaveToWorkspace !== undefined ? (
+          <Button
+            variant="secondary"
+            disabled={props.busy}
+            data-tk-save-workspace=""
+            onClick={props.onSaveToWorkspace}
+          >
+            {t('app.tool.result.saveToWorkspace', { count: outputs.length })}
           </Button>
         ) : null}
       </div>

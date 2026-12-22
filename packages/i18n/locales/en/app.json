@@ -76,6 +76,9 @@
       "saveToFolder": "Save to folder…",
       "savedToFolder": "{count, plural, one {Saved # file to the folder.} other {Saved # files to the folder.}}",
       "folderFailed": "The files could not be saved to that folder.",
+      "saveToWorkspace": "{count, plural, one {Save to workspace} other {Save # files to workspace}}",
+      "savedToWorkspace": "{count, plural, one {Added # file to the workspace. The original is unchanged.} other {Added # files to the workspace. The original is unchanged.}}",
+      "workspaceFailed": "The files could not be added to the workspace. Download them instead.",
       "zipFailed": "The ZIP could not be made.",
       "preserves": "Kept: {list}.",
       "drops": "Not kept: {list}.",
@@ -83,6 +86,7 @@
     },
     "handoff": {
       "received": "{count, plural, one {Added # file from {tool}.} other {Added # files from {tool}.}}",
+      "fromWorkspace": "{count, plural, one {Added # file from the workspace. The file there stays as it is.} other {Added # files from the workspace. The files there stay as they are.}}",
       "failed": "The files could not be passed to the next tool. Download them and add them there instead."
     },
     "preserve": {
@@ -169,6 +173,7 @@
       "addVersionLabel": "Add a new version of {name}",
       "open": "Open",
       "useInTool": "Use in tool…",
+      "useInToolLabel": "Use in tool: {name}",
       "delete": "Delete…",
       "deleteLabel": "Delete {name}"
     },
@@ -184,6 +189,14 @@
       "save": "Save",
       "cancel": "Cancel",
       "empty": "Enter a name."
+    },
+    "toolPicker": {
+      "title": "Use in a tool",
+      "intro": "Choose a tool for “{name}”. The tool works on a copy: this file and its versions stay as they are.",
+      "listLabel": "Tools that can open this file",
+      "emptyTitle": "No tool can open this file yet",
+      "emptyBody": "None of the tools available so far reads this type of file.",
+      "cancel": "Cancel"
     },
     "deleteDialog": {
       "title": "Delete this file?",
@@ -208,7 +221,8 @@
     },
     "failed": {
       "quota": "There isn’t enough space on this device for that file.",
-      "other": "That didn’t work. Try again."
+      "other": "That didn’t work. Try again.",
+      "handoff": "The file could not be passed to the tool. Try again."
     }
   },
   "diagnostics": {
