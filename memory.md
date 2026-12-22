@@ -50,6 +50,16 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-22 · Workspace "Use in tool…": hand off by id with `keep`, results come back as new files · `decision` `memory` `ux` `testing`
+- **Context:** P1-25 follow-up (`feat/P1-25-use-in-tool`): wiring the workspace's "Use in tool…" to the P1-13 tool framework.
+- **Learning:**
+  1. P1-13's "Continue with…" moves files: `receiveHandoff` deletes what it was handed, and so does a discarded record. Handing a workspace file over the same way would have deleted it. `handOffStored(files, session, from, to, ids)` writes the same `sessionStorage` record with `keep: true`: the tool page reads in-memory copies, and neither receiving nor discarding removes anything. `receiveHandoff` reports `kept`, which the tool page uses to say "from the workspace" and to offer "Save to workspace".
+  2. **Decision: a result goes back as new files, never as a version of the input.** A run can take several inputs and give several outputs (Merge, Split), so "a version of which file" has no general answer, and the file the tool started from must stay exactly as it was. "Add a new version" in the workspace is still there for someone who wants that.
+  3. The picker filters with `catalogue.toolsFor(file)` (MIME type, then extension, the same `acceptsFile` as `checkInputs`) inside the workspace's lazy chunk, so the manifests and zod/mini don't load with the app shell; the localised tool names and URLs come from `AppPage.astro` (content collection + `slugs.toolSlug`), because an island can't read content collections.
+  4. "Use in tool…" is hidden while the workspace keeps files in memory only: the tool page is another document and can't read them.
+- **Do / Don't:** Hand stored files that belong to someone else (the workspace, later workflows) with `handOffStored`, never `handOff`. When a test claims "nothing was deleted", compare the raw IndexedDB records and the OPFS listing before and after, and prove it fails: with `discard` ignoring `keep`, the workspace e2e test fails on the first storage comparison.
+- **Source:** Verified (`packages/tool-kit/src/handoff.test.ts`, `apps/web/src/app/workspace/tool-choices.test.ts`, `e2e/workspace.spec.ts`: Chromium locally, Firefox and WebKit 3 × each in the pinned Playwright image, 2026-12-22; the failure check above; GitHub Actions run 51030467643, attempts 1 and 2: all 8 jobs green, 0 flaky)
+
 ### 2026-12-22 · Passwords: one provider per screen, errors name the input, uncontrolled field · `ux` `testing` `decision`
 - **Context:** P1-21 (`feat/P1-21-password-prompt`), `packages/tool-kit/src/passwords.ts`, `PasswordDialog` in `@anypdf/ui`.
 - **Learning:**

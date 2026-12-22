@@ -20,6 +20,10 @@ import {
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import { openAppStorage } from '../../jobs/storage.ts';
 import { useT } from '../../islands/useT.ts';
+import { ToolPicker } from './ToolPicker.tsx';
+import type { ToolChoice } from './tool-choices.ts';
+
+export type { ToolChoice } from './tool-choices.ts';
 
 /**
  * The workspace (P1-25, PLAT-04, design.md §4.3): a file tray kept in OPFS through `@anypdf/storage`
@@ -28,15 +32,23 @@ import { useT } from '../../islands/useT.ts';
  * to memory and this screen says the files won't be kept.
  *
  * Privacy (PRD §6.3): file names are shown, never logged. Errors are mapped to messages, not printed.
- * Not here: drag and drop, paste and "Open with" (P1-16), running a tool (P1-13); "Open" goes to the
- * viewer (P1-17).
- * Those tickets wire `hooks`; a hook left out hides its button.
+ * Not here: drag and drop, paste and "Open with" (P1-16). "Open" goes to the viewer (P1-17); "Use in
+ * tool…" lists the tools that read the file (`ToolPicker`) and opens the chosen one with it, leaving
+ * the stored file and its versions as they are (`handOffStored` in `@anypdf/tool-kit`).
+ * The app shell wires `hooks`; a hook left out hides its button.
  */
 export interface WorkspaceHooks {
   /** Opens a file in the viewer (P1-17: `/{locale}/viewer/?file=<id>`). */
   readonly open?: (fileId: string) => void;
-  /** Starts a tool with a file. TODO(P1-13). */
-  readonly useInTool?: (fileId: string) => void;
+  /**
+   * "Use in tool…": every framework tool with its localised name (the picker keeps those that read
+   * the file), and `start`, which opens the chosen tool's page with the file. `start` must leave the
+   * stored file alone. Hidden while files are kept in memory only: a new page can't read them.
+   */
+  readonly useInTool?: {
+    readonly tools: readonly ToolChoice[];
+    readonly start: (fileId: string, toolId: string) => Promise<void>;
+  };
 }
 
 export interface WorkspaceProps {
@@ -79,6 +91,20 @@ function Screen({ i18n, hooks }: Required<WorkspaceProps>) {
   const [busy, setBusy] = useState(false);
   const [renaming, setRenaming] = useState<FileRecord | undefined>();
   const [deleting, setDeleting] = useState<FileRecord | undefined>();
+  const [picking, setPicking] = useState<FileRecord | undefined>();
+  const [starting, setStarting] = useState(false);
+  // Back from a tool page through the back/forward cache: the picker must not stay open and disabled.
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setStarting(false);
+      setPicking(undefined);
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => {
+      window.removeEventListener('pageshow', onShow);
+    };
+  }, []);
   const addInput = useRef<HTMLInputElement>(null);
   const versionInput = useRef<HTMLInputElement>(null);
   const versionTarget = useRef<string | undefined>(undefined);
@@ -186,6 +212,7 @@ function Screen({ i18n, hooks }: Required<WorkspaceProps>) {
   }
 
   const persistent = storage.files.persistent;
+  const useInTool = persistent ? hooks.useInTool : undefined;
 
   return (
     <div
@@ -273,11 +300,13 @@ function Screen({ i18n, hooks }: Required<WorkspaceProps>) {
                           {t('app.workspace.file.open')}
                         </Button>
                       ) : null}
-                      {hooks.useInTool ? (
+                      {useInTool ? (
                         <Button
                           disabled={busy}
+                          aria-label={t('app.workspace.file.useInToolLabel', { name: file.name })}
+                          aria-haspopup="dialog"
                           onClick={() => {
-                            hooks.useInTool?.(file.id);
+                            setPicking(file);
                           }}
                         >
                           {t('app.workspace.file.useInTool')}
@@ -381,6 +410,27 @@ function Screen({ i18n, hooks }: Required<WorkspaceProps>) {
           void run((s) => s.files.rename(id, name), t('app.workspace.done.renamed'));
         }}
       />
+
+      {useInTool ? (
+        <ToolPicker
+          file={picking}
+          tools={useInTool.tools}
+          busy={starting}
+          t={t}
+          onClose={() => {
+            setPicking(undefined);
+          }}
+          onChoose={(file, toolId) => {
+            setStarting(true);
+            // On success the page goes to the tool; only a failure comes back here.
+            useInTool.start(file.id, toolId).catch(() => {
+              setStarting(false);
+              setPicking(undefined);
+              setMessage({ error: true, text: t('app.workspace.failed.handoff') });
+            });
+          }}
+        />
+      ) : null}
 
       <Dialog
         open={deleting !== undefined}

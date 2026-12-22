@@ -5,6 +5,10 @@
  * The next page opens them, removes them from storage, and clears the record. A record older than
  * `HANDOFF_TTL_MS`, or one for another tool, is discarded with its files.
  *
+ * "Use in tool…" in the workspace (P1-25) hands over files that are already stored and belong to the
+ * workspace (`handOffStored`): the record says `keep`, so the next page reads them and leaves them,
+ * and a discarded record removes nothing. Only "Continue with…" copies are ever deleted.
+ *
  * Nothing leaves the device; the record holds file ids, never names or contents.
  */
 
@@ -26,6 +30,8 @@ interface HandoffRecord {
   readonly to: string;
   readonly ids: readonly string[];
   readonly at: number;
+  /** The files are the workspace's own (`handOffStored`): read them, never remove them. */
+  readonly keep?: true;
 }
 
 function readRecord(session: SessionStore): HandoffRecord | undefined {
@@ -33,13 +39,15 @@ function readRecord(session: SessionStore): HandoffRecord | undefined {
     const raw = session.getItem(HANDOFF_KEY);
     if (raw === null) return undefined;
     const record = JSON.parse(raw) as Partial<HandoffRecord>;
+    const keep: unknown = record.keep;
     if (
       record.v === 1 &&
       typeof record.to === 'string' &&
       typeof record.from === 'string' &&
       typeof record.at === 'number' &&
       Array.isArray(record.ids) &&
-      record.ids.every((id) => typeof id === 'string')
+      record.ids.every((id) => typeof id === 'string') &&
+      (keep === undefined || keep === true)
     ) {
       return record as HandoffRecord;
     }
@@ -84,15 +92,43 @@ export async function handOff(
 }
 
 /**
- * The files handed to `toolId`, removed from storage once read. Empty if there is no hand-off for
- * this tool; a stale or foreign one is cleaned up.
+ * Hands files that are already in storage to `to` without copying them, and without giving them up:
+ * the next page reads them and they stay where they are, with their versions ("Use in tool…" in the
+ * workspace, P1-25). Replaces (and cleans up) any earlier hand-off.
+ */
+export async function handOffStored(
+  files: HandoffFiles,
+  session: SessionStore,
+  from: string,
+  to: string,
+  ids: readonly string[],
+  now: () => number = Date.now,
+): Promise<void> {
+  await discard(files, session);
+  const record: HandoffRecord = { v: 1, from, to, ids: [...ids], at: now(), keep: true };
+  session.setItem(HANDOFF_KEY, JSON.stringify(record));
+}
+
+export interface ReceivedHandoff {
+  /** The tool that handed the files over, or the `from` given to `handOffStored`. */
+  readonly from: string;
+  /** In-memory copies: nothing the tool does to them touches storage. */
+  readonly files: File[];
+  /** True if the stored files were left in place (`handOffStored`). */
+  readonly kept: boolean;
+}
+
+/**
+ * The files handed to `toolId`. "Continue with…" copies are removed from storage once read; files
+ * handed over with `handOffStored` are read and left alone. Empty if there is no hand-off for this
+ * tool; a stale or foreign one is cleaned up.
  */
 export async function receiveHandoff(
   files: HandoffFiles,
   session: SessionStore,
   toolId: string,
   now: () => number = Date.now,
-): Promise<{ from: string; files: File[] } | undefined> {
+): Promise<ReceivedHandoff | undefined> {
   const record = readRecord(session);
   if (record === undefined) return undefined;
   if (record.to !== toolId || now() - record.at > HANDOFF_TTL_MS || now() < record.at) {
@@ -109,12 +145,12 @@ export async function receiveHandoff(
     ),
   );
   await discard(files, session);
-  return { from: record.from, files: copies };
+  return { from: record.from, files: copies, kept: record.keep === true };
 }
 
 async function discard(files: HandoffFiles, session: SessionStore): Promise<void> {
   const record = readRecord(session);
   session.removeItem(HANDOFF_KEY);
-  if (record === undefined) return;
+  if (record === undefined || record.keep === true) return;
   await Promise.all(record.ids.map((id) => files.remove(id).catch(() => undefined)));
 }
