@@ -2,7 +2,7 @@
   "$comment": [
     "Every locale AnyPDF knows (ADR-0008 §3 point 2, architecture §6.11). Adding a locale is an entry here plus its files under locales/{code}/ and slugs/{code}.json: no code change.",
     "code: BCP 47 tag, used as-is for <html lang> and for i18next. hreflang: the value for <link rel=alternate hreflang> (P1-29); equal to code for every locale. segment: the URL prefix, always code in lowercase (ADR-0008 §6 question 2, answered in P1-19).",
-    "name: the locale's name in its own language and script, shown by the language switcher. englishName: for docs and tooling only, never shown. dir: text direction. script: ISO 15924 code of the UI script, which the token build uses for per-script fonts (design.md §2.6). numbering: the Unicode numbering system (Intl `nu`) of every number, size, percentage and date the UI prints; pinned so the build (Node's ICU) and every browser's ICU print the same digits, since their defaults differ (ar: Latin digits in Node 22's ICU 78 and in Chromium, Arabic-Indic in Playwright's WebKit 26.6, checked 2026-12-18). latn for every locale for now, see still-open.md.",
+    "name: the locale's name in its own language and script, shown by the language switcher. englishName: for docs and tooling only, never shown. en-XA's name uses Latin-1 letters only: the switcher shows it on every page of the e2e build, and a Latin Extended-A letter there made every page fetch Instrument Sans latin-ext after load, which production pages never do (memory.md 2026-12-22, WebKit back-to-back navigation). dir: text direction. script: ISO 15924 code of the UI script, which the token build uses for per-script fonts (design.md §2.6). numbering: the Unicode numbering system (Intl `nu`) of every number, size, percentage and date the UI prints; pinned so the build (Node's ICU) and every browser's ICU print the same digits, since their defaults differ (ar: Latin digits in Node 22's ICU 78 and in Chromium, Arabic-Indic in Playwright's WebKit 26.6, checked 2026-12-18). latn for every locale for now, see still-open.md.",
     "slugs: 'localised' means slugs/{code}.json maps tool ID to a slug in that language, written in ASCII (transliterated, e.g. zusammenfuegen); 'english' means the locale reuses the English slugs (ADR-0008 §6 question 1, answered in P1-19: AR, HI, ZH-Hans and JA).",
     "wave: v1.0 (D-05), v1.1 (second wave) or pseudo (test-only, built only with ANYPDF_PSEUDO_LOCALES=1). translation: source (EN), complete (a missing key fails i18n:check), pending (missing keys fall back to English with a warning) or generated (pseudo-locales, derived from EN at load time).",
     "Run pnpm i18n:check after editing this file."
@@ -130,7 +130,7 @@
       "code": "en-XA",
       "hreflang": "en-XA",
       "segment": "en-xa",
-      "name": "[Ëñğļîšħ ·· pšéûðö]",
+      "name": "[Éñglîsh ·· psëûdö]",
       "englishName": "Pseudo-locale: accented, 40% longer",
       "dir": "ltr",
       "script": "Latn",
