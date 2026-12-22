@@ -18,7 +18,8 @@ import { APP_ROUTES, appPath, type AppRoute } from '../site/routes.ts';
  * /viewer/, /workflows/, /settings/. Each of those URLs is also a static Astro page that mounts this
  * shell, so a reload or a deep link works on a static host; navigation between them stays client-side.
  * Strings come from the `common`, `app` and `ui` namespaces the page passes in (`useT`).
- * The workspace (P1-25) is loaded on its own route only; TODO(P2+): the other real screens.
+ * The workspace (P1-25), viewer (P1-17) and settings (P1-18) each load on their own route only;
+ * TODO(P2+): workflows.
  */
 
 /** Its own chunk: storage (Dexie) and the file tray load only on /workspace/. */
@@ -28,10 +29,14 @@ interface ShellContext {
   readonly segment: string;
   readonly t: ReturnType<typeof useT>;
   readonly i18n: IslandI18n;
+  readonly packIds: readonly string[];
 }
 
 /** The viewer (P1-17) is loaded only on its route, so the other app routes don't carry it. */
 const ViewerScreen = lazy(() => import('../viewer/ViewerScreen.tsx'));
+
+/** Settings (P1-18): its own chunk too. */
+const Settings = lazy(() => import('./settings/Settings.tsx'));
 
 const Shell = createContext<ShellContext | null>(null);
 
@@ -80,7 +85,7 @@ function Root() {
 }
 
 function AppScreen({ route }: { route: AppRoute }) {
-  const { segment, t, i18n } = useShell();
+  const { segment, t, i18n, packIds } = useShell();
   const navigate = useNavigate();
   const hooks = useMemo(
     () => ({
@@ -105,6 +110,10 @@ function AppScreen({ route }: { route: AppRoute }) {
         <Suspense fallback={<p role="status">{t('app.workspace.loading')}</p>}>
           {/* TODO(P1-13): hooks.useInTool. */}
           <Workspace i18n={i18n} hooks={hooks} />
+        </Suspense>
+      ) : route === 'settings' ? (
+        <Suspense fallback={<p role="status">{t('app.settings.storage.loading')}</p>}>
+          <Settings i18n={i18n} t={t} segment={segment} packIds={packIds} />
         </Suspense>
       ) : (
         <p>{t('app.placeholderBody')}</p>
@@ -136,12 +145,14 @@ declare module '@tanstack/react-router' {
 export interface AppShellProps {
   /** `islandMessages(locale, ['common', 'app', 'ui'])` from the page. */
   i18n: IslandI18n;
+  /** Ids of the packs this build serves, for Settings → Offline packs (scripts/lib/packs.ts). */
+  packIds: readonly string[];
 }
 
-export default function AppShell({ i18n }: AppShellProps) {
+export default function AppShell({ i18n, packIds }: AppShellProps) {
   const t = useT(i18n);
   const segment = findLocaleByCode(i18n.locale)?.segment ?? i18n.locale.toLowerCase();
-  const ctx = useMemo(() => ({ segment, t, i18n }), [segment, t, i18n]);
+  const ctx = useMemo(() => ({ segment, t, i18n, packIds }), [segment, t, i18n, packIds]);
   return (
     <Shell.Provider value={ctx}>
       <RouterProvider router={router} />

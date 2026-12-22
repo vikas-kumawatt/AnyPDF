@@ -1,0 +1,101 @@
+/*
+ * The Settings screen (P1-18), on the app-only pages. Tokens only, logical properties only. Controls,
+ * messages and dialogs come from @anypdf/ui. The layer statement comes first because this file may
+ * load before Tailwind's bundle (memory.md, 2026-12-14).
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .settings {
+    display: grid;
+    gap: var(--space-8);
+    max-inline-size: var(--size-layout-content-max);
+  }
+
+  .settings p,
+  .settings-lead {
+    margin: 0;
+  }
+
+  .settings-contents ul,
+  .settings-links,
+  .settings-packs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .settings-section,
+  .settings-group,
+  .settings-block {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .settings-section {
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-width-hairline) solid var(--color-border);
+  }
+
+  .settings-group {
+    gap: var(--space-6);
+  }
+
+  .settings-section h2,
+  .settings-block h3 {
+    margin: 0;
+  }
+
+  .settings-note {
+    font-size: var(--text-body-sm-size);
+    color: var(--color-text-muted);
+  }
+
+  .settings-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .settings-languages {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .settings-packs {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .settings-pack {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: var(--border-width-hairline) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .settings-pack-name {
+    margin: 0;
+    font-size: var(--text-body-size);
+  }
+
+  .settings-facts {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+  }
+
+  .settings-facts dt {
+    color: var(--color-text-muted);
+  }
+
+  .settings-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

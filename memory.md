@@ -50,6 +50,30 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-22 · Clear-all: empty the service worker's database, and delete caches again if the worker writes one back · `pwa` `browser` `testing`
+- **Context:** P1-18 Settings → Clear all data; `e2e/settings.spec.ts` under `--repeat-each=6 --workers=4`.
+- **Learning:** Two races with the service worker. (1) Workbox's `ExpirationPlugin` keeps a `workbox-expiration` IndexedDB database and the worker holds it open, so `deleteDatabase` stays blocked: clear-all waited its 5 s timeout and reported "partial" (5 of 6 runs under load). (2) A runtime cache (`anypdf-fonts`) the worker was still filling for the first visit came back after the delete (1 of about 100). (3) Firefox under load resolves `registration.unregister()` to `false` for a registration it removes anyway (`storage.spec.ts:205`, 2 of 100 at 6 workers, also on main).
+- **Do / Don't:** When the offline app is kept, empty the worker's databases (`OFFLINE_APP_DATABASES`) through our own connection instead of deleting them; delete caches in up to 3 passes; count unregistered workers from what `getRegistrations()` lists afterwards. Don't trust a clear-all test that passes alone: run it with other storage specs at 4 workers. To find the cause, log `indexedDB.databases()` and `caches.keys()` right after the report.
+- **Source:** Verified (`packages/storage/src/clear.ts`; 0 of 432 failed in Chromium and 0 of 400 in Firefox after the fix)
+
+### 2026-12-22 · Build-time data for pages: a Vite virtual module collected in Node · `process` `licensing`
+- **Context:** P1-18 licences page and `/third-party-licenses.txt`.
+- **Learning:** Astro page modules are bundled by Vite SSR, so `import.meta.url`-relative file reads in them point into the build output. A Vite plugin whose `load()` runs in Node (`thirdPartyVitePlugin` in `apps/web/scripts/lib/third-party.ts`, like `virtual:anypdf/engines`) can read the repo and hand the page plain JSON.
+- **Do / Don't:** Collect repo files in a virtual module's `load()`, not in the page. Keep one list of what is served (`servedPacks()`, `SERVED_ENGINES`) and generate notices from it, so a test can compare the page against the same list.
+- **Source:** Verified (`e2e/licences.spec.ts`, `apps/web/scripts/lib/third-party.test.ts`)
+
+### 2026-12-22 · The licence gate's package list is wider than what ships · `licensing` `testing`
+- **Context:** P1-18: comparing the licences page's npm walk with `pnpm licenses list --prod --recursive`.
+- **Learning:** The gate lists every workspace package's production dependencies, including ones that are types or build-time only (`@types/react`, `csstype`, `typescript`, `postcss-value-parser`), which `apps/web` never ships. The page follows `apps/web`'s `dependencies` through `node_modules` instead. Copyright lines must be parsed from statements only (`Copyright (c) 2020 …`, `© 2020 …`): a loose regex picks up Apache licence prose.
+- **Do / Don't:** When the two lists differ, add the package to `GATE_ONLY` in `third-party.test.ts` with its reason, or ship its notice; never drop the comparison.
+- **Source:** Verified (`apps/web/scripts/lib/third-party.test.ts`)
+
+### 2026-12-22 · App routes have two "Main" navigation landmarks · `a11y` `testing`
+- **Context:** P1-18 axe check on `/settings/`.
+- **Learning:** The app shell's `<nav aria-label="Main">` repeats the header's, so axe reports `landmark-unique` on every app route. Viewer and settings specs scope axe to their screen with `.include()`.
+- **Do / Don't:** Scope axe to the screen under test until the shell nav is fixed (still-open.md).
+- **Source:** Verified (`e2e/settings.spec.ts`)
+
 ### 2026-12-22 · Passwords: one provider per screen, errors name the input, uncontrolled field · `ux` `testing` `decision`
 - **Context:** P1-21 (`feat/P1-21-password-prompt`), `packages/tool-kit/src/passwords.ts`, `PasswordDialog` in `@anypdf/ui`.
 - **Learning:**

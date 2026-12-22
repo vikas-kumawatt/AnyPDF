@@ -1,10 +1,122 @@
 ---
+/**
+ * The third-party licences page (ADR-0003 §7, P1-18): every component this build ships, with its
+ * licence (SPDX), copyright, source, changes we made, NOTICE texts and full licence texts. Rendered
+ * from `virtual:anypdf/third-party`, which collects them when the site is built
+ * (scripts/lib/third-party.ts), so nothing here is written by hand and no font is named in this file.
+ * The UI around the data is translated; licence texts and component names stay as their authors wrote
+ * them. Static HTML: the texts open with <details>, no script.
+ */
 import type { LocaleInfo } from '@anypdf/i18n';
-import InfoPage from '../../components/InfoPage.astro';
+import { thirdParty, type NoticeKind } from 'virtual:anypdf/third-party';
+import '../../styles/licences.css';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getT } from '../../site/i18n.ts';
 import { localeStaticPaths } from '../../site/locales.ts';
+import { THIRD_PARTY_TEXT_PATH } from '../../site/routes.ts';
 
 export const getStaticPaths = localeStaticPaths;
 const { locale } = Astro.props as { locale: LocaleInfo };
+const t = getT(locale.code);
+const title = t('pages.info.licenses');
+const seo = { title, description: t('pages.info.descriptions.licenses') };
+const KINDS: readonly NoticeKind[] = ['anypdf', 'engine', 'font', 'pack', 'npm'];
+const sections = KINDS.map((kind) => ({
+  kind,
+  notices: thirdParty.notices.filter((n) => n.kind === kind),
+})).filter((s) => s.notices.length > 0);
 ---
 
-<InfoPage locale={locale} page="licenses" />
+<BaseLayout locale={locale} route={{ kind: 'info', page: 'licenses' }} seo={seo}>
+  <h1>{title}</h1>
+  <p class="lead">{t('pages.licences.lead')}</p>
+  <p>
+    <a href={THIRD_PARTY_TEXT_PATH} data-third-party-text>{t('pages.licences.download')}</a>
+  </p>
+  {
+    sections.map((section) => (
+      <section class="licences-section" data-licence-section={section.kind}>
+        <h2>{t(`pages.licences.sections.${section.kind}`)}</h2>
+        <p>
+          {t(`pages.licences.sectionHints.${section.kind}`)}{' '}
+          {t('pages.licences.summary', { count: section.notices.length })}
+        </p>
+        {section.notices.map((n) => (
+          <article class="licence-entry" data-licence-entry={n.key}>
+            <h3 dir="ltr">{n.name}</h3>
+            <dl class="licence-facts">
+              <dt>{t('pages.licences.fields.version')}</dt>
+              <dd dir="ltr">{n.version}</dd>
+              <dt>{t('pages.licences.fields.licence')}</dt>
+              <dd dir="ltr" data-licence-spdx>
+                {n.spdx}
+              </dd>
+              {n.detail === undefined ? null : (
+                <>
+                  <dt>
+                    {n.kind === 'pack'
+                      ? t('pages.licences.fields.pack')
+                      : t('pages.licences.fields.publishedAs')}
+                  </dt>
+                  <dd lang="en" dir="ltr">
+                    {n.detail}
+                  </dd>
+                </>
+              )}
+              <dt>{t('pages.licences.fields.copyright')}</dt>
+              {n.copyright.length === 0 ? (
+                <dd>{t('pages.licences.noCopyright')}</dd>
+              ) : (
+                n.copyright.map((c) => (
+                  <dd lang="en" dir="ltr">
+                    {c}
+                  </dd>
+                ))
+              )}
+              {n.source === undefined ? null : (
+                <>
+                  <dt>{t('pages.licences.fields.source')}</dt>
+                  <dd dir="ltr">
+                    <a href={n.source} rel="noreferrer">
+                      {n.source}
+                    </a>
+                  </dd>
+                </>
+              )}
+              {n.modification === undefined ? null : (
+                <>
+                  <dt>{t('pages.licences.fields.modified')}</dt>
+                  <dd lang="en" dir="ltr">
+                    {n.modification}
+                  </dd>
+                </>
+              )}
+              {n.servedFiles.length === 0 ? null : (
+                <>
+                  <dt>{t('pages.licences.fields.servedFiles')}</dt>
+                  {n.servedFiles.map((url) => (
+                    <dd dir="ltr">
+                      <a href={url}>{url.split('/').pop()}</a>
+                    </dd>
+                  ))}
+                </>
+              )}
+            </dl>
+            {n.notices.map((text) => (
+              <div class="licence-notice" data-licence-notice={text.file}>
+                <h4>{t('pages.licences.noticeText', { file: text.file })}</h4>
+                <pre lang="en" dir="ltr" class="licence-text" set:text={text.text} />
+              </div>
+            ))}
+            {n.licences.map((text) => (
+              <details class="licence-details" data-licence-text={text.file}>
+                <summary>{t('pages.licences.licenceText', { file: text.file })}</summary>
+                <pre lang="en" dir="ltr" class="licence-text" set:text={text.text} />
+              </details>
+            ))}
+          </article>
+        ))}
+      </section>
+    ))
+  }
+</BaseLayout>

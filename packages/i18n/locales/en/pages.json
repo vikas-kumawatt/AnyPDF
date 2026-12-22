@@ -229,5 +229,37 @@
   },
   "llms": {
     "aboutHeading": "About AnyPDF"
+  },
+  "licences": {
+    "lead": "AnyPDF is open source under the Apache License 2.0, and it is built on the work of others. This page lists every component this version ships, with its licence, copyright and notices. It is generated when the site is built.",
+    "download": "All licence texts in one file",
+    "summary": "{count, plural, one {# component} other {# components}}",
+    "sections": {
+      "anypdf": "AnyPDF",
+      "engine": "PDF engines",
+      "font": "Fonts",
+      "pack": "Offline packs",
+      "npm": "Libraries"
+    },
+    "sectionHints": {
+      "anypdf": "AnyPDF's own licence and notice.",
+      "engine": "Loaded by the app to read, draw and change PDF files.",
+      "font": "Served with the site. Each is subset to the scripts it covers.",
+      "pack": "Downloaded only when you choose to, from Settings or a tool that needs it.",
+      "npm": "JavaScript packages the app is built from."
+    },
+    "fields": {
+      "version": "Version",
+      "licence": "Licence",
+      "copyright": "Copyright",
+      "source": "Source",
+      "modified": "Changes",
+      "publishedAs": "Published as",
+      "pack": "Pack",
+      "servedFiles": "Licence files served with it"
+    },
+    "noCopyright": "No copyright line in its licence file.",
+    "noticeText": "Notice: {file}",
+    "licenceText": "Licence text: {file}"
   }
 }

@@ -1,0 +1,49 @@
+/*
+ * The third-party licences page (P1-18). Tokens only, logical properties only. The layer statement
+ * comes first because this file may load before Tailwind's bundle (memory.md, 2026-12-14).
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  .licences-section {
+    margin-block-start: var(--space-8);
+  }
+
+  .licence-entry {
+    margin-block-start: var(--space-6);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-width-hairline) solid var(--color-border);
+  }
+
+  .licence-facts {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+    margin-block: var(--space-2);
+  }
+
+  .licence-facts dt {
+    grid-column: 1;
+    color: var(--color-text-muted);
+  }
+
+  .licence-facts dd {
+    grid-column: 2;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .licence-details summary {
+    cursor: pointer;
+  }
+
+  .licence-text {
+    margin-block: var(--space-2);
+    padding: var(--space-3);
+    border: var(--border-width-hairline) solid var(--color-border);
+    background: var(--color-surface-sunken);
+    font-size: var(--text-body-sm-size);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

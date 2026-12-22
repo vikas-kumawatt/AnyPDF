@@ -2,6 +2,7 @@
 /** An app-only page: noindex, mounts the client app shell (ADR-0001 §3 point 3). */
 import type { LocaleInfo } from '@anypdf/i18n';
 import '@anypdf/ui/ui.css';
+import { thirdParty } from 'virtual:anypdf/third-party';
 import '../styles/workspace.css';
 import AppShell from '../app/AppShell.tsx';
 import PwaUpdate from '../islands/PwaUpdate.tsx';
@@ -24,7 +25,11 @@ const t = getT(locale.code);
   seo={{ title: t(`app.screens.${route}`), noindex: true }}
 >
   <noscript><p>{t('app.noscript')}</p></noscript>
-  <AppShell client:only="react" i18n={islandMessages(locale.code, ['common', 'app', 'ui', 'errors'])} />
+  <AppShell
+    client:only="react"
+    i18n={islandMessages(locale.code, ['common', 'app', 'ui', 'errors'])}
+    packIds={thirdParty.packIds}
+  />
   {/* The "new version" notice (P1-04). */}
   <PwaUpdate client:idle i18n={islandMessages(locale.code, ['ui', 'app'])} />
 </BaseLayout>

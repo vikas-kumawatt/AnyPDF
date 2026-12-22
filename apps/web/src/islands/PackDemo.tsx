@@ -1,7 +1,6 @@
 import { formatBytes, type IslandI18n } from '@anypdf/i18n';
 import {
   createPackManager,
-  PackError,
   packDownloadSize,
   type InstalledPack,
   type PackManager,
@@ -16,6 +15,7 @@ import {
   type PackFailure,
 } from '@anypdf/ui';
 import { useEffect, useRef, useState } from 'react';
+import { packFailure } from '../features/pack-failure.ts';
 import { useT } from './useT.ts';
 
 /**
@@ -30,23 +30,6 @@ export interface PackDemoProps {
 }
 
 type Check = { kind: 'ok'; count: number } | { kind: 'failed'; count: number } | undefined;
-
-/** Maps the manager's error codes to the dialog's failure messages. */
-export function packFailure(error: unknown): PackFailure | 'aborted' {
-  if (!(error instanceof PackError)) return 'other';
-  switch (error.code) {
-    case 'aborted':
-      return 'aborted';
-    case 'network':
-      return 'network';
-    case 'integrity':
-      return 'integrity';
-    case 'quota-exceeded':
-      return 'quota';
-    default:
-      return 'other';
-  }
-}
 
 function Demo({ i18n, packId }: PackDemoProps) {
   const t = useT(i18n);
