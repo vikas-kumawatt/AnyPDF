@@ -83,7 +83,9 @@ export function IntakeHost({ hint, children }: IntakeHostProps) {
     };
   }, []);
 
-  const dragging = usePageIntake({ onFiles: take, enabled: overlay !== undefined });
+  // Always on: files dropped before a screen has registered (its effect runs after it paints)
+  // wait in `waiting` rather than being lost.
+  const dragging = usePageIntake({ onFiles: take });
 
   useEffect(() => {
     // "Open with": Chromium keeps the launch until a consumer is set, then delivers it.
@@ -99,7 +101,7 @@ export function IntakeHost({ hint, children }: IntakeHostProps) {
   return (
     <Intake.Provider value={value}>
       {children}
-      <DropOverlay active={dragging} title={overlay ?? ''} hint={hint} />
+      <DropOverlay active={dragging && overlay !== undefined} title={overlay ?? ''} hint={hint} />
     </Intake.Provider>
   );
 }

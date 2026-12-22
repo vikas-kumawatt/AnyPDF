@@ -1,14 +1,35 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { JSHandle, Page } from '@playwright/test';
-import { expect, test } from './fixtures.ts';
+import { expect, test as guarded } from './fixtures.ts';
+import { usePersistentWebKit } from './lib/persistent-webkit.ts';
 
 /**
  * File intake (P1-16, PLAT-03): drop anywhere, paste, the file pickers, the File Handling API
  * (`launchQueue`, simulated: a real "Open with" needs an installed app and the OS) and the drop guard
  * of tool pages. The share target's POST through the service worker is in pwa.spec.ts. Files come
  * from the synthetic benchmark corpus or are made in the test; no personal data.
+ *
+ * WebKit runs in a persistent context: Playwright's ephemeral one has no OPFS, so files would only be
+ * kept in memory (memory.md, 2026-12-19). The service worker is blocked: nothing here tests it (the
+ * share target is in pwa.spec.ts), and `page.route` must see the island's scripts.
  */
+const test = guarded.extend({
+  context: async ({ context, browserName, playwright, allowedOrigins, baseURL }, use) => {
+    if (browserName !== 'webkit') {
+      await use(context);
+      return;
+    }
+    await usePersistentWebKit(
+      (dir, options) => playwright.webkit.launchPersistentContext(dir, options),
+      { serviceWorkers: 'block', ...(baseURL === undefined ? {} : { baseURL }) },
+      allowedOrigins,
+      use,
+    );
+  },
+});
+
+test.use({ serviceWorkers: 'block' });
 
 const corpus = (file: string) =>
   fileURLToPath(new URL(`../bench/corpus/files/${file}`, import.meta.url));
@@ -79,18 +100,6 @@ const painted = (page: Page) =>
 
 const FILE_URL = /\/en\/viewer\/\?file=[0-9a-f-]{36}$/;
 
-/** False where the browser gives no OPFS (Playwright's ephemeral WebKit): files are kept in memory. */
-function persistentStorage(page: Page): Promise<boolean> {
-  return page.evaluate(async () => {
-    try {
-      await navigator.storage.getDirectory();
-      return true;
-    } catch {
-      return false;
-    }
-  });
-}
-
 async function openViewer(page: Page): Promise<void> {
   await page.goto('/en/viewer/');
   await expect(page.locator('[data-viewer="empty"]')).toBeVisible();
@@ -116,7 +125,8 @@ test.describe('file intake', () => {
     await expect(page).toHaveURL(FILE_URL);
     await expect(overlay).not.toHaveAttribute('data-active', '');
 
-    test.skip(!(await persistentStorage(page)), 'no OPFS here: the copy is in memory only');
+    // WebKit can fail a navigation while fonts still load (memory.md, 2026-12-19).
+    await page.waitForLoadState('networkidle');
     await page.reload();
     await painted(page);
   });
@@ -137,8 +147,6 @@ test.describe('file intake', () => {
     await expect(page.getByText('Not added: notes.txt')).toBeVisible();
     await expect(page.getByText('1 more file was added to your workspace.')).toBeVisible();
 
-    // In the memory fallback each screen's storage has its own bytes (still-open.md).
-    test.skip(!(await persistentStorage(page)), 'no OPFS here: the workspace starts empty');
     await page.locator('[data-intake-workspace]').click();
     await expect(page).toHaveURL('/en/workspace/');
     const tray = page.locator('.workspace-tray > li');
@@ -221,9 +229,6 @@ test.describe('file intake', () => {
   });
 
   test.describe('before the tool island hydrates', () => {
-    // `page.route` misses requests that go through the service worker (memory.md 2026-12-19).
-    test.use({ serviceWorkers: 'block' });
-
     test('a dropped file is kept by the guard and added once the island starts', async ({
       page,
     }) => {
@@ -295,8 +300,7 @@ test.describe('file intake', () => {
       await expect(page).toHaveURL(FILE_URL);
     });
 
-    test('a launch moves to the language the person picked', async ({ page, browserName }) => {
-      test.skip(browserName !== 'chromium', 'File Handling is Chromium-only; needs OPFS too');
+    test('a launch moves to the language the person picked', async ({ page }) => {
       await page.goto('/en/');
       await page.evaluate(() => {
         localStorage.setItem('anypdf.locale', 'de');
