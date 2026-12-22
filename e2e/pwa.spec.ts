@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import type { Page } from '@playwright/test';
 import { expect, test as guarded } from './fixtures.ts';
+import { settle } from './lib/settle.ts';
 
 /**
  * P1-04 acceptance: the app installs (manifest and service worker meet Chromium's installability
@@ -227,15 +228,19 @@ test.describe('PWA', () => {
     // The workspace screen is a lazy chunk (P1-25): it must be precached too.
     await expect(page.locator('[data-workspace="ready"]')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    // Pages opened before still work, islands included.
+    // Pages opened before still work, islands included. Page after page: e2e/lib/settle.ts.
+    await settle(page);
     await page.goto(`${site.origin}/en/merge-pdf/`);
     await expect(page.locator('[data-tool-id="ORG-01"]')).toHaveAttribute('data-state', 'ready');
+    await settle(page);
     await page.goto(`${site.origin}/ar/about/`);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     // A page never opened gets the offline page in its locale.
+    await settle(page);
     await page.goto(`${site.origin}/fr/faq/`);
     await expect(page.locator('[data-offline-page]')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await settle(page);
     await page.goto(`${site.origin}/no-locale-here/`);
     await expect(page.locator('[data-offline-page]')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');

@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
+import { settle } from './lib/settle.ts';
 import { publicLocales } from './locales.ts';
 
 /**
@@ -64,9 +65,11 @@ test.describe('root / with JavaScript', () => {
   test('picking a language saves it, and / then goes straight there', async ({ page }) => {
     const problems = await cspViolations(page);
     await page.goto('/');
+    await settle(page);
     await page.locator('main nav a[hreflang="ja"]').click();
     await expect(page).toHaveURL('/ja/');
     expect(await page.evaluate((k) => localStorage.getItem(k), SAVED)).toBe('ja');
+    await settle(page);
     await page.goto('/');
     await expect(page).toHaveURL('/ja/');
     expect(problems).toEqual([]);
@@ -74,9 +77,11 @@ test.describe('root / with JavaScript', () => {
 
   test('the header language switcher saves the choice too', async ({ page }) => {
     await page.goto('/en/merge-pdf/');
+    await settle(page);
     await page.locator('[data-language-switcher="header"] summary').click();
     await page.locator('[data-language-switcher="header"] a[data-locale-link="es"]').click();
     await expect(page).toHaveURL('/es/unir-pdf/');
+    await settle(page);
     await page.goto('/');
     await expect(page).toHaveURL('/es/');
   });
@@ -86,6 +91,7 @@ test.describe('root / with JavaScript', () => {
     await page.evaluate((k) => {
       localStorage.setItem(k, 'xx');
     }, SAVED);
+    await settle(page);
     await page.goto('/');
     await expect(page).toHaveURL('/');
   });

@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
+import { settle } from './lib/settle.ts';
 
 /**
  * P1-23: the diagnostics panel on /dev/diagnostics/, against the built site under the production
@@ -135,6 +136,7 @@ test.describe('diagnostics panel', () => {
         JSON.stringify({ errors: [{ source: 'engine', code: 'out-of-memory', at: 0 }], jobs: [] }),
       );
     });
+    await settle(page);
     await open(page);
     const report = page.locator('[data-diagnostics-report]');
     await expect(report).toContainText('error.engine.out-of-memory: 1x');
@@ -149,7 +151,8 @@ test.describe('diagnostics panel', () => {
     expect(response?.headers()['x-robots-tag']).toBe('noindex');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     await expect(page.locator('.diagnostics[data-ready="true"]')).toBeVisible();
-    await page.waitForLoadState('networkidle');
+    // Let what the page starts after load finish first, so only the clicks' requests are seen.
+    await settle(page);
     page.on('request', (r) => requests.push(r.method() + ' ' + new URL(r.url()).pathname));
     await page.getByRole('button', { name: 'Refresh' }).click();
     await page.getByRole('button', { name: 'Copy diagnostics' }).click();

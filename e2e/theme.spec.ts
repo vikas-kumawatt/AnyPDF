@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
+import { settle, settleScreen, type SettleOptions } from './lib/settle.ts';
 import { cssVarName, themes, tokens, type TokenName } from '../packages/tokens/build/tokens.ts';
 import { failures, measurePairs, parseColour } from '../packages/tokens/test/contrast.ts';
 
@@ -20,8 +21,9 @@ function sameColour(a: string, b: string | number | undefined): void {
 /** Loads a page and waits until islands have hydrated, so the DOM is settled. */
 async function open(page: Page, url: string): Promise<void> {
   await page.goto(url);
-  await page.waitForLoadState('networkidle');
-  // Settings (P1-18) fills in from storage after load, which network idle doesn't cover.
+  // Islands, `client:idle` ones included, have hydrated once this returns (e2e/lib/settle.ts).
+  await settle(page);
+  // Settings (P1-18) fills in from storage after hydrating.
   if (url.endsWith('/settings/')) {
     await expect(page.locator('.settings-languages[data-ready="true"]')).toBeVisible();
     await expect(page.locator('[data-packs="ready"]')).toBeVisible();
@@ -45,12 +47,15 @@ async function open(page: Page, url: string): Promise<void> {
  * fresh page first opens a small page of the site. An HTML page, not a text file: WebKit shows a
  * text file with an inline style, which the site's CSP reports as a violation.
  */
-async function emulateScheme(page: Page, colorScheme: 'light' | 'dark'): Promise<void> {
+async function emulateScheme(
+  page: Page,
+  colorScheme: 'light' | 'dark',
+  options: SettleOptions = {},
+): Promise<void> {
   if (page.url() === 'about:blank') {
     await page.goto('/404.html');
-    // WebKit can fail the test's next goto ("internal error") while this page still downloads
-    // fonts after load (still-open.md, WebKit navigation): let it reach network idle first.
-    await page.waitForLoadState('networkidle');
+    // The test's next goto must not start while this page still loads (e2e/lib/settle.ts).
+    await settle(page, options);
   }
   await page.emulateMedia({ colorScheme });
 }
@@ -158,12 +163,14 @@ test.describe('theme state', () => {
     await expect(page.locator(HEADER_THEME)).toHaveValue('dark');
 
     for (const url of ['/en/privacy/', '/en/workspace/', '/de/']) {
-      // Leave each page only once it is idle: a navigation that starts while the previous page still
-      // loads can fail in WebKit or abort a request the service worker answers in Firefox (memory.md,
-      // 2026-12-19 and 2026-12-20; the workspace page opens storage after load).
-      await page.waitForLoadState('networkidle');
+      // Leave each page only once it has settled: a navigation that starts while the previous page
+      // still loads can fail in WebKit or abort a request the service worker answers in Firefox
+      // (memory.md, 2026-12-19 and 2026-12-20; e2e/lib/settle.ts).
+      await settle(page);
       await page.goto(url);
       expect(await rootAttr(page, 'data-theme'), url).toBe('dark');
+      // The workspace screen loads after the shell (a lazy chunk, then storage).
+      if (url.endsWith('/workspace/')) await settleScreen(page, 'workspace');
     }
 
     await choose(page, 'light');
@@ -224,7 +231,7 @@ test.describe('without JavaScript', () => {
     ['dark', themes.dark['color.bg']],
   ] as const) {
     test(`follows the system setting (${scheme}) and hides the switch`, async ({ page }) => {
-      await emulateScheme(page, scheme);
+      await emulateScheme(page, scheme, { javaScriptEnabled: false });
       await page.goto('/en/');
       expect(await rootAttr(page, 'data-theme')).toBeNull();
       const value = await page.evaluate(() =>
@@ -247,7 +254,11 @@ async function snapshot(page: Page) {
         const name = s.item(i);
         style[name] = s.getPropertyValue(name);
       }
-      return { tag: el.tagName, box: [r.x, r.y, r.width, r.height], style };
+      // An element that isn't rendered, such as the language list inside the header's closed
+      // <details>, has no box to compare: Chromium reads zeros or a laid-out box for it depending on
+      // whether it has laid that subtree out yet (CI, fix/e2e-flakes-dec22).
+      const box = el.checkVisibility() ? [r.x, r.y, r.width, r.height] : null;
+      return { tag: el.tagName, box, style };
     }),
   );
 }

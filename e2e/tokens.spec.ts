@@ -14,6 +14,7 @@ import { extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
+import { settle } from './lib/settle.ts';
 
 import { compileTailwind } from '../packages/tokens/test/compile-tailwind';
 
@@ -204,6 +205,8 @@ test.describe('built app (apps/web)', () => {
     const dist = dists[variant];
     if (!dist) {
       await page.goto(path);
+      // snapshot() opens page after page: none may start mid-load (e2e/lib/settle.ts).
+      await settle(page);
       return;
     }
     await page.route(`${VARIANT_ORIGIN}/**`, async (route) => {
@@ -217,6 +220,7 @@ test.describe('built app (apps/web)', () => {
       });
     });
     await page.goto(`${VARIANT_ORIGIN}${path}`);
+    await settle(page);
   }
 
   /** What the font and action edits can reach on the site pages and on /dev/tokens/. */

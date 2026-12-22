@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from './fixtures.ts';
+import { settle } from './lib/settle.ts';
 
 /**
  * P1-17 (VIEW-01): the viewer at /en/viewer/, against the built site with its production headers
@@ -406,6 +407,7 @@ test.describe('viewer', () => {
     expect(await canvas.evaluate((el) => getComputedStyle(el).filter)).toBe(
       'grayscale(1) invert(1)',
     );
+    await settle(page);
     await page.reload();
     await openFile(page, corpus('text/report-en-1p.pdf'));
     await expect(page.locator('.viewer')).toHaveAttribute('data-night', '');

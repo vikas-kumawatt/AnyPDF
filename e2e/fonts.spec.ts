@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
+import { settle } from './lib/settle.ts';
 
 /**
  * P1-27 acceptance: self-hosted fonts (packages/tokens/fonts, ADR-0007 §3 point 5).
@@ -107,9 +108,9 @@ test.describe('font downloads', () => {
         if (r.resourceType() === 'font') subsets.add(subsetOf(r.url()));
       });
       await page.goto(path);
-      // Script fonts are requested after load, once the text using them is laid out.
-      await page.waitForLoadState('networkidle');
-      await page.evaluate(() => document.fonts.ready);
+      // Script fonts are requested after load, once the text using them is laid out: settle()
+      // waits for them (not network idle, which can hang in Firefox, run 51046072885).
+      await settle(page);
       expect(
         [...subsets].filter((s) => !allowed.includes(s)),
         'unexpected font files',
