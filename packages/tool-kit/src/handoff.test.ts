@@ -3,6 +3,7 @@ import {
   HANDOFF_KEY,
   HANDOFF_TTL_MS,
   handOff,
+  handOffStored,
   hasHandoff,
   receiveHandoff,
   type HandoffFiles,
@@ -91,5 +92,48 @@ describe('Continue with… hand-off', () => {
     await expect(handOff(failing, f.session, 'ORG-01', 'ORG-06', outputs)).rejects.toThrow('quota');
     expect(f.stored.size).toBe(0);
     expect(hasHandoff(f.session)).toBe(false);
+  });
+
+  it('hands stored files over without removing them, and a discarded record removes nothing', async () => {
+    const f = fakes();
+    const { id } = await f.files.put({
+      name: 'kept.pdf',
+      type: 'application/pdf',
+      data: new Blob(['%PDF-kept']),
+    });
+    await handOffStored(f.files, f.session, 'workspace', 'ORG-06', [id], () => 1000);
+    expect(hasHandoff(f.session)).toBe(true);
+    const got = await receiveHandoff(f.files, f.session, 'ORG-06', () => 2000);
+    expect(got).toMatchObject({ from: 'workspace', kept: true });
+    expect(await got?.files[0]?.text()).toBe('%PDF-kept');
+    expect([...f.stored.keys()]).toEqual([id]);
+    expect(hasHandoff(f.session)).toBe(false);
+
+    // For another tool, stale, or replaced by a new hand-off: the record goes, the file stays.
+    await handOffStored(f.files, f.session, 'workspace', 'ORG-06', [id], () => 0);
+    expect(await receiveHandoff(f.files, f.session, 'ORG-01', () => 1)).toBeUndefined();
+    await handOffStored(f.files, f.session, 'workspace', 'ORG-06', [id], () => 0);
+    expect(
+      await receiveHandoff(f.files, f.session, 'ORG-06', () => HANDOFF_TTL_MS + 1),
+    ).toBeUndefined();
+    await handOffStored(f.files, f.session, 'workspace', 'ORG-06', [id]);
+    await handOff(f.files, f.session, 'ORG-01', 'ORG-06', outputs);
+    expect(f.stored.has(id)).toBe(true);
+
+    // A "Continue with…" hand-off replaced by a stored one is still cleaned up.
+    await handOffStored(f.files, f.session, 'workspace', 'ORG-06', [id]);
+    expect([...f.stored.keys()]).toEqual([id]);
+  });
+
+  it('reports "Continue with…" copies as not kept, and refuses a record with a bad keep flag', async () => {
+    const f = fakes();
+    await handOff(f.files, f.session, 'ORG-01', 'ORG-06', outputs);
+    expect((await receiveHandoff(f.files, f.session, 'ORG-06'))?.kept).toBe(false);
+
+    f.data.set(
+      HANDOFF_KEY,
+      JSON.stringify({ v: 1, from: 'a', to: 'ORG-06', ids: [], at: Date.now(), keep: 'yes' }),
+    );
+    expect(await receiveHandoff(f.files, f.session, 'ORG-06')).toBeUndefined();
   });
 });

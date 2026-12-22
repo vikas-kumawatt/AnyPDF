@@ -210,12 +210,17 @@ describe('manifests and the catalogue', () => {
     const png = defineTool({
       ...echoManifest,
       id: 'TST-02',
-      inputs: { ...echoManifest.inputs, accept: ['image/png'] },
+      inputs: { ...echoManifest.inputs, accept: ['image/png'], extensions: ['.png'] },
     });
     const other = defineTool({ ...echoManifest, id: 'TST-03', category: 'optimize' });
     const catalogue = new ToolCatalogue([echoManifest, png, other]);
     expect(catalogue.continueTargets('TST-01').map((t) => t.id)).toEqual(['TST-03']);
     expect(catalogue.continueTargets('NOPE')).toEqual([]);
+    const ids = (file: { name: string; type: string }) => catalogue.toolsFor(file).map((t) => t.id);
+    expect(ids({ name: 'a.pdf', type: 'application/pdf' })).toEqual(['TST-01', 'TST-03']);
+    expect(ids({ name: 'A.PDF', type: '' })).toEqual(['TST-01', 'TST-03']);
+    expect(ids({ name: 'scan.png', type: 'image/png' })).toEqual(['TST-02']);
+    expect(ids({ name: 'notes.txt', type: 'text/plain' })).toEqual([]);
     expect(catalogue.byCategory('optimize').map((t) => t.id)).toEqual(['TST-03']);
     expect(() => new ToolCatalogue([echoManifest, echoManifest])).toThrow(/twice/);
   });

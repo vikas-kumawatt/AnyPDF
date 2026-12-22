@@ -1,9 +1,10 @@
 /**
  * The set of tools built on the framework, and what follows from their manifests: which tools can
- * take another tool's output ("Continue with…") and which belong to a category (the home page,
+ * take another tool's output ("Continue with…") or a stored file ("Use in tool…" in the workspace,
+ * `toolsFor`), and which belong to a category (the home page,
  * P1-14, and the footer site map, P1-31, read `byCategory`).
  */
-import type { ToolCategory, ToolManifest } from './manifest';
+import { acceptsFile, type ToolCategory, type ToolManifest } from './manifest';
 
 export class ToolCatalogue {
   readonly #tools: ReadonlyMap<string, ToolManifest>;
@@ -39,5 +40,13 @@ export class ToolCatalogue {
     return [...this.#tools.values()].filter(
       (t) => t.id !== toolId && t.inputs.accept.some((type) => source.outputs.types.includes(type)),
     );
+  }
+
+  /**
+   * Tools that can read this file, by MIME type and then extension (as `checkInputs` decides), in
+   * catalogue order. The workspace's "Use in tool…" picker lists them (P1-25).
+   */
+  toolsFor(file: { readonly name: string; readonly type: string }): ToolManifest[] {
+    return [...this.#tools.values()].filter((t) => acceptsFile(t.inputs, file));
   }
 }
