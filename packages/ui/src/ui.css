@@ -933,6 +933,36 @@
     background: var(--color-action-subtle);
   }
 
+  .ui-drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    display: none;
+    place-items: center;
+    padding: var(--space-6);
+    background: var(--dialog-scrim);
+    pointer-events: none;
+  }
+
+  .ui-drop-overlay[data-active] {
+    display: grid;
+  }
+
+  .ui-drop-overlay-panel {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    inline-size: 100%;
+    max-inline-size: var(--dialog-max-inline-size);
+    padding: var(--space-8);
+    border: var(--dropzone-border-width) var(--dropzone-border-style-active)
+      var(--dropzone-border-active);
+    border-radius: var(--card-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-align: center;
+  }
+
   .ui-dropzone-title {
     margin: 0;
     font-family: var(--text-h4-family);

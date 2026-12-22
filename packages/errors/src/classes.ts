@@ -43,6 +43,8 @@ export const APP_ERROR_CLASSES = [
   'browser/unsupported',
   /** "Repair a copy" ran and the file still couldn't be opened ({@link RepairFailedError}). */
   'repair/failed',
+  /** A file was dropped, pasted, shared or opened that AnyPDF can't take ({@link UnsupportedFileError}). */
+  'intake/unsupported-type',
   /** Anything that isn't one of the typed errors above. Treated as a bug. */
   'unknown',
 ] as const;
@@ -116,7 +118,8 @@ export type CopyId =
   | 'packNotInstalled'
   | 'packUnsupported'
   | 'browserUnsupported'
-  | 'repairFailed';
+  | 'repairFailed'
+  | 'unsupportedType';
 
 export interface ErrorRule {
   readonly copy: CopyId;
@@ -166,6 +169,7 @@ export const RULES: Readonly<Record<ErrorClass, ErrorRule>> = {
   'pack/offline': { copy: 'packOffline', actions: ['retry'] },
   'browser/unsupported': { copy: 'browserUnsupported', actions: [] },
   'repair/failed': { copy: 'repairFailed', actions: ['choose-another-file'] },
+  'intake/unsupported-type': { copy: 'unsupportedType', actions: ['choose-another-file'] },
   unknown: BUG,
 };
 

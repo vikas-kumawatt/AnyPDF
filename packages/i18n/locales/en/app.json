@@ -297,5 +297,19 @@
       "preparing": "Preparing pages for printing: {done, number} of {count, number}",
       "cancel": "Cancel printing"
     }
+  },
+  "intake": {
+    "overlay": {
+      "open": "Drop to open",
+      "workspace": "Drop to add to your workspace",
+      "tool": "Drop to add the files to this tool",
+      "hint": "PDFs, images or office documents. They never leave your device."
+    },
+    "moreInWorkspace": "{count, plural, one {# more file was added to your workspace.} other {# more files were added to your workspace.}}",
+    "notPdf": "{count, plural, one {The file was added to your workspace. The viewer opens PDFs only.} other {The files were added to your workspace. The viewer opens PDFs only.}}",
+    "notKept": "A copy couldn’t be kept in your workspace, so the file won’t be here after a reload.",
+    "refused": "Not added: {names}",
+    "toWorkspace": "Go to the workspace",
+    "opening": "Opening the files…"
   }
 }

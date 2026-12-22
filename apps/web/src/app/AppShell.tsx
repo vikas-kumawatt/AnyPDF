@@ -9,7 +9,9 @@ import {
   useNavigate,
   useRouterState,
 } from '@tanstack/react-router';
+import { UiProvider } from '@anypdf/ui';
 import { createContext, lazy, Suspense, useContext, useEffect, useMemo } from 'react';
+import { IntakeHost, useIntake, useIntakeHandler } from '../intake/IntakeHost.tsx';
 import { useT } from '../islands/useT.ts';
 import { APP_ROUTES, appPath, type AppRoute } from '../site/routes.ts';
 
@@ -17,8 +19,11 @@ import { APP_ROUTES, appPath, type AppRoute } from '../site/routes.ts';
  * Client app shell for the noindex app-only pages (ADR-0001 §3 point 3): /{locale}/workspace/,
  * /viewer/, /workflows/, /settings/. Each of those URLs is also a static Astro page that mounts this
  * shell, so a reload or a deep link works on a static host; navigation between them stays client-side.
- * Strings come from the `common`, `app` and `ui` namespaces the page passes in (`useT`).
+ * Strings come from the `common`, `app` and `ui` namespaces (and intake's `errors` messages) the page passes in (`useT`).
  * The workspace (P1-25) is loaded on its own route only; TODO(P2+): the other real screens.
+ * File intake (P1-16): `IntakeHost` takes drops anywhere, pastes, "Open with" and shares for every
+ * route; the viewer and the workspace say what they do with files, the other routes send them to the
+ * viewer.
  */
 
 /** Its own chunk: storage (Dexie) and the file tray load only on /workspace/. */
@@ -79,6 +84,18 @@ function Root() {
   );
 }
 
+/** Routes with no use for files of their own (workflows, settings): files go to the viewer. */
+function ToViewer() {
+  const { segment, t } = useShell();
+  const { park } = useIntake();
+  const navigate = useNavigate();
+  useIntakeHandler((files) => {
+    park(files);
+    void navigate({ href: appPath(segment, 'viewer') });
+  }, t('app.intake.overlay.open'));
+  return null;
+}
+
 function AppScreen({ route }: { route: AppRoute }) {
   const { segment, t, i18n } = useShell();
   const navigate = useNavigate();
@@ -94,7 +111,7 @@ function AppScreen({ route }: { route: AppRoute }) {
   if (route === 'viewer') {
     return (
       <Suspense fallback={<h1 data-app-route="viewer">{t('app.screens.viewer')}</h1>}>
-        <ViewerScreen i18n={i18n} t={t} heading={t('app.screens.viewer')} />
+        <ViewerScreen i18n={i18n} t={t} heading={t('app.screens.viewer')} segment={segment} />
       </Suspense>
     );
   }
@@ -107,7 +124,10 @@ function AppScreen({ route }: { route: AppRoute }) {
           <Workspace i18n={i18n} hooks={hooks} />
         </Suspense>
       ) : (
-        <p>{t('app.placeholderBody')}</p>
+        <>
+          <ToViewer />
+          <p>{t('app.placeholderBody')}</p>
+        </>
       )}
     </section>
   );
@@ -134,7 +154,7 @@ declare module '@tanstack/react-router' {
 }
 
 export interface AppShellProps {
-  /** `islandMessages(locale, ['common', 'app', 'ui'])` from the page. */
+  /** `appShellMessages(locale)` from the page: `common`, `app`, `ui` and intake's `errors` messages. */
   i18n: IslandI18n;
 }
 
@@ -144,7 +164,11 @@ export default function AppShell({ i18n }: AppShellProps) {
   const ctx = useMemo(() => ({ segment, t, i18n }), [segment, t, i18n]);
   return (
     <Shell.Provider value={ctx}>
-      <RouterProvider router={router} />
+      <UiProvider i18n={i18n}>
+        <IntakeHost hint={t('app.intake.overlay.hint')}>
+          <RouterProvider router={router} />
+        </IntakeHost>
+      </UiProvider>
     </Shell.Provider>
   );
 }

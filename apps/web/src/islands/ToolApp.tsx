@@ -33,9 +33,18 @@ import {
   useLooseT,
   type OutputPreview,
 } from '@anypdf/tool-kit/react';
-import { Button, DropZone, FileCard, StatusMessage, UiProvider, useUi } from '@anypdf/ui';
+import {
+  Button,
+  DropOverlay,
+  DropZone,
+  FileCard,
+  StatusMessage,
+  UiProvider,
+  useUi,
+} from '@anypdf/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JobScheduler } from '@anypdf/jobs';
+import { usePageIntake } from '../intake/usePageIntake.ts';
 import { createAppScheduler, type AppPools } from '../jobs/scheduler.ts';
 import { beginJob } from '../pwa/update.ts';
 import { catalogue } from '../tools/manifests.ts';
@@ -46,6 +55,8 @@ import { useT } from './useT.ts';
  * The interactive tool area (ADR-0001 §3 point 2, design.md §4.2), generated from the tool's
  * manifest (P1-13): files, options with presets and the output name, the run with progress and
  * cancel, then the result panel with downloads and "Continue with…". Hydrates with `client:idle`.
+ * Files come from the drop zone, a drop anywhere on the page or a paste (P1-16, `usePageIntake`);
+ * files dropped before it hydrated are kept by the page's drop guard and added when it starts.
  * Never pass a `style` prop to anything this renders on the server: the CSP has style-src 'self'
  * (ADR-0001 §6 question 1).
  */
@@ -215,6 +226,14 @@ function ToolWorkbench({
 
   const problem: InputProblem | undefined = checkInputs(manifest, files);
 
+  const addFiles = (added: File[]) => {
+    const max = manifest.inputs.max ?? Infinity;
+    setFiles((current) => [...current, ...(max > 1 ? added : added.slice(0, 1))]);
+    reset();
+  };
+  // Drop anywhere on the page and paste (P1-16). Not while a run uses the files.
+  const dragging = usePageIntake({ onFiles: addFiles, enabled: phase.kind !== 'running' });
+
   const run = async () => {
     const checked = validateOptions(manifest.options, options);
     if (!checked.ok) {
@@ -330,10 +349,12 @@ function ToolWorkbench({
             accept={acceptAttribute(manifest.inputs)}
             acceptLabel={accepts}
             multiple={(manifest.inputs.max ?? Infinity) > 1}
-            onFiles={(added) => {
-              setFiles((current) => [...current, ...added]);
-              reset();
-            }}
+            onFiles={addFiles}
+          />
+          <DropOverlay
+            active={dragging}
+            title={t('app.intake.overlay.tool')}
+            hint={t('ui.dropZone.accepts', { types: accepts })}
           />
           <p data-file-count={files.length}>{t('app.toolApp.files', { count: files.length })}</p>
           {files.length > 0 ? (

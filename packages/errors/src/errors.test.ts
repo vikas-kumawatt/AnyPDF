@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import english from '../../i18n/locales/en/errors.json' with { type: 'json' };
 import {
   ACTION_LABELS,
+  APP_ERROR_CLASSES,
   ERROR_ACTIONS,
   ERROR_CLASSES,
   PACK_ERROR_CODES,
@@ -18,6 +19,7 @@ import {
 import {
   BrowserSupportError,
   RepairFailedError,
+  UnsupportedFileError,
   classOf,
   describeClass,
   describeError,
@@ -52,7 +54,10 @@ describe('every error class has copy and a suggested fix (P1-20 acceptance)', ()
     expect(new Set(ERROR_CLASSES).size).toBe(ERROR_CLASSES.length);
     expect([...ERROR_CLASSES].sort()).toEqual(Object.keys(RULES).sort());
     expect(ERROR_CLASSES).toHaveLength(
-      ENGINE_ERROR_CODES.length + STORAGE_ERROR_CODES.length + PACK_ERROR_CODES.length + 4,
+      ENGINE_ERROR_CODES.length +
+        STORAGE_ERROR_CODES.length +
+        PACK_ERROR_CODES.length +
+        APP_ERROR_CLASSES.length,
     );
   });
 
@@ -146,6 +151,9 @@ describe('describeError', () => {
   it('maps its own classes, DOM aborts and quota errors', () => {
     expect(classOf(new BrowserSupportError('WebAssembly'))).toBe('browser/unsupported');
     expect(classOf(new RepairFailedError('x'))).toBe('repair/failed');
+    expect(classOf(new UnsupportedFileError(2))).toBe('intake/unsupported-type');
+    expect(classOf({ name: 'UnsupportedFileError', count: 1 })).toBe('intake/unsupported-type');
+    expect(describeError(new UnsupportedFileError(1)).actions).toEqual(['choose-another-file']);
     expect(classOf(new DOMException('stop', 'AbortError'))).toBe('engine/aborted');
     expect(describeError(new DOMException('stop', 'AbortError')).silent).toBe(true);
     expect(classOf(new DOMException('full', 'QuotaExceededError'))).toBe('storage/quota-exceeded');

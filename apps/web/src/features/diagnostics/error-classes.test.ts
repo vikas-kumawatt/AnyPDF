@@ -11,7 +11,13 @@ import { KNOWN_CODES, errorCodeOf } from './log.ts';
  */
 describe('diagnostics codes and error classes', () => {
   // Classes that exist only in the UI: derived from another code, or not raised by a package.
-  const UI_ONLY = new Set(['pack/offline', 'browser/unsupported', 'repair/failed', 'unknown']);
+  const UI_ONLY = new Set([
+    'pack/offline',
+    'browser/unsupported',
+    'repair/failed',
+    'intake/unsupported-type',
+    'unknown',
+  ]);
 
   it('has a logged code for every class from the engines, storage and packs', () => {
     for (const errorClass of ERROR_CLASSES) {

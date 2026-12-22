@@ -56,7 +56,7 @@ Three more constraints:
    - Public pages have no script file, so they show no notice: there the new worker activates when every tab of the site is closed, which is the browser's default.
 6. **Budget.** `pnpm size` sums the gzip size of every precached file plus `sw.js` against the 6 MiB budget (Development.md §10), and reports the fonts' share. `/dev/` pages are left out of the tool-island budget.
 7. **Persistent storage.** `PwaUpdate` calls `requestPersistenceOnInstall()` from `packages/storage` at start-up, and, when the page runs as an installed app (`display-mode: standalone`) and persistence is not granted yet, asks once more: that covers an install made from a public page, where no module runs.
-8. **Manifest.** `/manifest.webmanifest`, built by an Astro endpoint from the default locale's catalogue and the colour tokens: `id` and `scope` `/`, `start_url` `/`, `display: standalone`, icons (any, maskable, monochrome, SVG), `file_handlers` (PDF, images, Office and OpenDocument types) to the default locale's viewer, `share_target` (multipart POST to `/share-target/`, answered by the worker with a 303 to the viewer, because a static host can't take a POST), `launch_handler: focus-existing`. Both handlers are placeholders until P1-16 opens the files (`TODO(P1-16)`). Pages also carry `<meta name="theme-color">` for light and dark from the tokens.
+8. **Manifest.** `/manifest.webmanifest`, built by an Astro endpoint from the default locale's catalogue and the colour tokens: `id` and `scope` `/`, `start_url` `/`, `display: standalone`, icons (any, maskable, monochrome, SVG), `file_handlers` (PDF, images, Office and OpenDocument types) to the default locale's viewer, `share_target` (multipart POST to `/share-target/`, answered by the worker with a 303 to the viewer, because a static host can't take a POST), `launch_handler: navigate-new` (was `focus-existing` until P1-16, see §6). P1-16 opens the files: the app shell reads `launchQueue` on the viewer, and the worker keeps shared files in the `anypdf-share` cache until the viewer takes them (`src/intake/share.ts`). Pages also carry `<meta name="theme-color">` for light and dark from the tokens.
 
 ## 4. Consequences
 
@@ -71,10 +71,9 @@ Three more constraints:
 - Every page carries a second inline script (0.5 KiB gzip) and one more CSP hash (six script hashes in the production build).
 - Public pages can't show the update notice, so a visitor who only reads public pages gets the new version a session later.
 - Precached HTML is served cache first, so a deploy reaches an open app once the new worker has installed and the user reloads (the point of the update notice).
-- A single manifest in the default locale: the installed app's name and description are English, and `file_handlers`/`share_target` land on the English viewer until P1-16 picks the user's locale.
+- A single manifest in the default locale: the installed app's name and description are English, and `file_handlers`/`share_target` land on the English viewer; since P1-16 the viewer stores the files and moves to the language the person picked (`anypdf.locale`), when the storage is persistent.
 
 ## 5. Follow-ups
-- **P1-16:** read `launchQueue` in the viewer, store the shared files in the worker's share-target route, and choose the locale.
 - **P1-08 / P1-07:** call `beginJob()` for every running job; add the core engines (`/engines/`) to `precacheEntries()` when the site serves them, and check the budget again.
 - **P1-29:** `start_url` follows the root page decision (today `/` is the placeholder language list).
 - **P1-05:** the Trusted Types policy names now in use include `anypdf-sw` (for a `trusted-types` directive).
@@ -82,3 +81,7 @@ Three more constraints:
 ## 6. Open questions
 1. **Localised manifests.** One manifest per locale (`/{locale}/manifest.webmanifest` with a shared `id`) would give a localised app name and start URL. How Chromium treats several manifest URLs with one `id` is not checked (**Inferred** risk of update churn). Decide before P12-01 translates the UI.
 2. **Precaching the current locale's tool pages.** Once tools exist, sending the current locale's tool URLs with `CACHE_URLS` would make every tool open offline at a cost of about 130 small HTML files per locale (**Inferred**). Decide with the first real tools (Phase 2).
+
+## 6. Amendment (P1-16, 2026-12-22): `launch_handler` is `navigate-new`
+
+With `focus-existing`, Chromium hands an "Open with" launch to the app window that is already open, whatever page it shows, and only that page's `launchQueue` consumer sees the files. Only the app routes and tool pages run script, and only the viewer is the launch's intended destination, so a file opened while the app showed the home page or a guide was lost, and on a tool page it would have joined that tool's files. `navigate-existing` would land on the viewer but replace a page that may hold a running job or unsaved work. `navigate-new` opens a window on the viewer for every launch: the file always opens, at the cost of one more window when the app is already open. Constant: `LAUNCH_CLIENT_MODE` in `src/pwa/config.ts`. Real "Open with" can't run in CI; the manual check is in still-open.md (**Inferred** until then).

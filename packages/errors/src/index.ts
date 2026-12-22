@@ -5,7 +5,7 @@
  *   do, the actions to offer (main fix first), whether to stay silent (cancellation) and whether it
  *   is a bug. Render it with `ErrorPanel` from `@anypdf/ui` (`error` prop).
  * - `repairAndReopen`: the `try-repair` flow for damaged files.
- * - `BrowserSupportError`, `RepairFailedError`: AnyPDF's own error classes.
+ * - `BrowserSupportError`, `RepairFailedError`, `UnsupportedFileError`: AnyPDF's own error classes.
  *
  * The copy lives in the `errors` i18n namespace: islands pass `islandMessages(locale, ['ui',
  * 'errors'])`. This API is meant to stay stable for the tool framework (P1-13) and viewer (P1-17).
@@ -25,6 +25,7 @@ export {
 export {
   BrowserSupportError,
   RepairFailedError,
+  UnsupportedFileError,
   classOf,
   describeClass,
   describeError,

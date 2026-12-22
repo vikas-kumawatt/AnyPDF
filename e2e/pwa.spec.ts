@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { appendFileSync, cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -150,7 +150,7 @@ test.describe('PWA', () => {
       start_url: '/',
       scope: '/',
       display: 'standalone',
-      launch_handler: { client_mode: 'focus-existing' },
+      launch_handler: { client_mode: 'navigate-new' },
     });
     expect(manifest.icons.map((i) => i.purpose)).toEqual(
       expect.arrayContaining(['any', 'maskable', 'monochrome']),
@@ -271,13 +271,20 @@ test.describe('PWA', () => {
     expect(problems).toEqual([]);
   });
 
-  test('the share target answers its POST without a server', async ({ page }) => {
+  test('the share target keeps the shared files for the viewer, which opens them (P1-16)', async ({
+    page,
+    site,
+  }) => {
+    const problems = await watchForProblems(page);
     await page.goto(`${site.origin}/en/`);
     await whenControlled(page);
-    // What the OS share sheet does: a multipart POST navigation to the share_target action.
+    const pdf = readFileSync(join(ROOT, 'bench', 'corpus', 'files', 'text', 'report-en-1p.pdf'));
+    // What the OS share sheet does: a multipart POST navigation to the share_target action, here
+    // with a PDF and a file AnyPDF can't take.
     await Promise.all([
-      page.waitForURL(`${site.origin}/en/viewer/?source=share`),
-      page.evaluate(() => {
+      page.waitForURL(/\/en\/viewer\/\?file=[0-9a-f-]{36}$/, { timeout: 15_000 }),
+      page.evaluate((b64) => {
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
         const form = document.createElement('form');
         form.method = 'post';
         form.enctype = 'multipart/form-data';
@@ -286,14 +293,59 @@ test.describe('PWA', () => {
         input.type = 'file';
         input.name = 'files';
         const files = new DataTransfer();
-        files.items.add(new File(['%PDF-1.7'], 'synthetic.pdf', { type: 'application/pdf' }));
+        files.items.add(new File([bytes], 'shared report.pdf', { type: 'application/pdf' }));
+        files.items.add(new File(['x'], 'notes.txt', { type: 'text/plain' }));
         input.files = files.files;
         form.append(input);
         document.body.append(form);
         form.submit();
+      }, pdf.toString('base64')),
+    ]);
+    await expect(page.locator('.viewer[data-first-page="painted"]')).toBeAttached({
+      timeout: 15_000,
+    });
+    await expect(page.locator('[data-error-class="intake/unsupported-type"]')).toBeVisible();
+    await expect(page.getByText('Not added: notes.txt')).toBeVisible();
+    // Taken and removed: nothing is left in the worker's share cache.
+    expect(
+      await page.evaluate(async () => (await (await caches.open('anypdf-share')).keys()).length),
+    ).toBe(0);
+    // A reload opens the stored copy, where there is OPFS (not Playwright's ephemeral WebKit).
+    const persistent = await page.evaluate(() =>
+      navigator.storage.getDirectory().then(
+        () => true,
+        () => false,
+      ),
+    );
+    if (!persistent) {
+      expect(problems).toEqual([]);
+      return;
+    }
+    await page.reload();
+    await expect(page.locator('.viewer[data-first-page="painted"]')).toBeAttached({
+      timeout: 15_000,
+    });
+    expect(problems).toEqual([]);
+  });
+
+  test('a share with no files lands on the empty viewer', async ({ page, site }) => {
+    await page.goto(`${site.origin}/en/`);
+    await whenControlled(page);
+    await Promise.all([
+      page.waitForURL(`${site.origin}/en/viewer/?source=share`),
+      page.evaluate(() => {
+        const form = document.createElement('form');
+        form.method = 'post';
+        form.enctype = 'multipart/form-data';
+        form.action = '/share-target/';
+        const text = document.createElement('input');
+        text.name = 'text';
+        text.value = 'shared text';
+        form.append(text);
+        document.body.append(form);
+        form.submit();
       }),
     ]);
-    // TODO(P1-16): the viewer opens the shared file. Today it lands on the viewer.
-    await expect(page.locator('[data-app-shell="ready"]')).toBeVisible();
+    await expect(page.locator('[data-viewer="empty"]')).toBeVisible();
   });
 });

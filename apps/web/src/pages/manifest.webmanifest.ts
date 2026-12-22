@@ -2,6 +2,7 @@ import { tokens } from '@anypdf/tokens';
 import type { APIRoute } from 'astro';
 import {
   FILE_HANDLER_ACCEPT,
+  LAUNCH_CLIENT_MODE,
   SHARE_TARGET_ACTION,
   SHARE_TARGET_FILES_FIELD,
   SW_SCOPE,
@@ -44,9 +45,9 @@ export const GET: APIRoute = () => {
         purpose: 'monochrome',
       },
     ],
-    // TODO(P1-16): the viewer reads the files from `launchQueue`. Until then they are not opened.
+    // The app shell reads the files from `launchQueue` on the viewer (P1-16, src/intake/).
     file_handlers: [{ action: launchPath(segment, 'file'), accept: files }],
-    // TODO(P1-16): the service worker answers this POST (src/sw/sw.ts) and only redirects for now.
+    // The service worker answers this POST and keeps the files for the viewer (src/sw/sw.ts, P1-16).
     share_target: {
       action: SHARE_TARGET_ACTION,
       method: 'POST',
@@ -60,7 +61,7 @@ export const GET: APIRoute = () => {
         ],
       },
     },
-    launch_handler: { client_mode: 'focus-existing' },
+    launch_handler: { client_mode: LAUNCH_CLIENT_MODE },
   };
   return new Response(JSON.stringify(manifest, null, 2), {
     headers: { 'Content-Type': 'application/manifest+json' },

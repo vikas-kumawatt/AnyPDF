@@ -7,6 +7,7 @@ import AppShell from '../app/AppShell.tsx';
 import PwaUpdate from '../islands/PwaUpdate.tsx';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getT, islandMessages } from '../site/i18n.ts';
+import { appShellMessages } from '../site/intake-messages.ts';
 import type { AppRoute } from '../site/routes.ts';
 
 interface Props {
@@ -24,7 +25,7 @@ const t = getT(locale.code);
   seo={{ title: t(`app.screens.${route}`), noindex: true }}
 >
   <noscript><p>{t('app.noscript')}</p></noscript>
-  <AppShell client:only="react" i18n={islandMessages(locale.code, ['common', 'app', 'ui'])} />
+  <AppShell client:only="react" i18n={appShellMessages(locale.code)} />
   {/* The "new version" notice (P1-04). */}
   <PwaUpdate client:idle i18n={islandMessages(locale.code, ['ui', 'app'])} />
 </BaseLayout>

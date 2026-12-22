@@ -8,6 +8,8 @@
  * - Script fonts (Arabic, Devanagari, CJK) aren't precached: cached on first use in `anypdf-fonts`.
  * - A navigation that fails offline and isn't cached gets the precached offline page of its locale.
  * - The page asks before a new version takes over (SKIP_WAITING after the user chooses "Reload").
+ * - Shares (P1-16): the share target's POST is answered here; the files wait in their own cache
+ *   until the viewer takes them (src/intake/share.ts).
  */
 import { clientsClaim, setCacheNameDetails } from 'workbox-core';
 import type { WorkboxPlugin } from 'workbox-core/types';
@@ -29,9 +31,11 @@ import {
   PAGES_CACHE_MAX_ENTRIES,
   PRECACHE_NAME,
   SHARE_TARGET_ACTION,
+  SHARE_TARGET_FILES_FIELD,
   SW_MESSAGE,
   offlinePath,
 } from '../pwa/config.ts';
+import { SHARE_QUERY, keepShared } from '../intake/share.ts';
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: (PrecacheEntry | string)[];
@@ -74,12 +78,34 @@ registerRoute(({ request, url }) => request.mode === 'navigate' && sameOrigin(ur
 registerRoute(({ url }) => isFont(url), fonts);
 
 /**
- * TODO(P1-16): keep the shared files (form field SHARE_TARGET_FILES_FIELD) for the viewer and open them.
- * Until then the share lands on the viewer with nothing loaded.
+ * The share target (P1-16): keeps the shared files (form field SHARE_TARGET_FILES_FIELD) as one batch
+ * in the share cache and sends the page to the viewer with the batch id, which takes and removes
+ * them. A share with no files (text or a link) lands on the empty viewer. Nothing leaves the device.
  */
+async function share(request: Request): Promise<Response> {
+  const target = new URL(CONFIG.shareRedirect, self.location.href);
+  try {
+    const form = await request.formData();
+    const files = form
+      .getAll(SHARE_TARGET_FILES_FIELD)
+      .filter((v): v is File => typeof v !== 'string');
+    const batch = await keepShared(
+      self.caches,
+      self.location.origin,
+      files,
+      crypto.randomUUID(),
+      Date.now(),
+    );
+    if (batch !== undefined) target.searchParams.set(SHARE_QUERY, batch);
+  } catch {
+    // A body that isn't a form, or no space for the files: the viewer opens empty.
+  }
+  return Response.redirect(target.href, 303);
+}
+
 registerRoute(
   ({ url }) => sameOrigin(url) && url.pathname === SHARE_TARGET_ACTION,
-  () => Promise.resolve(Response.redirect(new URL(CONFIG.shareRedirect, self.location.href), 303)),
+  ({ request }) => share(request),
   'POST',
 );
 
