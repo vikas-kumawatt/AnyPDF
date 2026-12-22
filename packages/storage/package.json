@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./blob-store": "./src/blob-store.ts",
     "./blob-worker": "./src/blob-worker.ts",
     "./constants": "./src/constants.ts",
     "./persist": "./src/persist.ts",

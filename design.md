@@ -203,6 +203,7 @@ All public URLs are **locale-prefixed**: `/{locale}/…` (e.g. `/en/`, `/es/`, `
 - The interactive area is a hydrated island. The content below is static HTML, so it is indexed and fast even before JavaScript loads.
 - On desktop, files are on the left, options on the right and the result below. On mobile everything stacks, with a sticky bottom action bar.
 - The result panel shows the output size, the page count, the warnings from `preserves`, and the download button.
+- **Batch mode** (P1-22, tools that take one file per run): a "Batch mode" switch under the files. The run then fills a report table, one row per file: name, status (icon + label: waiting, working, done, failed, needs a password, skipped, cancelled; failed in bold), the output name or the error's title, and the row's own action (skip, cancel, try again, download). Above it, overall progress and "Cancel all" / "Try N failed files again"; below it, "Download all N as ZIP" and "Save to folder…".
 
 ### 4.3 Workspace (multi-tool)
 - File tray with version history, a virtualised page grid with cross-file drag and drop, an inspector, and a job queue. Undo/redo for every page operation.

@@ -3,6 +3,7 @@ import { describeError, RepairFailedError, type ErrorAction } from '@anypdf/erro
 import { formatList, type IslandI18n, type MessageParams } from '@anypdf/i18n';
 import { isCancellation, type JobProgress } from '@anypdf/jobs';
 import {
+  Batch,
   acceptAttribute,
   canSaveToFolder,
   checkInputs,
@@ -27,6 +28,7 @@ import {
   type ToolResult,
 } from '@anypdf/tool-kit';
 import {
+  BatchReport,
   NamingField,
   OptionsForm,
   PresetBar,
@@ -43,10 +45,11 @@ import {
   ErrorPanel,
   FileCard,
   StatusMessage,
+  Toggle,
   UiProvider,
   useUi,
 } from '@anypdf/ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { JobScheduler } from '@anypdf/jobs';
 import { usePageIntake } from '../intake/usePageIntake.ts';
 import { appHasQpdf, createAppScheduler, type AppPools } from '../jobs/scheduler.ts';
@@ -58,7 +61,9 @@ import { useT } from './useT.ts';
 /**
  * The interactive tool area (ADR-0001 §3 point 2, design.md §4.2), generated from the tool's
  * manifest (P1-13): files, options with presets and the output name, the run with progress and
- * cancel, then the result panel with downloads and "Continue with…". Hydrates with `client:idle`.
+ * cancel, then the result panel with downloads and "Continue with…". Batch tools (P1-22: `batchable`
+ * and one file per run, such as Rotate; not Merge) also offer batch mode: each file its own run,
+ * with a per-file report and a ZIP of everything (`BatchReport`). Hydrates with `client:idle`.
  * Files come from the drop zone, a drop anywhere on the page or a paste (P1-16, `usePageIntake`);
  * files dropped before it hydrated are kept by the page's drop guard and added when it starts.
  * Files from the workspace's "Use in tool…" arrive as copies (the stored file is left as it is), and
@@ -84,6 +89,7 @@ export interface ToolAppProps {
 }
 
 const NO_NAMES: Readonly<Record<string, string>> = {};
+const noSubscription = () => () => undefined;
 
 export default function ToolApp({
   toolId,
@@ -127,8 +133,15 @@ function jobs(): JobScheduler<AppPools> {
 
 function toolJobs(): ToolJobs {
   return {
-    runTool: (id, inputs, options, o) => jobs().run('tools', 'run', [id, inputs, options], o),
-    zip: (entries, o) => jobs().run('tools', 'zip', [entries], o),
+    runTool: (id, inputs, options, o, spillKey) =>
+      spillKey === undefined
+        ? jobs().run('tools', 'run', [id, inputs, options], o)
+        : jobs().run('tools', 'run', [id, inputs, options, spillKey], o),
+    zip: (entries, o, spillKey) =>
+      spillKey === undefined
+        ? jobs().run('tools', 'zip', [entries], o)
+        : jobs().run('tools', 'zip', [entries, spillKey], o),
+    discard: (prefix) => jobs().run('tools', 'discard', [prefix], { priority: 'batch' }),
     // Putting a password back on a result needs qpdf (P1-12); without it the prompt says the
     // result won't have one, and the result panel warns (P1-21).
     ...(appHasQpdf()
@@ -198,6 +211,17 @@ function ToolWorkbench({
   // The result already saved to the workspace, so the button doesn't add it twice.
   const [savedResult, setSavedResult] = useState<ToolResult | undefined>();
   const controller = useRef<AbortController | undefined>(undefined);
+  // Batch mode (P1-22): only for tools that run one file at a time.
+  const canBatch = manifest.batchable && manifest.inputs.min <= 1;
+  const [batchMode, setBatchMode] = useState(false);
+  const [batch, setBatch] = useState<Batch | undefined>();
+  // A replaced batch, or the island going away, cancels it and removes its working files.
+  useEffect(
+    () => () => {
+      void batch?.dispose();
+    },
+    [batch],
+  );
   const filesPane = useRef<HTMLDivElement>(null);
   const prompt = usePasswordPrompt();
   const numbered = manifest.outputs.cardinality === 'many';
@@ -255,14 +279,46 @@ function ToolWorkbench({
     setPhase({ kind: 'idle' });
     setPreview(undefined);
     setNotice(undefined);
+    // A finished batch's report goes; a batch still running keeps going.
+    setBatch((current) => (current?.getSnapshot().active === true ? current : undefined));
   };
 
-  const problem: InputProblem | undefined = checkInputs(manifest, files);
+  // In batch mode each file is a run of its own: no upper limit, and files the tool can't read
+  // are skipped in the report instead of blocking the batch.
+  const problem: InputProblem | undefined = batchMode
+    ? files.length === 0
+      ? { code: 'too-few', min: 1 }
+      : undefined
+    : checkInputs(manifest, files);
+  const batchActive = useSyncExternalStore(
+    batch?.subscribe ?? noSubscription,
+    () => batch?.getSnapshot().active === true,
+    () => false,
+  );
 
+  const runBatch = (value: Record<string, unknown>) => {
+    const next = new Batch(toolJobs(), manifest, value, {
+      pattern: usedPattern,
+      passwords: prompt.ask,
+    });
+    setPhase({ kind: 'idle' });
+    setPreview(undefined);
+    setNotice(undefined);
+    setBatch(next);
+    next.add(files);
+    // A pending "Reload" (P1-04) waits until the batch has finished.
+    const endJob = beginJob();
+    void next.settled().then(endJob);
+  };
+
+  // Every way in (drop zone, drop anywhere, paste: P1-16) adds files here.
   const addFiles = (added: File[]) => {
     const max = manifest.inputs.max ?? Infinity;
-    setFiles((current) => [...current, ...(max > 1 ? added : added.slice(0, 1))]);
-    reset();
+    const accepted = batchMode || max > 1 ? added : added.slice(0, 1);
+    setFiles((current) => [...current, ...accepted]);
+    // Files added while a batch runs join it (P1-22).
+    if (batch !== undefined && batchActive) batch.add(accepted);
+    else reset();
   };
   // Drop anywhere on the page and paste (P1-16). Not while a run uses the files.
   const dragging = usePageIntake({ onFiles: addFiles, enabled: phase.kind !== 'running' });
@@ -276,6 +332,10 @@ function ToolWorkbench({
     setInvalid([]);
     if (problem !== undefined) return;
     store.remember({ options: checked.value, pattern: usedPattern });
+    if (batchMode) {
+      runBatch(checked.value);
+      return;
+    }
     const abort = new AbortController();
     controller.current = abort;
     setPreview(undefined);
@@ -384,11 +444,24 @@ function ToolWorkbench({
       setBusy(false);
     }
   };
-  const toFolder = async () => {
-    if (result === undefined) return;
+  const downloadBatchZip = async () => {
+    if (batch === undefined) return;
     setBusy(true);
     try {
-      const names = await saveToFolder(result.outputs);
+      const zip = await batch.zip();
+      saveBlob(zip.blob, zip.name);
+    } catch {
+      setNotice({ status: 'error', message: t('app.tool.result.zipFailed') });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const toFolder = async () => {
+    const outputs = result?.outputs ?? batch?.getSnapshot().outputs;
+    if (outputs === undefined) return;
+    setBusy(true);
+    try {
+      const names = await saveToFolder(outputs);
       if (names !== undefined) {
         setNotice({
           status: 'success',
@@ -453,7 +526,7 @@ function ToolWorkbench({
     type: manifest.outputs.types[0] ?? '',
   });
 
-  const running = phase.kind === 'running';
+  const running = phase.kind === 'running' || batchActive;
   const accepts = manifest.inputs.extensions.map((e) => e.slice(1).toUpperCase()).join(', ');
 
   return (
@@ -463,7 +536,7 @@ function ToolWorkbench({
           <DropZone
             accept={acceptAttribute(manifest.inputs)}
             acceptLabel={accepts}
-            multiple={(manifest.inputs.max ?? Infinity) > 1}
+            multiple={batchMode || (manifest.inputs.max ?? Infinity) > 1}
             onFiles={addFiles}
           />
           <DropOverlay
@@ -471,6 +544,20 @@ function ToolWorkbench({
             title={t('app.intake.overlay.tool')}
             hint={t('ui.dropZone.accepts', { types: accepts })}
           />
+          {canBatch ? (
+            <div data-tk-batch-mode="">
+              <Toggle
+                label={t('app.tool.batch.mode')}
+                hint={t('app.tool.batch.modeHint')}
+                checked={batchMode}
+                disabled={running}
+                onChange={(on) => {
+                  setBatchMode(on);
+                  reset();
+                }}
+              />
+            </div>
+          ) : null}
           <p data-file-count={files.length}>{t('app.toolApp.files', { count: files.length })}</p>
           {files.length > 0 ? (
             <ul className="tk-file-list">
@@ -567,6 +654,22 @@ function ToolWorkbench({
           error={phase.error}
           onAction={(action) => {
             onErrorAction(action, phase.error);
+          }}
+        />
+      ) : null}
+      {batch !== undefined ? (
+        <BatchReport
+          batch={batch}
+          busy={busy}
+          canSaveToFolder={canSaveToFolder()}
+          onDownload={(output) => {
+            saveBlob(output.blob, output.name);
+          }}
+          onDownloadZip={() => {
+            void downloadBatchZip();
+          }}
+          onSaveToFolder={() => {
+            void toFolder();
           }}
         />
       ) : null}

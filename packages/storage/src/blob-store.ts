@@ -1,4 +1,4 @@
-import { OPFS_FILES_DIR } from './constants';
+import { OPFS_FILES_DIR, type OPFS_TEMP_DIR } from './constants';
 import { fileHandlePrototype, storageManager } from './env';
 import type { BlobWorkerLike, BlobWriter } from './blob-writer';
 import { workerBlobWriter } from './blob-writer';
@@ -44,6 +44,15 @@ async function writeWithSyncHandle(handle: FileSystemFileHandle, data: BlobData)
   const access = await handle.createSyncAccessHandle();
   try {
     access.truncate(0);
+    if (!(data instanceof Blob) && !(data instanceof ReadableStream)) {
+      // Bytes go straight to the file: wrapping them in a Blob first would put a copy in the
+      // browser's blob storage until this context's next garbage collection (P1-22: a batch of
+      // 3 MB outputs grew Chromium's browser process by about 2 MB per file that way).
+      const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : data;
+      const written = access.write(bytes, { at: 0 });
+      access.flush();
+      return written;
+    }
     let at = 0;
     const reader = toStream(data).getReader();
     for (;;) {
@@ -72,12 +81,30 @@ async function writeWithWritable(handle: FileSystemFileHandle, data: BlobData): 
   return size;
 }
 
+/** Reads an entry into the caller's buffer, synchronously (workers only; see `OpfsBlobStore.openReader`). */
+export interface SyncReader {
+  readonly size: number;
+  /** Reads up to `into.length` bytes at `at`; returns how many were read (0 at the end). */
+  read(into: Uint8Array, at: number): number;
+  close(): void;
+}
+
+/** Writes an entry from the caller's buffers, synchronously (workers only; see `OpfsBlobStore.openWriter`). */
+export interface SyncWriter {
+  /** Writes `data` at `at`; returns how many bytes were written. */
+  write(data: Uint8Array, at: number): number;
+  /** Flushes and releases the file. */
+  close(): void;
+}
+
 export interface OpfsOpenOptions {
   /**
    * Writes entries elsewhere (a storage worker, blob-writer.ts) for a context that can read OPFS
    * but not write it: the main thread in Safari before 26.
    */
   readonly writer?: BlobWriter;
+  /** The OPFS folder to use. Default `OPFS_FILES_DIR`; working files use `OPFS_TEMP_DIR`. */
+  readonly dir?: typeof OPFS_FILES_DIR | typeof OPFS_TEMP_DIR;
 }
 
 export class OpfsBlobStore implements BlobStore {
@@ -107,8 +134,12 @@ export class OpfsBlobStore implements BlobStore {
         cause: error,
       });
     }
+    if (options.writer !== undefined && (options.dir ?? OPFS_FILES_DIR) !== OPFS_FILES_DIR) {
+      // The storage worker's writer always writes `files/`.
+      throw new StorageError('unknown', 'A writer can only be used for the files folder');
+    }
     try {
-      const dir = await root.getDirectoryHandle(OPFS_FILES_DIR, { create: true });
+      const dir = await root.getDirectoryHandle(options.dir ?? OPFS_FILES_DIR, { create: true });
       const store = new OpfsBlobStore(dir, options.writer);
       // Some private modes expose OPFS but refuse writes (Inferred): probe once.
       await store.write(PROBE_KEY, new Uint8Array(1));
@@ -181,6 +212,70 @@ export class OpfsBlobStore implements BlobStore {
     const out: string[] = [];
     for await (const name of this.#dir.keys()) out.push(name);
     return out;
+  }
+
+  /**
+   * Opens an entry for reading through a sync access handle, so a large file can be read in pieces
+   * into one reused buffer instead of a new chunk per read (no garbage for the collector). Workers
+   * only: undefined where there is no sync access handle. The handle locks the entry until `close()`.
+   */
+  async openReader(key: string): Promise<SyncReader | undefined> {
+    checkKey(key);
+    try {
+      const handle = await this.#dir.getFileHandle(key);
+      if (typeof handle.createSyncAccessHandle !== 'function') return undefined;
+      const access = await handle.createSyncAccessHandle();
+      return {
+        size: access.getSize(),
+        read: (into, at) => access.read(into, { at }),
+        close: () => {
+          access.close();
+        },
+      };
+    } catch (error) {
+      throw toStorageError(error, 'OPFS read failed');
+    }
+  }
+
+  /** Creates (or empties) an entry for writing through a sync access handle. Workers only, like `openReader`. */
+  async openWriter(key: string): Promise<SyncWriter | undefined> {
+    checkKey(key);
+    if (this.#writer !== undefined) return undefined;
+    try {
+      const handle = await this.#dir.getFileHandle(key, { create: true });
+      if (typeof handle.createSyncAccessHandle !== 'function') return undefined;
+      const access = await handle.createSyncAccessHandle();
+      access.truncate(0);
+      return {
+        write: (data, at) => access.write(data, { at }),
+        close: () => {
+          access.flush();
+          access.close();
+        },
+      };
+    } catch (error) {
+      throw toStorageError(error, 'OPFS write failed');
+    }
+  }
+
+  /**
+   * Removes entries last written before `before` (ms since the epoch). For working folders whose
+   * owner may have gone away without cleaning up (a tab closed mid-batch). Returns how many went.
+   * Entries another context holds open can't be removed and are left for next time.
+   */
+  async removeStale(before: number): Promise<number> {
+    let removed = 0;
+    for (const key of await this.keys()) {
+      try {
+        const file = await (await this.#dir.getFileHandle(key)).getFile();
+        if (file.lastModified >= before) continue;
+        await this.#dir.removeEntry(key);
+        removed++;
+      } catch {
+        // Gone already, or open elsewhere: nothing to do.
+      }
+    }
+    return removed;
   }
 }
 

@@ -18,3 +18,4 @@ export {
 } from './ResultPanel.tsx';
 export { usePasswordPrompt, type PasswordPrompt } from './PasswordPrompt.tsx';
 export { RunProgress, type RunProgressProps } from './RunStatus.tsx';
+export { BatchReport, type BatchReportProps } from './BatchReport.tsx';

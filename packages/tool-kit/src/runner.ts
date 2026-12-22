@@ -4,8 +4,8 @@
  * `File`s go to the worker as they are, outputs come back as `Blob`s.
  *
  * Failures reject with an `EngineError`; the UI passes it to `describeError` (`@anypdf/errors`).
- * Batch mode (P1-22) will call `runTool` once per file with the same options, through the job
- * queue's `batch` priority; nothing here assumes a single run at a time.
+ * Batch mode (P1-22, `batch.ts`) calls `runTool` once per file with the same options, through the
+ * job queue's `batch` priority; nothing here assumes a single run at a time.
  *
  * Encrypted inputs (P1-21, PRD R-C8): with a `passwords` provider, a run that fails because a file
  * needs a password asks for it and runs again; the password stays in this call's memory only. When
@@ -39,8 +39,12 @@ export interface ToolJobs {
     inputs: readonly ToolInput[],
     options: unknown,
     jobOptions: JobOptions,
+    /** Write outputs to the worker's working folder under this key (batch mode). */
+    spillKey?: string,
   ): Promise<ToolJobResult>;
-  zip(entries: readonly ZipEntry[], jobOptions: JobOptions): Promise<Blob>;
+  zip(entries: readonly ZipEntry[], jobOptions: JobOptions, spillKey?: string): Promise<Blob>;
+  /** Removes working files whose keys start with `prefix`. Optional: without it nothing is spilled. */
+  discard?(prefix: string): Promise<number>;
   /**
    * Encrypts a result (`StructureOps.encrypt`, qpdf, P1-12): `jobs.run('qpdf', 'encrypt', …)`.
    * Leave it out when no structure engine can be loaded: the runner then doesn't offer to keep a
@@ -76,6 +80,8 @@ export interface NamedOutput {
   readonly blob: Blob;
   readonly type: string;
   readonly size: number;
+  /** Set when the output lives in the worker's working folder (batch mode), not in memory. */
+  readonly stored?: string;
 }
 
 export interface ToolResult {
@@ -97,8 +103,10 @@ export interface RunToolOptions {
    * with `password-required`.
    */
   readonly passwords?: PasswordProvider | undefined;
-  /** Job priority; batch runs (P1-22) pass `batch`. Default `interactive`. */
+  /** Job priority; batch mode (P1-22) runs at `batch`, so previews and the viewer go first. Default `interactive`. */
   readonly priority?: JobOptions['priority'];
+  /** Key prefix for writing outputs to the working folder instead of memory (batch mode). */
+  readonly spillKey?: string | undefined;
   /** For tests: the clock used for `{date}` and the duration. */
   readonly now?: () => Date;
 }
@@ -147,7 +155,11 @@ export async function runTool<S extends OptionsSchema>(
   let result: ToolJobResult;
   for (;;) {
     try {
-      result = await jobs.runTool(manifest.id, inputs(), checked.value, jobOptions);
+      const spillKey = runOptions.spillKey;
+      result =
+        spillKey === undefined
+          ? await jobs.runTool(manifest.id, inputs(), checked.value, jobOptions)
+          : await jobs.runTool(manifest.id, inputs(), checked.value, jobOptions, spillKey);
       break;
     } catch (error) {
       const index = inputOf(error);
@@ -193,6 +205,7 @@ export async function runTool<S extends OptionsSchema>(
     blob: output.blob,
     type: output.type,
     size: output.blob.size,
+    ...(output.stored === undefined ? {} : { stored: output.stored }),
   }));
   return {
     toolId: manifest.id,
@@ -262,9 +275,12 @@ async function keepPasswords(
       { algorithm: 'aes-256', userPassword: password, ownerPassword: password },
       jobOptions,
     );
+    // The encrypted copy is in memory, so it has no working-folder key (`stored`) any more.
     outputs.push({
-      ...output,
       blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: output.type }),
+      type: output.type,
+      ...(output.input === undefined ? {} : { input: output.input }),
+      ...(output.extension === undefined ? {} : { extension: output.extension }),
     });
   }
   return { outputs, warnings };
@@ -275,11 +291,20 @@ export async function zipOutputs(
   jobs: ToolJobs,
   outputs: readonly NamedOutput[],
   signal?: AbortSignal,
+  /** Stream the ZIP into the worker's working folder under this key (batch mode). */
+  spillKey?: string,
 ): Promise<{ name: string; blob: Blob }> {
-  const blob = await jobs.zip(
-    outputs.map((o) => ({ name: o.name, blob: o.blob })),
-    signal === undefined ? { priority: 'interactive' } : { priority: 'interactive', signal },
+  const entries = outputs.map((o) =>
+    o.stored === undefined
+      ? { name: o.name, blob: o.blob }
+      : { name: o.name, blob: o.blob, stored: o.stored },
   );
+  const jobOptions: JobOptions =
+    signal === undefined ? { priority: 'interactive' } : { priority: 'interactive', signal };
+  const blob =
+    spillKey === undefined
+      ? await jobs.zip(entries, jobOptions)
+      : await jobs.zip(entries, jobOptions, spillKey);
   const first = outputs[0]?.name ?? 'files';
   const dot = first.lastIndexOf('.');
   return { name: `${dot > 0 ? first.slice(0, dot) : first}.zip`, blob };

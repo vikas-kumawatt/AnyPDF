@@ -21,7 +21,7 @@ import {
 import type { JobContext, JobProgress } from '@anypdf/jobs';
 import { acceptsFile, type ToolManifest } from './manifest';
 import { validateOptions, type OptionsOf, type OptionsSchema } from './options';
-import { zipBlobs, type ZipEntry } from './zip';
+import { zipBlobs, zipInto, zipStream, type ZipEntry, type ZipReader, type ZipWriter } from './zip';
 
 /** One input file as a run sees it. `file` is the person's `File` (or an OPFS file): never copied to get here. */
 export interface ToolInput {
@@ -100,6 +100,8 @@ export interface ToolJobResult {
     readonly type: string;
     readonly input?: number;
     readonly extension?: string;
+    /** The working-folder key the output was written to (see {@link SpillStore}), if it was. */
+    readonly stored?: string;
   }[];
   readonly warnings: readonly ToolWarning[];
   /** Indexes of the inputs that were encrypted (seen by `ctx.openInput`), in input order. */
@@ -116,8 +118,54 @@ function forInput(error: unknown, index: number): unknown {
   });
 }
 
+/**
+ * Where the worker puts outputs that should not stay in memory (batch mode, P1-22): the app passes
+ * an OPFS working folder (`OpfsBlobStore.open({ dir: OPFS_TEMP_DIR })` from `@anypdf/storage`). A
+ * `File` read back from it is backed by the disk, so the main thread can hold a hundred of them.
+ */
+export interface SpillStore {
+  write(
+    key: string,
+    data: Blob | Uint8Array<ArrayBuffer> | ReadableStream<Uint8Array>,
+  ): Promise<number>;
+  read(key: string): Promise<File>;
+  keys(): Promise<string[]>;
+  remove(key: string): Promise<void>;
+  /** Removes entries last written before this time (ms), left by a tab that closed mid-batch. */
+  removeStale(before: number): Promise<number>;
+  /** Synchronous piecewise reading and writing (OPFS sync access handles), where available. */
+  openReader?(key: string): Promise<ZipReader | undefined>;
+  openWriter?(key: string): Promise<ZipWriter | undefined>;
+}
+
+export interface ToolHandlerOptions {
+  /** Opens the working folder. Rejecting (no OPFS here) means outputs stay in memory. */
+  readonly spill?: () => Promise<SpillStore>;
+}
+
+/** Working files older than this are removed when a worker first opens the folder. */
+const STALE_MS = 24 * 60 * 60 * 1000;
+
 /** The tools worker's operations. Every tool shares them; `toolId` picks the tool. */
-export function createToolHandlers(modules: readonly ToolModule[], engines: EngineRegistry) {
+export function createToolHandlers(
+  modules: readonly ToolModule[],
+  engines: EngineRegistry,
+  handlerOptions: ToolHandlerOptions = {},
+) {
+  let spillStore: Promise<SpillStore | undefined> | undefined;
+  const spill = (): Promise<SpillStore | undefined> => {
+    const open = handlerOptions.spill;
+    if (open === undefined) return Promise.resolve(undefined);
+    spillStore ??= open().then(
+      async (store) => {
+        await store.removeStale(Date.now() - STALE_MS).catch(() => 0);
+        return store;
+      },
+      () => undefined,
+    );
+    return spillStore;
+  };
+
   const byId = new Map<string, ToolModule>();
   for (const module of modules) {
     if (byId.has(module.manifest.id))
@@ -139,6 +187,11 @@ export function createToolHandlers(modules: readonly ToolModule[], engines: Engi
       toolId: string,
       inputs: readonly ToolInput[],
       options: unknown,
+      /**
+       * Write the outputs to the working folder under `<spillKey>-<n>` and return files backed by
+       * it, instead of holding them in memory. Ignored where there is no working folder.
+       */
+      spillKey?: string,
     ): Promise<ToolJobResult> {
       const tool = moduleOf(toolId);
       const manifest = tool.manifest;
@@ -204,22 +257,89 @@ export function createToolHandlers(modules: readonly ToolModule[], engines: Engi
       };
       const produced = await tool.run(context, inputs, checked.value);
       ctx.signal.throwIfAborted();
-      const outputs = produced.map((output) => ({
-        blob:
-          output.data instanceof Blob
-            ? output.data
-            : new Blob([output.data as Uint8Array<ArrayBuffer>], { type: output.type }),
-        type: output.type,
-        ...(output.input === undefined ? {} : { input: output.input }),
-        ...(output.extension === undefined ? {} : { extension: output.extension }),
-      }));
-      return { outputs, warnings, encrypted: [...encrypted].sort((a, b) => a - b) };
+      const store = spillKey === undefined ? undefined : await spill();
+      const outputs: ToolJobResult['outputs'][number][] = [];
+      for (const [i, output] of produced.entries()) {
+        const extra = {
+          ...(output.input === undefined ? {} : { input: output.input }),
+          ...(output.extension === undefined ? {} : { extension: output.extension }),
+        };
+        const data = output.data as Blob | Uint8Array<ArrayBuffer>;
+        if (store === undefined || spillKey === undefined) {
+          const blob = data instanceof Blob ? data : new Blob([data], { type: output.type });
+          outputs.push({ blob, type: output.type, ...extra });
+          continue;
+        }
+        ctx.signal.throwIfAborted();
+        const key = `${spillKey}-${String(i)}`;
+        // Bytes are written as they are, never made into a Blob first: a Blob's copy would sit in
+        // the browser's blob storage until this worker's next garbage collection.
+        await store.write(key, data);
+        const file = await store.read(key);
+        outputs.push({
+          // A typed view of the stored file, still backed by the disk.
+          blob: file.type === output.type ? file : file.slice(0, file.size, output.type),
+          type: output.type,
+          stored: key,
+          ...extra,
+        });
+      }
+      return { outputs, warnings, encrypted: [...encrypted].sort((x, y) => x - y) };
     },
 
-    /** Builds a ZIP of outputs off the main thread (`zipBlobs`). */
-    async zip(ctx: JobContext, entries: readonly ZipEntry[]): Promise<Blob> {
+    /**
+     * Builds a ZIP of outputs off the main thread. With `spillKey` and a working folder it is
+     * streamed into the folder one chunk at a time (`zipStream`) and returned as a file backed by
+     * it; otherwise it is built in memory (`zipBlobs`).
+     */
+    async zip(ctx: JobContext, entries: readonly ZipEntry[], spillKey?: string): Promise<Blob> {
       ctx.progress({ stage: 'zip', page: 0, total: entries.length });
-      return zipBlobs(entries, ctx.signal);
+      const store = spillKey === undefined ? undefined : await spill();
+      if (store === undefined || spillKey === undefined) return zipBlobs(entries, ctx.signal);
+      const keys = entries.map((e) => e.stored);
+      const writer = keys.every((k) => k !== undefined)
+        ? await store.openWriter?.(spillKey)
+        : undefined;
+      if (writer === undefined) {
+        await store.write(spillKey, zipStream(entries, ctx.signal));
+      } else {
+        // Every entry is in the working folder: copy it piece by piece through sync handles.
+        try {
+          await zipInto(
+            entries.map((entry, i) => ({
+              name: entry.name,
+              open: async () => {
+                const reader = await store.openReader?.(keys[i] ?? '');
+                if (reader === undefined) throw new Error('A stored output could not be read');
+                return reader;
+              },
+            })),
+            writer,
+            ctx.signal,
+          );
+        } finally {
+          writer.close();
+        }
+      }
+      ctx.signal.throwIfAborted();
+      const file = await store.read(spillKey);
+      return file.slice(0, file.size, 'application/zip');
+    },
+
+    /** Removes working files whose keys start with `prefix` (a finished or abandoned batch). */
+    async discard(_ctx: JobContext, prefix: string): Promise<number> {
+      if (!/^[A-Za-z0-9_-]{8,}$/.test(prefix)) {
+        throw new EngineError('invalid-argument', 'discard needs a batch key prefix');
+      }
+      const store = await spill();
+      if (store === undefined) return 0;
+      let removed = 0;
+      for (const key of await store.keys()) {
+        if (!key.startsWith(prefix)) continue;
+        await store.remove(key).catch(() => undefined);
+        removed++;
+      }
+      return removed;
     },
 
     /** Loads the engines a tool needs, so the first run doesn't wait for them. */
