@@ -3,15 +3,29 @@
  * tools worker pool (`@anypdf/jobs`), and names the outputs (R-C10). It never touches file bytes:
  * `File`s go to the worker as they are, outputs come back as `Blob`s.
  *
- * Failures reject with an `EngineError`; the UI passes it to `classifyError` (`@anypdf/jobs`).
+ * Failures reject with an `EngineError`; the UI passes it to `describeError` (`@anypdf/errors`).
  * Batch mode (P1-22) will call `runTool` once per file with the same options, through the job
  * queue's `batch` priority; nothing here assumes a single run at a time.
+ *
+ * Encrypted inputs (P1-21, PRD R-C8): with a `passwords` provider, a run that fails because a file
+ * needs a password asks for it and runs again; the password stays in this call's memory only. When
+ * an input was encrypted, the result gets the same password back (through `jobs.encrypt`, qpdf) if
+ * the person left "Keep this password on the result" ticked, and a warning says which happened.
  */
-import { EngineError } from '@anypdf/engine-api';
+import { EngineError, type EncryptOptions } from '@anypdf/engine-api';
 import type { JobOptions } from '@anypdf/jobs';
 import { acceptsFile, type ToolManifest } from './manifest';
 import { defaultPattern, outputName, uniqueNames } from './naming';
 import { validateOptions, type OptionsOf, type OptionsSchema } from './options';
+import {
+  cancelledPasswordError,
+  inputOf,
+  isPasswordError,
+  reasonFor,
+  throwIfAborted,
+  type PasswordAnswer,
+  type PasswordProvider,
+} from './passwords';
 import type { ToolInput, ToolJobResult, ToolWarning } from './worker';
 import type { ZipEntry } from './zip';
 
@@ -27,6 +41,16 @@ export interface ToolJobs {
     jobOptions: JobOptions,
   ): Promise<ToolJobResult>;
   zip(entries: readonly ZipEntry[], jobOptions: JobOptions): Promise<Blob>;
+  /**
+   * Encrypts a result (`StructureOps.encrypt`, qpdf, P1-12): `jobs.run('qpdf', 'encrypt', …)`.
+   * Leave it out when no structure engine can be loaded: the runner then doesn't offer to keep a
+   * password, and warns that the result has none.
+   */
+  readonly encrypt?: (
+    source: Blob,
+    options: Omit<EncryptOptions, 'signal' | 'onProgress'>,
+    jobOptions: JobOptions,
+  ) => Promise<Uint8Array>;
 }
 
 export type InputProblem =
@@ -68,6 +92,13 @@ export interface RunToolOptions {
   readonly pattern?: string | undefined;
   readonly signal?: AbortSignal | undefined;
   readonly onProgress?: JobOptions['onProgress'];
+  /**
+   * Asks the person for a file's password (P1-21). Without it, a file that needs one fails the run
+   * with `password-required`.
+   */
+  readonly passwords?: PasswordProvider | undefined;
+  /** Job priority; batch runs (P1-22) pass `batch`. Default `interactive`. */
+  readonly priority?: JobOptions['priority'];
   /** For tests: the clock used for `{date}` and the duration. */
   readonly now?: () => Date;
 }
@@ -93,13 +124,54 @@ export async function runTool<S extends OptionsSchema>(
   }
   const now = runOptions.now ?? (() => new Date());
   const started = now();
-  const inputs: ToolInput[] = files.map((file) => ({ name: file.name, type: file.type, file }));
+  const signal = runOptions.signal;
   const jobOptions: JobOptions = {
-    priority: 'interactive',
-    ...(runOptions.signal === undefined ? {} : { signal: runOptions.signal }),
+    priority: runOptions.priority ?? 'interactive',
+    ...(signal === undefined ? {} : { signal }),
     ...(runOptions.onProgress === undefined ? {} : { onProgress: runOptions.onProgress }),
   };
-  const result = await jobs.runTool(manifest.id, inputs, checked.value, jobOptions);
+  // Passwords the person entered in this run, by input index. Never leaves this call except to the
+  // engine calls that need them (the tools worker and the encrypt job).
+  const answers = new Map<number, PasswordAnswer>();
+  const asked = new Map<number, number>();
+  const inputs = (): ToolInput[] =>
+    files.map((file, i) => {
+      const password = answers.get(i)?.password;
+      return {
+        name: file.name,
+        type: file.type,
+        file,
+        ...(password === undefined ? {} : { password }),
+      };
+    });
+  let result: ToolJobResult;
+  for (;;) {
+    try {
+      result = await jobs.runTool(manifest.id, inputs(), checked.value, jobOptions);
+      break;
+    } catch (error) {
+      const index = inputOf(error);
+      const file = index === undefined ? undefined : files[index];
+      const provider = runOptions.passwords;
+      if (!isPasswordError(error) || index === undefined || file === undefined || !provider) {
+        throw error;
+      }
+      throwIfAborted(signal);
+      const attempt = asked.get(index) ?? 0;
+      const answer = await provider({
+        fileName: file.name,
+        reason: reasonFor(error, answers.has(index)),
+        attempt,
+        canKeepOnResult: jobs.encrypt !== undefined,
+        ...(signal === undefined ? {} : { signal }),
+      });
+      throwIfAborted(signal);
+      if (answer === undefined) throw cancelledPasswordError(error);
+      asked.set(index, attempt + 1);
+      answers.set(index, answer);
+    }
+  }
+  const protectedOutputs = await keepPasswords(jobs, manifest, result, answers, jobOptions);
 
   const numbered = manifest.outputs.cardinality === 'many';
   const pattern = runOptions.pattern ?? defaultPattern(numbered);
@@ -116,7 +188,7 @@ export async function runTool<S extends OptionsSchema>(
       }),
     ),
   );
-  const outputs = result.outputs.map((output, i) => ({
+  const outputs = protectedOutputs.outputs.map((output, i) => ({
     name: names[i] ?? '',
     blob: output.blob,
     type: output.type,
@@ -125,10 +197,77 @@ export async function runTool<S extends OptionsSchema>(
   return {
     toolId: manifest.id,
     outputs,
-    warnings: result.warnings,
+    warnings: [...result.warnings, ...protectedOutputs.warnings],
     inputBytes: files.reduce((sum, f) => sum + f.size, 0),
     durationMs: now().getTime() - started.getTime(),
   };
+}
+
+/** The password to put back on a result made from input `index`, if the person asked for it. */
+function passwordToKeep(
+  jobs: ToolJobs,
+  answers: ReadonlyMap<number, PasswordAnswer>,
+  index: number,
+): string | undefined {
+  const answer = answers.get(index);
+  return jobs.encrypt !== undefined && answer?.keepOnResult === true ? answer.password : undefined;
+}
+
+/**
+ * Re-encrypts the outputs made from encrypted inputs (P1-11 writes them decrypted) and says what
+ * happened to each encrypted input's password:
+ * - `encryption-kept`: the result opens with the same password (the person left the box ticked).
+ * - `encryption-other-password`: several encrypted files went into one result, and it opens with
+ *   another file's password (the first one kept), not this one's.
+ * - `encryption-removed`: the result has no password (the person unticked the box, no structure
+ *   engine is available, or the file opened without a password: owner-password-only files).
+ * A failed encrypt fails the run: the person asked for a password, so an unprotected file is not
+ * handed over in its place.
+ */
+async function keepPasswords(
+  jobs: ToolJobs,
+  manifest: ToolManifest,
+  result: ToolJobResult,
+  answers: ReadonlyMap<number, PasswordAnswer>,
+  jobOptions: JobOptions,
+): Promise<{ outputs: ToolJobResult['outputs']; warnings: ToolWarning[] }> {
+  const encrypted = result.encrypted;
+  if (encrypted.length === 0) return { outputs: result.outputs, warnings: [] };
+  const perInput = manifest.outputs.cardinality === 'per-input';
+  const warnings: ToolWarning[] = [];
+  // One result from several files: the first encrypted file whose password is kept gives it.
+  const shared = encrypted.find((i) => passwordToKeep(jobs, answers, i) !== undefined);
+  const sharedPassword = shared === undefined ? undefined : passwordToKeep(jobs, answers, shared);
+  for (const input of encrypted) {
+    const own = passwordToKeep(jobs, answers, input);
+    if (perInput)
+      warnings.push({ code: own === undefined ? 'encryption-removed' : 'encryption-kept', input });
+    else if (sharedPassword === undefined) warnings.push({ code: 'encryption-removed', input });
+    else if (own === sharedPassword) warnings.push({ code: 'encryption-kept', input });
+    else warnings.push({ code: 'encryption-other-password', input });
+  }
+  const encrypt = jobs.encrypt;
+  if (encrypt === undefined) return { outputs: result.outputs, warnings };
+  const outputs = [];
+  for (const [i, output] of result.outputs.entries()) {
+    const password = perInput ? passwordToKeep(jobs, answers, output.input ?? i) : sharedPassword;
+    if (password === undefined || output.type !== 'application/pdf') {
+      outputs.push(output);
+      continue;
+    }
+    const bytes = await encrypt(
+      output.blob,
+      // The password the person typed opens the result, with every permission: AnyPDF knows only
+      // that one password, not the original owner password or permissions.
+      { algorithm: 'aes-256', userPassword: password, ownerPassword: password },
+      jobOptions,
+    );
+    outputs.push({
+      ...output,
+      blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: output.type }),
+    });
+  }
+  return { outputs, warnings };
 }
 
 /** A ZIP of the outputs, built in the worker; its name follows the first output (`report-merged.zip`). */

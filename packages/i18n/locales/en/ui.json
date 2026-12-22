@@ -98,6 +98,20 @@
     "failedQuota": "There isn’t enough storage on this device for the {name} pack. Free some space and try again.",
     "failedOther": "The {name} pack couldn’t be installed. Try again."
   },
+  "passwordDialog": {
+    "title": "Enter the password",
+    "body": "{name} is protected with a password. Enter it to open the file.",
+    "label": "Password",
+    "show": "Show password",
+    "wrong": "That password didn’t open {name}. Passwords are case-sensitive, so check Caps Lock and try again.",
+    "empty": "Enter the password.",
+    "keep": "Keep this password on the result",
+    "keepHint": "The new file will open with the same password. Untick to save it without one.",
+    "noKeep": "The result will be saved without a password: AnyPDF can’t add one in this version yet.",
+    "privacy": "The password stays on this device. It is used for this file only and is never saved.",
+    "cancel": "Cancel",
+    "submit": "Unlock"
+  },
   "howTo": {
     "step": "Step {number}"
   },
