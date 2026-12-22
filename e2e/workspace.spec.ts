@@ -272,7 +272,9 @@ test('"Use in tool…" lists only the tools that read the file, or says none can
   await openWorkspace(page);
   await choose(page, 'Add files', [
     { ...FIRST, buffer: pdf('a pdf') },
-    { name: 'notes-synthetic.txt', mimeType: 'text/plain', buffer: Buffer.from('plain text') },
+    // An image: intake keeps it (P1-16 refuses types it can't take, such as plain text), but no
+    // tool reads images yet.
+    { name: 'photo-synthetic.png', mimeType: 'image/png', buffer: Buffer.from('not really a png') },
   ]);
   await expectMessage(page, '2 files added');
   const dialog = page.getByRole('dialog');
@@ -291,7 +293,7 @@ test('"Use in tool…" lists only the tools that read the file, or says none can
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toBeHidden();
 
-  await page.getByRole('button', { name: 'Use in tool: notes-synthetic.txt' }).click();
+  await page.getByRole('button', { name: 'Use in tool: photo-synthetic.png' }).click();
   await expect(dialog.locator('[data-tool-picker="empty"]')).toContainText(
     'No tool can open this file yet',
   );

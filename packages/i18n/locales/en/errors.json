@@ -124,6 +124,11 @@
       "title": "This PDF couldn’t be repaired",
       "why": "Too much of its structure is missing to recover its pages.",
       "fix": "If you have another copy of the file, add that one instead."
+    },
+    "unsupportedType": {
+      "title": "AnyPDF can’t open this type of file",
+      "why": "AnyPDF works with PDFs, images (PNG, JPG, WebP, GIF, TIFF, BMP) and office documents (Word, Excel, PowerPoint, OpenDocument).",
+      "fix": "Choose a file of one of these types, or save your file as a PDF first."
     }
   },
   "action": {

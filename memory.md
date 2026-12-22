@@ -50,6 +50,19 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-22 · File intake: one storage instance per screen, cache-backed share files · `browser` `pwa` `memory` `perf` `testing` `decision`
+- **Context:** P1-16 file intake (`apps/web/src/intake/`, branch `feat/P1-16-file-intake`).
+- **Learning:**
+  1. Two `openAppStorage()` calls racing in one page fail: both OPFS probes write and remove the same `__probe` entry, and one gets "OPFS remove failed" (`StorageError`). Worse, each open runs `reconcile()`, which can remove a blob another instance has written but not yet recorded. The viewer's start-up and a share arriving at once hit the first case; the viewer now keeps one storage promise per screen (still-open.md, "Workspace in two tabs").
+  2. Passing the whole `errors` namespace to an island costs about 5.7 KiB gzip per page; on the 36 precached app pages that was +210 KiB of precache. P1-16 first picked only intake's two keys, but P1-21 (merged the same day) passes the whole namespace to the app shell because the viewer shows `describeError`'s password copy, so the pick was dropped at the merge. A pick per island still saves that much where an island shows a known, small set of classes; a missing key throws (`MissingMessageError`), so test the pick.
+  3. A `Blob` from `(await cache.match(url)).blob()` stays readable after the cache entry is deleted (Chromium), so the viewer can take a share batch, delete it, and still open and store the files.
+  4. In the memory fallback each `openStorage()` instance has its own bytes, so a file stored on one screen is gone on the next. Intake keeps the `File` in the page (`keptFile(id)`), and the viewer reads that before the storage.
+  5. `launch_handler: focus-existing` sends an "Open with" to whatever page the open app window shows; only the viewer reads launches, so the manifest now says `navigate-new` (ADR-0009 §6).
+  6. Playwright: `page.dispatchEvent(selector, 'drop', { dataTransfer })` with a `DataTransfer` made by `evaluateHandle` drives window drop listeners in Chromium; `new ClipboardEvent('paste', { clipboardData })` carries files. Synthetic drops never make the browser open the file, so "the page didn't navigate" proves nothing about the guard: assert on what the guard kept (`window.__anypdfEarlyDrops`) instead. Firefox copies a synthetic `ClipboardEvent`'s `clipboardData` into an empty transfer (0 items, 0 files, probe in the pinned image), so a scripted paste carries no files there: detect it in a capture listener and skip.
+  7. A screen registers its intake handler in an effect, which runs after the screen paints. The host first turned page drops on only once a screen had registered (and the host had re-rendered), so a drop in that gap was prevented and lost: `e2e/intake.spec.ts` "an image goes to the workspace…" failed 1 in 3 in WebKit, with the viewer showing and no notice. The host now always takes drops and keeps them until a screen registers; only the overlay waits for one.
+- **Do / Don't:** Open storage once per screen and pass the instance around. Never drop input on the floor while a screen starts: queue it. Send islands only the messages they render. Test a drop guard by what it stores, not by the URL.
+- **Source:** Verified (probe in Chromium: `StorageError: OPFS remove failed` from `OpfsBlobStore.open()` before the fix; `pnpm size` precache 1404.6 → 1615.1 KiB with the whole namespace, 1424.3 KiB with the pick; probe reading a deleted cache entry's blob; `e2e/intake.spec.ts` and `e2e/pwa.spec.ts` in Chromium, Firefox and WebKit in the pinned image, 2026-12-22)
+
 ### 2026-12-22 · Workspace "Use in tool…": hand off by id with `keep`, results come back as new files · `decision` `memory` `ux` `testing`
 - **Context:** P1-25 follow-up (`feat/P1-25-use-in-tool`): wiring the workspace's "Use in tool…" to the P1-13 tool framework.
 - **Learning:**

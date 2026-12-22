@@ -80,6 +80,33 @@ export function DropZone({ onFiles, accept, acceptLabel, multiple = true, title 
   );
 }
 
+export interface DropOverlayProps {
+  /** Shown while files are dragged over the page. */
+  active: boolean;
+  /** What dropping does ("Drop to open in the viewer"). */
+  title: ReactNode;
+  /** What it takes ("PDFs, images or office documents. They never leave your device."). */
+  hint?: ReactNode;
+}
+
+/**
+ * The page-wide drop target (P1-16): covers the page while files are dragged over it, so a drop
+ * anywhere is expected, not a surprise. It takes no pointer events (the window listens for the drop)
+ * and is hidden from assistive technology: the keyboard path is the page's own file button, and
+ * screens announce what a drop did.
+ */
+export function DropOverlay({ active, title, hint }: DropOverlayProps) {
+  return (
+    <div className="ui-drop-overlay" data-active={active ? '' : undefined} aria-hidden="true">
+      <div className="ui-drop-overlay-panel">
+        <Icon name="upload" size="lg" />
+        <p className="ui-dropzone-title">{title}</p>
+        {hint ? <p className="ui-field-hint">{hint}</p> : null}
+      </div>
+    </div>
+  );
+}
+
 export interface FileCardProps {
   name: string;
   bytes: number;

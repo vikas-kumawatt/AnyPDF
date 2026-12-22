@@ -68,6 +68,20 @@ export class RepairFailedError extends Error {
 }
 
 /**
+ * A file AnyPDF can't take: not a PDF, an image or an office document (P1-16, file intake). Maps to
+ * `intake/unsupported-type`. Carries only how many files were refused, never their names.
+ */
+export class UnsupportedFileError extends Error {
+  override readonly name = 'UnsupportedFileError';
+  readonly count: number;
+
+  constructor(count: number) {
+    super(`${String(count)} file(s) of a type AnyPDF can't open.`);
+    this.count = count;
+  }
+}
+
+/**
  * Which class an error belongs to. Works on the typed errors themselves and on their
  * structured-clone copies (a plain object with `name` and `code`), which is what crosses a worker
  * boundary. Anything else is `unknown`.
@@ -75,11 +89,13 @@ export class RepairFailedError extends Error {
 export function classOf(error: unknown, context: DescribeContext = {}): ErrorClass {
   if (error instanceof BrowserSupportError) return 'browser/unsupported';
   if (error instanceof RepairFailedError) return 'repair/failed';
+  if (error instanceof UnsupportedFileError) return 'intake/unsupported-type';
   if (typeof error !== 'object' || error === null) return 'unknown';
   const name = 'name' in error ? error.name : undefined;
   const code = 'code' in error ? error.code : undefined;
   if (name === 'BrowserSupportError') return 'browser/unsupported';
   if (name === 'RepairFailedError') return 'repair/failed';
+  if (name === 'UnsupportedFileError') return 'intake/unsupported-type';
   if (name === 'EngineError' && isEngineErrorCode(code)) return `engine/${code}`;
   if (name === 'StorageError' && isStorageCode(code)) return `storage/${code}`;
   if (name === 'PackError' && isPackCode(code)) {

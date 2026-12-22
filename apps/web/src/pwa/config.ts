@@ -36,11 +36,18 @@ export const offlinePath = (segment: string): string => `/${segment}/${OFFLINE_R
 
 /**
  * `share_target` posts here (multipart). Cloudflare Pages can't take a POST, so the service worker
- * answers it. TODO(P1-16): store the shared files and open them; today it only redirects.
+ * answers it: it keeps the files until the viewer takes them (P1-16, src/intake/share.ts).
  */
 export const SHARE_TARGET_ACTION = '/share-target/';
 /** Form field the share target uses for files. */
 export const SHARE_TARGET_FILES_FIELD = 'files';
+
+/**
+ * `launch_handler.client_mode`: every "Open with" opens its own window on the viewer (P1-16). With
+ * `focus-existing` the launch went to whatever page the open window showed, where a tool page or a
+ * guide has no use for it, and `navigate-existing` would replace a page that may hold unsaved work.
+ */
+export const LAUNCH_CLIENT_MODE = 'navigate-new';
 
 /** Messages the pages send to the service worker. */
 export const SW_MESSAGE = {
@@ -69,8 +76,8 @@ export const FILE_HANDLER_ACCEPT: Readonly<Record<string, readonly string[]>> = 
 
 /**
  * Where an OS "Open with" (`file_handlers`) or a share lands: the viewer in the default locale, with
- * `source` saying how the file came. TODO(P1-16): read `launchQueue` / the stored share there, and
- * pick the user's locale.
+ * `source` saying how the file came. The app shell's intake reads `launchQueue` or the share there
+ * (P1-16), and the viewer moves to the language the person picked, if any.
  */
 export const launchPath = (segment: string, source: 'file' | 'share'): string =>
   `/${segment}/viewer/?source=${source}`;

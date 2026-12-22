@@ -60,6 +60,7 @@ Adding a code to `EngineErrorCode`, `StorageErrorCode` or `PackErrorCode` withou
 | `pack/unsupported` | packUnsupported | — |
 | `browser/unsupported` (also Dexie's `MissingAPIError`: no IndexedDB) | browserUnsupported | — |
 | `repair/failed` | repairFailed | choose-another-file |
+| `intake/unsupported-type` (`UnsupportedFileError`: a dropped, pasted, shared or opened file of a type AnyPDF can't take; P1-16) | unsupportedType | choose-another-file |
 
 **Storage.** `openStorage()` doesn't raise `storage/unsupported` any more: where OPFS is missing or has no root (WebKit's ephemeral sessions), it keeps files in memory instead (P1-06). That is a state, not an error: `storage.files.persistent` is false, and the workspace (P1-25) shows its own notice for it. The class still comes from `OpfsBlobStore.open()` called directly. IndexedDB has no fallback, so Dexie's open errors reach the caller unwrapped and are mapped by name (table above).
 

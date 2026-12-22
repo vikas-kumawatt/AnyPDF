@@ -18,6 +18,14 @@ import {
   UiProvider,
 } from '@anypdf/ui';
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { useIntake, useIntakeHandler } from '../../intake/IntakeHost.tsx';
+import {
+  EMPTY_REPORT,
+  IntakeNotices,
+  isEmptyReport,
+  type IntakeReport,
+} from '../../intake/IntakeNotices.tsx';
+import { sortFiles } from '../../intake/kinds.ts';
 import { openAppStorage } from '../../jobs/storage.ts';
 import { useT } from '../../islands/useT.ts';
 import { ToolPicker } from './ToolPicker.tsx';
@@ -32,7 +40,9 @@ export type { ToolChoice } from './tool-choices.ts';
  * to memory and this screen says the files won't be kept.
  *
  * Privacy (PRD §6.3): file names are shown, never logged. Errors are mapped to messages, not printed.
- * Not here: drag and drop, paste and "Open with" (P1-16). "Open" goes to the viewer (P1-17); "Use in
+ * Files come in through the app's intake (P1-16, `IntakeHost`): "Add files", a drop anywhere on the
+ * page and a paste all add to the tray; types AnyPDF can't take are refused with a message.
+ * "Open" goes to the viewer (P1-17); "Use in
  * tool…" lists the tools that read the file (`ToolPicker`) and opens the chosen one with it, leaving
  * the stored file and its versions as they are (`handOffStored` in `@anypdf/tool-kit`).
  * The app shell wires `hooks`; a hook left out hides its button.
@@ -108,6 +118,8 @@ function Screen({ i18n, hooks }: Required<WorkspaceProps>) {
   const addInput = useRef<HTMLInputElement>(null);
   const versionInput = useRef<HTMLInputElement>(null);
   const versionTarget = useRef<string | undefined>(undefined);
+  const [report, setReport] = useState<IntakeReport>(EMPTY_REPORT);
+  const intake = useIntake();
 
   const [quotaStore] = useState<StorageEstimateStore>(() => createStorageEstimateStore());
   const quota = useSyncExternalStore(quotaStore.subscribe, quotaStore.getSnapshot);
@@ -185,6 +197,13 @@ function Screen({ i18n, hooks }: Required<WorkspaceProps>) {
     );
   };
 
+  /** Files that came in: the ones AnyPDF takes are added, the rest refused with a message. */
+  const receive = async (files: File[]) => {
+    const { accepted, rejected } = await sortFiles(files);
+    setReport({ ...EMPTY_REPORT, refused: rejected.map((f) => f.name) });
+    if (accepted.length > 0) addFiles(accepted.map((a) => a.file));
+  };
+
   const addVersion = (fileId: string, file: File) => {
     void run((s) => s.files.update(fileId, file), t('app.workspace.done.versionAdded'));
   };
@@ -222,6 +241,12 @@ function Screen({ i18n, hooks }: Required<WorkspaceProps>) {
       aria-busy={busy || undefined}
     >
       <p className="workspace-intro">{t('app.workspace.intro')}</p>
+      <WorkspaceIntake
+        overlay={t('app.intake.overlay.workspace')}
+        onFiles={(files) => {
+          void receive(files);
+        }}
+      />
 
       {persistent ? null : (
         <StatusMessage status="warning" title={t('app.workspace.memory.title')}>
@@ -249,7 +274,7 @@ function Screen({ i18n, hooks }: Required<WorkspaceProps>) {
           onChange={(e) => {
             const files = Array.from(e.target.files ?? []);
             e.target.value = '';
-            if (files.length) addFiles(files);
+            intake.take(files);
           }}
         />
         <input
@@ -274,6 +299,15 @@ function Screen({ i18n, hooks }: Required<WorkspaceProps>) {
       >
         {message ? message.text : null}
       </p>
+      {isEmptyReport(report) ? null : (
+        <IntakeNotices
+          report={report}
+          t={t}
+          onChoose={() => {
+            addInput.current?.click();
+          }}
+        />
+      )}
 
       <section aria-labelledby={headingId} className="workspace-section">
         <h2 id={headingId}>{t('app.workspace.tray')}</h2>
@@ -572,4 +606,19 @@ function RenameDialog({ file, t, onClose, onSave }: RenameDialogProps) {
       </form>
     </Dialog>
   );
+}
+
+/**
+ * Takes the page's drops and pastes once the tray is ready. Until then the intake host keeps them, so
+ * nothing dropped while storage opens is lost.
+ */
+function WorkspaceIntake({
+  onFiles,
+  overlay,
+}: {
+  onFiles: (files: File[]) => void;
+  overlay: string;
+}) {
+  useIntakeHandler(onFiles, overlay);
+  return null;
 }

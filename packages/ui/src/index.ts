@@ -74,9 +74,11 @@ export {
   type SizeBadgeProps,
 } from './components/Feedback.tsx';
 export {
+  DropOverlay,
   DropZone,
   FileCard,
   PageThumb,
+  type DropOverlayProps,
   type DropZoneProps,
   type FileCardProps,
   type PageThumbProps,

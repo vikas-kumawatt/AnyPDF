@@ -7,6 +7,7 @@
  * Structured data (P1-29): WebApplication, BreadcrumbList, HowTo and FAQPage, built from the same
  * values the page shows (design.md §10).
  */
+import { EARLY_DROP_SCRIPT } from '../intake/early-drop.ts';
 import type { LocaleInfo } from '@anypdf/i18n';
 import { slugs } from '@anypdf/i18n/catalogues';
 import '@anypdf/ui/ui.css';
@@ -98,6 +99,10 @@ const seo: IndexableSeo = {
   <h1>{tool.name}</h1>
   <p class="lead">{tool.lead}</p>
 
+  {
+    /* Until the island hydrates (client:idle), a dropped file would replace the page: the guard keeps it for the island (P1-16, src/intake/early-drop.js). Allowed by its CSP hash. */
+  }
+  <script is:inline set:html={EARLY_DROP_SCRIPT} />
   <ToolApp
     client:idle
     toolId={toolId}
