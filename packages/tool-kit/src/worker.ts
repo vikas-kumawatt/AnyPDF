@@ -11,7 +11,10 @@
  */
 import {
   EngineError,
+  isEngineError,
+  type AssemblyPart,
   type EngineRegistry,
+  type PdfHandle,
   type RoleImplementations,
   type RoleKey,
 } from '@anypdf/engine-api';
@@ -25,6 +28,12 @@ export interface ToolInput {
   readonly name: string;
   readonly type: string;
   readonly file: Blob;
+  /**
+   * The password the person entered for this file (P1-21), only after the run asked for it. In
+   * memory for this run only: pass it to engine calls through `ctx.openInput` and `ctx.part`, never
+   * to a log, a warning, an error or progress.
+   */
+  readonly password?: string;
 }
 
 /** One output of a run. */
@@ -54,6 +63,16 @@ export interface ToolContext {
   /** An engine role from the registry, loaded on first use. Rejects with `engine-unavailable`. */
   role<R extends RoleKey>(role: R): Promise<RoleImplementations[R]>;
   warn(code: string, input?: number): void;
+  /**
+   * Opens input `index` with the `loader` role, with its password if the person gave one. Close the
+   * handle with the loader's `close`. Use it for every input before working on it: an engine error
+   * it raises names the input (`details.input`), so the runner can ask for that file's password
+   * (`password-required`, `wrong-password`) and the error panel can say which file failed; and the
+   * framework learns which inputs were encrypted, to keep or drop their password on the result.
+   */
+  openInput(index: number): Promise<PdfHandle>;
+  /** An assembler part for input `index`: its file and, if the person gave one, its password. */
+  part(index: number, part?: Omit<AssemblyPart, 'source' | 'password'>): AssemblyPart;
 }
 
 export interface ToolModule<S extends OptionsSchema = OptionsSchema> {
@@ -83,6 +102,18 @@ export interface ToolJobResult {
     readonly extension?: string;
   }[];
   readonly warnings: readonly ToolWarning[];
+  /** Indexes of the inputs that were encrypted (seen by `ctx.openInput`), in input order. */
+  readonly encrypted: readonly number[];
+}
+
+/** Adds the input index to an engine error (a new error: the original may be shared). */
+function forInput(error: unknown, index: number): unknown {
+  if (!isEngineError(error) || error.details['input'] !== undefined) return error;
+  return new EngineError(error.code, error.message, {
+    ...(error.engineId === undefined ? {} : { engineId: error.engineId }),
+    details: { ...error.details, input: index },
+    cause: error,
+  });
 }
 
 /** The tools worker's operations. Every tool shares them; `toolId` picks the tool. */
@@ -132,6 +163,13 @@ export function createToolHandlers(modules: readonly ToolModule[], engines: Engi
         );
       }
       const warnings: ToolWarning[] = [];
+      const encrypted = new Set<number>();
+      const inputAt = (index: number): ToolInput => {
+        const input = inputs[index];
+        if (input === undefined)
+          throw new EngineError('invalid-argument', `No input ${String(index)}`);
+        return input;
+      };
       const context: ToolContext = {
         signal: ctx.signal,
         progress: (progress) => {
@@ -140,6 +178,28 @@ export function createToolHandlers(modules: readonly ToolModule[], engines: Engi
         role: (role) => engines.get(role, { signal: ctx.signal }),
         warn: (code, input) => {
           warnings.push(input === undefined ? { code } : { code, input });
+        },
+        openInput: async (index) => {
+          const input = inputAt(index);
+          try {
+            const loader = await engines.get('loader', { signal: ctx.signal });
+            const handle = await loader.open(input.file, {
+              signal: ctx.signal,
+              ...(input.password === undefined ? {} : { password: input.password }),
+            });
+            if (handle.encrypted) encrypted.add(index);
+            return handle;
+          } catch (error) {
+            throw forInput(error, index);
+          }
+        },
+        part: (index, part = {}) => {
+          const input = inputAt(index);
+          return {
+            ...part,
+            source: input.file,
+            ...(input.password === undefined ? {} : { password: input.password }),
+          };
         },
       };
       const produced = await tool.run(context, inputs, checked.value);
@@ -153,7 +213,7 @@ export function createToolHandlers(modules: readonly ToolModule[], engines: Engi
         ...(output.input === undefined ? {} : { input: output.input }),
         ...(output.extension === undefined ? {} : { extension: output.extension }),
       }));
-      return { outputs, warnings };
+      return { outputs, warnings, encrypted: [...encrypted].sort((a, b) => a - b) };
     },
 
     /** Builds a ZIP of outputs off the main thread (`zipBlobs`). */

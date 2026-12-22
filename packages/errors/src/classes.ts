@@ -136,8 +136,15 @@ export const RULES: Readonly<Record<ErrorClass, ErrorRule>> = {
   // Engine codes. The first action matches `classifyError(...).fix` in @anypdf/jobs (tested).
   'engine/not-a-pdf': { copy: 'notAPdf', actions: ['choose-another-file'] },
   'engine/damaged-file': { copy: 'damaged', actions: ['try-repair', 'choose-another-file'] },
-  'engine/password-required': { copy: 'passwordRequired', actions: ['enter-password'] },
-  'engine/wrong-password': { copy: 'wrongPassword', actions: ['retry-password'] },
+  // "Choose another file" too: the person may not have the password (P1-21).
+  'engine/password-required': {
+    copy: 'passwordRequired',
+    actions: ['enter-password', 'choose-another-file'],
+  },
+  'engine/wrong-password': {
+    copy: 'wrongPassword',
+    actions: ['retry-password', 'choose-another-file'],
+  },
   'engine/unsupported-feature': { copy: 'unsupportedFeature', actions: ['choose-another-file'] },
   'engine/out-of-memory': { copy: 'outOfMemory', actions: ['retry', 'change-options'] },
   'engine/limit-exceeded': { copy: 'limitExceeded', actions: ['change-options'] },

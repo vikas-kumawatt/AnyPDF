@@ -249,16 +249,22 @@ test('Save to folder writes every output without overwriting files already there
   expect(folder['links-rotated.pdf']).toBe(1);
 });
 
-test('a file that needs a password shows the error panel, not a raw exception', async ({
+test('a file that fails shows the error panel with its fix, not a raw exception', async ({
   page,
 }) => {
+  // Encrypted inputs ask for their password instead (e2e/passwords.spec.ts, P1-21).
   await openTool(page, '/en/rotate-pdf/', 'ORG-06');
-  await fileInput(page).setInputFiles([pdf('encrypted/aes-256-user-password.pdf')]);
+  await fileInput(page).setInputFiles([pdf('damaged/not-a-pdf-html.pdf')]);
   await page.locator('[data-tk-run]').click();
-  await expect(page.locator('[data-tk-error="password-required"]')).toBeVisible();
-  await expect(page.locator('[data-tool-id] [role="alert"]')).toContainText(
-    'This file needs a password.',
-  );
+  const panel = page.locator('[data-tk-error="engine/not-a-pdf"] [role="alert"]');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole('heading')).toHaveText(/^Error: /);
+  // Its one action: take the file out and pick another.
+  const chooser = page.waitForEvent('filechooser');
+  await panel.getByRole('button', { name: 'Choose another file' }).click();
+  await (await chooser).setFiles([pdf('structure/links.pdf')]);
+  await expect(page.locator('[data-file-count]')).toHaveText('1 file added');
+  await expect(page.locator('[data-tk-error]')).toHaveCount(0);
 });
 
 test('a tool page without a manifest says the tool is not available yet', async ({ page }) => {
