@@ -4,11 +4,11 @@
  * `File`s go to the worker as they are, outputs come back as `Blob`s.
  *
  * Failures reject with an `EngineError`; the UI passes it to `classifyError` (`@anypdf/jobs`).
- * Batch mode (P1-22) will call `runTool` once per file with the same options, through the job
- * queue's `batch` priority; nothing here assumes a single run at a time.
+ * Batch mode (P1-22, `batch.ts`) calls `runTool` once per file with the same options, through the
+ * job queue's `batch` priority; nothing here assumes a single run at a time.
  */
 import { EngineError } from '@anypdf/engine-api';
-import type { JobOptions } from '@anypdf/jobs';
+import type { JobOptions, JobPriority } from '@anypdf/jobs';
 import { acceptsFile, type ToolManifest } from './manifest';
 import { defaultPattern, outputName, uniqueNames } from './naming';
 import { validateOptions, type OptionsOf, type OptionsSchema } from './options';
@@ -25,8 +25,12 @@ export interface ToolJobs {
     inputs: readonly ToolInput[],
     options: unknown,
     jobOptions: JobOptions,
+    /** Write outputs to the worker's working folder under this key (batch mode). */
+    spillKey?: string,
   ): Promise<ToolJobResult>;
-  zip(entries: readonly ZipEntry[], jobOptions: JobOptions): Promise<Blob>;
+  zip(entries: readonly ZipEntry[], jobOptions: JobOptions, spillKey?: string): Promise<Blob>;
+  /** Removes working files whose keys start with `prefix`. Optional: without it nothing is spilled. */
+  discard?(prefix: string): Promise<number>;
 }
 
 export type InputProblem =
@@ -52,6 +56,8 @@ export interface NamedOutput {
   readonly blob: Blob;
   readonly type: string;
   readonly size: number;
+  /** Set when the output lives in the worker's working folder (batch mode), not in memory. */
+  readonly stored?: string;
 }
 
 export interface ToolResult {
@@ -68,6 +74,10 @@ export interface RunToolOptions {
   readonly pattern?: string | undefined;
   readonly signal?: AbortSignal | undefined;
   readonly onProgress?: JobOptions['onProgress'];
+  /** Default `interactive`; batch mode runs at `batch`, so previews and the viewer go first. */
+  readonly priority?: JobPriority;
+  /** Key prefix for writing outputs to the working folder instead of memory (batch mode). */
+  readonly spillKey?: string | undefined;
   /** For tests: the clock used for `{date}` and the duration. */
   readonly now?: () => Date;
 }
@@ -95,11 +105,14 @@ export async function runTool<S extends OptionsSchema>(
   const started = now();
   const inputs: ToolInput[] = files.map((file) => ({ name: file.name, type: file.type, file }));
   const jobOptions: JobOptions = {
-    priority: 'interactive',
+    priority: runOptions.priority ?? 'interactive',
     ...(runOptions.signal === undefined ? {} : { signal: runOptions.signal }),
     ...(runOptions.onProgress === undefined ? {} : { onProgress: runOptions.onProgress }),
   };
-  const result = await jobs.runTool(manifest.id, inputs, checked.value, jobOptions);
+  const result =
+    runOptions.spillKey === undefined
+      ? await jobs.runTool(manifest.id, inputs, checked.value, jobOptions)
+      : await jobs.runTool(manifest.id, inputs, checked.value, jobOptions, runOptions.spillKey);
 
   const numbered = manifest.outputs.cardinality === 'many';
   const pattern = runOptions.pattern ?? defaultPattern(numbered);
@@ -121,6 +134,7 @@ export async function runTool<S extends OptionsSchema>(
     blob: output.blob,
     type: output.type,
     size: output.blob.size,
+    ...(output.stored === undefined ? {} : { stored: output.stored }),
   }));
   return {
     toolId: manifest.id,
@@ -136,11 +150,16 @@ export async function zipOutputs(
   jobs: ToolJobs,
   outputs: readonly NamedOutput[],
   signal?: AbortSignal,
+  /** Stream the ZIP into the worker's working folder under this key (batch mode). */
+  spillKey?: string,
 ): Promise<{ name: string; blob: Blob }> {
-  const blob = await jobs.zip(
-    outputs.map((o) => ({ name: o.name, blob: o.blob })),
-    signal === undefined ? { priority: 'interactive' } : { priority: 'interactive', signal },
-  );
+  const entries = outputs.map((o) => ({ name: o.name, blob: o.blob }));
+  const jobOptions: JobOptions =
+    signal === undefined ? { priority: 'interactive' } : { priority: 'interactive', signal };
+  const blob =
+    spillKey === undefined
+      ? await jobs.zip(entries, jobOptions)
+      : await jobs.zip(entries, jobOptions, spillKey);
   const first = outputs[0]?.name ?? 'files';
   const dot = first.lastIndexOf('.');
   return { name: `${dot > 0 ? first.slice(0, dot) : first}.zip`, blob };

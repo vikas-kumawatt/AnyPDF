@@ -7,7 +7,7 @@
  * fflate (MIT, 0.8.4) builds the archive; its asynchronous API starts workers from blob URLs, which
  * the CSP and Trusted Types forbid, so only `zipSync` is used.
  */
-import { zipSync, type Zippable } from 'fflate';
+import { Zip, ZipPassThrough, zipSync, type Zippable } from 'fflate';
 import { uniqueNames } from './naming';
 
 export interface ZipEntry {
@@ -31,4 +31,82 @@ export async function zipBlobs(entries: readonly ZipEntry[], signal?: AbortSigna
   signal?.throwIfAborted();
   const bytes = zipSync(files, { level: 0, mtime: ZIP_EPOCH });
   return new Blob([bytes], { type: 'application/zip' });
+}
+
+/**
+ * The same archive as a stream, for outputs too large to hold together (a batch, P1-22): entries are
+ * read in the blob's own chunks and stored as they come (fflate's streaming `Zip` with
+ * `ZipPassThrough`, synchronous and worker-free), so memory holds one chunk at a time whatever the
+ * total. Pull-based: nothing is read until the consumer asks, so a slow writer can't make it queue.
+ * Entries use data descriptors (sizes after the data), which every unzip tool reads.
+ */
+export function zipStream(
+  entries: readonly ZipEntry[],
+  signal?: AbortSignal,
+): ReadableStream<Uint8Array> {
+  const names = uniqueNames(entries.map((e) => e.name));
+  // Written by fflate's callback, which runs synchronously inside `add`, `push` and `end`; read
+  // through `state` so the checks below aren't narrowed away.
+  const state: { pending: Uint8Array[]; failure: Error | undefined; finished: boolean } = {
+    pending: [],
+    failure: undefined,
+    finished: false,
+  };
+  let ending = false;
+  const zip = new Zip((error, chunk, final) => {
+    if (error !== null) {
+      state.failure = error;
+      return;
+    }
+    state.pending.push(chunk);
+    if (final) state.finished = true;
+  });
+  let index = 0;
+  let current:
+    { file: ZipPassThrough; reader: ReadableStreamDefaultReader<Uint8Array> } | undefined;
+
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        while (state.pending.length === 0 && !state.finished) {
+          signal?.throwIfAborted();
+          if (current === undefined) {
+            const entry = entries[index];
+            if (entry === undefined) {
+              if (ending) throw new Error('The ZIP stream ended without its final chunk');
+              ending = true;
+              zip.end();
+            } else {
+              const file = new ZipPassThrough(names[index] ?? entry.name);
+              file.mtime = ZIP_EPOCH;
+              zip.add(file);
+              current = { file, reader: entry.blob.stream().getReader() };
+            }
+          } else {
+            const { done, value } = await current.reader.read();
+            if (done) {
+              current.file.push(new Uint8Array(0), true);
+              current = undefined;
+              index++;
+            } else {
+              current.file.push(value, false);
+            }
+          }
+          if (state.failure !== undefined) throw state.failure;
+        }
+        const out = state.pending;
+        state.pending = [];
+        for (const chunk of out) controller.enqueue(chunk);
+        if (state.finished) controller.close();
+      } catch (error) {
+        void current?.reader.cancel().catch(() => undefined);
+        current = undefined;
+        controller.error(error);
+      }
+    },
+    cancel() {
+      void current?.reader.cancel().catch(() => undefined);
+      current = undefined;
+    },
+  });
 }

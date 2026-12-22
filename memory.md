@@ -50,6 +50,27 @@ This file is the project's long-term memory. **Read it before starting a task. A
 
 ## Log
 
+### 2026-12-22 · Memory in Playwright's Chromium: the default context keeps OPFS in RAM; a worker's Blob stays until its GC · `memory` `browser` `testing` `perf`
+- **Context:** P1-22 batch mode, `e2e/batch.spec.ts` `@perf` test (100 synthetic files of 3 MB through Rotate PDF, then a 300 MB ZIP), PSS of every Chromium process read from `/proc/<pid>/smaps_rollup`.
+- **Learning:**
+  1. Playwright's default Chromium context is off the record, and there Chromium keeps OPFS in the **browser process's memory**: with every output written to OPFS, the browser process still grew 224 → 372 MiB from file 25 to 100. In a persistent profile (`launchPersistentContext`, on disk like a person's browser) it stayed at about 50 MiB.
+  2. In a worker, `new Blob([bytes])` puts a copy in Chromium's browser-process blob storage that stays until the worker's next garbage collection, even after the Blob is written to OPFS and dropped. `OpfsBlobStore.write` now writes bytes straight to the sync access handle, and the tools worker never wraps spilled outputs in a Blob.
+  3. Result in a persistent profile: total PSS 421 MiB after 25 files, 405 / 422 / 407 after 50 / 75 / 100, 398 after the ZIP. Control (same build with spilling off): 158 → 353 MiB in the browser process from file 25 to 100, and +580 MiB more once the ZIP was made in memory.
+  4. `--repeat-each`/a file filter on a `@perf` spec also runs every test of the projects it depends on (`playwright.config.ts`); run it alone with `--project=chromium-perf --no-deps`.
+- **Do / Don't:** Measure memory in a persistent Chromium profile, per process tree, never in Playwright's default context. Keep large outputs out of Blobs in workers: write bytes to OPFS directly. Don't trust the renderer's JS heap alone: blob data lives in the browser process.
+- **Source:** Verified (probes and `e2e/batch.spec.ts` `@perf` in the cloud container, Chromium with Playwright 1.63, 2026-12-22)
+
+### 2026-12-22 · Batch mode: one run per file, names unique in file order, outputs spilled to OPFS `tmp/` · `decision` `memory` `ux`
+- **Context:** P1-22 (`feat/P1-22-batch`), [packages/tool-kit](packages/tool-kit/README.md) `Batch`, `BatchReport`, `zipStream`.
+- **Learning:**
+  1. Batch applies to tools with `batchable: true` that take one file per run (`defineTool` now refuses `batchable` with `inputs.min > 1`): Rotate PDF now. Merge is many-to-one and not a batch tool.
+  2. Names are made unique over the whole batch **in file order** at each snapshot, not as files finish, so the tenth `scan.pdf` is always `scan-rotated (10).pdf` whatever the completion order of two parallel runs.
+  3. The tools worker opens the OPFS folder `tmp/` (`OPFS_TEMP_DIR`, cleared by "clear all data"; `reconcile()` only looks at `files/`) and returns each output as a disk-backed `File`; the batch ZIP is streamed there with fflate's `Zip` + `ZipPassThrough` (synchronous, no blob-URL workers), pull-based so it never queues. Keys start with the batch's random prefix; `dispose()` removes them, and entries older than a day are removed by the next batch's worker.
+  4. Without OPFS (ephemeral WebKit, some private modes) outputs stay in memory, as in a single run.
+  5. A file that needs a password ends as `needs-password` (`classifyError(...).kind === 'password'`), with a `TODO(P1-21)` hook in `Batch.#run`.
+- **Do / Don't:** Run per-file tools in batch through `Batch`, never a loop over `runTool` in an island. Give the island the `errors` namespace (`ToolLayout` does) for per-file messages. Make a new batchable tool accept one file per run.
+- **Source:** Verified (`packages/tool-kit/src/batch.test.ts`, `zip.test.ts`; `e2e/batch.spec.ts` in Chromium, Firefox and WebKit, 6 repeats each, 2026-12-22)
+
 ### 2026-12-21 · Warm PDFium workers one at a time; an unmounting screen must not leave a rejected read · `browser` `engine` `testing` `ci`
 - **Context:** P1-17 CI run 50846343828, attempt 2: `site.spec.ts:136` ("app routes mount…", en and ar) flaky in Chromium. Reproduced at 6 workers on 4 cores: 8–11 of 80 failed.
 - **Learning:** Two causes. (1) The viewer warmed one PDFium worker, then all the others together; two concurrent `.wasm` fetches still made Chromium abort one streamed compile ("Response body loading was aborted", 7 of 80). Warming one at a time, each after the previous is ready, gave 0 of 160, and the first page is unchanged (it needs one worker). (2) The workspace's mount effect closed its Dexie database on unmount while `load()` was still reading, and that promise had no handler: an uncaught `DatabaseClosedError` (its minified message is just "r") when a test leaves `/workspace/` at once (1 of 60 probes). It now ignores the rejection once unmounted.

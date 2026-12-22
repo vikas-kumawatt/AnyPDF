@@ -91,7 +91,11 @@ export interface ToolManifest<S extends OptionsSchema = OptionsSchema> {
   readonly options: S;
   /** Engine roles the tool's `run` asks for (preloaded by the worker when the page opens). */
   readonly capabilities: readonly RoleKey[];
-  /** The batch runner (P1-22) may run this tool over N files with one set of options. */
+  /**
+   * Batch mode (P1-22, `Batch`) may run this tool over N files with one set of options, one file per
+   * run. Only for tools that take a single file (`inputs.min <= 1`); many-to-one tools such as Merge
+   * already take N files in one run.
+   */
   readonly batchable: boolean;
   /** Usable as a workflow step (AUTO-02). */
   readonly workflowable: boolean;
@@ -112,6 +116,11 @@ export function defineTool<S extends OptionsSchema>(manifest: ToolManifest<S>): 
   if (!/^[a-z0-9-]+$/.test(manifest.outputs.suffix)) {
     throw new Error(
       `Tool ${manifest.id}: outputs.suffix must be lower-case ASCII (a file name part)`,
+    );
+  }
+  if (manifest.batchable && manifest.inputs.min > 1) {
+    throw new Error(
+      `Tool ${manifest.id}: a batchable tool must accept a single file (inputs.min <= 1)`,
     );
   }
   const both = manifest.preserves.filter((flag) => manifest.drops.includes(flag));

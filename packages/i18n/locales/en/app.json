@@ -132,6 +132,45 @@
         "why": "This is a problem in AnyPDF, not with your file.",
         "fix": "Try again. If it keeps happening, please report it."
       }
+    },
+    "batch": {
+      "mode": "Batch mode",
+      "modeHint": "Run the tool on each file separately, with a report for every file. Any number of files.",
+      "title": "Batch",
+      "caption": "Status of each file in the batch",
+      "progress": "Batch progress",
+      "finished": "{done} of {total} files finished",
+      "column": {
+        "file": "File",
+        "status": "Status",
+        "result": "Result",
+        "actions": "Actions"
+      },
+      "status": {
+        "queued": "Waiting",
+        "running": "Working",
+        "done": "Done",
+        "failed": "Failed",
+        "needs-password": "Needs a password",
+        "skipped": "Skipped",
+        "cancelled": "Cancelled"
+      },
+      "count": {
+        "done": "{count, plural, one {# file done} other {# files done}}",
+        "failed": "{count, plural, one {# failed} other {# failed}}",
+        "needs-password": "{count, plural, one {# needs a password} other {# need a password}}",
+        "skipped": "{count, plural, one {# skipped} other {# skipped}}",
+        "cancelled": "{count, plural, one {# cancelled} other {# cancelled}}"
+      },
+      "skipped": {
+        "wrong-type": "This tool can’t read this type of file.",
+        "removed": "Taken out of the batch."
+      },
+      "cancelAll": "Cancel all",
+      "retryFailed": "{count, plural, one {Try # failed file again} other {Try # failed files again}}",
+      "cancelOne": "Cancel {name}",
+      "skipOne": "Skip {name}",
+      "retryOne": "Try {name} again"
     }
   },
   "workspace": {

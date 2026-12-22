@@ -3,6 +3,7 @@
  * no engines: safe in Astro pages and islands. Worker side: `@anypdf/tool-kit/worker`. React parts
  * (options form, presets, result panel): `@anypdf/tool-kit/react`. Guide: packages/tool-kit/README.md.
  */
+export * from './batch';
 export * from './catalogue';
 export * from './downloads';
 export * from './handoff';
@@ -11,5 +12,5 @@ export * from './naming';
 export * from './options';
 export * from './presets';
 export * from './runner';
-export type { ToolInput, ToolJobResult, ToolOutputData, ToolWarning } from './worker';
+export type { SpillStore, ToolInput, ToolJobResult, ToolOutputData, ToolWarning } from './worker';
 export type { ZipEntry } from './zip';

@@ -188,7 +188,7 @@ defineToolRun(manifest, async (ctx: ToolContext, inputs: ToolInput[], options) =
 ```
 - The UI is generated from `options` (zod → form). A tool can supply a custom `Options.tsx` (for example the crop box or the signature placer).
 - `run()` executes in the tools worker pool (`apps/web/src/tools/tools.worker.ts`). `ToolContext` provides engine roles from an `EngineRegistry`, the cancellation signal, progress and `warn()`. It has **no network access**. It is a plain async function rather than the async generator first sketched here: progress already goes through the job system, and a separate module keeps engines out of page bundles.
-- Batch mode and workflows call the same `run()`.
+- Batch mode and workflows call the same `run()`. Batch mode (P1-22, `Batch` in `packages/tool-kit`) runs one-file tools (`batchable`, `inputs.min <= 1`; not many-to-one tools like Merge) once per file through the `batch` priority, at most two at a time, with a per-file status report and retries. The tools worker writes each output, and the batch ZIP as a stream, to the OPFS working folder `tmp/`, so the page holds disk-backed files instead of N outputs in memory.
 
 ### 6.2 Job system
 - A priority queue, with interactive jobs (previews, renders) ahead of batch jobs.

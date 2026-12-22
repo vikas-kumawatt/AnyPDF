@@ -1,4 +1,4 @@
-import { OPFS_FILES_DIR } from './constants';
+import { OPFS_FILES_DIR, type OPFS_TEMP_DIR } from './constants';
 import { fileHandlePrototype, storageManager } from './env';
 import type { BlobWorkerLike, BlobWriter } from './blob-writer';
 import { workerBlobWriter } from './blob-writer';
@@ -44,6 +44,15 @@ async function writeWithSyncHandle(handle: FileSystemFileHandle, data: BlobData)
   const access = await handle.createSyncAccessHandle();
   try {
     access.truncate(0);
+    if (!(data instanceof Blob) && !(data instanceof ReadableStream)) {
+      // Bytes go straight to the file: wrapping them in a Blob first would put a copy in the
+      // browser's blob storage until this context's next garbage collection (P1-22: a batch of
+      // 3 MB outputs grew Chromium's browser process by about 2 MB per file that way).
+      const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : data;
+      const written = access.write(bytes, { at: 0 });
+      access.flush();
+      return written;
+    }
     let at = 0;
     const reader = toStream(data).getReader();
     for (;;) {
@@ -78,6 +87,8 @@ export interface OpfsOpenOptions {
    * but not write it: the main thread in Safari before 26.
    */
   readonly writer?: BlobWriter;
+  /** The OPFS folder to use. Default `OPFS_FILES_DIR`; working files use `OPFS_TEMP_DIR`. */
+  readonly dir?: typeof OPFS_FILES_DIR | typeof OPFS_TEMP_DIR;
 }
 
 export class OpfsBlobStore implements BlobStore {
@@ -107,8 +118,12 @@ export class OpfsBlobStore implements BlobStore {
         cause: error,
       });
     }
+    if (options.writer !== undefined && (options.dir ?? OPFS_FILES_DIR) !== OPFS_FILES_DIR) {
+      // The storage worker's writer always writes `files/`.
+      throw new StorageError('unknown', 'A writer can only be used for the files folder');
+    }
     try {
-      const dir = await root.getDirectoryHandle(OPFS_FILES_DIR, { create: true });
+      const dir = await root.getDirectoryHandle(options.dir ?? OPFS_FILES_DIR, { create: true });
       const store = new OpfsBlobStore(dir, options.writer);
       // Some private modes expose OPFS but refuse writes (Inferred): probe once.
       await store.write(PROBE_KEY, new Uint8Array(1));
@@ -181,6 +196,26 @@ export class OpfsBlobStore implements BlobStore {
     const out: string[] = [];
     for await (const name of this.#dir.keys()) out.push(name);
     return out;
+  }
+
+  /**
+   * Removes entries last written before `before` (ms since the epoch). For working folders whose
+   * owner may have gone away without cleaning up (a tab closed mid-batch). Returns how many went.
+   * Entries another context holds open can't be removed and are left for next time.
+   */
+  async removeStale(before: number): Promise<number> {
+    let removed = 0;
+    for (const key of await this.keys()) {
+      try {
+        const file = await (await this.#dir.getFileHandle(key)).getFile();
+        if (file.lastModified >= before) continue;
+        await this.#dir.removeEntry(key);
+        removed++;
+      } catch {
+        // Gone already, or open elsewhere: nothing to do.
+      }
+    }
+    return removed;
   }
 }
 

@@ -307,6 +307,9 @@ importers:
       '@anypdf/engine-api':
         specifier: workspace:*
         version: link:../engine-api
+      '@anypdf/errors':
+        specifier: workspace:*
+        version: link:../errors
       '@anypdf/i18n':
         specifier: workspace:*
         version: link:../i18n

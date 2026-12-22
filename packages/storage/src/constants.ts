@@ -16,6 +16,15 @@ export const KNOWN_DATABASES: readonly string[] = [DB_NAME, '__dbnames'];
 export const OPFS_FILES_DIR = 'files';
 
 /**
+ * OPFS folder for working files that only live while a job needs them: batch outputs and the batch
+ * ZIP (P1-22), written there by the tools worker so a 100-file batch doesn't hold 100 outputs in
+ * memory. Keys are random ids; nothing here has a database record, so `FileRepository.reconcile()`
+ * (which only looks at `files/`) never sees it. Entries are removed by their batch, entries older
+ * than a day by the next batch (`removeStale`), and everything by "clear all data".
+ */
+export const OPFS_TEMP_DIR = 'tmp';
+
+/**
  * Cache Storage names starting with this prefix belong to the service-worker precache (the app
  * shell and core engines: public, content-hashed code, no user data). P1-04 must give the Workbox
  * precache this prefix, e.g. `setCacheNameDetails({ prefix: 'anypdf', precache: 'precache' })`.

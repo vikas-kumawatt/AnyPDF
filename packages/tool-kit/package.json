@@ -16,6 +16,7 @@
   "license": "Apache-2.0",
   "dependencies": {
     "@anypdf/engine-api": "workspace:*",
+    "@anypdf/errors": "workspace:*",
     "@anypdf/i18n": "workspace:*",
     "@anypdf/jobs": "workspace:*",
     "@anypdf/ui": "workspace:*",
