@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { JSHandle, Page } from '@playwright/test';
 import { expect, test as guarded } from './fixtures.ts';
 import { usePersistentWebKit } from './lib/persistent-webkit.ts';
+import { settle } from './lib/settle.ts';
 
 /**
  * File intake (P1-16, PLAT-03): drop anywhere, paste, the file pickers, the File Handling API
@@ -125,8 +126,8 @@ test.describe('file intake', () => {
     await expect(page).toHaveURL(FILE_URL);
     await expect(overlay).not.toHaveAttribute('data-active', '');
 
-    // WebKit can fail a navigation while fonts still load (memory.md, 2026-12-19).
-    await page.waitForLoadState('networkidle');
+    // WebKit can fail a navigation started mid-load (e2e/lib/settle.ts).
+    await settle(page);
     await page.reload();
     await painted(page);
   });
@@ -317,6 +318,7 @@ test.describe('file intake', () => {
       await page.evaluate(() => {
         localStorage.setItem('anypdf.locale', 'de');
       });
+      await settle(page);
       await page.goto('/en/viewer/?source=file');
       await launch(page, [pdf('opened-with.pdf')]);
       await expect(page).toHaveURL(/\/de\/viewer\/\?file=[0-9a-f-]{36}$/);
