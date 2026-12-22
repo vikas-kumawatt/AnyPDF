@@ -59,7 +59,7 @@ This file is the project's long-term memory. **Read it before starting a task. A
   4. `tools.test.ts` asserted Merge's "Continue with…" targets with `toEqual(['ORG-06'])`; any new PDF-in tool broke it. It is `toContain` now.
   5. `playwright test --list <file>` needs no browser, but loads specs that need `wasm/dist/pdfium` (run `pnpm wasm:build pdfium` first). A file-level `test.skip(condition, reason)` with a synchronous condition (here: the content entry still says `draft: true`) keeps a stub spec listed and skipped.
 - **Do / Don't:** Add a tool with `pnpm new:tool`, not by copying a sample. When the tool framework or the samples change shape, change `tools-cli/src/new-tool/templates.ts` in the same branch and run `pnpm new:tool:check --build`. Never list `catalogue` tools with links without checking the tool has a published page. Delete `draft: true` only with real copy and a real run.
-- **Source:** Verified (`tools-cli/src/new-tool/new-tool.test.ts`, `apps/web/src/site/content.test.ts`; `pnpm new:tool:check --build` locally, and failing with the two injected rule breaks, 2026-12-22)
+- **Source:** Verified (`tools-cli/src/new-tool/new-tool.test.ts`, `apps/web/src/site/content.test.ts`; `pnpm new:tool:check --build` locally, and failing with the two injected rule breaks, 2026-12-22; GitHub Actions run 51024092395, attempts 1 and 2: all 8 jobs green, 0 flaky, the check step about 30 s)
 
 ### 2026-12-21 · Warm PDFium workers one at a time; an unmounting screen must not leave a rejected read · `browser` `engine` `testing` `ci`
 - **Context:** P1-17 CI run 50846343828, attempt 2: `site.spec.ts:136` ("app routes mount…", en and ar) flaky in Chromium. Reproduced at 6 workers on 4 cores: 8–11 of 80 failed.
